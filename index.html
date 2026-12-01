@@ -200,8 +200,8 @@ textarea.in{resize:none}
 
 
 /* ===== Filas de tarea ===== */
-.tr{position:relative;display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:12px 8px 12px 16px;transition:opacity var(--t-slow),transform var(--t-slow) var(--ease),background var(--t-fast);color:var(--ink);background:var(--sf)}
-.tr + .tr::after{content:"";position:absolute;top:0;left:58px;right:0;border-top:1px solid var(--ln)}
+.tr{position:relative;display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:12px 14px 12px 16px;transition:opacity var(--t-slow),transform var(--t-slow) var(--ease),background var(--t-fast);color:var(--ink);background:var(--sf)}
+.tr + .tr::after{content:"";position:absolute;top:0;left:16px;right:0;border-top:1px solid var(--ln)}
 .tr.nock + .tr::after,.tr.opt + .tr::after,.tr.dec + .tr::after{left:16px}
 
 .tr:active{background:var(--sf2)}
@@ -349,6 +349,9 @@ html.calma .view.on,html.calma .in-anim,html.calma .tom.new,html.calma .proc-car
 .segbar i.on{background:var(--ac)}
 .okbar{margin-top:12px}.okbar i{background:var(--ac)}
 .hero{position:relative;margin-top:24px;background:var(--sf);box-shadow:var(--sh-1);transition:opacity var(--t-slow),transform var(--t-slow) var(--ease),box-shadow var(--t-fast);border-radius:var(--r);padding:22px 20px 18px}
+.hero-head{display:flex;align-items:flex-start;gap:12px}
+.hero-main{flex:1;min-width:0}
+.hero .ck{margin-top:2px}
 .hero-l{display:flex;align-items:center;gap:8px;font-size:var(--fs-s);font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--ac-t)}
 .hero-l b{font-variant-numeric:tabular-nums;letter-spacing:.02em}
 .live{width:8px;height:8px;border-radius:50%;flex:none;display:inline-block;background:var(--ac)}
@@ -365,6 +368,7 @@ html.calma .view.on,html.calma .in-anim,html.calma .tom.new,html.calma .proc-car
 .hero-m .lnk2{margin-left:auto}
 .hero.over{box-shadow:0 0 0 3px var(--ac),var(--sh-1);transform:scale(1.01)}
 .hero.done{opacity:var(--op-done);transform:scale(.97)}
+.hero.done .hero-t{text-decoration:line-through;color:var(--mut)}
 .warn6{display:flex;gap:8px;align-items:flex-start;margin-top:16px;padding:12px 12px;border-radius:var(--r-s);font-size:var(--fs-s);font-weight:600;background:var(--warn-s);color:var(--warn);border:1px solid var(--ln);border:1px solid color-mix(in srgb,var(--warn-f) 22%,transparent)}
 .warn6 svg.i{width:var(--ic-s);height:var(--ic-s);margin-top:1px}
 details.sec-d summary{list-style:none}
@@ -382,10 +386,14 @@ details.sec-d[open] .chev{transform:rotate(180deg)}
 .tl-h:first-child{border-top:0}
 .tl-h span{position:absolute;left:12px;top:5px;font-size:var(--fs-s);font-weight:600;color:var(--mut);font-variant-numeric:tabular-nums}
 .tl-h::after{content:"";position:absolute;left:58px;right:0;top:30px;border-top:1px dashed var(--ln)}
-.tl-b{position:absolute;padding:4px 8px;border-left:3px solid var(--a,#888);overflow:hidden;font-size:var(--fs-s);line-height:1.25;transition:box-shadow var(--t-fast),transform var(--t-fast);border-radius:var(--r-s);background:var(--sf2);background:color-mix(in srgb,var(--a,#888) 13%,var(--sf))}
+.tl-b{position:absolute;padding:4px 8px;border-left:3px solid var(--a,#888);overflow:hidden;font-size:var(--fs-s);line-height:1.25;transition:box-shadow var(--t-fast),transform var(--t-fast),opacity var(--t-slow);border-radius:var(--r-s);background:var(--sf2);background:color-mix(in srgb,var(--a,#888) 13%,var(--sf))}
+.tl-b.has-ck{padding-right:32px}
+.tl-b .ck{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:20px;height:20px;border-width:1.5px;border-color:var(--a,var(--ln2));border-color:color-mix(in srgb,var(--a) 70%,var(--ln2));background:var(--sf);background:color-mix(in srgb,var(--sf) 75%,transparent)}
+.tl-b .ck svg.i{width:11px;height:11px}
+.tl-b .ck:active{transform:translateY(-50%) scale(.88)}
 .tl-b b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tl-b .tl-t{font-size:var(--fs-s);color:var(--mut);font-variant-numeric:tabular-nums}
-.tl-b.hecha{opacity:var(--op-done)}.tl-b.hecha b{text-decoration:line-through}
+.tl-b.hecha,.tl-b.done{opacity:var(--op-done)}.tl-b.hecha b,.tl-b.done b{text-decoration:line-through}
 .tl-b.run{box-shadow:0 0 0 2px var(--ac)}
 .tl-now{position:absolute;left:52px;right:0;height:0;border-top:2px solid var(--ac);z-index:calc(var(--z-base) + 4);pointer-events:none;border-top-color:var(--hot-f)}
 .tl-now::before{content:"";position:absolute;left:-5px;top:-6px;width:10px;height:10px;border-radius:50%;background:var(--hot-f)}
@@ -449,14 +457,17 @@ details.sec-d[open] .chev{transform:rotate(180deg)}
 .wd-m small{font-size:var(--fs-s);color:var(--mut)}
 .wd-head .cap-b{width:44px;height:4px;flex:none}
 .wd-l{padding:0 8px 8px}
-.wd-t{display:flex;align-items:center;gap:10px;min-height:44px;padding:6px 8px 6px 10px;margin-top:4px;border-radius:var(--r-s);background:var(--sf2);border-left:3px solid var(--a,var(--mut2))}
+.wd-t{display:flex;align-items:center;gap:10px;min-height:44px;padding:6px 10px 6px 10px;margin-top:4px;border-radius:var(--r-s);background:var(--sf2);border-left:3px solid var(--a,var(--mut2));transition:opacity var(--t-slow),transform var(--t-slow) var(--ease)}
 .wd-t.run{background:var(--ac-s)}
-.wd-t.hecha{opacity:var(--op-done)}.wd-t.hecha .wd-n{text-decoration:line-through}
+.wd-t.hecha,.wd-t.done{opacity:var(--op-done)}.wd-t.hecha .wd-n,.wd-t.done .wd-n{text-decoration:line-through;color:var(--mut)}
+.wd-t.out{opacity:0;transform:translateX(16px)}
 .wd-h em{font-style:normal;font-weight:400;font-size:var(--fs-xs);color:var(--mut2)}
 .wd-h{flex:none;width:48px;font-size:var(--fs-s);font-weight:600;color:var(--mut);font-variant-numeric:tabular-nums}
 .wd-n{flex:1;min-width:0;font-size:var(--fs-m);line-height:1.3;overflow-wrap:anywhere}
 .wd-t small{flex:none;font-size:var(--fs-s);color:var(--mut)}
 .wd-t svg.i{width:var(--ic-s);height:var(--ic-s);color:var(--ac-t);flex:none}
+.wd-t .ck{width:24px;height:24px;border-color:var(--a,var(--ln2));border-color:color-mix(in srgb,var(--a) 70%,var(--ln2))}
+.wd-t .ck svg.i{color:var(--on-ac)}
 .ag-dia{flex:1;min-width:0}
 .ag-dia > div{display:flex;align-items:baseline;gap:8px;white-space:nowrap;overflow:hidden}
 .ag-dia b{font-size:var(--fs-l);font-weight:700}
@@ -624,13 +635,15 @@ body.dragging .board{scroll-snap-type:none}
 .list > .empty:not(:only-child){display:none}
 .col .empty{border:2px dashed var(--ln2);border-radius:var(--r-s);padding:16px 12px;font-size:var(--fs-s)}
 .kc{position:relative;background:var(--sf);padding:12px 12px 12px 16px;transition:opacity var(--t-slow),transform var(--t-slow) var(--ease),box-shadow var(--t-fast);color:var(--ink);box-shadow:var(--sh-1);border-radius:var(--r)}
-
+.kc-h{display:flex;align-items:flex-start;gap:10px}
+.kc-h .kc-t{flex:1;min-width:0;padding-right:0}
+.kc .ck{width:26px;height:26px;margin-top:1px}
 .kc-t{font-weight:600;font-size:var(--fs-m);line-height:1.3;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;padding-right:4px}
 .kc-f{display:flex;align-items:flex-end;gap:8px;margin-top:8px}
 .kc-f .mt{flex:1;min-width:0;margin-top:0;padding-bottom:8px}
 .qk{min-height:38px;padding:0 12px;background:var(--sf2);color:var(--ink);font-size:var(--fs-s);font-weight:600;display:inline-flex;align-items:center;gap:4px;flex:none;border-radius:999px}
 .qk svg.i{width:var(--ic-s);height:var(--ic-s)}
-.kc.hecha{opacity:var(--op-done)}.kc.hecha .kc-t{text-decoration:line-through;color:var(--mut);font-weight:500}
+.kc.hecha{opacity:var(--op-done)}.kc.hecha .kc-t,.kc.done .kc-t{text-decoration:line-through;color:var(--mut);font-weight:500}
 .kc.run{box-shadow:var(--sh-1)}
 .kc.done{opacity:var(--op-done)}.kc.out{opacity:0;transform:scale(.95)}
 .qadd{padding:0 8px 8px}
@@ -640,7 +653,7 @@ body.dragging .board{scroll-snap-type:none}
 /* ===== Enfoque ===== */
 .enf{--k:var(--ac-t)}
 .enf.fase-corto,.enf.fase-largo,.enf.fase-listo{--k:var(--ok)}
-.enf-task{display:flex;align-items:center;gap:12px;padding:12px 8px 12px 16px;border-radius:var(--r)}
+.enf-task{display:flex;align-items:center;gap:12px;padding:12px 14px 12px 16px;border-radius:var(--r)}
 .enf-l{display:flex;align-items:center;gap:8px;font-size:var(--fs-s);font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--mut)}
 .enf-tt{font-size:var(--fs-m);font-weight:600;line-height:1.3;margin-top:4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
 .cyc{display:flex;gap:4px;margin-top:12px;max-width:160px}
@@ -1278,7 +1291,8 @@ div.mn-ia{animation:pulse 1.6s infinite}
 .mn-c::before{background:var(--c,transparent)}
 .tr.hecha.ca::before,.kc.hecha.ca::before{opacity:var(--op-done)}
 /* El anillo de completar toma el color del área (al completarse vuelve al salvia) */
-.tr.ca:not(.done) .ck:not(.on){border:2px solid var(--ln2);border-color:var(--a,var(--ln2));border-color:color-mix(in srgb,var(--a) 70%,var(--ln2));background:var(--sf2);background:color-mix(in srgb,var(--a) 8%,transparent)}
+.tr.ca:not(.done) .ck:not(.on),.kc.ca:not(.done) .ck:not(.on),.rut-item.ca:not(.done) .ck:not(.on){border:2px solid var(--ln2);border-color:var(--a,var(--ln2));border-color:color-mix(in srgb,var(--a) 70%,var(--ln2));background:var(--sf2);background:color-mix(in srgb,var(--a) 8%,transparent)}
+.hero.ca:not(.done) .ck:not(.on){border:2px solid var(--ln2);border-color:var(--ha,var(--ln2));border-color:color-mix(in srgb,var(--ha) 70%,var(--ln2));background:var(--sf2);background:color-mix(in srgb,var(--ha) 8%,transparent)}
 /* «Ahora» teñida con el color del área de la tarea */
 .hero.ca{background:var(--sf);background:linear-gradient(180deg,color-mix(in srgb,var(--ha) 11%,var(--sf)) 0,var(--sf) 70%);border-color:var(--ln2);border-color:color-mix(in srgb,var(--ha) 28%,var(--ln))}
 .hero.ca .hero-l{color:var(--ink);color:color-mix(in srgb,var(--ha) 75%,var(--ink))}
@@ -1317,13 +1331,16 @@ div.mn-ia{animation:pulse 1.6s infinite}
 :root[data-theme="dark"] .kc.ca::before,
 :root[data-theme="dark"] .abar .tk2 i,
 :root[data-theme="dark"] .pstack i{background:var(--a,var(--mut2));background:color-mix(in srgb,var(--a,var(--mut2)) 76%,#fff)}
-:root[data-theme="dark"] .tr.ca:not(.done) .ck:not(.on){border-color:var(--a,var(--ln2));border-color:color-mix(in srgb,var(--a) 72%,#fff)}
+:root[data-theme="dark"] .tr.ca:not(.done) .ck:not(.on),
+:root[data-theme="dark"] .kc.ca:not(.done) .ck:not(.on),
+:root[data-theme="dark"] .rut-item.ca:not(.done) .ck:not(.on){border-color:var(--a,var(--ln2));border-color:color-mix(in srgb,var(--a) 72%,#fff)}
+:root[data-theme="dark"] .hero.ca:not(.done) .ck:not(.on){border-color:var(--ha,var(--ln2));border-color:color-mix(in srgb,var(--ha) 72%,#fff)}
 :root[data-theme="dark"] .hero.ca .hero-l{color:var(--ink);color:color-mix(in srgb,var(--ha) 72%,#fff)}
 :root[data-theme="dark"] .hero.ca.is-run:not(.is-desc) .hero-l{color:var(--foco-t)}
 
 /* ----- Estados :hover en dispositivos con puntero fino ----- */
 @media (hover:hover){
-  .tr .ck:hover{border-color:var(--ac)}
+  .tr .ck:hover,.hero .ck:hover,.kc .ck:hover,.wd-t .ck:hover,.tl-b .ck:hover,.rut-item .ck:hover,.enf-task .ck:hover{border-color:var(--ac)}
   .ib:hover,.ib-s:hover{background:var(--sf2);color:var(--ink)}
   .btn:not(:disabled):hover{background:var(--sf3)}
   .btn.pri:not(:disabled):hover{background:var(--ac);background:color-mix(in srgb,var(--ac) 88%,#000)}
@@ -1547,7 +1564,7 @@ div.mn-ia{animation:pulse 1.6s infinite}
 .dt-sec-l{font-family:var(--ff2);font-size:var(--fs-xs);font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--mut);margin:20px 2px 8px}
 .dt-est{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:6px;margin:0;padding:2px 0;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .dt-est::-webkit-scrollbar{display:none}
-.dt-est .chip{flex:none;min-height:36px;padding:0 13px;font-size:var(--fs-s);border:0;background:var(--sf2);color:var(--mut);font-weight:500}
+.dt-est .chip{flex:1;justify-content:center;min-height:36px;padding:0 13px;font-size:var(--fs-s);border:0;background:var(--sf2);color:var(--mut);font-weight:500}
 .dt-est .chip.on{background:var(--ac);color:var(--on-ac);font-weight:600}
 .dt-grp .dr + .dr{border-top:1px solid var(--ln);border-top:1px solid color-mix(in srgb,var(--ln) 65%,transparent)}
 .dt-grp .dr-h{min-height:44px;padding:6px 12px 6px 14px;gap:10px}
@@ -1640,10 +1657,12 @@ div.mn-ia{animation:pulse 1.6s infinite}
 .rut-form h3 svg.i{width:var(--ic-s);height:var(--ic-s);color:var(--vio)}
 .rut-row{display:flex;flex-direction:column;gap:12px;margin-top:12px}
 .rut-fbar{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
-.rut-item{display:flex;align-items:center;gap:12px;padding:12px 12px 12px 16px;background:var(--sf);position:relative;cursor:pointer}
+.rut-item{display:flex;align-items:center;gap:12px;padding:12px 14px 12px 16px;background:var(--sf);position:relative;cursor:pointer;transition:opacity var(--t-slow),transform var(--t-slow) var(--ease)}
 .rut-item + .rut-item::after{content:"";position:absolute;top:0;left:16px;right:0;border-top:1px solid var(--ln)}
 .rut-item .tb{flex:1;min-width:0}
 .rut-item .tt{font-weight:500;font-size:var(--fs-m);overflow-wrap:anywhere}
+.rut-item.done .tt{text-decoration:line-through;color:var(--mut)}
+.rut-item.out{opacity:0;transform:translateX(16px)}
 .rut-item .mt{margin-top:4px}
 .rut-acts{display:flex;align-items:center;gap:4px;flex:none}
 @media (min-width:1024px){
@@ -3024,8 +3043,8 @@ function htmlProyectos() {
   const ps = listaProyectos();
   if (!ps.length) return `<p class="sp-vacio">Aún no tienes proyectos. Escribe uno en el campo <b>Proyecto</b> de cualquier tarea y aparecerá aquí con todas sus tareas.</p>`;
   const fila = (t, hecha) => `<div class="sp-t ${hecha ? 'hecha' : ''}" style="--a:${colorA(t.area)}">
-    <button class="ck" data-a="${hecha ? 'spReabrir' : 'ck'}" data-id="${t.id}" aria-label="${hecha ? 'Volver a dejar pendiente' : 'Marcar como hecha'}: ${esc(t.titulo)}">${ic('check')}</button>
-    <button class="sp-tb" data-a="spAbrir" data-id="${t.id}" aria-label="${esc(t.titulo)}. Abrir detalle"><span class="sp-tt">${esc(t.titulo)}</span><span class="sp-tm ${!hecha && t.estado === 'prox' && t.fecha && t.fecha < hoy() ? 'tarde' : ''}">${hecha ? 'Hecha ' + haceCuanto(t.hecho).toLowerCase() : esc(metaProy(t))}</span></button></div>`;
+    <button class="sp-tb" data-a="spAbrir" data-id="${t.id}" aria-label="${esc(t.titulo)}. Abrir detalle"><span class="sp-tt">${esc(t.titulo)}</span><span class="sp-tm ${!hecha && t.estado === 'prox' && t.fecha && t.fecha < hoy() ? 'tarde' : ''}">${hecha ? 'Hecha ' + haceCuanto(t.hecho).toLowerCase() : esc(metaProy(t))}</span></button>
+    <button class="ck" data-a="${hecha ? 'spReabrir' : 'ck'}" data-id="${t.id}" aria-label="${hecha ? 'Volver a dejar pendiente' : 'Marcar como hecha'}: ${esc(t.titulo)}">${ic('check')}</button></div>`;
   return ps.map(p => {
     const k = 'sp-' + p.n, tot = p.pend.length + p.hechas.length, pct = Math.round(p.hechas.length / tot * 100);
     const hechas = p.hechas.slice().sort((a, b) => (b.hecho || '').localeCompare(a.hecho || ''));
@@ -3268,16 +3287,15 @@ function metaCorta(t, max = 2, op = {}) {
 }
 function filaHoy(t, n, op = {}) {
   return `<div class="tr ${area(t.area) ? 'ca' : ''}" style="--a:${colorA(t.area)}" data-id="${t.id}" data-a="abrir" data-swipe="1" ${n ? 'data-drag="grip"' : ''} role="button" tabindex="0" aria-label="${esc(t.titulo)}. Abrir detalle">
-    <button class="ck ${n ? 'num' : ''}" data-a="ck" data-id="${t.id}" aria-label="${n ? `Prioridad ${n}. ` : ''}Marcar como hecha: ${esc(t.titulo)}">${n ? `<span>${n}</span>` : ''}${ic('check')}</button>
+    ${n ? `<span class="grip" data-grip aria-hidden="true">${ic('grip', 'fill')}</span>` : ''}
     <div class="tb"><div class="tt">${esc(t.titulo)}</div><div class="mt">${op.curso ? `<span class="pq cur">${ic('timer')}En curso</span>` : ''}${metaCorta(t, 2, { area:true })}</div></div>
     ${op.otra ? `<button class="qk-up" data-a="hacerPrio" data-id="${t.id}" title="Subir al orden de hoy" aria-label="Subir al orden de hoy: ${esc(t.titulo)}">${ic('arrowUp')}Subir</button>` : ''}
-    <button class="ib-play" data-a="play" data-id="${t.id}" aria-label="Empezar enfoque: ${esc(t.titulo)}">${ic('play', 'fill')}</button>
-    ${n ? `<span class="grip" data-grip aria-hidden="true">${ic('grip', 'fill')}</span>` : `<span class="tr-chev" aria-hidden="true">${ic('chevR')}</span>`}
+    <button class="ck ${n ? 'num' : ''}" data-a="ck" data-id="${t.id}" aria-label="${n ? `Prioridad ${n}. ` : ''}Marcar como hecha: ${esc(t.titulo)}">${n ? `<span>${n}</span>` : ''}${ic('check')}</button>
   </div>`;
 }
 function filaHecha(t, drag) {
-  return `<div class="tr hecha ${area(t.area) ? 'ca' : ''}" style="--a:${colorA(t.area)}" data-a="abrir" data-id="${t.id}" ${drag ? 'data-drag' : ''} role="button" tabindex="0"><span class="ck on">${ic('check')}</span>
-    <div class="tb"><div class="tt">${esc(t.titulo)}</div><div class="mt"><span class="tag">${ic('check')}${horaDe(t.hecho)}</span>${t.rec ? recBadge(t, true) : ''}${t.pomos ? `<span class="tag">${ic('tomato')}${t.pomos}</span>` : ''}</div></div></div>`;
+  return `<div class="tr hecha ${area(t.area) ? 'ca' : ''}" style="--a:${colorA(t.area)}" data-a="abrir" data-id="${t.id}" ${drag ? 'data-drag' : ''} role="button" tabindex="0">
+    <div class="tb"><div class="tt">${esc(t.titulo)}</div><div class="mt"><span class="tag">${ic('check')}${horaDe(t.hecho)}</span>${t.rec ? recBadge(t, true) : ''}${t.pomos ? `<span class="tag">${ic('tomato')}${t.pomos}</span>` : ''}</div></div><span class="ck on">${ic('check')}</span></div>`;
 }
 // Prioridad simplificada: solo prioritaria o normal.
 function togglePrio(on, accion) {
@@ -3371,9 +3389,10 @@ function pintarBandejaLista(nuevos = []) {
       ${ui.bSel ? `<div class="lote-bar"><button class="chip" data-a="bSelTodos">${items.every(t => ui.bSel.has(t.id)) ? 'Ninguno' : 'Todos'}</button><b>${ui.bSel.size} ${ui.bSel.size === 1 ? 'seleccionado' : 'seleccionados'}</b><button class="btn sm danger" data-a="loteBorrar" ${ui.bSel.size ? '' : 'disabled'} aria-label="Eliminar seleccionados" title="Eliminar seleccionados">${ic('trash')}</button><button class="btn sm pri" data-a="loteAbrir" ${ui.bSel.size ? '' : 'disabled'}>${ic('layers')}Asignar</button></div>` : ''}
       <div class="group ${ui.bSel ? '' : 'bandeja-lista'}">${items.map(t => ui.bSel ? `<button class="tr pl ${ui.bSel.has(t.id) ? 'on' : ''}" style="--a:${t.area ? colorA(t.area) : 'transparent'}" data-a="bSelTog" data-id="${t.id}" aria-pressed="${ui.bSel.has(t.id)}"><span class="ck">${ui.bSel.has(t.id) ? ic('check') : ''}</span>
         <span class="tb"><span class="tt">${esc(t.titulo)}</span><span class="mt">${metaCorta(t, 2, { area:true })}</span></span></button>`
-        : `<div class="tr nock b-item ${nuevos.includes(t.id) ? 'in-anim' : ''}" style="--a:${t.area ? colorA(t.area) : 'transparent'}" data-a="abrir" data-id="${t.id}" data-swipe="1" role="button" tabindex="0" aria-label="${esc(t.titulo)}. Abrir detalle">
+        : `<div class="tr b-item ${area(t.area) ? 'ca' : ''} ${nuevos.includes(t.id) ? 'in-anim' : ''}" style="--a:${t.area ? colorA(t.area) : 'transparent'}" data-a="abrir" data-id="${t.id}" data-swipe="1" role="button" tabindex="0" aria-label="${esc(t.titulo)}. Abrir detalle">
         <div class="tb"><div class="tt">${esc(t.titulo)}</div><div class="mt"><span class="tag ${Date.now() - new Date(t.creado) > 3 * 864e5 ? 'f-olv' : ''}">${haceCuanto(t.creado)}</span>${metaCorta(t, 2, { area:true })}</div></div>
-        <div class="b-acts"><button class="b-act" data-a="bHoy" data-id="${t.id}" aria-label="Pasar a Hoy: ${esc(t.titulo)}">Hoy</button><button class="b-act sq" data-a="bHecho" data-id="${t.id}" title="Hecho ya" aria-label="Marcar como hecha: ${esc(t.titulo)}">${ic('check')}</button><button class="b-act del" data-a="quitar" data-id="${t.id}" title="Eliminar" aria-label="Eliminar: ${esc(t.titulo)}">${ic('trash')}</button></div></div>`).join('')}</div>`;
+        <div class="b-acts"><button class="b-act" data-a="bHoy" data-id="${t.id}" aria-label="Pasar a Hoy: ${esc(t.titulo)}">Hoy</button><button class="b-act del" data-a="quitar" data-id="${t.id}" title="Eliminar" aria-label="Eliminar: ${esc(t.titulo)}">${ic('trash')}</button></div>
+        <button class="ck" data-a="ck" data-id="${t.id}" aria-label="Marcar como hecha: ${esc(t.titulo)}">${ic('check')}</button></div>`).join('')}</div>`;
   } else {
     html += `<div class="zero"><div class="orb">${ic('check')}</div><h3>Bandeja vacía</h3><p>Anota arriba cualquier pendiente y después decídelo aquí.</p></div>`;
   }
@@ -3885,8 +3904,9 @@ function renderHoy() {
     const bloqueInfo = t.modo === 'pomo' && !desc ? ` · Bloque ${(t.ciclo % S.ajustes.cada) + 1} de ${S.ajustes.cada}` : '';
     const deCola = !proceso.length && ahora === cola[0];
     zA = `<div class="hero ${enCurso || run ? 'is-run' : ''} ${desc ? 'is-desc' : ''} ${area(ahora.area) ? 'ca' : ''}" style="--ha:${colorA(ahora.area)}" data-id="${ahora.id}" data-a="abrir" ${cola.length + otras.length > 1 ? 'data-list="hoytop"' : ''} role="button" tabindex="0" aria-label="${esc(ahora.titulo)}. Abrir detalle">
-      <div class="hero-l"><i class="live"></i>${desc ? 'En descanso' : run ? 'Enfocando ahora' : 'Ahora'}</div>
-      <div class="hero-t">${esc(ahora.titulo)}</div>
+      <div class="hero-head"><div class="hero-main"><div class="hero-l"><i class="live"></i>${desc ? 'En descanso' : run ? 'Enfocando ahora' : 'Ahora'}</div>
+      <div class="hero-t">${esc(ahora.titulo)}</div></div>
+      <button class="ck" data-a="ck" data-id="${ahora.id}" aria-label="Marcar como hecha: ${esc(ahora.titulo)}">${ic('check')}</button></div>
       <div class="mt">${metaCorta(ahora, 2, { area:true })}</div>
       ${run || desc ? `<div class="hero-tmbox ${desc ? 'desc' : ''}">
         <div class="hero-ring"><svg class="hr-svg" viewBox="0 0 54 54" aria-hidden="true"><circle class="hr-bg" cx="27" cy="27" r="22"/><circle class="hr-fg" id="heroRing" cx="27" cy="27" r="22" stroke-dasharray="${hC.toFixed(2)}" stroke-dashoffset="${(hC * (1 - hFrac)).toFixed(2)}"/></svg>${ic('timer')}</div>
@@ -3896,9 +3916,8 @@ function renderHoy() {
         ? `<button class="btn ${desc ? 'pri' : 'foco'} grow" data-a="${t.corriendo ? 'pausar' : 'iniciar'}">${t.corriendo ? ic('pause') + 'Pausar' : ic('play', 'fill') + 'Reanudar'}</button>
           ${desc ? `<button class="btn sq" data-a="saltar" aria-label="Saltar descanso">${ic('skip')}</button>` : `<button class="btn sq" data-a="miniCerrar" aria-label="Terminar sesión">${ic('stop')}</button>`}
           <button class="btn sq" data-a="ir" data-v="enfoque" aria-label="Enfoque en pantalla completa">${ic('expand')}</button>`
-        : `<button class="btn pri grow" data-a="play" data-id="${ahora.id}">${ic('play', 'fill')}Empezar</button><button class="btn sq" data-a="cambiarTarea" aria-label="Cambiar la tarea de Ahora" title="Cambiar la tarea de Ahora">${ic('refresh')}</button>`}
-        <button class="btn sq okb" data-a="ck" data-id="${ahora.id}" aria-label="Marcar como hecha">${ic('check')}</button></div>
-      <div class="hero-m">${run || desc ? `<span class="mut sm">${t.modo === 'pomo' ? `Sesión de ${S.ajustes.pomo} min` : `Bloque de ${t.bloqueMin} min`}</span><button class="lnk2" data-a="cambiarTarea">Cambiar tarea</button>` : `${ic('clock')}<span id="heroFin">${tiempo}</span><button class="lnk2" data-a="heroModo">Cambiar modo</button>`}</div></div>`;
+        : `<button class="btn pri grow" data-a="play" data-id="${ahora.id}">${ic('play', 'fill')}Empezar</button><button class="btn sq" data-a="cambiarTarea" aria-label="Cambiar la tarea de Ahora" title="Cambiar la tarea de Ahora">${ic('refresh')}</button>`}</div>
+      <div class="hero-m">${run || desc ? `<span class="mut sm">${t.modo === 'pomo' ? `Sesión de ${S.ajustes.pomo} min` : `Bloque de ${t.bloqueMin} min`}</span><button class="lnk2" data-a="cambiarTarea">Cambiar tarea</button>` : `${ic('clock')}<span id="heroFin">${tiempo}</span>`}</div></div>`;
   }
 
   // ----- Planear mañana: siempre visible con indicador visual (Listo / Pendiente) -----
@@ -3921,7 +3940,7 @@ function renderHoy() {
     ${otrasR.length ? `<div class="group">${otrasR.map(x => filaHoy(x, 0, { otra:true })).join('')}</div>` : ''}`;
 
   // ----- Atrasadas (días anteriores sin terminar) y Completadas (solo las de hoy) -----
-  const filaDec = (x, botones) => `<div class="tr dec ${area(x.area) ? 'ca' : ''}" style="--a:${colorA(x.area)}" data-a="abrir" data-id="${x.id}" data-drag role="button" tabindex="0"><div class="tb"><div class="tt">${esc(x.titulo)}</div><div class="mt">${metaCorta(x, 2, { area:true })}</div><div class="dec-b">${botones}</div></div></div>`;
+  const filaDec = (x, botones) => `<div class="tr dec ${area(x.area) ? 'ca' : ''}" style="--a:${colorA(x.area)}" data-a="abrir" data-id="${x.id}" data-drag role="button" tabindex="0"><div class="tb"><div class="tt">${esc(x.titulo)}</div><div class="mt">${metaCorta(x, 2, { area:true })}</div><div class="dec-b">${botones}</div></div><button class="ck" data-a="ck" data-id="${x.id}" aria-label="Marcar como hecha: ${esc(x.titulo)}">${ic('check')}</button></div>`;
   if (ant.length) zB += `<div class="sec-t">${ic('refresh')}Atrasadas <span class="n">${ant.length}</span><span class="sp"></span><button class="lnk2" data-a="pendTodasHoy">${ic('sun')}Mover todas a hoy</button></div>
     <div class="group" data-list="atrasada">${ant.map(x => filaDec(x, `<button class="qk pri" data-a="pendHoy" data-id="${x.id}">Hoy</button><button class="qk" data-a="pendOtro" data-id="${x.id}">Otro día</button><button class="qk" data-a="pendProx" data-id="${x.id}">A próximas</button>`)).join('')}</div>`;
   if (zonas) zB += `<details class="sec-d" data-k="hechas" ${abierto('hechas') ? 'open' : ''}><summary class="sec-t">${ic('check')}Completadas <span class="n">${hechas.length}</span><span class="sp"></span>${ic('chevD', 'chev')}</summary><div class="group" data-list="hecho">${hechas.map(x => filaHecha(x, true)).join('')}${hechas.length ? '' : '<div class="empty">Arrastra aquí una tarea para completarla.</div>'}</div></details>`;
@@ -4055,7 +4074,7 @@ function renderSemana() {
     const virts = proyeccionesDia(x).filter(t => t.hora && pasaFiltro(t)).map(t => ({ ...t, _virt:true }));
     const bl = carriles([...reales, ...virts]).map(ev => {
       const virt = !!ev.t._virt, hecha = !virt && ev.t.estado === 'hecho', run = !virt && ev.t.estado === 'proceso', f = virt ? null : franja(ev.t), h = Math.max(ev.e - ev.s, 24);
-      return `<div class="tl-b ${virt ? 'virt' : ''} ${h < 44 ? 'corta' : ''} ${hecha ? 'hecha' : ''} ${run ? 'run' : ''} ${f ? 'f-' + f.k : ''} ${!hecha && !virt && enSolape(x, ev.t.id) ? 'solapa' : ''}" style="--a:${colorA(ev.t.area)};top:${ev.s - AG_INI * 60}px;height:${h - 2}px;left:calc(2px + (100% - 4px) * ${ev.c / ev.n});width:calc((100% - 4px) / ${ev.n} - 2px)" data-id="${ev.t.id}" data-a="abrir" role="button" tabindex="0" ${hecha || virt ? '' : `draggable="true" data-dnd="${ev.t.id}"`} title="${esc(ev.t.titulo)}${virt ? ' (recurrente proyectada)' : ev.t.rec ? ' (recurrente)' : ''} · ${min2hm(ev.s)} – ${min2hm(ev.e)}"><b>${hecha ? ic('check') : ''}${virt || ev.t.rec ? ic('repeat') : ''}${esc(ev.t.titulo)}</b><span class="tl-t">${min2hm(ev.s)}${f ? ' · ' + f.txt : ''}</span></div>`;
+      return `<div class="tl-b ${virt ? 'virt' : 'has-ck'} ${h < 44 ? 'corta' : ''} ${hecha ? 'hecha' : ''} ${run ? 'run' : ''} ${f ? 'f-' + f.k : ''} ${!hecha && !virt && enSolape(x, ev.t.id) ? 'solapa' : ''}" style="--a:${colorA(ev.t.area)};top:${ev.s - AG_INI * 60}px;height:${h - 2}px;left:calc(2px + (100% - 4px) * ${ev.c / ev.n});width:calc((100% - 4px) / ${ev.n} - 2px)" data-id="${ev.t.id}" data-a="abrir" role="button" tabindex="0" ${hecha || virt ? '' : `draggable="true" data-dnd="${ev.t.id}"`} title="${esc(ev.t.titulo)}${virt ? ' (recurrente proyectada)' : ev.t.rec ? ' (recurrente)' : ''} · ${min2hm(ev.s)} – ${min2hm(ev.e)}"><b>${virt || ev.t.rec ? ic('repeat') : ''}${esc(ev.t.titulo)}</b><span class="tl-t">${min2hm(ev.s)}${f ? ' · ' + f.txt : ''}</span>${virt ? '' : hecha ? `<span class="ck on" aria-hidden="true">${ic('check')}</span>` : `<button class="ck" data-a="ck" data-id="${ev.t.id}" aria-label="Marcar como hecha: ${esc(ev.t.titulo)}">${ic('check')}</button>`}</div>`;
     }).join('');
     return `<div class="sm-col ${x === hoy() ? 'hoy' : ''}" data-dia="${x}" data-a="semTap">${fuera}${bl}${x === hoy() && nm >= AG_INI * 60 && nm <= AG_FIN * 60 ? `<div class="tl-now" style="top:${nm - AG_INI * 60}px"></div>` : ''}</div>`;
   }).join('');
@@ -4118,7 +4137,7 @@ function renderAgendaSemana() {
   const total = info.reduce((n, i) => n + i.pend.length, 0), hechasT = info.reduce((n, i) => n + i.hechas.length, 0);
   const porDia = tareasEn('prox').filter(t => !t.fecha && pasaFiltro(t)).sort(ordenPrioridad);
   const fila = (t, virt = false) => `<div class="wd-t ${virt ? 'virt' : ''} ${!virt && t.estado === 'hecho' ? 'hecha' : ''} ${!virt && t.estado === 'proceso' ? 'run' : ''}" style="--a:${colorA(t.area)}" data-a="abrir" data-id="${t.id}" role="button" tabindex="0">
-    <span class="wd-h">${t.hora || '<em>sin hora</em>'}</span><span class="wd-n">${esc(t.titulo)}</span>${virt || t.rec ? `<span class="pq rec sm" title="${esc(recTexto(t.rec))}">${ic('repeat')}Recurrente</span>` : ''}${t.dur ? `<small>${t.dur} min</small>` : ''}${!virt && t.estado === 'hecho' ? ic('check') : ''}</div>`;
+    <span class="wd-h">${t.hora || '<em>sin hora</em>'}</span><span class="wd-n">${esc(t.titulo)}</span>${virt || t.rec ? `<span class="pq rec sm" title="${esc(recTexto(t.rec))}">${ic('repeat')}Recurrente</span>` : ''}${t.dur ? `<small>${t.dur} min</small>` : ''}${virt ? '' : t.estado === 'hecho' ? `<span class="ck on" aria-hidden="true">${ic('check')}</span>` : `<button class="ck" data-a="ck" data-id="${t.id}" aria-label="Marcar como hecha: ${esc(t.titulo)}">${ic('check')}</button>`}</div>`;
   let html = `<div class="ag-top u-mt0"><div class="sm-nav wd-nav"><button class="ib" data-a="semMov" data-v="-7" aria-label="Semana anterior">${ic('chevL')}</button><b>${rango}</b><button class="ib" data-a="semMov" data-v="7" aria-label="Semana siguiente">${ic('chevR')}</button></div>
       ${htmlAgTog()}
       <button class="ib filt ${nf ? 'on' : ''}" data-a="filtrar" aria-label="Filtrar${nf ? `, ${nf} activos` : ''}">${ic('filter')}</button></div>
@@ -4190,7 +4209,7 @@ function htmlAgenda(items, hechas) {
   const bloques = evs.map(ev => {
     const top = ev.s - AG_INI * 60, h = Math.max(ev.e - ev.s, 28);
     const hecha = ev.t.estado === 'hecho', run = ev.t.estado === 'proceso', f = franja(ev.t);
-    return `<div class="tl-b ${h < 44 ? 'corta' : ''} ${hecha ? 'hecha' : ''} ${run ? 'run' : ''} ${f ? 'f-' + f.k : ''} ${!hecha && enSolape(ui.dia || hoy(), ev.t.id) ? 'solapa' : ''}" style="--a:${colorA(ev.t.area)};top:${top}px;height:${h - 2}px;left:calc(58px + (100% - 64px) * ${ev.c / ev.n});width:calc((100% - 64px) / ${ev.n} - 4px)" data-id="${ev.t.id}" data-a="abrir" role="button" tabindex="0" ${hecha ? '' : 'data-drag data-free'}><b>${hecha ? ic('check') : ''}${ev.t.rec ? ic('repeat') : ''}${esc(ev.t.titulo)}</b><span class="tl-t">${min2hm(ev.s)} – ${min2hm(ev.e)}${f ? ' · ' + f.txt : ''}</span></div>`;
+    return `<div class="tl-b has-ck ${h < 44 ? 'corta' : ''} ${hecha ? 'hecha' : ''} ${run ? 'run' : ''} ${f ? 'f-' + f.k : ''} ${!hecha && enSolape(ui.dia || hoy(), ev.t.id) ? 'solapa' : ''}" style="--a:${colorA(ev.t.area)};top:${top}px;height:${h - 2}px;left:calc(58px + (100% - 64px) * ${ev.c / ev.n});width:calc((100% - 64px) / ${ev.n} - 4px)" data-id="${ev.t.id}" data-a="abrir" role="button" tabindex="0" ${hecha ? '' : 'data-drag data-free'}><b>${ev.t.rec ? ic('repeat') : ''}${esc(ev.t.titulo)}</b><span class="tl-t">${min2hm(ev.s)} – ${min2hm(ev.e)}${f ? ' · ' + f.txt : ''}</span>${hecha ? `<span class="ck on" aria-hidden="true">${ic('check')}</span>` : `<button class="ck" data-a="ck" data-id="${ev.t.id}" aria-label="Marcar como hecha: ${esc(ev.t.titulo)}">${ic('check')}</button>`}</div>`;
   }).join('');
   const nm = new Date().getHours() * 60 + new Date().getMinutes();
   const sel = ui.agSel && byId(ui.agSel);
@@ -4374,12 +4393,12 @@ function cardK(t, col) {
   const qk = {
     prox:`<button class="qk" data-a="mover" data-id="${t.id}" data-v="hoy" aria-label="Mover a Hoy">Hoy${ic('arrowR')}</button>`,
     hoy:`<button class="qk pri" data-a="play" data-id="${t.id}">${ic('play', 'fill')}Empezar</button>`,
-    proceso:`${suyo ? `<button class="qk pri" data-a="${run ? 'pausar' : 'iniciar'}" aria-label="${run ? 'Pausar' : 'Reanudar'} enfoque">${run ? ic('pause') : ic('play', 'fill')}</button>` : `<button class="qk pri" data-a="play" data-id="${t.id}" aria-label="Empezar enfoque">${ic('play', 'fill')}</button>`}<button class="qk ok" data-a="ck" data-id="${t.id}">${ic('check')}Hecha</button>`,
+    proceso:`${suyo ? `<button class="qk pri" data-a="${run ? 'pausar' : 'iniciar'}" aria-label="${run ? 'Pausar' : 'Reanudar'} enfoque">${run ? ic('pause') : ic('play', 'fill')}</button>` : `<button class="qk pri" data-a="play" data-id="${t.id}" aria-label="Empezar enfoque">${ic('play', 'fill')}</button>`}`,
     espera:`<button class="qk" data-a="mover" data-id="${t.id}" data-v="hoy">Retomar</button>`,
     algun:`<button class="qk" data-a="mover" data-id="${t.id}" data-v="prox" aria-label="Activar en Próximas">Activar${ic('arrowR')}</button>`
   }[k] || '';
   return `<div class="kc ${k === 'hecho' ? 'hecha' : ''} ${run ? 'run' : ''} ${area(t.area) ? 'ca' : ''}" style="--a:${colorA(t.area)}" data-id="${t.id}" data-a="abrir" ${k === 'espera' ? '' : 'data-drag'} role="button" tabindex="0">
-    <div class="kc-t">${esc(t.titulo)}</div>${enf}<div class="kc-f ${k === 'proceso' ? 'pr' : ''}"><div class="mt">${out.slice(0, 2).join('')}</div>${qk}</div></div>`;
+    <div class="kc-h"><div class="kc-t">${esc(t.titulo)}</div>${k === 'hecho' ? `<span class="ck on" aria-hidden="true">${ic('check')}</span>` : `<button class="ck" data-a="ck" data-id="${t.id}" aria-label="Marcar como hecha: ${esc(t.titulo)}">${ic('check')}</button>`}</div>${enf}<div class="kc-f ${k === 'proceso' ? 'pr' : ''}"><div class="mt">${out.slice(0, 2).join('')}</div>${qk}</div></div>`;
 }
 function renderTablero() {
   const v = $('#v-tablero');
@@ -4457,6 +4476,7 @@ function renderRutinas() {
         <button class="qk" data-a="rutSaltar" data-id="${t.id}" title="Saltar la próxima vez">${ic('skip')}Saltar</button>
         <button class="b-act del" data-a="rutBorrar" data-id="${t.id}" title="Eliminar rutina" aria-label="Eliminar rutina: ${esc(t.titulo)}">${ic('trash')}</button>
       </div>
+      <button class="ck" data-a="ck" data-id="${t.id}" aria-label="Marcar como hecha: ${esc(t.titulo)}">${ic('check')}</button>
     </div>`;
   };
   const filtros = `<div class="rut-fbar"><button type="button" class="chip ${R.filtro === 'todas' ? 'on' : ''}" data-a="rutFiltro" data-v="todas">Todas (${todas.length})</button>${areas().map(a => {
@@ -4643,7 +4663,7 @@ function renderEnfoque() {
     <div class="panel enf-task" data-a="elegirTarea" role="button" tabindex="0" style="--a:${x ? colorA(x.area) : 'var(--mut2)'}" aria-label="${x ? 'Cambiar tarea: ' + esc(x.titulo) : 'Elegir tarea'}">
       <div class="tb"><div class="enf-l"><i class="dot"></i>${x ? (marcha && t.fase === 'foco' ? 'Trabajando en' : esc(area(x.area)?.n || 'Tarea elegida')) : `Sin tarea · ${mqFino.matches ? 'clic' : 'toca'} para elegir`}</div>
         <div class="enf-tt">${x ? esc(x.titulo) : 'Elige en qué vas a trabajar'}</div>${cyc}</div>
-      ${x && x.estado !== 'hecho' ? `<button class="btn sq okb" data-a="enfCompletar" aria-label="Marcar tarea como hecha">${ic('check')}</button>` : `<span class="ib-s">${ic('chevR')}</span>`}
+      ${x && x.estado !== 'hecho' ? `<button class="ck" data-a="enfCompletar" aria-label="Marcar tarea como hecha">${ic('check')}</button>` : `<span class="ib-s">${ic('chevR')}</span>`}
     </div>
     <div class="modes ${marcha ? 'hide' : ''}" role="radiogroup" aria-label="Modo">${[['pomo', 'tomato', `Pomodoro ${a.pomo} min`], ['bloque', 'clock', 'Bloque de tiempo']].map(([k, i, n]) => `<button class="chip ${t.modo === k ? 'on' : ''}" data-a="modo" data-v="${k}" role="radio" aria-checked="${t.modo === k}" ${marcha && t.modo !== k ? 'disabled' : ''}>${ic(i)}${n}</button>`).join('')}</div>
     <div class="ring-wrap" id="ringWrap"><svg viewBox="0 0 280 280" aria-hidden="true">
@@ -5210,9 +5230,9 @@ function htmlResultados() {
   const fila = t => {
     const nota = norm(t.titulo).includes(q) ? '' : notas(t).find(x => norm(x).includes(q));
     const cuando = t.estado === 'hecho' ? `<span class="tag">${ic('check')}${fechaCorta(diaDeISO(t.hecho))}</span>` : t.fecha ? `<span class="tag">${ic('cal')}${fechaCorta(t.fecha)}${t.hora ? ' · ' + t.hora : ''}</span>` : '';
-    return `<button class="tr opt bres" data-a="abrirRes" data-id="${t.id}" style="--a:${colorA(t.area)}"><span class="tb"><span class="tt">${esc(t.titulo)}</span>
+    return `<div class="tr opt bres ${t.estado === 'hecho' ? 'hecha' : ''} ${area(t.area) ? 'ca' : ''}" data-a="abrirRes" data-id="${t.id}" role="button" tabindex="0" style="--a:${colorA(t.area)}"><span class="tb"><span class="tt">${esc(t.titulo)}</span>
       <span class="mt"><span class="est ${t.estado}">${ESTADOS[t.estado]}</span>${t.rec ? recBadge(t, true) : ''}${area(t.area) ? `<span class="tag"><i class="dot" style="--a:${colorA(t.area)}"></i>${esc(area(t.area).n)}</span>` : ''}${t.proyecto ? `<span class="tag">${ic('folder')}${esc(t.proyecto)}</span>` : ''}${cuando}</span>
-      ${nota ? `<span class="bnota">${ic('note')}${esc(nota.length > 90 ? nota.slice(0, 89) + '…' : nota)}</span>` : ''}</span>${ic('chevR')}</button>`;
+      ${nota ? `<span class="bnota">${ic('note')}${esc(nota.length > 90 ? nota.slice(0, 89) + '…' : nota)}</span>` : ''}</span>${t.estado === 'hecho' ? `<span class="ck on" aria-hidden="true">${ic('check')}</span>` : `<button class="ck" data-a="ck" data-id="${t.id}" aria-label="Marcar como hecha: ${esc(t.titulo)}">${ic('check')}</button>`}</div>`;
   };
   return (act.length ? `<div class="sec-t">Activas <span class="n">${act.length}</span></div><div class="group">${act.slice(0, 40).map(fila).join('')}</div>` : '')
     + (hechas.length ? `<div class="sec-t">${ic('check')}Completadas <span class="n">${hechas.length}</span></div><div class="group">${hechas.slice(0, 40).map(fila).join('')}</div>` : '');
@@ -5223,8 +5243,10 @@ function htmlDetalle(t) {
   const [rk, rv] = (t.rec || '').split(':');
   const diasSem = rk === 'semanal' ? (rv || '').split(',').filter(Boolean).map(Number) : [];
   const fila = (k, icono, tono, label, valor, cuerpo, vacio = false) => `<div class="dr ${op === k ? 'open' : ''} ${vacio ? 'vacio' : ''}"><button class="dr-h" data-a="dtFila" data-v="${k}" aria-expanded="${op === k}"><span class="dr-i ${tono}">${ic(icono)}</span><span class="dr-l">${label}</span><span class="dr-v">${valor}</span>${ic('chevD', 'chev')}</button>${op === k ? `<div class="dr-b">${cuerpo}</div>` : ''}</div>`;
-  const estVis = ['bandeja', 'hoy', 'prox', 'espera', 'algun'].filter(k => k !== 'bandeja' || t.estado === 'bandeja');
-  const estCur = t.estado === 'proceso' ? 'hoy' : t.estado;
+  const estVis = [['hoy', 'Hoy'], ['manana', 'Mañana'], ['algun', 'Algún día']];
+  const estCur = (t.estado === 'hoy' || t.estado === 'proceso') ? 'hoy'
+    : (t.estado === 'prox' && t.fecha === manana()) ? 'manana'
+    : t.estado === 'algun' ? 'algun' : '';
   const fechaTxt = t.fecha ? `${fechaCorta(t.fecha)}${t.fecha === hoy() || t.fecha === manana() ? ' · ' + DIAS3[parseYmd(t.fecha).getDay()] : ''}` : 'Sin fecha';
   const horaVal = t.hora ? `${pad(Math.floor(hm2min(t.hora) / 60))}:${pad(hm2min(t.hora) % 60)}` : '';
   const F = {
@@ -5267,13 +5289,13 @@ function htmlDetalle(t) {
   const extrasVis = opSpec.filter(([k, , lleno]) => lleno || op === k).map(([k]) => F[k]);
   return cab(`<h2>Tarea</h2>`, `<span class="saved ${Date.now() - ui.savedAt < 1300 ? 'on' : ''}" id="savedTag">${ic('check')}Guardado</span><button class="ib dt-del" data-a="dtBorrar" aria-label="Eliminar tarea" title="Eliminar tarea">${ic('trash')}</button>`) + `
     <div class="dt-card">
-      <button class="dt-ck ${hecha ? 'on' : ''}" data-a="dtToggleHecha" role="checkbox" aria-checked="${hecha}" aria-label="${hecha ? 'Marcar como pendiente' : 'Marcar como hecha'}">${ic('check')}</button>
       <textarea class="dt-title ${hecha ? 'hecha' : ''}" data-in="dtTitulo" rows="1" maxlength="${MAX_TITULO}" aria-label="Título de la tarea">${esc(t.titulo)}</textarea>
       <button class="dt-star ${q ? 'on' : ''}" data-a="dtPrio" role="switch" aria-checked="${!!q}" aria-label="${q ? 'Quitar prioridad' : 'Marcar como prioritaria'}">${ic('star', q ? 'fill' : '')}</button>
+      <button class="dt-ck ${hecha ? 'on' : ''}" data-a="dtToggleHecha" role="checkbox" aria-checked="${hecha}" aria-label="${hecha ? 'Marcar como pendiente' : 'Marcar como hecha'}">${ic('check')}</button>
     </div>
     <div id="dtClar">${hecha ? '' : htmlClaridad(t.titulo, 'dt')}</div>
     <div class="dt-sec-l">¿Cuándo quieres atenderla?</div>
-    <div class="dt-est" role="radiogroup" aria-label="Ubicación">${estVis.map(k => `<button class="chip ${estCur === k ? 'on' : ''}" data-a="dtEstado" data-v="${k}" role="radio" aria-checked="${estCur === k}">${ESTADOS[k]}</button>`).join('')}</div>
+    <div class="dt-est" role="radiogroup" aria-label="¿Cuándo quieres atenderla?">${estVis.map(([k, lbl]) => `<button class="chip ${estCur === k ? 'on' : ''}" data-a="dtEstado" data-v="${k}" role="radio" aria-checked="${estCur === k}">${lbl}</button>`).join('')}</div>
     ${esperaFilas.length ? `<div class="group dt-grp u-mt3">${esperaFilas.join('')}</div>` : ''}
     <div class="dt-sec-l">Organización</div>
     <div class="group dt-grp">${F.area}${F.fecha}${F.hora}</div>
@@ -5587,11 +5609,11 @@ const ACT = {
   },
   ck:el => {
     const t = byId(el.dataset.id); if (!t || t.estado === 'hecho') return;
-    const card = el.closest('.tr,.hero,.kc,.sp-t');
+    const card = el.closest('.tr,.hero,.kc,.sp-t,.wd-t,.rut-item,.tl-b');
     if (card) { if (card.classList.contains('done')) return; card.classList.add('done'); }
     sonidoCheck();
     setTimeout(() => card && card.classList.add('out'), 380);
-    setTimeout(() => { completar(t, el); spRefrescar(); pulsarTab('progreso'); }, 620);
+    setTimeout(() => { completar(t, el); spRefrescar(); if (ui.sheet && ui.sheet.k === 'buscar') { const r = $('#buscarRes'); if (r) r.innerHTML = htmlResultados(); } pulsarTab('progreso'); }, 620);
   },
   play:el => enfocar(el.dataset.id, true),
   enfVolver:() => ir(ui.volverDe && ui.volverDe !== 'enfoque' ? ui.volverDe : 'hoy'),
@@ -5652,7 +5674,6 @@ const ACT = {
       return;
     }
   },
-  heroModo:() => { const t = T(); if (enMarcha()) return; t.modo = t.modo === 'pomo' ? 'bloque' : 'pomo'; t.fase = 'foco'; t.total = t.restante = segFase('foco'); save(); renderVista(); toast(t.modo === 'pomo' ? `Pomodoro de ${S.ajustes.pomo} min` : `Bloque de ${t.bloqueMin} min`); },
   plan:el => abrirPlan(el.dataset.v),
   hoySeg:el => { ui.hoyVista = el.dataset.v; ui.agSel = ''; ui.agY = null; renderVista(); },
   filtrar:() => abrirSheet({ k:'filtro' }),
@@ -5879,7 +5900,18 @@ const ACT = {
   },
   dtEstado:el => {
     const t = dtT(), est = el.dataset.v;
-    if (est === 'hecho') completar(t, el); else setEstado(t, est);
+    if (!t) return;
+    if (est === 'manana') {
+      if (t.estado === 'hecho') setEstado(t, 'prox');
+      t.estado = 'prox'; t.fecha = manana(); upsertT(t);
+    } else if (est === 'algun') {
+      t.fecha = ''; t.hora = '';
+      if (t.estado === 'algun') upsertT(t); else setEstado(t, 'algun');
+    } else if (est === 'hoy') {
+      if (t.estado === 'proceso' || t.estado === 'hoy') { t.fecha = hoy(); upsertT(t); }
+      else setEstado(t, 'hoy');
+    } else if (est === 'hecho') completar(t, el);
+    else setEstado(t, est);
     ui.dtOpen = est === 'espera' && !t.espera ? 'esp' : '';
     dtRefrescar();
     if (ui.dtOpen === 'esp') setTimeout(() => $('[data-in="dtEspera"]')?.focus(), 80);
