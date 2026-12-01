@@ -267,7 +267,7 @@ body.dragging{cursor:grabbing}
 .vtop svg.i{width:var(--ic-s);height:var(--ic-s)}
 .vtop svg.i:last-child{color:var(--mut);margin-left:auto}
 .areapick{display:flex;gap:8px;flex-wrap:wrap}
-.areasel{display:inline-flex;align-items:center;gap:7px;min-width:0;max-width:54%;min-height:38px;padding:0 12px 0 13px;border-radius:999px;background:var(--sf2);border:1px solid var(--ln);font-size:var(--fs-s);font-weight:500;color:var(--ink);font-family:inherit;transition:background var(--t-fast),border-color var(--t-fast),transform var(--t-fast)}
+.areasel{display:inline-flex;align-items:center;gap:7px;min-width:0;max-width:100%;min-height:38px;padding:0 12px 0 13px;border-radius:999px;background:var(--sf2);border:1px solid var(--ln);font-size:var(--fs-s);font-weight:500;color:var(--ink);font-family:inherit;transition:background var(--t-fast),border-color var(--t-fast),transform var(--t-fast)}
 .areasel:active{transform:scale(.97)}
 .areasel span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .areasel svg.i{width:var(--ic-s);height:var(--ic-s);color:var(--mut2);flex:none}
@@ -4395,7 +4395,7 @@ function cardK(t, col) {
     hoy:`<button class="qk pri" data-a="play" data-id="${t.id}">${ic('play', 'fill')}Empezar</button>`,
     proceso:`${suyo ? `<button class="qk pri" data-a="${run ? 'pausar' : 'iniciar'}" aria-label="${run ? 'Pausar' : 'Reanudar'} enfoque">${run ? ic('pause') : ic('play', 'fill')}</button>` : `<button class="qk pri" data-a="play" data-id="${t.id}" aria-label="Empezar enfoque">${ic('play', 'fill')}</button>`}`,
     espera:`<button class="qk" data-a="mover" data-id="${t.id}" data-v="hoy">Retomar</button>`,
-    algun:`<button class="qk" data-a="mover" data-id="${t.id}" data-v="prox" aria-label="Activar en Próximas">Activar${ic('arrowR')}</button>`
+    algun:`<button class="qk" data-a="mover" data-id="${t.id}" data-v="prox" aria-label="Mover a Próximas">Próximas${ic('arrowR')}</button>`
   }[k] || '';
   return `<div class="kc ${k === 'hecho' ? 'hecha' : ''} ${run ? 'run' : ''} ${area(t.area) ? 'ca' : ''}" style="--a:${colorA(t.area)}" data-id="${t.id}" data-a="abrir" ${k === 'espera' ? '' : 'data-drag'} role="button" tabindex="0">
     <div class="kc-h"><div class="kc-t">${esc(t.titulo)}</div>${k === 'hecho' ? `<span class="ck on" aria-hidden="true">${ic('check')}</span>` : `<button class="ck" data-a="ck" data-id="${t.id}" aria-label="Marcar como hecha: ${esc(t.titulo)}">${ic('check')}</button>`}</div>${enf}<div class="kc-f ${k === 'proceso' ? 'pr' : ''}"><div class="mt">${out.slice(0, 2).join('')}</div>${qk}</div></div>`;
