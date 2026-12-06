@@ -1716,7 +1716,28 @@ div.mn-ia{animation:pulse 1.6s infinite}
 .dt-ck.on{animation:ckpop 420ms var(--ease)}
 .dt-ck.on svg.i path,.dt-ck.on svg.i polyline{stroke-dasharray:24;animation:ckdraw 260ms var(--ease) both}
 @media (hover:hover){.hm-c:not(.fut):hover{transform:scale(1.28)}}
-@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}</style>
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+/* ----- Organizar: todo en una sola pantalla, sin scroll ----- */
+#proc{padding-top:calc(var(--top) + 2px);padding-bottom:calc(10px + var(--bot));overflow-y:auto}
+#proc .proc-card{margin:8px 0;padding:12px 14px}
+#proc .proc-tt{font-size:var(--fs-m);margin-top:4px}
+#proc .proc-meta{margin-top:2px}
+#proc .clar{margin:0 0 8px;padding:8px 12px;gap:6px}
+#proc .f-sec{margin-bottom:8px}
+#proc .f-sec.u-mt2{margin-top:0}
+#proc .areapick{gap:6px}
+#proc .areapick .chip{min-height:32px}
+#proc .proc-h{margin:0 4px 6px;font-size:var(--fs-s)}
+#proc .two{min-height:0;padding:10px 14px;gap:12px}
+#proc .two .ico{width:34px;height:34px}
+#proc .sec-t{margin-top:8px;margin-bottom:6px}
+#proc .acts{grid-template-columns:repeat(4,1fr);gap:8px}
+#proc .act{min-height:0;padding:10px 6px;gap:6px;align-items:center;text-align:center}
+#proc .act .ico{width:34px;height:34px}
+#proc .act b{font-size:var(--fs-s)}
+#proc .act span span,#proc .act .dest-tag{display:none}
+@media (max-height:700px){#proc .clar{display:none}#proc .two small{display:none}}
+</style>
 </head>
 <body>
 <noscript><p style="padding:40px 24px;text-align:center;font-family:sans-serif">Foco necesita JavaScript activado.</p></noscript>
