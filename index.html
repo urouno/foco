@@ -1130,6 +1130,7 @@ div.mn-ia{animation:pulse 1.6s infinite}
 .mn-acts{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
 .mn-ir{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;margin-top:28px;padding:12px;border-radius:var(--r-s);background:transparent;border:1.5px dashed var(--ac);text-align:left}
 .mn-ir .mi{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;flex:none;background:var(--ac-s);color:var(--ac)}
+.acc-seg{margin-bottom:14px}
 .mn-ir .tb{flex:1;min-width:0}
 .mn-ir b{display:block;font-weight:600}
 .mn-ir small{font-size:var(--fs-s);color:var(--mut)}
@@ -2288,7 +2289,7 @@ function alSalir() { guardarYa(); programarWidget(true); if (S.cola.length && S.
    Los genera la propia app mientras está abierta (en la computadora, también en segundo plano).
    En iPhone, con Foco cerrado, los programa el script de Scriptable. */
 const avisos = { ts:[] };
-const avisoCfg = () => Object.assign({ fase:1, inicio:1, antes:5, fin:0 }, pref.v('avisoCfg') || {});
+const avisoCfg = () => Object.assign({ fase:1, inicio:1, antes:5, fin:0, planear:1, planHora:'20:00' }, pref.v('avisoCfg') || {});
 const avisosSoportados = () => 'Notification' in window;
 const avisosOn = () => !!pref.v('avisos') && avisosSoportados() && Notification.permission === 'granted';
 const esIOS = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -2317,6 +2318,13 @@ function programarAvisosYa() {
       } else mostrarAviso('Fin del descanso', `Cuando quieras, vuelve a enfocarte${x ? ` en «${x.titulo}»` : ''}.`, 'foco-fase');
     }));
   }
+  if (c.planear) {
+    const hm = hm2min(c.planHora || '20:00');
+    [hoy(), manana()].forEach(d => en(parseYmd(d).getTime() + hm * 60000, () => {
+      if (mananaPlaneada(d) || aLaVista()) return;
+      mostrarAviso('Planea tu siguiente día', 'Elige y ordena tus tareas de mañana en Acción.', 'foco-plan-' + d);
+    }));
+  }
   [hoy(), manana()].forEach(d => {
     const base = parseYmd(d).getTime();
     bloquesDe(d).filter(b => !b.ok).forEach(b => {
@@ -2328,6 +2336,11 @@ function programarAvisosYa() {
       if (c.fin) en(fin, () => { const t = byId(b.id); if (t && t.estado !== 'hecho' && !aLaVista()) mostrarAviso(`Terminó el tiempo de «${b.t}»`, '¿La marcas como hecha o le das más tiempo?', 'foco-t-' + b.id); });
     });
   });
+}
+// ¿El día siguiente a d ya tiene plan o tareas asignadas?
+function mananaPlaneada(d = hoy()) {
+  const sig = addDays(d, 1), r = planDe(sig);
+  return !!(r && r.prio.some(id => byId(id) && !byId(id).borrado)) || tareasDia(sig).some(t => t.estado !== 'hecho');
 }
 function estadoAvisos() {
   if (!avisosSoportados()) return esIOS() && !enPantallaInicio()
@@ -2998,7 +3011,7 @@ const VISTAS = [
   { k:'agenda', n:'Agenda', ic:'cal', sub:() => 'Asigna día y hora a tus tareas' },
   { k:'tablero', n:'Tablero', ic:'kanban', sub:() => 'Todas tus tareas por estado' },
   { k:'rutinas', n:'Rutinas', ic:'repeat', sub:() => 'Crea y administra tus tareas recurrentes' },
-  { k:'hoy', n:'Hoy', ic:'sun', sub:() => { const d = new Date(); return `${DIAS[d.getDay()]} ${d.getDate()} de ${MESES[d.getMonth()]}`; } },
+  { k:'hoy', n:'Acción', ic:'sun', sub:() => { const d = new Date(); return `${DIAS[d.getDay()]} ${d.getDate()} de ${MESES[d.getMonth()]}`; } },
   { k:'enfoque', n:'Enfoque', ic:'timer', sub:() => 'Pomodoro y bloques de tiempo' },
   { k:'progreso', n:'Progreso', ic:'chart', sub:() => 'Tu avance y tus logros' }
 ];
@@ -3006,7 +3019,7 @@ const VISTAS = [
 // «ocultas» son vistas del grupo que no aparecen como subpestaña.
 const GRUPOS = [
   { k:'bandeja', n:'Bandeja', ic:'inbox', vs:['bandeja'] },
-  { k:'hoy', n:'Hoy', ic:'sun', vs:['hoy', 'enfoque'], ocultas:['enfoque'] },
+  { k:'hoy', n:'Acción', ic:'sun', vs:['hoy', 'enfoque'], ocultas:['enfoque'] },
   { k:'planifica', n:'Planifica', ic:'cal', vs:['agenda', 'tablero', 'rutinas'] },
   { k:'progreso', n:'Progreso', ic:'chart', vs:['progreso'] }
 ];
@@ -3886,8 +3899,27 @@ const esAreaTrabajo = t => {
   const a = area(t.area);
   return !!(a && norm(a.n) === 'trabajo');
 };
+function htmlAccSwitch() {
+  const m = ui.accDia === 'manana';
+  return `<div class="seg acc-seg" role="tablist" aria-label="Plan de acción"><button class="${m ? '' : 'on'}" data-a="accDia" data-v="hoy" role="tab" aria-selected="${!m}">Hoy</button><button class="${m ? 'on' : ''}" data-a="accDia" data-v="manana" role="tab" aria-selected="${m}">Mañana</button></div>`;
+}
+function renderAccionManana(v) {
+  const d = manana(), rec = planDe(d), ids = rec ? rec.prio.filter(id => byId(id) && !byId(id).borrado) : [];
+  const pos = t => { const i = ids.indexOf(t.id); return i < 0 ? 999 : i; };
+  const ts = tareasDia(d).filter(t => t.estado !== 'hecho').sort((a, b) => pos(a) - pos(b) || (a.hora || '99').localeCompare(b.hora || '99') || byOrden(a, b));
+  const virt = proyeccionesDia(d).filter(x => !ts.some(t => t.id === x.id));
+  const est = ts.reduce((a, t) => a + (+t.dur || 0), 0);
+  const filaV = t => `<div class="tr ${area(t.area) ? 'ca' : ''}" style="--a:${colorA(t.area)}" role="listitem"><div class="tb"><div class="tt">${esc(t.titulo)}</div><div class="mt">${recBadge(t, true)}${t.hora ? `<span class="tag">${ic('clock')}${t.hora}</span>` : ''}</div></div></div>`;
+  const cuerpo = ts.length || virt.length
+    ? `<div class="sec-t">${ic('moon')}Plan de mañana <span class="n">${ts.length + virt.length}</span><span class="sp"></span><button class="lnk2" data-a="plan" data-v="manana">${ic('list')}Ordenar</button></div>
+       <div class="group">${ts.map((t, i) => filaHoy(t, 0)).join('')}${virt.map(filaV).join('')}</div>
+       ${est ? `<p class="hint">Estimado: ${txtHM(est)}${ts.some(t => !t.dur) ? ' · hay tareas sin estimar' : ''}</p>` : ''}`
+    : `<div class="panel zero"><div class="orb ac">${ic('moon')}</div><h3>Mañana está libre</h3><p>Elige qué harás mañana y llegarás con el día ya decidido.</p><button class="btn pri u-mt4" data-a="plan" data-v="manana">${ic('moon')}Planear mañana</button></div>`;
+  v.innerHTML = htmlAccSwitch() + `<div class="hoy-g"><div class="hoy-b">${cuerpo}</div></div>`;
+}
 function renderHoy() {
   const v = $('#v-hoy');
+  if (ui.accDia === 'manana') { renderAccionManana(v); return; }
   const modoTrab = !!pref.v('modoTrabajo');
   const raw = trabajoDeHoy();
   const { rec, prioIds, esPrio } = raw;
@@ -3967,7 +3999,7 @@ function renderHoy() {
     <div class="group" data-list="atrasada">${ant.map(x => filaDec(x, `<button class="qk pri" data-a="pendHoy" data-id="${x.id}">Hoy</button><button class="qk" data-a="pendOtro" data-id="${x.id}">Otro día</button><button class="qk" data-a="pendProx" data-id="${x.id}">A próximas</button>`)).join('')}</div>`;
   if (zonas) zB += `<details class="sec-d" data-k="hechas" ${abierto('hechas') ? 'open' : ''}><summary class="sec-t">${ic('check')}Completadas <span class="n">${hechas.length}</span><span class="sp"></span>${ic('chevD', 'chev')}</summary><div class="group" data-list="hecho">${hechas.map(x => filaHecha(x, true)).join('')}${hechas.length ? '' : '<div class="empty">Arrastra aquí una tarea para completarla.</div>'}</div></details>`;
   const barraModo = `<div class="hoy-modo ${modoTrab ? 'on' : ''}"><span class="hm-ico">${ic('briefcase')}</span><span class="tb"><b>Modo trabajo</b><small>${modoTrab ? (ocultas ? `Solo Trabajo · ${ocultas} ${ocultas === 1 ? 'oculta' : 'ocultas'} (siguen guardadas)` : 'Mostrando solo tareas de Trabajo') : ''}</small></span><button class="sw ${modoTrab ? 'on' : ''}" data-a="modoTrabajo" role="switch" aria-checked="${modoTrab}" aria-label="Activar Modo trabajo"></button></div>`;
-  v.innerHTML = barraModo + `<div class="hoy-g"><div class="hoy-a">${zA}</div><div class="hoy-b">${zB}</div></div>`;
+  v.innerHTML = htmlAccSwitch() + barraModo + `<div class="hoy-g"><div class="hoy-a">${zA}</div><div class="hoy-b">${zB}</div></div>`;
 }
 // Rango visible de la Agenda: tu horario de trabajo, ampliado si alguna tarea queda fuera (o el día completo).
 let AG_INI = 0, AG_FIN = 24;
@@ -5402,6 +5434,7 @@ function htmlAjustes() {
     <div class="sh-end"></div>`;
 }
 
+const rutinaPlanear = () => activas().find(t => t.rec && norm(t.titulo) === 'planear manana');
 function htmlAvisosCfg() {
   const c = avisoCfg(), on = avisosOn(), sw = (k, n, sub, v) => `<div class="set-r"><span class="sl">${n}${sub ? `<small>${sub}</small>` : ''}</span><button class="sw ${v ? 'on' : ''}" data-a="${k}" role="switch" aria-checked="${!!v}" aria-label="${n}"></button></div>`;
   const avc = (k, n, sub) => `<div class="set-r"><span class="sl">${n}${sub ? `<small>${sub}</small>` : ''}</span><button class="sw ${c[k] ? 'on' : ''}" data-a="avisoCfg" data-k="${k}" role="switch" aria-checked="${!!c[k]}" aria-label="${n}"></button></div>`;
@@ -5410,6 +5443,9 @@ function htmlAvisosCfg() {
       ${on ? `${avc('fase', 'Fin de enfoque y de descanso')}${avc('inicio', 'Inicio de tareas con hora')}
         ${c.inicio ? `<div class="set-r"><span class="sl">Avisar antes</span><div class="chips">${[0, 5, 10, 15].map(m => `<button class="chip ${c.antes === m ? 'on' : ''} u-btn-xxs" data-a="avisoAntes" data-v="${m}" aria-pressed="${c.antes === m}">${m ? m + ' min' : 'No'}</button>`).join('')}</div></div>` : ''}
         ${avc('fin', 'Fin del tiempo de cada tarea', 'Como un temporizador por actividad')}
+        ${avc('planear', 'Planear el siguiente día', 'Un aviso a la hora elegida si aún no planeas mañana')}
+        ${c.planear ? `<div class="set-r"><span class="sl">Hora del aviso</span><div class="chips">${['19:00', '20:00', '21:00', '22:00'].map(h => `<button class="chip ${c.planHora === h ? 'on' : ''} u-btn-xxs" data-a="avisoPlanHora" data-v="${h}" aria-pressed="${c.planHora === h}">${h}</button>`).join('')}</div></div>` : ''}
+        <button class="set-r" data-a="planRutina"><span class="sl">Crear tarea recurrente «Planear mañana»<small>${rutinaPlanear() ? 'Ya la tienes en Rutinas' : 'Se repite todos los días a la hora del aviso'}</small></span>${ic('chevR')}</button>
         <button class="set-r" data-a="avisoProbar"><span class="sl">Probar un aviso</span>${ic('chevR')}</button>` : ''}</div>
       <p class="hint">La app genera los avisos mientras está abierta; en la computadora también en segundo plano (pestaña o app instalada). En iPhone, con Foco cerrado, los avisos los programa el widget de Scriptable.</p></div>
     <div class="f-sec"><span class="f-l">Widgets del iPhone</span><div class="group">
@@ -5475,6 +5511,13 @@ const ACT = {
     pref.set('avisos', 1); programarAvisos(); refrescarSheet(); toast('Avisos activados');
   },
   avisoCfg:el => { const c = avisoCfg(); c[el.dataset.k] = c[el.dataset.k] ? 0 : 1; pref.set('avisoCfg', c); programarAvisos(); refrescarSheet(); },
+  avisoPlanHora:el => { const c = avisoCfg(); c.planHora = el.dataset.v; pref.set('avisoCfg', c); programarAvisos(); refrescarSheet(); },
+  planRutina:() => {
+    if (rutinaPlanear()) { toast('Ya tienes la tarea recurrente «Planear mañana»'); return; }
+    const t = nuevaTarea('Planear mañana', { estado:'hoy', rec:'diaria', hora:avisoCfg().planHora || '20:00', dur:10, importante:true });
+    t.serie = t.id; t.fecha = hoy(); upsertT(t); save(); refrescarSheet(); renderVista(); toast('Creada: «Planear mañana» todos los días');
+  },
+  accDia:el => { ui.accDia = el.dataset.v; renderVista(); },
   avisoAntes:el => { const c = avisoCfg(); c.antes = +el.dataset.v; pref.set('avisoCfg', c); programarAvisos(); refrescarSheet(); },
   avisoProbar:async () => { const ok = await mostrarAviso('Así se ven los avisos de Foco', 'Te avisaré cuando termine un enfoque o empiece una tarea.', 'foco-prueba'); if (!ok) toast('No se pudo mostrar el aviso'); },
   scrAvisos:() => { pref.set('scrAvisos', pref.v('scrAvisos') ? 0 : 1); refrescarSheet(); },
