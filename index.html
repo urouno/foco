@@ -1131,6 +1131,7 @@ div.mn-ia{animation:pulse 1.6s infinite}
 .mn-ir{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;margin-top:28px;padding:12px;border-radius:var(--r-s);background:transparent;border:1.5px dashed var(--ac);text-align:left}
 .mn-ir .mi{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;flex:none;background:var(--ac-s);color:var(--ac)}
 .acc-seg{margin-bottom:14px}
+.man-n{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--sf2);color:var(--mut);font-size:var(--fs-s);font-weight:600;font-variant-numeric:tabular-nums}
 .mn-ir .tb{flex:1;min-width:0}
 .mn-ir b{display:block;font-weight:600}
 .mn-ir small{font-size:var(--fs-s);color:var(--mut)}
@@ -3024,7 +3025,7 @@ const VISTAS = [
   { k:'agenda', n:'Agenda', ic:'cal', sub:() => 'Asigna día y hora a tus tareas' },
   { k:'tablero', n:'Tablero', ic:'kanban', sub:() => 'Todas tus tareas por estado' },
   { k:'rutinas', n:'Rutinas', ic:'repeat', sub:() => 'Crea y administra tus tareas recurrentes' },
-  { k:'hoy', n:'Acción', ic:'sun', sub:() => { const d = new Date(); return `${DIAS[d.getDay()]} ${d.getDate()} de ${MESES[d.getMonth()]}`; } },
+  { k:'hoy', n:'Acción', ic:'sun', sub:() => { const d = ui.accDia === 'manana' ? parseYmd(manana()) : new Date(); return `${ui.accDia === 'manana' ? 'Mañana · ' : ''}${DIAS[d.getDay()]} ${d.getDate()} de ${MESES[d.getMonth()]}`; } },
   { k:'enfoque', n:'Enfoque', ic:'timer', sub:() => 'Pomodoro y bloques de tiempo' },
   { k:'progreso', n:'Progreso', ic:'chart', sub:() => 'Tu avance y tus logros' }
 ];
@@ -3922,10 +3923,11 @@ function renderAccionManana(v) {
   const ts = tareasDia(d).filter(t => t.estado !== 'hecho').sort((a, b) => pos(a) - pos(b) || (a.hora || '99').localeCompare(b.hora || '99') || byOrden(a, b));
   const virt = proyeccionesDia(d).filter(x => !ts.some(t => t.id === x.id));
   const est = ts.reduce((a, t) => a + (+t.dur || 0), 0);
+  const filaM = (t, n) => `<div class="tr ${area(t.area) ? 'ca' : ''}" style="--a:${colorA(t.area)}" data-id="${t.id}" data-a="abrir" data-drag="grip" role="button" tabindex="0" aria-label="${esc(t.titulo)}. Abrir detalle"><span class="grip" data-grip aria-hidden="true">${ic('grip', 'fill')}</span><span class="man-n" aria-hidden="true">${n}</span><div class="tb"><div class="tt">${esc(t.titulo)}</div><div class="mt">${metaCorta(t, 2, { area:true })}</div></div></div>`;
   const filaV = t => `<div class="tr ${area(t.area) ? 'ca' : ''}" style="--a:${colorA(t.area)}" role="listitem"><div class="tb"><div class="tt">${esc(t.titulo)}</div><div class="mt">${recBadge(t, true)}${t.hora ? `<span class="tag">${ic('clock')}${t.hora}</span>` : ''}</div></div></div>`;
   const cuerpo = ts.length || virt.length
     ? `<div class="sec-t">${ic('moon')}Plan de mañana <span class="n">${ts.length + virt.length}</span><span class="sp"></span><button class="lnk2" data-a="plan" data-v="manana">${ic('list')}Ordenar</button></div>
-       <div class="group">${ts.map((t, i) => filaHoy(t, 0)).join('')}${virt.map(filaV).join('')}</div>
+       <div class="group" data-list="manana" id="mananaList">${ts.map((t, i) => filaM(t, i + 1)).join('')}</div>${virt.length ? `<div class="group">${virt.map(filaV).join('')}</div>` : ''}
        ${est ? `<p class="hint">Estimado: ${txtHM(est)}${ts.some(t => !t.dur) ? ' · hay tareas sin estimar' : ''}</p>` : ''}`
     : `<div class="panel zero"><div class="orb ac">${ic('moon')}</div><h3>Mañana está libre</h3><p>Elige qué harás mañana y llegarás con el día ya decidido.</p><button class="btn pri u-mt4" data-a="plan" data-v="manana">${ic('moon')}Planear mañana</button></div>`;
   v.innerHTML = htmlAccSwitch() + `<div class="hoy-g"><div class="hoy-b">${cuerpo}</div></div>`;
@@ -3958,7 +3960,7 @@ function renderHoy() {
     zA = modoTrab && ocultas
       ? `<div class="panel zero"><div class="orb ac">${ic('briefcase')}</div><h3>Sin pendientes de Trabajo</h3><p>Tienes ${ocultas} ${ocultas === 1 ? 'tarea oculta' : 'tareas ocultas'} de otras áreas. Siguen guardadas en Hoy.</p><button class="btn u-mt4" data-a="modoTrabajo">Ver todas las tareas</button></div>`
       : total
-      ? `<div class="panel zero"><div class="orb">${ic('check')}</div><h3>Lista terminada</h3><p>Hiciste lo que planeaste. Puedes descansar o preparar mañana.</p><button class="btn pri u-mt4" data-a="plan" data-v="manana">${ic('moon')}Preparar mañana</button></div>`
+      ? `<div class="panel zero"><div class="orb">${ic('check')}</div><h3>Lista terminada</h3><p>Hiciste lo que planeaste. Puedes descansar o preparar mañana.</p><button class="btn pri u-mt4" data-a="accDia" data-v="manana">${ic('moon')}Ver plan de mañana</button></div>`
       : `<div class="panel zero"><div class="orb ac">${ic('sun')}</div><h3>¿Qué harás hoy?</h3><p>${hayProx ? 'Elige las tareas de hoy y trabájalas una a la vez.' : 'Anota tus pendientes en la Bandeja y después elige qué hacer hoy.'}</p><button class="btn pri u-mt4" data-a="${hayProx ? 'plan' : 'irBandeja'}" ${hayProx ? 'data-v="hoy"' : ''}>${ic(hayProx ? 'list' : 'inbox')}${hayProx ? 'Ordenar el día' : 'Ir a la Bandeja'}</button></div>`;
   } else {
     const enCurso = ahora.estado === 'proceso';
@@ -3986,15 +3988,6 @@ function renderHoy() {
         : `<button class="btn pri grow" data-a="play" data-id="${ahora.id}">${ic('play', 'fill')}Empezar</button><button class="btn sq" data-a="cambiarTarea" aria-label="Cambiar la tarea de Ahora" title="Cambiar la tarea de Ahora">${ic('refresh')}</button>`}</div>
       <div class="hero-m">${run || desc ? `<span class="mut sm">${t.modo === 'pomo' ? `Sesión de ${S.ajustes.pomo} min` : `Bloque de ${t.bloqueMin} min`}</span><button class="lnk2" data-a="cambiarTarea">Cambiar tarea</button>` : `${ic('clock')}<span id="heroFin">${tiempo}</span>`}</div></div>`;
   }
-
-  // ----- Planear mañana: siempre visible con indicador visual (Listo / Pendiente) -----
-  const recMan = planDe(manana());
-  const plManIds = recMan ? recMan.prio.filter(id => byId(id) && !byId(id).borrado) : [];
-  const plMan = plManIds.length || tareasEn('prox').filter(x => x.fecha === manana()).length;
-  const mananaLista = !!(recMan && plManIds.length) || plMan > 0;
-  zA += mananaLista
-    ? `<button class="panel plan-man ok" data-a="plan" data-v="manana"><span class="pm-ico">${ic('moon')}</span><span class="tb"><b>Mañana planeado</b><small>${plMan} ${plMan === 1 ? 'tarea lista' : 'tareas listas'}</small></span><span class="pm-tag">${ic('check')}Listo</span>${ic('chevR')}</button>`
-    : `<button class="panel plan-man pend" data-a="plan" data-v="manana"><span class="pm-ico">${ic('moon')}</span><span class="tb"><b>Planear mañana</b><small>Elige y ordena tus tareas</small></span><span class="pm-tag">Pendiente</span>${ic('chevR')}</button>`;
 
   // ----- Planeados: directo debajo de Ahora, sin bloques intermedios -----
   const dc = !!ahora && !proceso.length && ahora === cola[0];
@@ -5530,7 +5523,7 @@ const ACT = {
     const t = nuevaTarea('Planear mañana', { estado:'hoy', rec:'diaria', hora:avisoCfg().planHora || '20:00', dur:10, importante:true });
     t.serie = t.id; t.fecha = hoy(); upsertT(t); save(); refrescarSheet(); renderVista(); toast('Creada: «Planear mañana» todos los días');
   },
-  accDia:el => { ui.accDia = el.dataset.v; renderVista(); },
+  accDia:el => { ui.accDia = el.dataset.v; renderVista(); encabezado(); },
   avisoAntes:el => { const c = avisoCfg(); c.antes = +el.dataset.v; pref.set('avisoCfg', c); programarAvisos(); refrescarSheet(); },
   avisoProbar:async () => { const ok = await mostrarAviso('Así se ven los avisos de Foco', 'Te avisaré cuando termine un enfoque o empiece una tarea.', 'foco-prueba'); if (!ok) toast('No se pudo mostrar el aviso'); },
   scrAvisos:() => { pref.set('scrAvisos', pref.v('scrAvisos') ? 0 : 1); refrescarSheet(); },
@@ -6521,6 +6514,11 @@ function dFin() {
 function soltar(id, destino, ids, el, list) {
   const t = byId(id); if (!t) return;
   if (destino === 'atrasada') { renderVista(); return; }
+  if (destino === 'manana') {
+    const f = manana(), rec = planDe(f), viv = x => { const o = byId(x); return o && !o.borrado; };
+    const resto = rec ? rec.prio.filter(x => viv(x) && !ids.includes(x)) : [];
+    guardarPlanDia(f, [...ids, ...resto]); renderVista(); return;
+  }
   const enBoard = !!(el && el.closest && el.closest('.board'));
   // Tablero: «En curso» es lo que está en Hoy; la que ya corre sigue corriendo.
   if (enBoard && destino === 'proceso') destino = t.estado === 'proceso' ? 'proceso' : 'hoy';
