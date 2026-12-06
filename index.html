@@ -2261,7 +2261,7 @@ function datosWidget() {
     areas:(S.ajustes.areas || []).map(a => ({ id:a.id, n:a.n, c:a.c })),
     timer:{ fase:t.fase, modo:t.modo, corriendo:t.corriendo ? 1 : 0, fin:t.fin, restante:t.restante, total:t.total, tareaId:t.tareaId || '', tarea:x ? x.titulo.slice(0, 90) : '', c:x ? hexA(x.area) : '#B85D38', fases:fasesTimer() },
     dias:{ [hoyS]:bloquesDe(hoyS), [manana()]:bloquesDe(manana()) },
-    jornada:{ ini:S.ajustes.jIni, fin:S.ajustes.jFin }, sinPlan:datosSinPlan() };
+    jornada:{ ini:S.ajustes.jIni, fin:S.ajustes.jFin }, sinPlan:datosSinPlan(), planAviso:{ on:avisoCfg().planear ? 1 : 0, h:avisoCfg().planHora || '20:00', ok:{ [hoyS]:mananaPlaneada(hoyS) ? 1 : 0, [manana()]:mananaPlaneada(manana()) ? 1 : 0 } } };
 }
 // Pendientes sin plan para el widget «pendientes»: totales por tipo y los que más atención piden.
 function datosSinPlan() {
@@ -2301,8 +2301,21 @@ async function mostrarAviso(titulo, cuerpo, tag) {
 }
 let avisoT;
 function programarAvisos() { clearTimeout(avisoT); avisoT = setTimeout(programarAvisosYa, 400); }
+// Para cuando Foco está cerrado: el service worker (Chrome/Edge/Android, app instalada) lee esta configuración en una revisión periódica.
+async function sincronizarAvisoSW() {
+  try {
+    if (!('caches' in window)) return;
+    const c = avisoCfg(), on = avisosOn() && !!c.planear;
+    const ok = [hoy(), manana()].filter(d => mananaPlaneada(d));
+    const cache = await caches.open('avisos-foco');
+    await cache.put('/__plan', new Response(JSON.stringify({ on, h:c.planHora || '20:00', ok })));
+    const r = 'serviceWorker' in navigator && await navigator.serviceWorker.getRegistration();
+    if (r && r.periodicSync) { if (on) await r.periodicSync.register('foco-plan', { minInterval:3600e3 }); else await r.periodicSync.unregister('foco-plan'); }
+  } catch (e) {}
+}
 function programarAvisosYa() {
   avisos.ts.forEach(clearTimeout); avisos.ts = [];
+  sincronizarAvisoSW();
   if (!avisosOn()) return;
   const c = avisoCfg(), ahora = Date.now(), lim = ahora + 20 * 3600e3;
   const en = (ms, fn) => { if (ms > ahora + 500 && ms < lim) avisos.ts.push(setTimeout(fn, ms - ahora)); };

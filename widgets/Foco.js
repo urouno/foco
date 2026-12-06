@@ -74,7 +74,7 @@ const urlAccion = p => 'scriptable:///run?scriptName=' + encodeURIComponent(SCRI
   Object.entries(p || {}).filter(([, v]) => v !== '' && v != null).map(([k, v]) => `&${encodeURIComponent(k)}=${encodeURIComponent(String(v))}`).join('');
 
 /* ---------- Configuración ---------- */
-const cfgAvisos = () => { try { return Object.assign({ on:1, fase:1, inicio:1, antes:5, fin:0, rev:1 }, JSON.parse(Keychain.get(K.avisos))); } catch (e) { return { on:1, fase:1, inicio:1, antes:5, fin:0, rev:1 }; } };
+const cfgAvisos = () => { try { return Object.assign({ on:1, fase:1, inicio:1, antes:5, fin:0, rev:1, plan:1 }, JSON.parse(Keychain.get(K.avisos))); } catch (e) { return { on:1, fase:1, inicio:1, antes:5, fin:0, rev:1, plan:1 }; } };
 const guardarAvisos = c => Keychain.set(K.avisos, JSON.stringify(c));
 const conectado = () => Keychain.contains(K.url) && !!Keychain.get(K.url);
 
@@ -1032,6 +1032,17 @@ function planAvisos(snap, cfg) {
     const sp = snap.sinPlan, d = new Date(); d.setHours(9, 30, 0, 0); if (d.getTime() < ahora + 60000) d.setDate(d.getDate() + 1);
     out.push({ id:`foco-rev-${ymd(d)}`, ms:d.getTime(), t:'Revisión de pendientes', b:`${sp.total} sin planificar${sp.olvidadas ? `, ${sp.olvidadas} olvidados` : ''}. Dale un siguiente paso a cada uno en Planifica › Pendientes.` });
   }
+  // Planear el siguiente día: a la hora elegida en Foco, solo si ese día aún no tiene plan.
+  const pa = snap.planAviso;
+  if (cfg.plan && pa && pa.on) {
+    const [ph, pm] = String(pa.h || '20:00').split(':').map(Number);
+    [0, 1].forEach(k => {
+      const dia = masDias(new Date(), k);
+      if ((pa.ok || {})[ymd(dia)]) return;
+      const d = inicioDia(dia); d.setHours(ph, pm, 0, 0);
+      out.push({ id:`foco-plan-${ymd(dia)}`, ms:d.getTime(), t:'Planea tu siguiente día', b:'Elige y ordena tus tareas de mañana en Acción.' });
+    });
+  }
   return out.filter(p => p.ms > ahora + 20000 && p.ms < lim);
 }
 async function programarAvisos(snap, soloFases) {
@@ -1145,7 +1156,7 @@ async function menuAvisos() {
   const a = new Alert(); a.title = 'Avisos'; a.message = 'Se programan en el iPhone cada vez que el widget se actualiza, así llegan aunque Foco esté cerrado.';
   const ops = [[`Avisos: ${c.on ? 'activados' : 'desactivados'}`, () => { c.on = c.on ? 0 : 1; }], [`Fin de enfoque y descanso: ${si(c.fase)}`, () => { c.fase = c.fase ? 0 : 1; }],
     [`Inicio de tareas con hora: ${si(c.inicio)}`, () => { c.inicio = c.inicio ? 0 : 1; }], [`Avisar antes: ${c.antes ? c.antes + ' min' : 'No'}`, () => { c.antes = { 0:5, 5:10, 10:15, 15:0 }[c.antes] ?? 5; }],
-    [`Fin del tiempo de cada tarea: ${si(c.fin)}`, () => { c.fin = c.fin ? 0 : 1; }], [`Recordar la revisión semanal: ${si(c.rev)}`, () => { c.rev = c.rev ? 0 : 1; }]];
+    [`Fin del tiempo de cada tarea: ${si(c.fin)}`, () => { c.fin = c.fin ? 0 : 1; }], [`Recordar la revisión semanal: ${si(c.rev)}`, () => { c.rev = c.rev ? 0 : 1; }], [`Planear el siguiente día: ${si(c.plan)}`, () => { c.plan = c.plan ? 0 : 1; }]];
   ops.forEach(o => a.addAction(o[0])); a.addCancelAction('Listo');
   const i = await a.presentSheet();
   if (i < 0) { const r = await cargar(); if (r.snap) await programarAvisos(r.snap); return; }

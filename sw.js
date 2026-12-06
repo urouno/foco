@@ -1,6 +1,6 @@
 // Foco: funciona sin conexión. Cambia la versión cuando subas cambios para forzar la actualización.
 const PREFIJO = 'foco-';
-const CACHE = PREFIJO + 'v48';
+const CACHE = PREFIJO + 'v49';
 const ARCHIVOS = ['./', './index.html', './manifest.json', './icon-180.png', './icon-512.png', './icon-maskable-512.png'];
 const ESPERA_RED = 3500; // con red lenta, después de esto se usa la copia guardada
 
@@ -50,6 +50,26 @@ self.addEventListener('fetch', e => {
       return copia || red;
     })
   );
+});
+
+// Aviso «Planear el siguiente día» con Foco cerrado: revisión periódica (Chrome/Edge/Android con la app instalada).
+// El navegador decide cuándo despertar al service worker, así que puede llegar con algo de retraso.
+function ymdLocal(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+self.addEventListener('periodicsync', e => {
+  if (e.tag !== 'foco-plan') return;
+  e.waitUntil((async () => {
+    const cache = await caches.open('avisos-foco');
+    const r = await cache.match('/__plan'); if (!r) return;
+    const c = await r.json(); if (!c.on) return;
+    const ahora = new Date(), hoy = ymdLocal(ahora), [h, m] = String(c.h || '20:00').split(':').map(Number);
+    if (ahora.getHours() * 60 + ahora.getMinutes() < h * 60 + m) return;
+    if ((c.ok || []).includes(hoy)) return;
+    const v = await cache.match('/__visto'); if (v && (await v.text()) === hoy) return;
+    const cs = await self.clients.matchAll({ type:'window' });
+    if (cs.some(x => x.visibilityState === 'visible')) return;
+    await cache.put('/__visto', new Response(hoy));
+    await self.registration.showNotification('Planea tu siguiente día', { body:'Elige y ordena tus tareas de mañana en Acción.', tag:'foco-plan-' + hoy, icon:'icon-180.png', badge:'icon-180.png', data:{ url:self.registration.scope } });
+  })());
 });
 
 // Tocar un aviso de Foco abre (o trae al frente) la app.
