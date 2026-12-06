@@ -1128,7 +1128,8 @@ div.mn-ia{animation:pulse 1.6s infinite}
 .mn-ok{min-height:40px;padding:0 12px;color:var(--ok);font-weight:600}
 .mn-pin{margin-top:8px}
 .mn-acts{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
-.mn-ir{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;margin-top:16px;padding:12px;border-radius:var(--r-s);background:var(--sf2);text-align:left}
+.mn-ir{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;margin-top:28px;padding:12px;border-radius:var(--r-s);background:transparent;border:1.5px dashed var(--ac);text-align:left}
+.mn-ir .mi{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;flex:none;background:var(--ac-s);color:var(--ac)}
 .mn-ir .tb{flex:1;min-width:0}
 .mn-ir b{display:block;font-weight:600}
 .mn-ir small{font-size:var(--fs-s);color:var(--mut)}
@@ -3345,7 +3346,7 @@ function renderBandeja() {
     return;
   }
   if (!$('#capIn', v)) {
-    v.innerHTML = htmlCapForm('cap') + htmlIrMente() + `<div id="bandejaZona"></div>`;
+    v.innerHTML = htmlCapForm('cap') + `<div id="bandejaZona"></div>` + htmlIrMente();
   } else {
     const bm = $('#bIrMente', v); if (bm) bm.outerHTML = htmlIrMente();
   }
@@ -3965,7 +3966,7 @@ function renderHoy() {
   if (ant.length) zB += `<div class="sec-t">${ic('refresh')}Atrasadas <span class="n">${ant.length}</span><span class="sp"></span><button class="lnk2" data-a="pendTodasHoy">${ic('sun')}Mover todas a hoy</button></div>
     <div class="group" data-list="atrasada">${ant.map(x => filaDec(x, `<button class="qk pri" data-a="pendHoy" data-id="${x.id}">Hoy</button><button class="qk" data-a="pendOtro" data-id="${x.id}">Otro día</button><button class="qk" data-a="pendProx" data-id="${x.id}">A próximas</button>`)).join('')}</div>`;
   if (zonas) zB += `<details class="sec-d" data-k="hechas" ${abierto('hechas') ? 'open' : ''}><summary class="sec-t">${ic('check')}Completadas <span class="n">${hechas.length}</span><span class="sp"></span>${ic('chevD', 'chev')}</summary><div class="group" data-list="hecho">${hechas.map(x => filaHecha(x, true)).join('')}${hechas.length ? '' : '<div class="empty">Arrastra aquí una tarea para completarla.</div>'}</div></details>`;
-  const barraModo = `<div class="hoy-modo ${modoTrab ? 'on' : ''}"><span class="hm-ico">${ic('briefcase')}</span><span class="tb"><b>Modo trabajo</b><small>${modoTrab ? (ocultas ? `Solo Trabajo · ${ocultas} ${ocultas === 1 ? 'oculta' : 'ocultas'} (siguen guardadas)` : 'Mostrando solo tareas de Trabajo') : 'Oculta Personal para enfocarte en Trabajo'}</small></span><button class="sw ${modoTrab ? 'on' : ''}" data-a="modoTrabajo" role="switch" aria-checked="${modoTrab}" aria-label="Activar Modo trabajo"></button></div>`;
+  const barraModo = `<div class="hoy-modo ${modoTrab ? 'on' : ''}"><span class="hm-ico">${ic('briefcase')}</span><span class="tb"><b>Modo trabajo</b><small>${modoTrab ? (ocultas ? `Solo Trabajo · ${ocultas} ${ocultas === 1 ? 'oculta' : 'ocultas'} (siguen guardadas)` : 'Mostrando solo tareas de Trabajo') : ''}</small></span><button class="sw ${modoTrab ? 'on' : ''}" data-a="modoTrabajo" role="switch" aria-checked="${modoTrab}" aria-label="Activar Modo trabajo"></button></div>`;
   v.innerHTML = barraModo + `<div class="hoy-g"><div class="hoy-a">${zA}</div><div class="hoy-b">${zB}</div></div>`;
 }
 // Rango visible de la Agenda: tu horario de trabajo, ampliado si alguna tarea queda fuera (o el día completo).
