@@ -5512,7 +5512,10 @@ const ACT = {
     const segs = mnSegmentar(txt), vistos = new Set(mnAbiertos().map(m => norm(m.texto))), creados = [], vol = uid();
     if (!segs.length) { sacudir($('#mnBox'), 'Escribe un poco más para poder ordenarlo'); ta.focus(); return; }
     segs.forEach(s => { const m = mnNuevo(s, vol), k = norm(m.texto); if (vistos.has(k)) return; vistos.add(k); S.mente.push(m); mnGuardar(m); creados.push(m); });
+    ta.blur(); // cierra la composición del teclado antes de vaciar, para que no reinserte el texto
+    const vaciar = () => { const t = $('#mnIn'); if (t && t.value.trim() === txt) t.value = ''; if (S.menteBor.trim() === txt) S.menteBor = ''; if (t) mnAltura(t); guardarYa(); pintarMnPrev(); };
     ta.value = ''; S.menteBor = ''; mnAltura(ta); guardarYa();
+    setTimeout(vaciar, 150); setTimeout(vaciar, 600);
     if (!creados.length) { pintarMnPrev(); toast('Eso ya lo tenías anotado'); return; }
     pintarMnPrev(); pintarMnZona(creados.map(m => m.id)); encabezado();
     if (!desk()) { ta.blur(); const z = $('#mnZona'); if (z) setTimeout(() => window.scrollTo({ top:z.getBoundingClientRect().top + scrollY - 88, behavior:calma() ? 'auto' : 'smooth' }), 60); }
