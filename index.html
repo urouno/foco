@@ -314,7 +314,7 @@ html.calma .view.on,html.calma .in-anim,html.calma .tom.new,html.calma .proc-car
 .proc-card.enter{animation:penter var(--t-slow) var(--ease)}
 .proc-card.fly-right{transform:translateX(120%) rotate(8deg);opacity:0}
 .proc-card.fly-left{transform:translateX(-120%) rotate(-8deg);opacity:0}
-.proc-q{font-size:var(--fs-s);font-weight:700;color:var(--ac-t);letter-spacing:.04em;text-transform:uppercase}
+.proc-q{font-size:var(--fs-s);font-weight:700;color:var(--ac-t);}
 .proc-tt{width:100%;border:0;outline:0;background:none;resize:none;font-size:var(--fs-l);font-weight:700;line-height:1.28;letter-spacing:-.01em;margin-top:8px;padding:0}
 .proc-meta{font-size:var(--fs-s);color:var(--mut);margin-top:8px}
 .proc-h{font-size:var(--fs-m);color:var(--mut);margin:0 4px 12px}
@@ -352,7 +352,7 @@ html.calma .view.on,html.calma .in-anim,html.calma .tom.new,html.calma .proc-car
 .hero-head{display:flex;align-items:flex-start;gap:12px}
 .hero-main{flex:1;min-width:0}
 .hero .ck{margin-top:2px}
-.hero-l{display:flex;align-items:center;gap:8px;font-size:var(--fs-s);font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--ac-t)}
+.hero-l{display:flex;align-items:center;gap:8px;font-size:var(--fs-s);font-weight:700;color:var(--ac-t)}
 .hero-l b{font-variant-numeric:tabular-nums;letter-spacing:.02em}
 .live{width:8px;height:8px;border-radius:50%;flex:none;display:inline-block;background:var(--ac)}
 .is-run .live,.running .live{background:var(--ok-f);box-shadow:0 0 0 3px var(--ok-s);animation:livepulse 2.2s var(--ease) infinite}
@@ -654,7 +654,7 @@ body.dragging .board{scroll-snap-type:none}
 .enf{--k:var(--ac-t)}
 .enf.fase-corto,.enf.fase-largo,.enf.fase-listo{--k:var(--ok)}
 .enf-task{display:flex;align-items:center;gap:12px;padding:12px 14px 12px 16px;border-radius:var(--r)}
-.enf-l{display:flex;align-items:center;gap:8px;font-size:var(--fs-s);font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--mut)}
+.enf-l{display:flex;align-items:center;gap:8px;font-size:var(--fs-s);font-weight:700;color:var(--mut)}
 .enf-tt{font-size:var(--fs-m);font-weight:600;line-height:1.3;margin-top:4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
 .cyc{display:flex;gap:4px;margin-top:12px;max-width:160px}
 .cyc i{flex:1;height:4px;border-radius:2px;background:var(--sf3)}
@@ -665,7 +665,7 @@ body.dragging .board{scroll-snap-type:none}
 .ring-wrap{position:relative;aspect-ratio:1;margin:16px auto 2px;isolation:isolate;width:min(64vw,256px);margin-top:24px}
 .ring-wrap svg{width:100%;height:100%;transform:rotate(-90deg)}
 .ring-in{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
-.fase{display:flex;align-items:center;font-size:var(--fs-s);font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);gap:6px}
+.fase{display:flex;align-items:center;font-size:var(--fs-s);font-weight:700;color:var(--mut);gap:6px}
 .tm{font-size:var(--fs-tm);font-variant-numeric:tabular-nums;line-height:1.1;margin-top:2px;font-weight:600;letter-spacing:-.04em}
 .tm-sub{font-size:var(--fs-s);min-height:19px;color:var(--mut)}
 .tm-xp{font-size:var(--fs-s);font-weight:600;color:var(--k);display:flex;align-items:center;gap:4px;margin-top:4px;min-height:17px}
@@ -1152,7 +1152,7 @@ div.mn-ia{animation:pulse 1.6s infinite}
   .mn-3{flex-direction:column}.mn-3>div{display:grid}
 }
 /* ===== Proyectos: menús desplegables con todas sus tareas ===== */
-.sp-sec > summary{list-style:none;display:flex;align-items:center;justify-content:space-between;min-height:28px;padding:0 12px;cursor:pointer;font-size:var(--fs-xs);font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--mut2)}
+.sp-sec > summary{list-style:none;display:flex;align-items:center;justify-content:space-between;min-height:28px;padding:0 12px;cursor:pointer;font-size:var(--fs-xs);font-weight:600;color:var(--mut2)}
 .sp-sec > summary::-webkit-details-marker,.sp-p > summary::-webkit-details-marker,.sp-h > summary::-webkit-details-marker{display:none}
 .sp-sec > summary:hover{color:var(--ink)}
 .sp-sec > summary .chev{width:14px;height:14px}
@@ -1229,7 +1229,7 @@ div.mn-ia{animation:pulse 1.6s infinite}
 .tt,.kc-t,.cta b,.two b,.act b,.ptile .tb b,.acc > summary,.mn-ir b,.help-i b,.st-big b{font-weight:500}
 
 /* Eyebrow: mayúsculas pequeñas y espaciadas */
-.hero-l,.proc-q,.fase,.enf-l{font-size:var(--fs-xs);font-weight:600;letter-spacing:.08em;text-transform:uppercase}
+.hero-l,.proc-q,.fase,.enf-l{font-size:var(--fs-xs);font-weight:600;}
 
 /* Superficies en 3 niveles: protagonista (--lift), contenido primario (--glow), contexto (--sf2 plano) */
 .panel,.group,.two,.act,.tl-wrap,.mn-c,.ag-chip,.kc,.sm-cal,.sm-nav,.wk-d,.bit-i{border:var(--bd);box-shadow:var(--sh-1)}
@@ -1410,8 +1410,6 @@ div.mn-ia{animation:pulse 1.6s infinite}
 .hero-tmsub{margin-top:3px;font-size:var(--fs-s);color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 /* 4. Hoy: número de prioridad integrado en el círculo + botón Play discreto */
-.ck.num{font-family:var(--ff2);font-size:var(--fs-s);font-weight:700;color:var(--mut)}
-.ck.num span{transition:opacity var(--t-fast)}
 .ib-play{width:34px;height:34px;border-radius:50%;background:var(--sf2);color:var(--ac-t);flex:none;display:grid;place-items:center;transition:background var(--t-fast),color var(--t-fast),transform var(--t-fast)}
 .ib-play svg.i{width:var(--ic-s);height:var(--ic-s);margin-left:2px}
 .ib-play:active{transform:scale(.9)}
@@ -1498,8 +1496,6 @@ div.mn-ia{animation:pulse 1.6s infinite}
 @media (hover:hover){
   .btn.foco:not(:disabled):hover{background:var(--foco);background:color-mix(in srgb,var(--foco) 88%,#000)}
   .enf.fase-foco .cbtn.big:not(:disabled):hover{background:var(--foco);background:color-mix(in srgb,var(--foco) 88%,#000)}
-  .tr:not(.done) .ck.num:hover span{opacity:0}
-  .tr:not(.done) .ck.num:hover svg.i{opacity:.75;transform:none;color:var(--ac-t)}
   .ib-play:hover{background:var(--foco-s);color:var(--foco-t)}
   .ptile:hover{background:var(--sf);border-color:var(--ln2)}
   .b-act:hover{background:var(--ac-s);border-color:transparent}
@@ -1564,7 +1560,7 @@ div.mn-ia{animation:pulse 1.6s infinite}
 .dt-star svg.i{width:var(--ic-m);height:var(--ic-m)}
 .dt-star:active{transform:scale(.9)}
 .dt-star.on{color:#C89B3C}
-.dt-sec-l{font-family:var(--ff2);font-size:var(--fs-xs);font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--mut);margin:20px 2px 8px}
+.dt-sec-l{font-family:var(--ff2);font-size:var(--fs-xs);font-weight:600;color:var(--mut);margin:20px 2px 8px}
 .dt-est{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:6px;margin:0;padding:2px 0;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .dt-est::-webkit-scrollbar{display:none}
 .dt-est .chip{flex:1;justify-content:center;min-height:36px;padding:0 13px;font-size:var(--fs-s);border:0;background:var(--sf2);color:var(--mut);font-weight:500}
@@ -1740,6 +1736,34 @@ div.mn-ia{animation:pulse 1.6s infinite}
 #proc .act b{font-size:var(--fs-s)}
 #proc .act span span,#proc .act .dest-tag{display:none}
 @media (max-height:700px){#proc .clar{display:none}#proc .two small{display:none}}
+
+/* ===== Zonas táctiles: 44 px para el dedo sin cambiar el aspecto ===== */
+@media (pointer:coarse), (max-width:1023px){
+  .ck::after,.b-act::after,.seg button::after,.lnk2::after,.chip::after,.qk::after,.areasel::after,.btn.sm::after,.conn.slim .ib::after{content:"";position:absolute;inset:-3px 0}
+  .b-act,.seg button,.lnk2,.chip,.qk,.areasel,.btn.sm{position:relative}
+  .ck::after{inset:-8.5px}
+  .wd-t .ck::after{inset:-11.5px}
+  .tl-b .ck::after{inset:-13.5px -7px -13.5px -20px}
+  .b-act::after{inset:-7px -3px}
+  .b-act.del{min-width:40px}
+  .seg button::after{inset:-4px 0}
+  .seg.mini button::after,.lnk2::after{inset:-7px 0}
+  .conn.slim .ib::after{inset:-6px}
+  .sw::before{content:"";position:absolute;inset:-6px 0}
+  .wd-nav .ib{width:44px;height:44px}
+  details.sec-d > summary{min-height:44px}
+  /* Calendario de actividad: días de 24 px (44 no cabe en un año completo) */
+  .hmap-dow{grid-template-rows:repeat(7,24px)}
+  .hmap-dow span{height:24px;line-height:24px}
+  .hmap-months{grid-auto-columns:24px}
+  .hmap-grid{grid-template-rows:repeat(7,24px);grid-auto-columns:24px}
+  .hm-c{width:24px;height:24px;border-radius:5px}
+}
+
+/* ===== Orden del día aparte del botón de completar ===== */
+.orden-n{flex:none;min-width:14px;text-align:center;font-family:var(--ff2);font-size:var(--fs-s);font-weight:700;color:var(--mut)}
+.tr:not(.done) .ck.hint:not(.on) svg.i{opacity:.4;transform:none;color:var(--mut)}
+@media (hover:hover){.tr:not(.done) .ck.hint:not(.on):hover svg.i{opacity:.9;color:var(--ac-t)}}
 </style>
 </head>
 <body>
@@ -3034,7 +3058,7 @@ const VISTAS = [
 const GRUPOS = [
   { k:'bandeja', n:'Bandeja', ic:'inbox', vs:['bandeja'] },
   { k:'hoy', n:'Acción', ic:'sun', vs:['hoy', 'enfoque'], ocultas:['enfoque'] },
-  { k:'planifica', n:'Planifica', ic:'cal', vs:['agenda', 'tablero', 'rutinas'] },
+  { k:'planifica', n:'Plan', ic:'cal', vs:['agenda', 'tablero', 'rutinas'] },
   { k:'progreso', n:'Progreso', ic:'chart', vs:['progreso'] }
 ];
 const subVistas = g => g.vs.filter(v => !(g.ocultas || []).includes(v));
@@ -3336,10 +3360,10 @@ function metaCorta(t, max = 2, op = {}) {
 }
 function filaHoy(t, n, op = {}) {
   return `<div class="tr ${area(t.area) ? 'ca' : ''}" style="--a:${colorA(t.area)}" data-id="${t.id}" data-a="abrir" data-swipe="1" ${n ? 'data-drag="grip"' : ''} role="button" tabindex="0" aria-label="${esc(t.titulo)}. Abrir detalle">
-    ${n ? `<span class="grip" data-grip aria-hidden="true">${ic('grip', 'fill')}</span>` : ''}
+    ${n ? `<span class="grip" data-grip aria-hidden="true">${ic('grip', 'fill')}</span><span class="orden-n" aria-hidden="true">${n}</span>` : ''}
     <div class="tb"><div class="tt">${esc(t.titulo)}</div><div class="mt">${op.curso ? `<span class="pq cur">${ic('timer')}En curso</span>` : ''}${metaCorta(t, 2, { area:true })}</div></div>
     ${op.otra ? `<button class="qk-up" data-a="hacerPrio" data-id="${t.id}" title="Subir al orden de hoy" aria-label="Subir al orden de hoy: ${esc(t.titulo)}">${ic('arrowUp')}Subir</button>` : ''}
-    <button class="ck ${n ? 'num' : ''}" data-a="ck" data-id="${t.id}" aria-label="${n ? `Prioridad ${n}. ` : ''}Marcar como hecha: ${esc(t.titulo)}">${n ? `<span>${n}</span>` : ''}${ic('check')}</button>
+    <button class="ck hint" data-a="ck" data-id="${t.id}" aria-label="${n ? `Prioridad ${n}. ` : ''}Marcar como hecha: ${esc(t.titulo)}">${ic('check')}</button>
   </div>`;
 }
 function filaHecha(t, drag) {
@@ -3778,8 +3802,8 @@ function cuerpoProc(t) {
     <div class="sec-t u-mt4">Mover a</div>
     <div class="acts">
       <button class="act" style="--k:var(--foco-t);--k-s:var(--foco-s)" data-a="pHoy"><span class="ico">${ic('sun')}</span><span><b>Hoy</b><span>En tu lista de hoy</span><em class="dest-tag">→ Hoy</em></span></button>
-      <button class="act" style="--k:var(--ac-t);--k-s:var(--ac-s)" data-a="pManana"><span class="ico">${ic('moon')}</span><span><b>Mañana</b><span>Programada para mañana</span><em class="dest-tag">→ Planifica · Agenda</em></span></button>
-      <button class="act" style="--k:var(--vio);--k-s:var(--vio-s)" data-a="pAlgun"><span class="ico">${ic('bulb')}</span><span><b>Algún día</b><span>Idea sin fecha</span><em class="dest-tag">→ Planifica · Tablero</em></span></button>
+      <button class="act" style="--k:var(--ac-t);--k-s:var(--ac-s)" data-a="pManana"><span class="ico">${ic('moon')}</span><span><b>Mañana</b><span>Programada para mañana</span><em class="dest-tag">→ Plan · Agenda</em></span></button>
+      <button class="act" style="--k:var(--vio);--k-s:var(--vio-s)" data-a="pAlgun"><span class="ico">${ic('bulb')}</span><span><b>Algún día</b><span>Idea sin fecha</span><em class="dest-tag">→ Plan · Tablero</em></span></button>
       <button class="act del" data-a="pBorrar"><span class="ico">${ic('trash')}</span><span><b>Eliminar</b><span>Ya no hace falta</span></span></button>
     </div>`;
   const d = P.d;
@@ -3866,7 +3890,7 @@ async function guardarPlan() {
   if (!plan.sel.length) {
     const hay = plan.para === 'hoy' && (tareasEn('hoy').length || tareasEn('proceso').length);
     if (!hay) { toast('Elige al menos una tarea'); sacudir($('.pl-cnt')); return; }
-    const r = await dialogo({ titulo:'¿Guardar el día sin orden fijo?', texto:'Tus tareas de hoy se conservan en Hoy.', ok:'Guardar' });
+    const r = await dialogo({ titulo:'Guardar sin orden fijo', texto:'Tus tareas de hoy se conservan en Hoy.', ok:'Guardar' });
     if (r !== 1) return;
   }
   const f = plan.para === 'hoy' ? hoy() : manana();
@@ -4505,7 +4529,8 @@ function renderRutinas() {
   const vis = R.filtro === 'todas' ? todas : todas.filter(t => t.area === R.filtro);
   const form = `<div class="panel rut-form" id="rutForm">
     <h3>${ic('repeat')}Nueva rutina</h3>
-    <input class="in" id="rutIn" maxlength="${MAX_TITULO}" value="${esc(R.titulo)}" placeholder="Ej. Revisar correo, Hacer ejercicio…" autocomplete="off" data-in="rutTitulo" aria-label="Nombre de la rutina">
+    <label class="f-l" for="rutIn">Nombre de la rutina</label>
+    <input class="in" id="rutIn" maxlength="${MAX_TITULO}" value="${esc(R.titulo)}" placeholder="Ej. Revisar correo, Hacer ejercicio…" autocomplete="off" data-in="rutTitulo">
     <div class="f-sec u-mt3"><span class="f-l">Área</span>
       <div class="chips">${areas().map(a => `<button type="button" class="chip area ${R.area === a.id ? 'on' : ''}" style="--a:${a.c}" data-a="rutArea" data-v="${a.id}"><i class="dot"></i>${esc(a.n)}</button>`).join('')}</div>
     </div>
@@ -4546,7 +4571,7 @@ function renderRutinas() {
   const lista = `<div>
     <div class="sec-t u-mt0">${ic('repeat')}Tus rutinas <span class="n">${vis.length}</span></div>
     ${filtros}
-    ${vis.length ? `<div class="group">${vis.map(fila).join('')}</div>` : `<div class="panel zero"><div class="orb ac">${ic('repeat')}</div><h3>${todas.length ? 'Sin rutinas en esta área' : 'Aún no tienes rutinas'}</h3><p>${todas.length ? 'Cambia el filtro o crea una rutina nueva para esta área.' : 'Crea tus tareas recurrentes de Trabajo o Personal y aparecerán automáticamente en Hoy y en tu Agenda.'}</p></div>`}
+    ${vis.length ? `<div class="group">${vis.map(fila).join('')}</div>` : `<div class="panel zero"><div class="orb ac">${ic('repeat')}</div><h3>${todas.length ? 'Sin rutinas en esta área' : 'Aún no tienes rutinas'}</h3><p>${todas.length ? 'Cambia el filtro o crea una rutina nueva para esta área.' : 'Crea tus tareas recurrentes de Trabajo o Personal y aparecerán automáticamente en Acción y en tu Agenda.'}</p></div>`}
   </div>`;
   v.innerHTML = `<div class="rut-grid">${form}${lista}</div>`;
 }
@@ -4846,7 +4871,7 @@ function renderProgreso() {
   const listaHechas = (n = 60) => hechas.length ? `<div class="group">${hechas.slice(0, n).map(t => `<button class="hr u-tl" style="--a:${colorA(t.area)}" data-a="abrir" data-id="${t.id}"><i class="dot"></i><span class="tb"><span class="ht u-blk">${esc(t.titulo)}</span>${area(t.area) || t.proyecto ? `<span class="hn">${[area(t.area)?.n, t.proyecto].filter(Boolean).map(esc).join(' · ')}</span>` : ''}</span><span class="hm">${per === 'hoy' ? horaDe(t.hecho) : fechaCorta(diaDeISO(t.hecho))}</span></button>`).join('')}</div>` : '';
   const principal = hechas.length
     ? `<div class="panel pmain"><div class="pm-n"><b>${hechas.length}</b><span>${hechas.length === 1 ? 'tarea terminada' : 'tareas terminadas'}</span>${per !== 'hoy' ? `<button class="lnk2" data-a="pDet" data-v="hechas" aria-expanded="${det === 'hechas'}">${det === 'hechas' ? 'Ocultar' : 'Ver cuáles'}</button>` : ''}</div>${grafica}${per === 'hoy' ? `<div class="u-mt3">${listaHechas(8)}</div>` : ''}</div>`
-    : `<div class="panel pmain vacio"><div class="pm-n"><b>0</b><span>tareas terminadas</span></div>${grafica}<p>Aún nada en este periodo. Empezar con algo pequeño cuenta.</p><button class="btn pri" data-a="tab" data-v="hoy">${ic('sun')}Ir a Hoy</button></div>`;
+    : `<div class="panel pmain vacio"><div class="pm-n"><b>0</b><span>tareas terminadas</span></div>${grafica}<p>Aún nada en este periodo. Empezar con algo pequeño cuenta.</p><button class="btn pri" data-a="tab" data-v="hoy">${ic('sun')}Ir a Acción</button></div>`;
   const tile = (k, icono, val, label) => `<button class="ptile ${det === k ? 'on' : ''}" data-a="pDet" data-v="${k}" aria-expanded="${det === k}"><div class="ptile-top"><span class="mi">${ic(icono)}</span>${ic('chevD', det === k ? 'chev up' : 'chev')}</div><div class="ptile-v">${val}</div><div class="ptile-l">${label}</div></button>`;
   const prioVal = C.ini ? `${C.ok} de ${C.ini}` : 'Sin elegir';
   const prioLbl = C.ini ? 'prioridades cumplidas' : 'prioridades del día';
@@ -4981,7 +5006,7 @@ function ayuda(k) {
       ['arrowR', 'Mover tareas', 'Usa el botón de cada tarjeta, o mantenla presionada y arrástrala a otra columna.']] },
     rutinas:{ d:'Crea y administra tus tareas recurrentes de Trabajo, Personal o cualquier área.', p:[
       ['repeat', 'Frecuencias', 'Diarias, de lunes a viernes, ciertos días de la semana o un día fijo del mes.'],
-      ['cal', 'Automáticas', 'Al completar una rutina, Foco programa sola la siguiente fecha y la muestra en Hoy y Agenda.'],
+      ['cal', 'Automáticas', 'Al completar una rutina, Foco programa sola la siguiente fecha y la muestra en Acción y Agenda.'],
       ['skip', 'Saltar una vez', 'Si un día no toca hacerla, usa «Saltar» para pasarla a su siguiente fecha sin eliminarla.']] },
     enfoque:{ d:'El modo ampliado del reloj: una sola tarea, sin interrupciones. Cada sesión completa suma puntos y alimenta tu racha.', p:[
       ['tomato', 'Pomodoro', `${a.pomo} minutos de enfoque y ${a.corto} de descanso. Cada ${a.cada}, un descanso largo de ${a.largo}. Ajusta los tiempos en Ajustes.`],
@@ -4998,8 +5023,8 @@ function ayuda(k) {
 }
 const ONB = [
   { ic:'inbox', paso:'Bandeja', t:'Vacía tu cabeza', d:'Anota cada pendiente en cuanto se te ocurra, empezando con un verbo: «Enviar…», «Revisar…». Luego toca «Organizar» para decidir qué es cada cosa. Si traes de todo revuelto, escríbelo sin orden en Mente.' },
-  { ic:'cal', paso:'Planifica', t:'Mira todo y dale horario', d:'En Agenda y Tablero ves todo lo que organizaste, con los mismos filtros. Dale día y hora, y elige el orden de tus tareas de hoy o de mañana.' },
-  { ic:'sun', paso:'Hoy', t:'Una a la vez', d:'Trabaja tus tareas en orden con un Pomodoro que corre en la misma tarjeta, o ábrelo en grande con Enfoque. En Progreso verás tu avance.' }
+  { ic:'cal', paso:'Plan', t:'Mira todo y dale horario', d:'En Agenda y Tablero ves todo lo que organizaste, con los mismos filtros. Dale día y hora, y elige el orden de tus tareas de hoy o de mañana.' },
+  { ic:'sun', paso:'Acción', t:'Una a la vez', d:'Trabaja tus tareas en orden con un Pomodoro que corre en la misma tarjeta, o ábrelo en grande con Enfoque. En Progreso verás tu avance.' }
 ];
 function abrirOnb() { ui.onb = 0; $('#onb').classList.add('on'); document.documentElement.classList.add('lock'); pintarOnb(); }
 function pintarOnb() {
@@ -6064,7 +6089,7 @@ const ACT = {
   },
   miniCerrar:async () => {
     const eraFoco = T().fase === 'foco', m = Math.round((T().total - restante()) / 60);
-    if (eraFoco && m >= 1) { const r = await dialogo({ titulo:'¿Terminar la sesión?', texto:m >= 5 ? `Se registrarán los ${m} minutos que llevas.` : 'Llevas menos de 5 minutos, así que no se registrará.', ok:'Terminar', peligro:true }); if (r !== 1) return; }
+    if (eraFoco && m >= 1) { const r = await dialogo({ titulo:'Terminar sesión', texto:m >= 5 ? `Se registrarán los ${m} minutos que llevas.` : 'Llevas menos de 5 minutos, así que no se registrará.', ok:'Terminar sesión', peligro:true }); if (r !== 1) return; }
     detener(); toast(eraFoco && m >= 5 ? `Sesión terminada · ${m} min registrados` : eraFoco ? 'Sesión terminada · menos de 5 min, no se registró' : 'Descanso terminado');
   },
   saltar:() => saltarDescanso(),
@@ -6127,7 +6152,7 @@ const ACT = {
     const id = el.dataset.id, a = area(id); if (!a) return;
     const n = vivas().filter(t => t.area === id && t.estado !== 'hecho').length;
     if (areas().length <= 1) { toast('Necesitas al menos un área'); return; }
-    const r = await dialogo({ titulo:`¿Eliminar «${a.n}»?`, texto:n ? `${n} ${n === 1 ? 'tarea quedará' : 'tareas quedarán'} sin área. No se borran.` : 'No hay tareas activas en esta área.', ok:'Eliminar área', peligro:true });
+    const r = await dialogo({ titulo:`Eliminar área «${a.n}»`, texto:n ? `${n} ${n === 1 ? 'tarea quedará' : 'tareas quedarán'} sin área. No se borran.` : 'No hay tareas activas en esta área.', ok:'Eliminar área', peligro:true });
     if (r !== 1) return;
     vivas().forEach(t => { if (t.area === id) { t.area = ''; upsertT(t); } });
     if (ui.f.area === id) ui.f.area = 'todas';
