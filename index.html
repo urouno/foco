@@ -1473,7 +1473,22 @@ div.mn-ia{animation:pulse 1.6s infinite}
 .b-act{min-height:32px;padding:0 10px;border-radius:999px;background:var(--sf);border:1px solid var(--ln);font-size:var(--fs-xs);font-weight:600;color:var(--ac-t);display:inline-flex;align-items:center;gap:4px;transition:background var(--t-fast),transform var(--t-fast)}
 .b-act:active{transform:scale(.94)}
 .b-act.sq{width:32px;padding:0;justify-content:center;color:var(--ok)}
+.b-act.conv{background:var(--ac-s);border-color:transparent;color:var(--ac-t)}
 .b-act svg.i{width:var(--ic-s);height:var(--ic-s)}
+.cap-tipo{display:inline-flex;gap:4px;padding:3px;border-radius:999px;background:var(--sf2);border:1px solid var(--ln);margin-bottom:8px}
+.cap-tipo button{display:inline-flex;align-items:center;gap:5px;min-height:30px;padding:0 12px;border-radius:999px;font-size:var(--fs-xs);font-weight:600;color:var(--mut);transition:background var(--t-fast),color var(--t-fast),box-shadow var(--t-fast)}
+.cap-tipo button svg.i{width:14px;height:14px}
+.cap-tipo button.on{background:var(--sf);color:var(--tx);box-shadow:var(--sh-1)}
+.cap-tipo button.on.t-idea{color:var(--vio)}
+.cap-tipo button.on.t-nota{color:var(--warn)}
+.cap-tipo button.on.t-pendiente{color:var(--ac-t)}
+.bl-ico{width:30px;height:30px;border-radius:var(--r-s);display:grid;place-items:center;flex:none;background:var(--bl-bg,var(--sf2));color:var(--bl-c,var(--mut))}
+.bl-ico svg.i{width:16px;height:16px}
+.bl-det{font-size:var(--fs-xs);color:var(--mut);margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.35}
+.bl-tag{background:var(--bl-bg,var(--sf2));color:var(--bl-c,var(--mut));font-weight:600}
+.bl-filt{display:flex;gap:6px;flex-wrap:wrap;margin:-2px 0 10px}
+.bl-filt .chip{min-height:30px;padding:0 11px;font-size:var(--fs-xs)}
+.bl-sheet-det{min-height:110px;resize:vertical;line-height:1.45}
 .conn.slim{padding:10px 10px 10px 12px;margin-top:16px;background:var(--sf2);box-shadow:none;gap:10px}
 .conn.slim .ci{width:34px;height:34px;border-radius:var(--r-s)}
 .conn.slim b{font-size:var(--fs-s)}
@@ -1750,7 +1765,6 @@ div.mn-ia{animation:pulse 1.6s infinite}
   <div class="seg subnav" id="subnav" role="tablist"></div>
   <section class="view" id="v-bandeja"></section>
   <section class="view" id="v-mente"></section>
-  <section class="view" id="v-agenda"></section>
   <section class="view" id="v-hoy"></section>
   <section class="view" id="v-tablero"></section>
   <section class="view" id="v-rutinas"></section>
@@ -1946,7 +1960,7 @@ function migrar() {
   if (!S.planes || typeof S.planes !== 'object') S.planes = {};
   S.esquema = ESQUEMA;
 }
-S = Object.assign({ tareas:[], sesiones:[], ajustes:defAjustes(), cola:[], timer:null, conn:{ url:'', clave:'' }, ultSync:'', lvlVisto:0, insVistas:null, diaRoll:'', procRec:[], mente:[], menteBor:'' }, S);
+S = Object.assign({ tareas:[], sesiones:[], ajustes:defAjustes(), cola:[], timer:null, conn:{ url:'', clave:'' }, ultSync:'', lvlVisto:0, insVistas:null, diaRoll:'', procRec:[], mente:[], menteBor:'', backlog:[] }, S);
 // La clave de IA vive solo aquí: no entra en la cola de sincronización ni en el archivo de respaldo.
 S.ia = Object.assign({ on:false, key:'', modelo:'', preo:false }, S.ia);
 S.ajustes = suavizarAreas(Object.assign(defAjustes(), S.ajustes));
@@ -1978,7 +1992,7 @@ const pref = {
 };
 
 const D = { st:null, justDragged:false };
-const ui = { view:'hoy', scroll:{}, f:{ area:'todas', proyecto:'', estado:'', prio:'', rec:'' }, buscarQ:'', volverDe:'hoy', ult:{}, dia:'', bModo:'capturar', hoyVista:'lista', filtro:'todas', col:'prox', agSel:'', agY:null, histQ:'', histN:40, sheet:null,
+const ui = { view:'hoy', scroll:{}, f:{ area:'todas', proyecto:'', estado:'', prio:'', rec:'' }, buscarQ:'', volverDe:'hoy', ult:{}, dia:'', bModo:'capturar', capTipo:'pendiente', blFiltro:'todos', hoyVista:'lista', filtro:'todas', col:'prox', histQ:'', histN:40, sheet:null,
   capArea:'', enfCaps:[], dtOpen:'', savedAt:0, nuevoTomate:false, syncErr:'', cfgMsg:null, cfgDraft:null, areaNueva:null, areaColor:'', onb:0 };
 const abierto = k => !!pref.v('ab-' + k);
 
@@ -2432,6 +2446,11 @@ function fusionar(j) {
     const l = S.mente.find(m => m.id === a.clave.slice(6));
     if (l && (a.actualizado || '') <= (l.actualizado || '')) return;
     try { const o = JSON.parse(a.valor); if (l) Object.assign(l, o); else if (!o.borrado) S.mente.push(o); else return; cambio = true; } catch (e) {}
+  });
+  (j.ajustes || []).filter(a => String(a.clave).startsWith('backlog:') && !pendM.has(a.clave)).forEach(a => {
+    const l = S.backlog.find(b => b.id === a.clave.slice(8));
+    if (l && (a.actualizado || '') <= (l.actualizado || '')) return;
+    try { const o = JSON.parse(a.valor); if (l) Object.assign(l, o); else if (!o.borrado) S.backlog.push(o); else return; cambio = true; } catch (e) {}
   });
   const cfg = (j.ajustes || []).find(a => a.clave === 'config');
   const pendA = S.cola.some(o => o.hoja === 'Ajustes' && o.fila.clave === 'config');
@@ -3017,20 +3036,26 @@ function mnReplanear(m) {
 
 /* ================= Interfaz general ================= */
 const VISTAS = [
-  { k:'bandeja', n:'Bandeja', ic:'inbox', sub:() => { if (ui.bModo === 'mente') { const n = mnAbiertos().length; return n ? `${n} por aclarar` : 'Escribe sin orden, Foco lo acomoda'; } const n = tareasEn('bandeja').length; return n ? `${n} por organizar` : 'Anota todo aquí, organiza después'; } },
-  { k:'agenda', n:'Agenda', ic:'cal', sub:() => 'Asigna día y hora a tus tareas' },
+  { k:'bandeja', n:'Bandeja', ic:'inbox', sub:() => {
+    if (ui.bModo === 'mente') { const n = mnAbiertos().length; return n ? `${n} por aclarar` : 'Escribe sin orden, Foco lo acomoda'; }
+    const n = tareasEn('bandeja').length, nb = blVivos().length;
+    if (n && nb) return `${n} por organizar · ${nb} en backlog`;
+    if (n) return `${n} por organizar`;
+    if (nb) return `${nb} en backlog`;
+    return 'Captura pendientes, ideas y notas';
+  } },
   { k:'tablero', n:'Tablero', ic:'kanban', sub:() => 'Todas tus tareas por estado' },
   { k:'rutinas', n:'Rutinas', ic:'repeat', sub:() => 'Crea y administra tus tareas recurrentes' },
   { k:'hoy', n:'Acción', ic:'sun', sub:() => { const d = ui.accDia === 'manana' ? parseYmd(manana()) : new Date(); return `${ui.accDia === 'manana' ? 'Mañana · ' : ''}${DIAS[d.getDay()]} ${d.getDate()} de ${MESES[d.getMonth()]}`; } },
   { k:'enfoque', n:'Enfoque', ic:'timer', sub:() => 'Pomodoro y bloques de tiempo' },
   { k:'progreso', n:'Progreso', ic:'chart', sub:() => 'Tu avance y tus logros' }
 ];
-// Cuatro secciones: Bandeja (incluye Vaciar la mente), Hoy (con Enfoque como modo ampliado), Planifica (Agenda, Tablero y Rutinas) y Progreso.
+// Cuatro secciones: Bandeja (incluye Backlog y Vaciar la mente), Acción (con Enfoque como modo ampliado), Plan (Tablero y Rutinas) y Progreso.
 // «ocultas» son vistas del grupo que no aparecen como subpestaña.
 const GRUPOS = [
   { k:'bandeja', n:'Bandeja', ic:'inbox', vs:['bandeja'] },
   { k:'hoy', n:'Acción', ic:'sun', vs:['hoy', 'enfoque'], ocultas:['enfoque'] },
-  { k:'planifica', n:'Plan', ic:'cal', vs:['agenda', 'tablero', 'rutinas'] },
+  { k:'planifica', n:'Plan', ic:'kanban', vs:['tablero', 'rutinas'] },
   { k:'progreso', n:'Progreso', ic:'chart', vs:['progreso'] }
 ];
 const subVistas = g => g.vs.filter(v => !(g.ocultas || []).includes(v));
@@ -3137,19 +3162,20 @@ function pintarTabs() {
   sn.classList.toggle('hide', sv.length < 2);
   sn.innerHTML = sv.map(k => { const V = VISTAS.find(x => x.k === k); return `<button class="${ui.view === k ? 'on' : ''}" data-a="tab" data-v="${k}" role="tab" aria-selected="${ui.view === k}">${ic(V.ic)}<span>${V.n}</span></button>`; }).join('');
 }
-const RECUERDA_POS = ['tablero', 'agenda', 'rutinas', 'progreso'];
+const RECUERDA_POS = ['tablero', 'rutinas', 'progreso'];
 function ir(v) {
   if (v === 'mente') { ui.bModo = 'mente'; v = 'bandeja'; }
+  if (v === 'agenda') v = 'tablero';
   if (!VISTAS.some(x => x.k === v)) return;
   if (ui.view === v) { if (v === 'bandeja') render(); else window.scrollTo({ top:0, behavior:'smooth' }); return; }
   ui.scroll[ui.view] = scrollY;
   if (v === 'enfoque') ui.volverDe = ui.view;
-  ui.view = v; ui.agSel = ''; ui.ult[grupoDe(v).k] = v;
+  ui.view = v; ui.ult[grupoDe(v).k] = v;
   if (v !== 'enfoque') pref.set('ultVista', v);
   $$('.view').forEach(s => s.classList.toggle('on', s.id === 'v-' + v));
   window.scrollTo(0, 0);
   render();
-  // Cada vista de Planifica (y Progreso) vuelve a donde la dejaste.
+  // Cada vista de Plan (y Progreso) vuelve a donde la dejaste.
   if (RECUERDA_POS.includes(v) && ui.scroll[v]) window.scrollTo(0, ui.scroll[v]);
 }
 function encabezado() {
@@ -3166,7 +3192,7 @@ function render() {
 }
 function renderVista() {
   try {
-    ({ bandeja:renderBandeja, agenda:renderAgenda, hoy:renderHoy, tablero:renderTablero, rutinas:renderRutinas, enfoque:renderEnfoque, progreso:renderProgreso, mente:renderMente })[ui.view]();
+    ({ bandeja:renderBandeja, hoy:renderHoy, tablero:renderTablero, rutinas:renderRutinas, enfoque:renderEnfoque, progreso:renderProgreso, mente:renderMente })[ui.view]();
     pintarTabs(); encabezado(); pintarMini();
   } catch (e) { console.error('Error al renderizar vista:', e); toast('Ocurrió un error al actualizar la vista', null, null, 'info'); }
 }
@@ -3375,45 +3401,119 @@ function renderBandeja() {
   }
   pintarCapForm('cap'); pintarBandejaLista();
 }
+const BL_TIPOS = {
+  idea: { n:'Idea', pl:'Ideas', ic:'bulb', c:'var(--vio)', bg:'var(--vio-s)' },
+  nota: { n:'Nota', pl:'Notas', ic:'note', c:'var(--warn)', bg:'var(--warn-s)' }
+};
+const blVivos = () => (S.backlog || []).filter(b => !b.borrado);
+const blById = id => (S.backlog || []).find(b => b.id === id);
+function blGuardar(b) {
+  b.actualizado = nowISO();
+  encolar('Ajustes', { clave:'backlog:' + b.id, valor:JSON.stringify(b), actualizado:b.actualizado });
+  save();
+}
+function nuevoBacklog(texto, extra = {}) {
+  const b = { id:uid(), texto:texto.slice(0, MAX_TITULO), tipo:'idea', detalle:'', area:'', creado:nowISO(), actualizado:'', borrado:false, ...extra };
+  S.backlog.push(b); blGuardar(b);
+  return b;
+}
+function capturarBacklogDe(sel, tipo = 'idea', areaId = '') {
+  const ta = $(sel); if (!ta) return [];
+  const txt = ta.value.trim();
+  if (!txt) { sacudir(ta.closest('.cap,.capf,.qcap') || ta, tipo === 'nota' ? 'Escribe una nota primero' : 'Escribe una idea primero'); ta.focus(); return []; }
+  const lns = lineasDe(txt), creados = [];
+  lns.forEach(l => {
+    const t = limpiarTitulo(l); if (!t) return;
+    creados.push(nuevoBacklog(t, { tipo, area:areaId || predecirArea(t) || '' }));
+  });
+  ta.value = ''; autoAlto(ta); ta.focus();
+  return creados;
+}
+function convertirBacklog(b, desdeSheet = false) {
+  if (!b || b.borrado) return null;
+  const notas = b.detalle && b.detalle.trim() ? [{ t:nowISO(), x:b.detalle.trim() }] : [];
+  const t = nuevaTarea(b.texto, { estado:'bandeja', area:b.area || predecirArea(b.texto) || '', notas });
+  b.borrado = true; blGuardar(b);
+  if (desdeSheet) cerrarSheet(true, true);
+  if (ui.view === 'bandeja' && ui.bModo !== 'mente') { pintarBandejaLista([t.id]); encabezado(); pintarTabs(); }
+  else renderVista();
+  pulsarTab('bandeja');
+  toast(`Convertido en pendiente: «${t.titulo}»`, 'Deshacer', () => {
+    t.borrado = true; upsertT(t);
+    b.borrado = false; blGuardar(b);
+    renderVista();
+  }, 'check');
+  return t;
+}
 const CAP_DEST = {
-  bandeja: { h:'Capturar', btn:'Guardar en Bandeja', ic:'inbox' },
+  bandeja: { h:'Capturar', btn:'Guardar pendiente', ic:'inbox' },
   algun: { h:'Nuevo en Algún día', btn:'Guardar en Algún día', ic:'bulb' },
   prox: { h:'Nuevo en Próximas', btn:'Guardar en Próximas', ic:'arrowR' },
   hoy: { h:'Nuevo en Hoy', btn:'Guardar en Hoy', ic:'sun' }
 };
-// Captura en un paso: qué vas a hacer y área obligatoria (con estado visual claro).
+const CAP_TIPOS = {
+  pendiente: { n:'Pendiente', ic:'inbox', ph:'¿Qué pendiente quieres anotar?', btn:'Guardar pendiente', ar:'Anota un pendiente' },
+  idea: { n:'Idea', ic:'bulb', ph:'Anota una idea para guardar en el backlog…', btn:'Guardar idea', ar:'Anota una idea' },
+  nota: { n:'Nota', ic:'note', ph:'Escribe una nota o asunto pendiente de organizar…', btn:'Guardar nota', ar:'Escribe una nota' }
+};
+const capEsBacklog = pfx => {
+  const est = pfx === 'cap' ? 'bandeja' : ((ui.sheet && ui.sheet.estado) || 'bandeja');
+  return est === 'bandeja' && ui.capTipo !== 'pendiente';
+};
+// Captura rápida: pendientes (con área) o ideas/notas al backlog (área opcional).
 function htmlCapForm(pfx, est = 'bandeja') {
   const d = CAP_DEST[est] || CAP_DEST.bandeja;
-  return `<div class="panel capf" id="${pfx}Box">
-    <textarea id="${pfx}In" class="capf-in" rows="1" maxlength="2000" placeholder="¿Qué pendiente quieres anotar?" enterkeyhint="send" autocomplete="off" autocapitalize="sentences" aria-label="Anota un pendiente"></textarea>
+  const esBandeja = est === 'bandeja';
+  const tipo = esBandeja ? (CAP_TIPOS[ui.capTipo] ? ui.capTipo : 'pendiente') : 'pendiente';
+  const ct = CAP_TIPOS[tipo];
+  const selTipo = esBandeja ? `<div class="cap-tipo" id="${pfx}Tipo" role="tablist" aria-label="Tipo de captura">${Object.entries(CAP_TIPOS).map(([k, o]) => `<button type="button" class="t-${k} ${tipo === k ? 'on' : ''}" data-a="capTipo" data-v="${k}" data-dest="${pfx}" role="tab" aria-selected="${tipo === k}">${ic(o.ic)}${o.n}</button>`).join('')}</div>` : '';
+  return `<div class="panel capf" id="${pfx}Box" data-est="${est}">
+    ${selTipo}
+    <textarea id="${pfx}In" class="capf-in" rows="1" maxlength="2000" placeholder="${esBandeja ? ct.ph : '¿Qué pendiente quieres anotar?'}" enterkeyhint="send" autocomplete="off" autocapitalize="sentences" aria-label="${esBandeja ? ct.ar : 'Anota un pendiente'}"></textarea>
     <div class="capf-bot"><div class="capf-tools">
-      <button type="button" class="areasel vacia" id="${pfx}Area" data-a="areaAbrir" data-dest="${pfx}" aria-label="Elegir área (obligatoria)"></button>
-    </div><button class="btn sm pri incompleto" id="${pfx}Btn" data-a="${pfx === 'cap' ? 'capAdd' : 'capSheetAdd'}" aria-label="${d.btn}">${ic(d.ic)}${d.btn}</button></div>
+      <button type="button" class="areasel vacia" id="${pfx}Area" data-a="areaAbrir" data-dest="${pfx}" aria-label="Elegir área"></button>
+    </div><button class="btn sm pri incompleto" id="${pfx}Btn" data-a="${pfx === 'cap' ? 'capAdd' : 'capSheetAdd'}" aria-label="${esBandeja ? ct.btn : d.btn}">${ic(esBandeja ? ct.ic : d.ic)}${esBandeja ? ct.btn : d.btn}</button></div>
   </div><div class="capf-hint" id="${pfx}Hint" aria-live="polite"></div>`;
 }
 function pintarCapForm(pfx) {
   const ta = $(`#${pfx}In`); if (!ta) return;
+  const box = $(`#${pfx}Box`), est = (box && box.dataset.est) || 'bandeja';
+  const esBandeja = est === 'bandeja';
+  const tipo = esBandeja && CAP_TIPOS[ui.capTipo] ? ui.capTipo : 'pendiente';
+  const esBl = esBandeja && tipo !== 'pendiente';
+  const ct = CAP_TIPOS[tipo], d = CAP_DEST[est] || CAP_DEST.bandeja;
+  const tw = $(`#${pfx}Tipo`);
+  if (tw) $$('button', tw).forEach(b => { const on = b.dataset.v === tipo; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
+  ta.placeholder = esBandeja ? ct.ph : '¿Qué pendiente quieres anotar?';
+  ta.setAttribute('aria-label', esBandeja ? ct.ar : 'Anota un pendiente');
   const txt = ta.value, lns = lineasDe(txt);
   // Con una sola línea, el área se sugiere sola mientras escribes, salvo que ya hayas elegido una.
   if (!ui.capAreaManual) ui.capArea = lns.length === 1 ? predecirArea(limpiarTitulo(lns[0])) : '';
   const sa = $(`#${pfx}Area`), ar = area(ui.capArea), sug = !!(ar && !ui.capAreaManual);
-  sa.classList.toggle('vacia', !ar);
+  sa.classList.toggle('vacia', !ar && !esBl);
   sa.classList.toggle('sug', sug);
-  sa.innerHTML = (ar ? `<i class="dot" style="--a:${ar.c}"></i>` : ic('plus')) + `<span>${esc(ar ? ar.n : 'Elegir área')}</span>` + (sug ? ic('sparkle', 'sug-i') : '') + ic('chevD');
-  const areaLista = !!ar || (lns.length > 1 && lns.every(l => predecirArea(limpiarTitulo(l))));
+  sa.innerHTML = (ar ? `<i class="dot" style="--a:${ar.c}"></i>` : ic('plus')) + `<span>${esc(ar ? ar.n : esBl ? 'Área (opcional)' : 'Elegir área')}</span>` + (sug ? ic('sparkle', 'sug-i') : '') + ic('chevD');
+  sa.setAttribute('aria-label', esBl ? 'Elegir área (opcional)' : 'Elegir área (obligatoria)');
+  const areaLista = esBl || !!ar || (lns.length > 1 && lns.every(l => predecirArea(limpiarTitulo(l))));
   const btn = $(`#${pfx}Btn`);
-  if (btn) btn.classList.toggle('incompleto', !lns.length || !areaLista);
+  if (btn) {
+    const lbl = esBandeja ? ct.btn : d.btn, ico = esBandeja ? ct.ic : d.ic;
+    btn.innerHTML = ic(ico) + lbl;
+    btn.setAttribute('aria-label', lbl);
+    btn.classList.toggle('incompleto', !lns.length || !areaLista);
+  }
   let h = '';
   if (lns.length === 1 && lns[0].length > 60 && mnSegmentar(lns[0]).length >= 3) h = `Parece que traes varias cosas juntas. <button data-a="mnDesdeCap" data-dest="${pfx}">Vaciar la mente</button>`;
-  else if (lns.length > 1) h = `${lns.length} pendientes (uno por línea)`;
-  else if (lns.length === 1 && txt.trim().length > 2) {
+  else if (lns.length > 1) h = `${lns.length} ${tipo === 'idea' ? 'ideas (una por línea)' : tipo === 'nota' ? 'notas (una por línea)' : 'pendientes (uno por línea)'}`;
+  else if (!esBl && lns.length === 1 && txt.trim().length > 2) {
     const i = analizar(lns[0]).find(x => ['relleno', 'verbo', 'vago'].includes(x.k));
     if (i && i.propuesta) h = `<button data-a="clarUsar" data-dest="${pfx}" data-v="${esc(i.propuesta)}">Usar «${esc(i.propuesta)}»</button>`;
   }
   $(`#${pfx}Hint`).innerHTML = h;
 }
-// Un pendiente no se guarda sin área: la elegida o la que se predice para cada línea.
+// Un pendiente no se guarda sin área: la elegida o la que se predice para cada línea. Ideas y notas no exigen área.
 function capAreaOk(sel, pfx) {
+  if (capEsBacklog(pfx)) return true;
   const ta = $(sel); if (!ta) return true;
   const ls = lineasDe(ta.value); if (!ls.length) return true;
   if (ui.capAreaManual && ui.capArea) return true;
@@ -3423,14 +3523,19 @@ function capAreaOk(sel, pfx) {
 }
 function capAreaReset() { ui.capArea = ''; ui.capAreaManual = false; }
 function pintarCapAreas() { pintarCapForm('cap'); pintarCapForm('capSheet'); }
-function pintarBandejaLista(nuevos = []) {
+function pintarBandejaLista(nuevos = [], nuevosBl = []) {
   const z = $('#bandejaZona'); if (!z) return;
   const items = tareasEn('bandeja').sort((a, b) => b.creado.localeCompare(a.creado));
+  const blTodos = blVivos().sort((a, b) => b.creado.localeCompare(a.creado));
+  const nIdeas = blTodos.filter(b => b.tipo === 'idea').length, nNotas = blTodos.filter(b => b.tipo === 'nota').length;
+  if (ui.blFiltro === 'idea' && !nIdeas) ui.blFiltro = 'todos';
+  if (ui.blFiltro === 'nota' && !nNotas) ui.blFiltro = 'todos';
+  const blVis = ui.blFiltro === 'todos' ? blTodos : blTodos.filter(b => b.tipo === ui.blFiltro);
   ui.bIds = items.map(t => t.id);
   let html = '';
   if (items.length) {
     html += `<button class="cta" data-a="procesar"><span class="ico">${ic('sparkle')}</span><span><b>Organizar ${items.length} ${items.length === 1 ? 'pendiente' : 'pendientes'}</b><small>Decide en un toque qué hacer con cada uno</small></span>${ic('arrowR')}</button>
-      <div class="sec-t">Por organizar <span class="n">${items.length}</span><span class="sp"></span>${items.length > 1 ? `<button class="lnk2" data-a="bSelModo">${ui.bSel ? 'Cancelar' : 'Seleccionar varios'}</button>` : ''}</div>
+      <div class="sec-t">Pendientes por organizar <span class="n">${items.length}</span><span class="sp"></span>${items.length > 1 ? `<button class="lnk2" data-a="bSelModo">${ui.bSel ? 'Cancelar' : 'Seleccionar varios'}</button>` : ''}</div>
       ${ui.bSel ? `<div class="lote-bar"><button class="chip" data-a="bSelTodos">${items.every(t => ui.bSel.has(t.id)) ? 'Ninguno' : 'Todos'}</button><b>${ui.bSel.size} ${ui.bSel.size === 1 ? 'seleccionado' : 'seleccionados'}</b><button class="btn sm danger" data-a="loteBorrar" ${ui.bSel.size ? '' : 'disabled'} aria-label="Eliminar seleccionados" title="Eliminar seleccionados">${ic('trash')}</button><button class="btn sm pri" data-a="loteAbrir" ${ui.bSel.size ? '' : 'disabled'}>${ic('layers')}Asignar</button></div>` : ''}
       <div class="group ${ui.bSel ? '' : 'bandeja-lista'}">${items.map(t => ui.bSel ? `<button class="tr pl ${ui.bSel.has(t.id) ? 'on' : ''}" style="--a:${t.area ? colorA(t.area) : 'transparent'}" data-a="bSelTog" data-id="${t.id}" aria-pressed="${ui.bSel.has(t.id)}"><span class="ck">${ui.bSel.has(t.id) ? ic('check') : ''}</span>
         <span class="tb"><span class="tt">${esc(t.titulo)}</span><span class="mt">${metaCorta(t, 2, { area:true })}</span></span></button>`
@@ -3438,8 +3543,26 @@ function pintarBandejaLista(nuevos = []) {
         <div class="tb"><div class="tt">${esc(t.titulo)}</div><div class="mt"><span class="tag ${Date.now() - new Date(t.creado) > 3 * 864e5 ? 'f-olv' : ''}">${haceCuanto(t.creado)}</span>${metaCorta(t, 2, { area:true })}</div></div>
         <div class="b-acts"><button class="b-act" data-a="bHoy" data-id="${t.id}" aria-label="Pasar a Hoy: ${esc(t.titulo)}">Hoy</button><button class="b-act del" data-a="quitar" data-id="${t.id}" title="Eliminar" aria-label="Eliminar: ${esc(t.titulo)}">${ic('trash')}</button></div>
         <button class="ck" data-a="ck" data-id="${t.id}" aria-label="Marcar como hecha: ${esc(t.titulo)}">${ic('check')}</button></div>`).join('')}</div>`;
-  } else {
-    html += `<div class="zero"><div class="orb">${ic('check')}</div><h3>Bandeja vacía</h3><p>Anota cualquier pendiente y después decídelo aquí.</p></div>`;
+  }
+  if (blTodos.length) {
+    const filtHtml = (nIdeas && nNotas) ? `<div class="bl-filt" role="tablist" aria-label="Filtrar backlog">
+      <button type="button" class="chip ${ui.blFiltro === 'todos' ? 'on' : ''}" data-a="blFiltro" data-v="todos" role="tab" aria-selected="${ui.blFiltro === 'todos'}">Todo (${blTodos.length})</button>
+      <button type="button" class="chip ${ui.blFiltro === 'idea' ? 'on' : ''}" data-a="blFiltro" data-v="idea" role="tab" aria-selected="${ui.blFiltro === 'idea'}">${ic('bulb')}Ideas (${nIdeas})</button>
+      <button type="button" class="chip ${ui.blFiltro === 'nota' ? 'on' : ''}" data-a="blFiltro" data-v="nota" role="tab" aria-selected="${ui.blFiltro === 'nota'}">${ic('note')}Notas (${nNotas})</button>
+    </div>` : '';
+    html += `<div class="sec-t">Backlog · Ideas y notas <span class="n">${blTodos.length}</span></div>${filtHtml}
+      <div class="group bandeja-lista">${blVis.map(b => {
+        const T = BL_TIPOS[b.tipo] || BL_TIPOS.idea;
+        const ar = area(b.area);
+        return `<div class="tr b-item bl-item ${ar ? 'ca' : ''} ${nuevosBl.includes(b.id) ? 'in-anim' : ''}" style="--a:${ar ? ar.c : 'transparent'};--bl-c:${T.c};--bl-bg:${T.bg}" data-a="blAbrir" data-id="${b.id}" role="button" tabindex="0" aria-label="${T.n}: ${esc(b.texto)}. Abrir detalle">
+          <span class="bl-ico" aria-hidden="true">${ic(T.ic)}</span>
+          <div class="tb"><div class="tt">${esc(b.texto)}</div>${b.detalle ? `<div class="bl-det">${esc(b.detalle)}</div>` : ''}<div class="mt"><span class="tag bl-tag">${T.n}</span><span class="tag">${haceCuanto(b.creado)}</span>${ar ? `<span class="tag"><i class="dot" style="--a:${ar.c}"></i>${esc(ar.n)}</span>` : ''}</div></div>
+          <div class="b-acts"><button class="b-act conv" data-a="blConvertir" data-id="${b.id}" title="Convertir en pendiente" aria-label="Convertir en pendiente: ${esc(b.texto)}">${ic('arrowUp')}Pendiente</button><button class="b-act del" data-a="blQuitar" data-id="${b.id}" title="Eliminar" aria-label="Eliminar: ${esc(b.texto)}">${ic('trash')}</button></div>
+        </div>`;
+      }).join('')}</div>`;
+  }
+  if (!items.length && !blTodos.length) {
+    html += `<div class="zero"><div class="orb">${ic('check')}</div><h3>Bandeja vacía</h3><p>Captura pendientes rápidos o guarda ideas y notas en tu backlog para decidir después.</p></div>`;
   }
   if (!S.conn.url && !pref.v('connOff')) html += `<div class="panel conn slim"><span class="ci">${ic('cloudOff')}</span><div class="tb"><b>Respaldo en Google Sheets</b><div class="mut sm">Guardado solo en este dispositivo</div></div><button class="btn sm u-ac" data-a="ajustes">Conectar</button><button class="ib" data-a="connCerrar" aria-label="Ocultar aviso">${ic('x')}</button></div>`;
   z.innerHTML = html;
@@ -3775,7 +3898,7 @@ function cuerpoProc(t) {
     <div class="sec-t u-mt4">Mover a</div>
     <div class="acts">
       <button class="act" style="--k:var(--foco-t);--k-s:var(--foco-s)" data-a="pHoy"><span class="ico">${ic('sun')}</span><span><b>Hoy</b><span>En tu lista de hoy</span><em class="dest-tag">→ Acción</em></span></button>
-      <button class="act" style="--k:var(--ac-t);--k-s:var(--ac-s)" data-a="pManana"><span class="ico">${ic('moon')}</span><span><b>Mañana</b><span>Programada para mañana</span><em class="dest-tag">→ Plan · Agenda</em></span></button>
+      <button class="act" style="--k:var(--ac-t);--k-s:var(--ac-s)" data-a="pManana"><span class="ico">${ic('moon')}</span><span><b>Mañana</b><span>Programada para mañana</span><em class="dest-tag">→ Acción · Mañana</em></span></button>
       <button class="act" style="--k:var(--ac-t);--k-s:var(--ac-s)" data-a="pProx"><span class="ico">${ic('list')}</span><span><b>Próximas</b><span>Sin fecha fija aún</span><em class="dest-tag">→ Plan · Tablero</em></span></button>
       <button class="act" style="--k:var(--warn);--k-s:var(--warn-s)" data-a="pEspera"><span class="ico">${ic('hourglass')}</span><span><b>En espera</b><span>Depende de alguien más</span><em class="dest-tag">→ Plan · Tablero</em></span></button>
       <button class="act" style="--k:var(--vio);--k-s:var(--vio-s)" data-a="pAlgun"><span class="ico">${ic('bulb')}</span><span><b>Algún día</b><span>Idea sin fecha</span><em class="dest-tag">→ Plan · Tablero</em></span></button>
@@ -3886,7 +4009,7 @@ async function guardarPlan() {
   const para = plan.para;
   cerrarSheet(true);
   toast(para === 'hoy' ? 'Orden de hoy listo' : 'Orden de mañana listo. Descansa.');
-  if (!['hoy', 'agenda'].includes(ui.view)) ir('hoy'); else render();
+  if (ui.view !== 'hoy') ir('hoy'); else render();
 }
 
 /* ================= Vista: Hoy ================= */
@@ -4006,61 +4129,9 @@ function renderHoy() {
   const barraModo = `<div class="hoy-modo ${modoTrab ? 'on' : ''}"><span class="hm-ico">${ic('briefcase')}</span><span class="tb"><b>Modo trabajo</b><small>${modoTrab ? (ocultas ? `Solo Trabajo · ${ocultas} ${ocultas === 1 ? 'oculta' : 'ocultas'} (siguen guardadas)` : 'Mostrando solo tareas de Trabajo') : ''}</small></span><button class="sw ${modoTrab ? 'on' : ''}" data-a="modoTrabajo" role="switch" aria-checked="${modoTrab}" aria-label="Activar Modo trabajo"></button></div>`;
   v.innerHTML = `<div class="hoy-top">${htmlAccSwitch()}${barraModo}</div><div class="hoy-g"><div class="hoy-a">${zA}</div><div class="hoy-b">${zB}</div></div>`;
 }
-// Rango visible de la Agenda: tu horario de trabajo, ampliado si alguna tarea queda fuera (o el día completo).
-let AG_INI = 0, AG_FIN = 24;
-function fijarRango(ts) {
-  if (ui.diaCompleto) { AG_INI = 0; AG_FIN = 24; return; }
-  const a = S.ajustes, iv = intervalos(ts);
-  AG_INI = Math.max(0, Math.min(Math.floor(hm2min(a.jIni) / 60), ...iv.map(v => Math.floor(v.s / 60))));
-  AG_FIN = Math.min(24, Math.max(Math.ceil(hm2min(a.jFin) / 60), ...iv.map(v => Math.ceil(v.e / 60))));
-  if (AG_FIN - AG_INI < 4) AG_FIN = Math.min(24, AG_INI + 4);
-}
-// Franjas antes y después de tu horario de trabajo (solo se ven si la agenda se amplía más allá de él).
-function htmlFueraJornada() {
-  const alto = (AG_FIN - AG_INI) * 60, i = hm2min(S.ajustes.jIni) - AG_INI * 60, f = hm2min(S.ajustes.jFin) - AG_INI * 60;
-  return (i > 0 ? `<div class="tl-off" style="top:0;height:${Math.min(i, alto)}px"></div>` : '') + (f < alto ? `<div class="tl-off" style="top:${Math.max(0, f)}px;height:${alto - Math.max(0, f)}px"></div>` : '');
-}
 // Disponible = horario de trabajo − pausas − margen para imprevistos.
 function capacidadMin() { const a = S.ajustes; return Math.max(0, Math.round((hm2min(a.jFin) - hm2min(a.jIni) - (+a.pausa || 0)) * (1 - (+a.margen || 0) / 100))); }
 function intervalos(ts) { return ts.filter(t => t.hora).map(t => ({ t, s:hm2min(t.hora), e:Math.min(hm2min(t.hora) + Math.max(+t.dur || 30, 15), 1440) })).sort((a, b) => a.s - b.s); }
-// Suma de estimaciones (lo que dijiste que tardarías) ≠ ocupación del calendario (unión de bloques, sin contar dos veces lo encimado).
-function cargaDia(d) {
-  const pend = tareasDia(d).filter(t => t.estado !== 'hecho');
-  const virt = d > hoy() ? proyeccionesDia(d) : [];
-  const todos = [...pend, ...virt];
-  const suma = todos.reduce((a, t) => a + (+t.dur || 0), 0), sinEst = todos.filter(t => !t.dur).length;
-  let ocup = 0, fin = -1;
-  intervalos(todos).forEach(v => { const s0 = Math.max(v.s, fin); if (v.e > s0) ocup += v.e - s0; fin = Math.max(fin, v.e); });
-  return { pend, virt, suma, sinEst, ocup, cap:capacidadMin(), carga:Math.max(suma, ocup) };
-}
-// Pares de bloques que se enciman; un solapamiento aceptado (solOk) ya no se señala.
-function solapes(d) {
-  const iv = intervalos(tareasDia(d).filter(t => t.estado !== 'hecho')), out = [];
-  for (let i = 0; i < iv.length; i++) for (let j = i + 1; j < iv.length; j++) {
-    if (iv[j].s >= iv[i].e) break;
-    const b = iv[j].t, a = iv[i].t;
-    if (b.solOk === planStr(b) || a.solOk === planStr(a)) continue;
-    out.push({ a, b, s:iv[j].s, e:Math.min(iv[i].e, iv[j].e) });
-  }
-  return out;
-}
-const enSolape = (d, id) => solapes(d).some(p => p.a.id === id || p.b.id === id);
-function siguienteHueco(t) {
-  const d = t.fecha, dur = Math.max(+t.dur || 30, 15), otros = intervalos(tareasDia(d).filter(x => x.estado !== 'hecho' && x.id !== t.id));
-  const desde = Math.max(hm2min(t.hora || S.ajustes.jIni), hm2min(S.ajustes.jIni));
-  for (let m = Math.ceil(desde / 15) * 15; m + dur <= 1440; m += 15) if (!otros.some(v => m < v.e && m + dur > v.s)) return m;
-  return null;
-}
-function htmlSolapes(dias) {
-  const ps = dias.flatMap(d => solapes(d).map(p => ({ ...p, d })));
-  if (!ps.length) return '';
-  return `<div class="sol">${ps.slice(0, 6).map(p => `<div class="sol-i">${ic('flag')}<div class="tb"><b>Se enciman ${p.d !== hoy() ? fechaCorta(p.d).toLowerCase() + ', ' : ''}${min2hm(p.s)}–${min2hm(p.e)}</b><span>«${esc(p.a.titulo)}» y «${esc(p.b.titulo)}»</span>
-    <div class="dec-b"><button class="qk pri" data-a="solMover" data-id="${p.b.id}">Mover «${esc(p.b.titulo.length > 22 ? p.b.titulo.slice(0, 21) + '…' : p.b.titulo)}» al siguiente hueco</button><button class="qk" data-a="solMantener" data-id="${p.b.id}">Mantener así</button></div></div></div>`).join('')}</div>`;
-}
-const hCorta = m => !m ? '0 min' : m < 60 ? `${m} min` : `${Math.floor(m / 60)} h${m % 60 ? ' ' + pad(m % 60) : ''}`;
-function cargaTxt(c) {
-  return `${c.suma ? `≈ ${txtHM(c.suma)} estimadas` : 'Sin estimaciones'}${c.sinEst ? ` · ${c.sinEst} sin estimar` : ''}`;
-}
 // Momento de una tarea con hora respecto a ahora: 'pronto' (menos de 1 h), 'ahora' o 'tarde'.
 function franja(t) {
   if (!t.hora || t.estado === 'hecho' || t.fecha !== hoy()) return null;
@@ -4074,261 +4145,6 @@ const minDia = ts => ts.reduce((a, t) => a + (+t.dur || (t.hora ? 30 : 0)), 0);
 // Tareas de un día: las planeadas para esa fecha y las que se terminaron ese día.
 function tareasDia(d) {
   return vivas().filter(t => t.estado === 'hecho' ? diaDeISO(t.hecho) === d && (t.fecha === d || t.hora) : t.fecha === d && !['bandeja', 'algun'].includes(t.estado));
-}
-function agendar(t, d, m) {
-  if (!t || t.estado === 'hecho') return;
-  m = clamp(Math.round(m / 15) * 15, 0, 24 * 60 - 15);
-  const prev = { fecha:t.fecha, hora:t.hora, dur:t.dur, estado:t.estado };
-  t.hora = min2hm(m); t.fecha = d; if (!t.dur) t.dur = 25;
-  if (d === hoy() && t.estado === 'prox') t.estado = 'hoy';
-  else if (d !== hoy() && ['hoy', 'proceso'].includes(t.estado) && T().tareaId !== t.id) t.estado = 'prox';
-  upsertT(t);
-  ui.agSel = ''; renderVista();
-  const choca = solapes(d).find(p => p.a.id === t.id || p.b.id === t.id);
-  toast(`«${t.titulo}» ${d === hoy() ? 'hoy' : fechaCorta(d).toLowerCase()} a las ${t.hora}${choca ? ' · se encima con otra tarea' : ''}`, 'Deshacer', () => { Object.assign(t, prev); upsertT(t); renderVista(); });
-}
-// Reparte en carriles los bloques que se enciman.
-function carriles(ts) {
-  const evs = ts.map(t => ({ t, s:hm2min(t.hora), e:Math.min(hm2min(t.hora) + Math.max(+t.dur || 30, 15), 24 * 60) })).sort((a, b) => a.s - b.s);
-  let grupo = null;
-  evs.forEach(ev => {
-    if (!grupo || ev.s >= grupo.fin) grupo = { evs:[], fin:0, car:[] };
-    let c = grupo.car.findIndex(f => f <= ev.s);
-    if (c < 0) { c = grupo.car.length; grupo.car.push(0); }
-    grupo.car[c] = ev.e; ev.c = c; ev.g = grupo; grupo.evs.push(ev); grupo.fin = Math.max(grupo.fin, ev.e);
-  });
-  evs.forEach(ev => { ev.n = ev.g.car.length; delete ev.g; });
-  return evs;
-}
-// Semana en columnas (escritorio): arrastra tareas a cualquier día y hora.
-function renderSemana() {
-  const v = $('#v-agenda');
-  if (!ui.semIni) ui.semIni = hoy();
-  const dias = Array.from({ length:7 }, (_, i) => addDays(ui.semIni, i));
-  fijarRango(dias.flatMap(tareasDia));
-  const porAgendar = tareasEn('prox').filter(t => !t.fecha && pasaFiltro(t)).sort(ordenPrioridad);
-  const sinHora = dias.flatMap(d => tareasDia(d).filter(t => t.estado !== 'hecho' && !t.hora && pasaFiltro(t)));
-  const baseAg = tareasEn('prox').filter(t => !t.fecha).length + dias.flatMap(d => tareasDia(d).filter(t => t.estado !== 'hecho')).length;
-  const nAg = porAgendar.length + dias.flatMap(d => tareasDia(d).filter(t => t.estado !== 'hecho' && pasaFiltro(t))).length;
-  const sel = ui.agSel && byId(ui.agSel);
-  const d0 = parseYmd(dias[0]), d6 = parseYmd(dias[6]);
-  const rango = d0.getMonth() === d6.getMonth() ? `${d0.getDate()} – ${d6.getDate()} ${MES3[d6.getMonth()]}` : `${d0.getDate()} ${MES3[d0.getMonth()]} – ${d6.getDate()} ${MES3[d6.getMonth()]}`;
-  const it = t => `<div class="sm-it ${ui.agSel === t.id ? 'sel' : ''}" draggable="true" data-dnd="${t.id}" data-a="agSel" data-id="${t.id}" role="button" tabindex="0" aria-pressed="${ui.agSel === t.id}" style="--a:${colorA(t.area)}"><i class="dot"></i><span>${t.rec ? '↻ ' : ''}${esc(t.titulo)}</span>${t.fecha ? `<small>${t.fecha === hoy() ? 'Hoy' : DIAS3[parseYmd(t.fecha).getDay()]}</small>` : ''}</div>`;
-  const side = `<aside class="sm-side">${htmlBarraFiltros(nAg, baseAg)}
-    <div class="sm-nav"><button class="ib" data-a="semMov" data-v="-7" aria-label="Semana anterior">${ic('chevL')}</button><b>${rango}</b><button class="ib" data-a="semMov" data-v="7" aria-label="Semana siguiente">${ic('chevR')}</button></div>
-    <div class="sm-acc">${ui.semIni !== hoy() ? `<button class="btn sm ghost" data-a="semMov" data-v="0">Volver a hoy</button>` : ''}<button class="btn sm ghost" data-a="agCompleto" aria-pressed="${!!ui.diaCompleto}">${ui.diaCompleto ? 'Horario de trabajo' : 'Día completo'}</button><label class="sm-ir">${ic('cal')}<input type="date" data-in="semIr" value="${ui.semIni}" aria-label="Ir a una fecha"></label></div>
-    ${htmlSolapes(dias)}
-    ${sel ? `<div class="ag-banner">${ic('clock')}<span>${TOCA()} una hora en el calendario para colocar «${esc(sel.titulo)}»</span><button class="lnk2" data-a="agSelNo">Cancelar</button></div>` : ''}
-    <div class="sec-t">Por agendar <span class="n">${porAgendar.length}</span></div>
-    ${porAgendar.length ? `<div class="sm-list">${porAgendar.map(it).join('')}</div>` : chipsFiltro().length ? `<p class="hint">Sin coincidencias con los filtros.</p>` : `<p class="hint">Nada pendiente por agendar. Las tareas sin día en Próximas aparecen aquí.</p>`}
-    ${sinHora.length ? `<div class="sec-t">Con día, sin hora <span class="n">${sinHora.length}</span></div><div class="sm-list">${sinHora.map(it).join('')}</div>` : ''}
-  </aside>`;
-  const d = new Date(), nm = d.getHours() * 60 + d.getMinutes();
-  let ejes = ''; for (let h = AG_INI; h < AG_FIN; h++) ejes += `<span class="${h === AG_INI ? 'first' : ''}" style="top:${(h - AG_INI) * 60}px">${h}:00</span>`;
-  const heads = dias.map(x => {
-    const c = cargaDia(x), dd = parseYmd(x), over = c.carga > c.cap;
-    return `<div class="sm-h ${x === hoy() ? 'hoy' : ''} ${over ? 'over' : ''}" title="${cargaTxt(c)} · ocupado ${txtHM(c.ocup) || '0 min'} de ${txtHM(c.cap)} disponibles"><span>${x === hoy() ? 'Hoy' : DIAS3[dd.getDay()]}</span><b>${dd.getDate()}</b><small>${c.pend.length ? `${c.pend.length} · ${hCorta(c.carga)}` : 'libre'}</small><i class="wk-l"><i style="width:${Math.min(100, c.carga / Math.max(1, c.cap) * 100)}%"></i></i></div>`;
-  }).join('');
-  const fuera = htmlFueraJornada();
-  const cols = dias.map(x => {
-    const reales = tareasDia(x).filter(t => t.hora && pasaFiltro(t, { sinEstado:t.estado === 'hecho' }));
-    const virts = proyeccionesDia(x).filter(t => t.hora && pasaFiltro(t)).map(t => ({ ...t, _virt:true }));
-    const bl = carriles([...reales, ...virts]).map(ev => {
-      const virt = !!ev.t._virt, hecha = !virt && ev.t.estado === 'hecho', run = !virt && ev.t.estado === 'proceso', f = virt ? null : franja(ev.t), h = Math.max(ev.e - ev.s, 24);
-      return `<div class="tl-b ${virt ? 'virt' : 'has-ck'} ${h < 44 ? 'corta' : ''} ${hecha ? 'hecha' : ''} ${run ? 'run' : ''} ${f ? 'f-' + f.k : ''} ${!hecha && !virt && enSolape(x, ev.t.id) ? 'solapa' : ''}" style="--a:${colorA(ev.t.area)};top:${ev.s - AG_INI * 60}px;height:${h - 2}px;left:calc(2px + (100% - 4px) * ${ev.c / ev.n});width:calc((100% - 4px) / ${ev.n} - 2px)" data-id="${ev.t.id}" data-a="abrir" role="button" tabindex="0" ${hecha || virt ? '' : `draggable="true" data-dnd="${ev.t.id}"`} title="${esc(ev.t.titulo)}${virt ? ' (recurrente proyectada)' : ev.t.rec ? ' (recurrente)' : ''} · ${min2hm(ev.s)} – ${min2hm(ev.e)}"><b>${virt || ev.t.rec ? ic('repeat') : ''}${esc(ev.t.titulo)}</b><span class="tl-t">${min2hm(ev.s)}${f ? ' · ' + f.txt : ''}</span>${virt ? '' : hecha ? `<span class="ck on" aria-hidden="true">${ic('check')}</span>` : `<button class="ck" data-a="ck" data-id="${ev.t.id}" aria-label="Marcar como hecha: ${esc(ev.t.titulo)}">${ic('check')}</button>`}</div>`;
-    }).join('');
-    return `<div class="sm-col ${x === hoy() ? 'hoy' : ''}" data-dia="${x}" data-a="semTap">${fuera}${bl}${x === hoy() && nm >= AG_INI * 60 && nm <= AG_FIN * 60 ? `<div class="tl-now" style="top:${nm - AG_INI * 60}px"></div>` : ''}</div>`;
-  }).join('');
-  // Fila «Sin hora»: las tareas con día pero sin hora (y proyecciones virtuales de rutinas sin hora).
-  const adCeldas = dias.map(x => {
-    const ts = tareasDia(x).filter(t => t.estado !== 'hecho' && !t.hora && pasaFiltro(t)).sort(ordenPrioridad);
-    const vs = proyeccionesDia(x).filter(t => !t.hora && pasaFiltro(t)).sort(ordenPrioridad);
-    const all = [...ts.map(t => ({ t, v:false })), ...vs.map(t => ({ t, v:true }))];
-    return `<div class="sm-ad ${x === hoy() ? 'hoy' : ''}" data-dia="${x}">${all.slice(0, 4).map(({ t, v }) => `<div class="sm-ad-t ${v ? 'virt' : ''}" ${v ? '' : `draggable="true" data-dnd="${t.id}"`} data-a="abrir" data-id="${t.id}" role="button" tabindex="0" style="--a:${colorA(t.area)}" title="${esc(t.titulo)}${v ? ' (recurrente proyectada)' : t.rec ? ' (recurrente)' : ''}"><span>${v || t.rec ? '↻ ' : ''}${esc(t.titulo)}</span></div>`).join('')}${all.length > 4 ? `<small>+${all.length - 4} más</small>` : ''}</div>`;
-  }).join('');
-  const hayAd = dias.some(x => tareasDia(x).some(t => t.estado !== 'hecho' && !t.hora && pasaFiltro(t)) || proyeccionesDia(x).some(t => !t.hora && pasaFiltro(t)));
-  v.innerHTML = `<div class="semana">${side}<div class="sm-cal ${sel ? 'picking' : ''}"><div class="sm-heads"><div></div>${heads}</div>
-    ${hayAd ? `<div class="sm-adrow"><div class="sm-adl">Sin hora</div>${adCeldas}</div>` : ''}
-    <div class="sm-body" id="smBody"><div class="sm-grid" style="height:${(AG_FIN - AG_INI) * 60}px"><div class="sm-axis">${ejes}</div>${cols}</div></div></div></div>`;
-  const b = $('#smBody');
-  const altoGrid = (AG_FIN - AG_INI) * 60;
-  b.style.height = Math.min(altoGrid, Math.max(360, innerHeight - (b.getBoundingClientRect().top + scrollY) - 24 - (document.body.classList.contains('has-mini') ? 56 : 0))) + 'px';
-  b.scrollTop = ui.smY != null ? ui.smY : Math.max(0, (ui.semIni === hoy() ? nm - AG_INI * 60 : 0) - 120);
-  b.addEventListener('scroll', () => { ui.smY = b.scrollTop; }, { passive:true });
-}
-// Arrastrar y soltar con el ratón: de la lista o de un bloque a cualquier día y hora.
-document.addEventListener('dragstart', e => {
-  const el = e.target.closest && e.target.closest('[data-dnd]'); if (!el) return;
-  e.dataTransfer.setData('text/plain', el.dataset.dnd); e.dataTransfer.effectAllowed = 'move';
-  ui.dnd = { id:el.dataset.dnd, dy:el.classList.contains('tl-b') ? e.clientY - el.getBoundingClientRect().top : 0 };
-  setTimeout(() => el.classList.add('dragging'), 0);
-});
-document.addEventListener('dragend', e => { if (e.target.classList) e.target.classList.remove('dragging'); $$('.sm-col.over').forEach(c => c.classList.remove('over')); ui.dnd = null; });
-document.addEventListener('dragover', e => {
-  const c = ui.dnd && e.target.closest && e.target.closest('.sm-col'); if (!c) return;
-  e.preventDefault(); e.dataTransfer.dropEffect = 'move';
-  $$('.sm-col.over').forEach(x => { if (x !== c) x.classList.remove('over'); }); c.classList.add('over');
-});
-document.addEventListener('drop', e => {
-  const c = ui.dnd && e.target.closest && e.target.closest('.sm-col'); if (!c) return;
-  e.preventDefault();
-  $$('.sm-col.over').forEach(x => x.classList.remove('over'));
-  const { id, dy } = ui.dnd; ui.dnd = null;
-  const y = e.clientY - c.getBoundingClientRect().top - dy;
-  const m = clamp(Math.round(y / 15) * 15, 0, (AG_FIN - AG_INI) * 60 - 15) + AG_INI * 60;
-  agendar(byId(id), c.dataset.dia, m);
-});
-// Móvil: alternar entre el día con su línea de horas y la semana completa en una sola lista.
-const agVista = () => pref.v('agVista') || 'semana';
-const htmlAgTog = () => `<div class="ag-tog" role="tablist" aria-label="Vista de la agenda">${[['semana', 'Sem'], ['dia', 'Día']].map(([k, n]) => `<button class="${agVista() === k ? 'on' : ''}" data-a="agVista" data-v="${k}" role="tab" aria-selected="${agVista() === k}">${n}</button>`).join('')}</div>`;
-function renderAgendaSemana() {
-  const v = $('#v-agenda');
-  if (!ui.semIni) ui.semIni = hoy();
-  const dias = Array.from({ length:7 }, (_, i) => addDays(ui.semIni, i));
-  const d0 = parseYmd(dias[0]), d6 = parseYmd(dias[6]);
-  const rango = d0.getMonth() === d6.getMonth() ? `${d0.getDate()} – ${d6.getDate()} ${MES3[d6.getMonth()]}` : `${d0.getDate()} ${MES3[d0.getMonth()]} – ${d6.getDate()} ${MES3[d6.getMonth()]}`;
-  const nf = chipsFiltro().length;
-  const info = dias.map(x => {
-    const ts = tareasDia(x).filter(t => pasaFiltro(t, { sinEstado:t.estado === 'hecho' }));
-    const pend = ts.filter(t => t.estado !== 'hecho').sort((a, b) => (a.hora || '99').localeCompare(b.hora || '99') || byOrden(a, b));
-    const virt = proyeccionesDia(x).filter(t => pasaFiltro(t)).sort((a, b) => (a.hora || '99').localeCompare(b.hora || '99') || byOrden(a, b));
-    const hechas = ts.filter(t => t.estado === 'hecho').sort((a, b) => (a.hora || '99').localeCompare(b.hora || '99'));
-    return { x, pend, virt, hechas, c:cargaDia(x) };
-  });
-  const total = info.reduce((n, i) => n + i.pend.length, 0), hechasT = info.reduce((n, i) => n + i.hechas.length, 0);
-  const porDia = tareasEn('prox').filter(t => !t.fecha && pasaFiltro(t)).sort(ordenPrioridad);
-  const fila = (t, virt = false) => {
-    const meta = [virt || t.rec ? `<span class="pq rec sm" title="${esc(recTexto(t.rec))}">${ic('repeat')}Recurrente</span>` : '', t.dur ? `<small>${t.dur} min</small>` : ''].filter(Boolean).join('');
-    return `<div class="wd-t ${virt ? 'virt' : ''} ${!virt && t.estado === 'hecho' ? 'hecha' : ''} ${!virt && t.estado === 'proceso' ? 'run' : ''}" style="--a:${colorA(t.area)}" data-a="abrir" data-id="${t.id}" role="button" tabindex="0">
-    <span class="wd-h">${t.hora || '<em>sin hora</em>'}</span><div class="wd-b"><span class="wd-n">${esc(t.titulo)}</span>${meta ? `<div class="wd-meta">${meta}</div>` : ''}</div>${virt ? '' : t.estado === 'hecho' ? `<span class="ck on" aria-hidden="true">${ic('check')}</span>` : `<button class="ck" data-a="ck" data-id="${t.id}" aria-label="Marcar como hecha: ${esc(t.titulo)}">${ic('check')}</button>`}</div>`;
-  };
-  let html = `<div class="ag-top u-mt0"><div class="sm-nav wd-nav"><button class="ib" data-a="semMov" data-v="-7" aria-label="Semana anterior">${ic('chevL')}</button><b>${rango}</b><button class="ib" data-a="semMov" data-v="7" aria-label="Semana siguiente">${ic('chevR')}</button></div>
-      ${htmlAgTog()}
-      <button class="ib filt ${nf ? 'on' : ''}" data-a="filtrar" aria-label="Filtrar${nf ? `, ${nf} activos` : ''}">${ic('filter')}</button></div>
-    <p class="wd-sum"><b>${total}</b> ${total === 1 ? 'pendiente' : 'pendientes'} esta semana${hechasT ? ` · ${hechasT} ${hechasT === 1 ? 'hecho' : 'hechos'}` : ''}${ui.semIni !== hoy() ? ` · <button class="lnk2" data-a="semMov" data-v="0">Volver a hoy</button>` : ''}</p>`;
-  if (nf) html += htmlBarraFiltros(total, total);
-  html += info.map(({ x, pend, virt, hechas, c }) => {
-    const dd = parseYmd(x), over = c.carga > c.cap, esHoy = x === hoy();
-    const sub = pend.length ? `${pend.length} · ${hCorta(c.carga)} de ${hCorta(c.cap)}${virt.length ? ` · +${virt.length} ↻` : ''}`
-      : virt.length ? `${virt.length} ${virt.length === 1 ? 'rutina' : 'rutinas'} ↻${c.carga ? ` · ${hCorta(c.carga)}` : ''}`
-      : hechas.length ? 'Todo hecho' : 'Libre';
-    return `<section class="wd ${esHoy ? 'hoy' : ''} ${x < hoy() ? 'pas' : ''}">
-      <button class="wd-head" data-a="agVerDia" data-v="${x}" aria-label="Abrir ${fechaLarga(x)}">
-        <span class="wd-d"><span>${esHoy ? 'Hoy' : DIAS3[dd.getDay()]}</span><b>${dd.getDate()}</b></span>
-        <span class="wd-m"><b>${esHoy ? 'Hoy' : x === manana() ? 'Mañana' : cap1(fechaCorta(x))}</b><small>${sub}</small></span>
-        ${pend.length || virt.length ? `<i class="cap-b ${over ? 'over' : ''}"><i style="width:${Math.min(100, c.carga / Math.max(1, c.cap) * 100)}%"></i></i>` : ''}${ic('chevR')}</button>
-      ${pend.length || virt.length || hechas.length ? `<div class="wd-l">${pend.map(t => fila(t)).join('')}${virt.map(t => fila(t, true)).join('')}${hechas.map(t => fila(t)).join('')}</div>` : ''}</section>`;
-  }).join('');
-  if (porDia.length) html += `<button class="ag-pend" data-a="agPendSem">${ic('list')}<span>Sin día · <b>${porDia.length}</b> ${porDia.length === 1 ? 'tarea' : 'tareas'} por agendar</span>${ic('chevR')}</button>`;
-  v.innerHTML = html;
-}
-function renderAgenda() {
-  if (desk()) { renderSemana(); return; }
-  if (agVista() === 'semana') { renderAgendaSemana(); return; }
-  const v = $('#v-agenda');
-  if (!ui.dia) ui.dia = hoy();
-  const d = ui.dia, ts = tareasDia(d);
-  const pend = ts.filter(t => t.estado !== 'hecho'), hechas = ts.filter(t => t.estado === 'hecho');
-  // La tira de días empieza hoy, o en el día elegido si es anterior o lejano.
-  const ini = d < hoy() || d > addDays(hoy(), 13) ? addDays(d, -3) : hoy();
-  const dias = Array.from({ length:14 }, (_, i) => addDays(ini, i));
-  let html = `<div class="wk" id="wk">${dias.map(x => {
-    const c = cargaDia(x), dd = parseYmd(x), cnt = c.pend.length + (c.virt ? c.virt.length : 0);
-    return `<button class="wk-d ${x === d ? 'on' : ''} ${x === hoy() ? 'hoy' : ''} ${x < hoy() ? 'pas' : ''}" data-a="dia" data-v="${x}" aria-pressed="${x === d}" aria-label="${fechaLarga(x)}, ${cnt} tareas">
-      <span>${x === hoy() ? 'Hoy' : DIAS3[dd.getDay()]}</span><b>${dd.getDate()}</b><i class="wk-n">${cnt || ''}</i><i class="wk-l ${c.carga > c.cap ? 'over' : ''}"><i style="width:${Math.min(100, c.carga / Math.max(1, c.cap) * 100)}%"></i></i></button>`;
-  }).join('')}</div>`;
-  // Un solo renglón con el día, selector compacto Sem/Día y filtros.
-  const c = cargaDia(d), nf = chipsFiltro().length, nDia = pend.length + (c.virt ? c.virt.length : 0);
-  html += `<div class="ag-top"><div class="ag-dia"><div><b>${d === hoy() ? 'Hoy' : d === manana() ? 'Mañana' : cap1(fechaCorta(d))}</b><span>${nDia ? `${nDia} · ${hCorta(c.carga)} de ${hCorta(c.cap)}` : 'Libre'}</span></div>
-      ${nDia ? `<i class="cap-b ${c.carga > c.cap ? 'over' : ''}" title="${cargaTxt(c)} · ocupado ${txtHM(c.ocup) || '0 min'}"><i style="width:${Math.min(100, c.carga / Math.max(1, c.cap) * 100)}%"></i></i>` : ''}</div>
-    ${htmlAgTog()}
-    <button class="ib filt ${nf ? 'on' : ''}" data-a="filtrar" aria-label="Filtrar${nf ? `, ${nf} activos` : ''}">${ic('filter')}</button>
-    <button class="ib filt" data-a="agOpc" aria-label="Opciones de la agenda">${ic('more')}</button></div>`;
-  if (nf) html += htmlBarraFiltros(pend.filter(t => pasaFiltro(t)).length, pend.length);
-  if (c.carga > c.cap) html += `<div class="warn6">${ic('flag')}<span>Planeaste ${txtHM(c.carga)} y caben ${txtHM(c.cap)}. Mueve algo a otro día.</span></div>`;
-  html += htmlSolapes([d]);
-  fijarRango([...ts, ...(c.virt || [])]);
-  const pf = pend.filter(t => pasaFiltro(t)), hf = hechas.filter(t => pasaFiltro(t, { sinEstado:true }));
-  v.innerHTML = html + htmlAgenda(pf, hf);
-  const w = $('#tlWrap');
-  ajustarAgenda(w);
-  if (ui.agY != null) w.scrollTop = ui.agY; else if (d === hoy()) posAgenda(w); else w.scrollTop = 0;
-  w.addEventListener('scroll', () => { ui.agY = w.scrollTop; }, { passive:true });
-  const sel = $('.wk-d.on', v); if (sel) $('#wk').scrollLeft = sel.offsetLeft - 16 - $('#wk').offsetWidth / 2 + sel.offsetWidth / 2;
-}
-function htmlAgenda(items, hechas) {
-  const d = ui.dia || hoy();
-  const virts = d > hoy() ? proyeccionesDia(d).filter(t => pasaFiltro(t)).map(t => ({ ...t, _virt:true })) : [];
-  const sin = items.filter(t => !t.hora), con = [...items, ...hechas, ...virts].filter(t => t.hora);
-  const porAgendar = tareasEn('prox').filter(t => !t.fecha && pasaFiltro(t)).sort(ordenPrioridad);
-  const evs = con.map(t => ({ t, s:hm2min(t.hora), e:Math.min(hm2min(t.hora) + Math.max(+t.dur || 30, 15), 24 * 60) })).sort((a, b) => a.s - b.s);
-  let grupo = null; const grupos = [];
-  evs.forEach(ev => {
-    if (!grupo || ev.s >= grupo.fin) { grupo = { evs:[], fin:0, carriles:[] }; grupos.push(grupo); }
-    let c = grupo.carriles.findIndex(f => f <= ev.s);
-    if (c < 0) { c = grupo.carriles.length; grupo.carriles.push(0); }
-    grupo.carriles[c] = ev.e; ev.c = c; grupo.evs.push(ev); grupo.fin = Math.max(grupo.fin, ev.e);
-  });
-  grupos.forEach(g => g.evs.forEach(ev => ev.n = g.carriles.length));
-  const alto = (AG_FIN - AG_INI) * 60;
-  let horas = ''; for (let h = AG_INI; h < AG_FIN; h++) horas += `<div class="tl-h" style="top:${(h - AG_INI) * 60}px"><span>${h}:00</span></div>`;
-  const bloques = evs.map(ev => {
-    const top = ev.s - AG_INI * 60, h = Math.max(ev.e - ev.s, 28);
-    const virt = !!ev.t._virt, hecha = !virt && ev.t.estado === 'hecho', run = !virt && ev.t.estado === 'proceso', f = virt ? null : franja(ev.t);
-    return `<div class="tl-b ${virt ? 'virt' : 'has-ck'} ${h < 44 ? 'corta' : ''} ${hecha ? 'hecha' : ''} ${run ? 'run' : ''} ${f ? 'f-' + f.k : ''} ${!hecha && !virt && enSolape(d, ev.t.id) ? 'solapa' : ''}" style="--a:${colorA(ev.t.area)};top:${top}px;height:${h - 2}px;left:calc(58px + (100% - 64px) * ${ev.c / ev.n});width:calc((100% - 64px) / ${ev.n} - 4px)" data-id="${ev.t.id}" data-a="abrir" role="button" tabindex="0" ${hecha || virt ? '' : 'data-drag data-free'}><b>${virt || ev.t.rec ? ic('repeat') : ''}${esc(ev.t.titulo)}</b><span class="tl-t">${min2hm(ev.s)} – ${min2hm(ev.e)}${f ? ' · ' + f.txt : ''}</span>${virt ? '' : hecha ? `<span class="ck on" aria-hidden="true">${ic('check')}</span>` : `<button class="ck" data-a="ck" data-id="${ev.t.id}" aria-label="Marcar como hecha: ${esc(ev.t.titulo)}">${ic('check')}</button>`}</div>`;
-  }).join('');
-  const nm = new Date().getHours() * 60 + new Date().getMinutes();
-  const sel = ui.agSel && byId(ui.agSel);
-  const chip = t => `<button class="ag-chip ${ui.agSel === t.id ? 'sel' : ''}" data-a="agSel" data-id="${t.id}" aria-pressed="${ui.agSel === t.id}"><i class="dot" style="--a:${colorA(t.area)}"></i><span>${esc(t.titulo)}</span></button>`;
-  let cab_ = '';
-  ui.agPend = { sin:sin.map(t => t.id), por:porAgendar.map(t => t.id) };
-  cab_ += sel ? `<div class="ag-banner">${ic('clock')}<span>Toca una hora para colocar «${esc(sel.titulo)}»</span><button class="lnk2" data-a="agSelNo">Cancelar</button></div>`
-    : (sin.length || porAgendar.length) ? `<button class="ag-pend" data-a="agPend">${ic('list')}<span>Por colocar${sin.length ? ` · <b>${sin.length}</b> sin hora` : ''}${porAgendar.length ? ` · <b>${porAgendar.length}</b> sin día` : ''}</span>${ic('chevR')}</button>` : '';
-  return cab_ + `<div class="tl-wrap ${sel ? 'picking' : ''}" id="tlWrap"><div class="tl" id="tl" data-a="tlTap" style="height:${alto}px">${htmlFueraJornada()}${horas}${bloques}${ui.dia === hoy() && nm >= AG_INI * 60 && nm <= AG_FIN * 60 ? `<div class="tl-now" style="top:${nm - AG_INI * 60}px"></div>` : ''}</div></div>`;
-}
-// Panel desde abajo con lo que falta colocar en la Agenda (móvil).
-function htmlAgPend() {
-  const P = ui.agPend || { sin:[], por:[] };
-  const fila = id => { const t = byId(id); return t ? `<button class="tr opt" data-a="agSelPend" data-id="${t.id}" style="--a:${colorA(t.area)}"><i class="dot"></i><span class="tb"><span class="tt">${esc(t.titulo)}</span><span class="mt">${metaCorta(t, 2, { area:true })}</span></span>${ic('chevR')}</button>` : ''; };
-  return cab('<h2>Por colocar</h2>') + `<p class="hint u-m02">Elige una tarea y luego toca la hora en la agenda.</p>
-    ${P.sin.length ? `<div class="sec-t">Este día, sin hora <span class="n">${P.sin.length}</span></div><div class="group">${P.sin.map(fila).join('')}</div>` : ''}
-    ${P.por.length ? `<div class="sec-t">Sin día <span class="n">${P.por.length}</span></div><div class="group">${P.por.map(fila).join('')}</div>` : ''}<div class="sh-end"></div>`;
-}
-// Tocar una hora vacía en la Agenda: crea una tarea ahí o coloca una pendiente en 1 toque.
-function htmlAgSlot() {
-  const s = ui.agSlot || { d:hoy(), m:540 };
-  const hTxt = min2hm(s.m), dTxt = s.d === hoy() ? 'Hoy' : s.d === manana() ? 'Mañana' : cap1(fechaCorta(s.d));
-  const sin = tareasDia(s.d).filter(t => t.estado !== 'hecho' && !t.hora);
-  const por = tareasEn('prox').filter(t => !t.fecha).sort(ordenPrioridad);
-  const fila = t => `<button class="tr opt" data-a="agSlotPon" data-id="${t.id}" style="--a:${colorA(t.area)}"><i class="dot"></i><span class="tb"><span class="tt">${esc(t.titulo)}</span><span class="mt">${metaCorta(t, 2, { area:true })}</span></span>${ic('plus')}</button>`;
-  return cab(`<h2>${dTxt} · ${hTxt}</h2>`) + `
-    <div class="ag-slot-cap"><input class="in" id="agSlotIn" maxlength="${MAX_TITULO}" placeholder="Nueva tarea a las ${hTxt}" enterkeyhint="done" autocomplete="off" autocapitalize="sentences" aria-label="Nueva tarea a las ${hTxt}"><button class="btn pri" data-a="agSlotCrear">${ic('plus')}Agendar</button></div>
-    ${sin.length ? `<div class="sec-t">Este día, sin hora <span class="n">${sin.length}</span></div><div class="group">${sin.map(fila).join('')}</div>` : ''}
-    ${por.length ? `<div class="sec-t">Próximas sin día <span class="n">${por.length}</span></div><div class="group">${por.slice(0, 20).map(fila).join('')}</div>` : ''}
-    <div class="sh-end"></div>`;
-}
-function htmlAgOpc() {
-  const d = ui.dia || hoy();
-  return cab('<h2>Agenda</h2>') + `<div class="f-sec"><label class="f-l" for="agIrIn">Ir a una fecha</label><input type="date" class="in" id="agIrIn" data-in="agIr" value="${d}"></div>
-    <div class="group">
-      ${d !== hoy() ? `<button class="tr opt" data-a="dia" data-v="${hoy()}"><span class="mi">${ic('sun')}</span><span class="tb"><span class="tt">Volver a hoy</span></span></button>` : ''}
-      <div class="set-r"><span class="sl">Día completo<small>Ver de 0 a 24 h</small></span><button class="sw ${ui.diaCompleto ? 'on' : ''}" data-a="agCompleto" role="switch" aria-checked="${!!ui.diaCompleto}" aria-label="Día completo"></button></div>
-      ${d >= hoy() && d <= manana() ? `<button class="tr opt" data-a="plan" data-v="${d === hoy() ? 'hoy' : 'manana'}"><span class="mi">${ic('list')}</span><span class="tb"><span class="tt">Orden de ${d === hoy() ? 'hoy' : 'mañana'}</span></span></button>` : ''}</div>
-    <div class="sh-end"></div>`;
-}
-function ajustarAgenda(w) {
-  w = w || $('#tlWrap'); if (!w) return;
-  const top = w.getBoundingClientRect().top + scrollY;
-  const extra = document.body.classList.contains('has-mini') ? ($('#mini')?.offsetHeight || 56) : 0;
-  const tl = $('#tl', w), alto = tl ? tl.offsetHeight : Infinity;
-  w.style.height = Math.min(alto, Math.max(300, innerHeight - top - (desk() ? 24 : ($('#tabs')?.offsetHeight || 64) + 12) - extra)) + 'px';
-}
-// Al abrir la agenda: centra la hora actual (o el bloque en curso si empezó hace poco).
-function posAgenda(w) {
-  const nm = new Date().getHours() * 60 + new Date().getMinutes() - AG_INI * 60;
-  const prev = $$('.tl-b:not(.hecha)', w).map(b => b.offsetTop).filter(y => y < nm && nm - y < 180).sort((a, b) => a - b)[0];
-  w.scrollTop = Math.max(0, (prev != null ? prev - 30 : nm - 90));
-  ui.agY = w.scrollTop;
 }
 
 /* Lógica de «sin plan» (ya sin pantalla propia): la usa el resumen que se envía a los widgets del iPhone. */
@@ -4553,7 +4369,7 @@ function renderRutinas() {
   const lista = `<div>
     <div class="sec-t u-mt0">${ic('repeat')}Tus rutinas <span class="n">${vis.length}</span></div>
     ${filtros}
-    ${vis.length ? `<div class="group">${vis.map(fila).join('')}</div>` : `<div class="panel zero"><div class="orb ac">${ic('repeat')}</div><h3>${todas.length ? 'Sin rutinas en esta área' : 'Aún no tienes rutinas'}</h3><p>${todas.length ? 'Cambia el filtro o crea una rutina nueva para esta área.' : 'Crea tus tareas recurrentes de Trabajo o Personal y aparecerán automáticamente en Acción y en tu Agenda.'}</p></div>`}
+    ${vis.length ? `<div class="group">${vis.map(fila).join('')}</div>` : `<div class="panel zero"><div class="orb ac">${ic('repeat')}</div><h3>${todas.length ? 'Sin rutinas en esta área' : 'Aún no tienes rutinas'}</h3><p>${todas.length ? 'Cambia el filtro o crea una rutina nueva para esta área.' : 'Crea tus tareas recurrentes de Trabajo o Personal y aparecerán automáticamente en Acción y en tu Tablero.'}</p></div>`}
   </div>`;
   v.innerHTML = `<div class="rut-grid">${form}${lista}</div>`;
 }
@@ -4675,7 +4491,7 @@ function tic() {
   if (S.diaRoll !== hoy()) { rollover(); renderSeguro(); }
   // Hoy y Agenda muestran tiempos relativos («en 10 min», «atrasada», la línea de ahora): se repintan al cambiar el minuto.
   const d = new Date(), mm = d.getHours() * 60 + d.getMinutes();
-  if (mm !== minutoVisto) { minutoVisto = mm; if ((ui.view === 'hoy' || ui.view === 'agenda') && !ui.sheet && document.visibilityState === 'visible') renderSeguro(); }
+  if (mm !== minutoVisto) { minutoVisto = mm; if (ui.view === 'hoy' && !ui.sheet && document.visibilityState === 'visible') renderSeguro(); }
 }
 let minutoVisto = new Date().getHours() * 60 + new Date().getMinutes();
 const FASES = { foco:'Enfoque', corto:'Descanso', largo:'Descanso largo', listo:'Bloque terminado' };
@@ -4951,11 +4767,11 @@ function pintarHistorial() {
 function ayuda(k) {
   const a = S.ajustes;
   return ({
-    bandeja:{ d:'Tu lugar para vaciar la cabeza. Solo el título es obligatorio. Anota cualquier pendiente en cuanto se te ocurra, sin pensar todavía dónde va.', p:[
-      ['plus', 'Captura en un paso', 'Escribe qué vas a hacer (si no sabes cómo empezar, elige un verbo arriba). El área se sugiere sola y es obligatoria: cámbiala en el selector a la izquierda de Guardar. Toca Guardar. Si pegas una lista, cada línea se vuelve un pendiente.'],
-      ['layers', 'Área (obligatoria)', 'Elígela en el selector junto a Guardar; si lo dejas vacío, Foco sugiere una según lo que escribes. Puedes crear áreas nuevas en Ajustes.'],
-      ['layers', 'Varios a la vez', 'Toca «Seleccionar varios» para asignar área, proyecto, día o destino a muchos pendientes. Se puede deshacer.'],
-      ['sparkle', 'Organiza', 'Cuando tengas varios, toca «Organizar». Decides uno por uno: hacerlo ya, moverlo a Hoy, Mañana, Algún día o eliminarlo. Si la redacción no es clara, Foco te sugiere cómo mejorarla o dividirla.']] },
+    bandeja:{ d:'Tu espacio de captura rápida y backlog. Registra pendientes accionables o guarda ideas y notas hasta que decidas convertirlas en pendientes.', p:[
+      ['plus', 'Pendientes, ideas y notas', 'Elige arriba si capturas un Pendiente, una Idea o una Nota. Si pegas una lista, cada línea se guarda por separado.'],
+      ['bulb', 'Backlog sin presión', 'Las ideas y notas se quedan en el backlog sin exigir área ni mezclarse con tus tareas. Ábrelas para agregar más detalle cuando quieras.'],
+      ['arrowUp', 'Convertir en pendiente', 'Cuando una idea o nota esté lista para pasar a la acción, toca «Pendiente» y pasará a la lista de pendientes por organizar.'],
+      ['sparkle', 'Organiza tus pendientes', 'Cuando tengas varios pendientes, toca «Organizar» para decidir uno por uno: hacerlo ya, moverlo a Hoy, Mañana, Próximas, En espera o Algún día.']] },
     mente:{ d:'Tu espacio para sacar lo que te hace ruido, aunque todavía no sepas qué es. Primero escribes; el orden viene después.', p:[
       ['brain', 'Escribe sin formato', 'Un párrafo, frases sueltas o una lista: da igual. Lo que escribes se guarda solo como borrador, también sin internet.'],
       ['sparkle', 'Ordenar', 'Foco separa cada pensamiento y distingue pendientes, problemas, preocupaciones, dudas e ideas. Si no está seguro, te pregunta en lugar de adivinar.'],
@@ -4968,19 +4784,12 @@ function ayuda(k) {
       ['play', 'La tarjeta de arriba', 'Es la tarea que toca ahora. Toca «Empezar» y el reloj corre ahí mismo: puedes pausar, terminar o abrirlo en pantalla completa.'],
       ['check', 'Marcar como hecha', 'Toca el círculo de cualquier tarea o el botón verde. Siempre puedes deshacerlo desde el aviso.'],
       ['grip', 'Cambiar el orden', 'Arrastra desde los seis puntos de la derecha. Si sueltas la tarea sobre la tarjeta de arriba, se vuelve la siguiente.'],
-      ['clock', 'Horarios en vivo', 'Las tareas con hora te avisan «en 20 min», «ahora» o «atrasada», y la línea del día muestra tus bloques y la hora actual.'],
+      ['clock', 'Horarios en vivo', 'Las tareas con hora te avisan «en 20 min», «ahora» o «atrasada».'],
       ['star', 'Prioridades', 'Elige y ordena todas las tareas que necesites para hoy. Si agregas más después, súbelas al orden del día con «Subir».'],
       ['moon', 'Planear', 'Por la noche elige tus prioridades de mañana. Lo que no termines aparece en «Pendientes anteriores» para que decidas: mantenerlo hoy, elegir otro día o devolverlo a próximas.'],
       ['refresh', 'Seguimientos', 'Las tareas en espera con fecha de seguimiento aparecen aquí ese día, sin dejar de estar en espera.'],
       ['timer', 'Enfoque', 'El botón «Enfoque» (o la tecla F) abre el reloj en grande, con tarea o en enfoque libre. Sal con la flecha de arriba.']] },
-    agenda:{ d:'Asigna horario: elige un día y acomoda tus tareas por hora (time blocking).', p:[
-      ['cal', 'La semana', 'Cada día muestra cuántas tareas tiene y una barra con las horas planeadas. Toca un día para verlo.'],
-      ['clock', 'Agendar', 'Toca una tarea de «Por agendar» o «Sin hora» y luego una hora en la agenda. Queda con fecha y hora.'],
-      ['grip', 'Mover', 'Mantén presionado un bloque para cambiarlo de hora. Siempre puedes deshacer.'],
-      ['timer', 'Capacidad', 'Compara lo estimado con lo que cabe en tu horario (Ajustes: horario, pausas y margen). La ocupación no cuenta dos veces los bloques encimados.'],
-      ['flag', 'Solapamientos', 'Si dos bloques se enciman, puedes mover uno al siguiente hueco libre o mantenerlos así a propósito.'],
-      ['star', 'Prioridades', 'Para hoy y mañana, elige y ordena todas las tareas que quieras trabajar.']] },
-    tablero:{ d:'Tus tareas en cuatro columnas, con los mismos filtros que la Agenda.', p:[
+    tablero:{ d:'Tus tareas en cuatro columnas, con filtros por área, proyecto, prioridad y rutinas.', p:[
       ['bulb', 'Algún día', 'Ideas o pendientes sin prisa ni fecha definida.'],
       ['list', 'Próximas', 'Lo que está pendiente y no está en Hoy: atrasadas, en espera, sin día o con un día futuro.'],
       ['timer', 'Hoy', 'Lo que está en Hoy. La que estás trabajando ahora aparece primero, con su reloj.'],
@@ -4988,7 +4797,7 @@ function ayuda(k) {
       ['arrowR', 'Mover tareas', 'Usa el botón de cada tarjeta, o mantenla presionada y arrástrala a otra columna.']] },
     rutinas:{ d:'Crea y administra tus tareas recurrentes de Trabajo, Personal o cualquier área.', p:[
       ['repeat', 'Frecuencias', 'Diarias, de lunes a viernes, ciertos días de la semana o un día fijo del mes.'],
-      ['cal', 'Automáticas', 'Al completar una rutina, Foco programa sola la siguiente fecha y la muestra en Acción y Agenda.'],
+      ['cal', 'Automáticas', 'Al completar una rutina, Foco programa sola la siguiente fecha y la muestra en Acción y Tablero.'],
       ['skip', 'Saltar una vez', 'Si un día no toca hacerla, usa «Saltar» para pasarla a su siguiente fecha sin eliminarla.']] },
     enfoque:{ d:'El modo ampliado del reloj: una sola tarea, sin interrupciones. Cada sesión completa suma puntos y alimenta tu racha.', p:[
       ['tomato', 'Pomodoro', `${a.pomo} minutos de enfoque y ${a.corto} de descanso. Cada ${a.cada}, un descanso largo de ${a.largo}. Ajusta los tiempos en Ajustes.`],
@@ -5004,8 +4813,8 @@ function ayuda(k) {
   })[k];
 }
 const ONB = [
-  { ic:'inbox', paso:'Bandeja', t:'Vacía tu cabeza', d:'Anota cada pendiente en cuanto se te ocurra, empezando con un verbo: «Enviar…», «Revisar…». Luego toca «Organizar» para decidir qué es cada cosa. Si traes de todo revuelto, escríbelo sin orden en Mente.' },
-  { ic:'cal', paso:'Plan', t:'Mira todo y dale horario', d:'En Agenda y Tablero ves todo lo que organizaste, con los mismos filtros. Dale día y hora, y elige el orden de tus tareas de hoy o de mañana.' },
+  { ic:'inbox', paso:'Bandeja', t:'Captura y backlog', d:'Anota pendientes rápidos o guarda ideas y notas en tu backlog sin presión. Cuando una idea esté lista, conviértela en pendiente y organízala en un toque.' },
+  { ic:'kanban', paso:'Plan', t:'Mira todo y organízalo', d:'En Tablero y Rutinas ves todo lo que organizaste, con filtros por área, proyecto o prioridad. Dale día y elige el orden de tus tareas de hoy o de mañana.' },
   { ic:'sun', paso:'Acción', t:'Una a la vez', d:'Trabaja tus tareas en orden con un Pomodoro que corre en la misma tarjeta, o ábrelo en grande con Enfoque. En Progreso verás tu avance.' }
 ];
 function abrirOnb() { ui.onb = 0; $('#onb').classList.add('on'); document.documentElement.classList.add('lock'); pintarOnb(); }
@@ -5039,13 +4848,12 @@ function abrirSheet(ctx) {
   const sh = $('#sheet');
   // Encima de «Organizar» cuando se abre desde ahí; selectores breves en modal centrado en escritorio
   sh.classList.toggle('top', !!ctx.top); $('#sheetBg').classList.toggle('top', !!ctx.top);
-  sh.classList.toggle('compact', ['areaSel', 'agSlot', 'verbo', 'agOpc'].includes(ctx.k));
+  sh.classList.toggle('compact', ['areaSel', 'verbo'].includes(ctx.k));
   sh.style.setProperty('--dy', '0px');
-  sh.setAttribute('aria-label', { detalle:'Detalle de la tarea', plan:'Planear', ajustes:'Ajustes', captura:'Capturar', picker:'Elegir tarea', filtro:'Filtrar', buscar:'Buscar', menu:'Opciones', proyectos:'Proyectos', lote:'Asignar a varios', sync:'Sincronización', ayuda:'Ayuda', verbo:'Elegir verbo', areaSel:'Elegir área', dividir:'Dividir en pasos', widgets:'Widgets', programar:'Programar', revision:'Revisión de pendientes', mente:'Aclarar pensamiento', mnIA:'Inteligencia artificial', agSlot:'Agendar en esta hora' }[ctx.k] || '');
+  sh.setAttribute('aria-label', { detalle:'Detalle de la tarea', backlog:'Detalle del backlog', plan:'Planear', ajustes:'Ajustes', captura:'Capturar', picker:'Elegir tarea', filtro:'Filtrar', buscar:'Buscar', menu:'Opciones', proyectos:'Proyectos', lote:'Asignar a varios', sync:'Sincronización', ayuda:'Ayuda', verbo:'Elegir verbo', areaSel:'Elegir área', dividir:'Dividir en pasos', widgets:'Widgets', programar:'Programar', revision:'Revisión de pendientes', mente:'Aclarar pensamiento', mnIA:'Inteligencia artificial' }[ctx.k] || '');
   $('#sheetBg').classList.add('on'); sh.classList.add('on');
   document.documentElement.classList.add('lock');
   if (ctx.k === 'captura') setTimeout(() => $('#capSheetIn')?.focus(), 320);
-  else if (ctx.k === 'agSlot') setTimeout(() => $('#agSlotIn')?.focus(), 320);
   else if (ctx.k === 'buscar') setTimeout(() => { const i = $('#buscarIn'); if (i) { i.focus(); i.select(); } }, 320);
   else setTimeout(() => { if (ui.sheet && !sh.contains(document.activeElement)) { const x = $('#sheet .ib.x'); if (x) x.focus({ preventScroll:true }); } }, 320);
 }
@@ -5075,6 +4883,7 @@ function refrescarSheet(inicio) {
   const y = inicio ? 0 : b.scrollTop;
   let html = '';
   if (c.k === 'detalle') { const t = byId(c.id); if (!t || t.borrado) return cerrarSheet(); html = htmlDetalle(t); }
+  else if (c.k === 'backlog') { const bl = blById(c.id); if (!bl || bl.borrado) return cerrarSheet(); html = htmlBacklogDetalle(bl); }
   else if (c.k === 'plan') html = htmlPlan();
   else if (c.k === 'ajustes') html = htmlAjustes();
   else if (c.k === 'captura') html = htmlCaptura();
@@ -5084,9 +4893,6 @@ function refrescarSheet(inicio) {
   else if (c.k === 'menu') html = htmlMenu();
   else if (c.k === 'cambiar') html = htmlCambiar();
   else if (c.k === 'proyectos') html = htmlProyectosSheet();
-  else if (c.k === 'agPend') html = htmlAgPend();
-  else if (c.k === 'agSlot') html = htmlAgSlot();
-  else if (c.k === 'agOpc') html = htmlAgOpc();
   else if (c.k === 'lote') html = htmlLote();
   else if (c.k === 'sync') html = htmlSync();
   else if (c.k === 'ayuda') html = htmlAyuda(c.v);
@@ -5100,6 +4906,16 @@ function refrescarSheet(inicio) {
   if (c.k === 'captura') { const ta = $('#capSheetIn'); if (c.draft != null) ta.value = c.draft; pintarCapForm('capSheet'); }
   if (c.k === 'verbo') pintarVerbos();
   $$('textarea', b).forEach(autoAlto);
+}
+function htmlBacklogDetalle(b) {
+  const T = BL_TIPOS[b.tipo] || BL_TIPOS.idea;
+  return cab(`<h2>${T.n} en backlog</h2>`) + `
+    <div class="f-sec"><span class="f-l">Tipo</span><div class="chips" role="radiogroup" aria-label="Tipo">${Object.entries(BL_TIPOS).map(([k, o]) => `<button type="button" class="chip ${b.tipo === k ? 'on' : ''}" data-a="blTipo" data-id="${b.id}" data-v="${k}" role="radio" aria-checked="${b.tipo === k}">${ic(o.ic)}${o.n}</button>`).join('')}</div></div>
+    <div class="f-sec"><label class="f-l" for="blTxtIn">Título o idea</label><textarea class="in" id="blTxtIn" rows="2" maxlength="${MAX_TITULO}" data-in="blTexto" data-id="${b.id}" placeholder="Escribe la idea o nota…">${esc(b.texto)}</textarea></div>
+    <div class="f-sec"><label class="f-l" for="blDetIn">Notas o contexto (opcional)</label><textarea class="in bl-sheet-det" id="blDetIn" rows="4" maxlength="3000" data-in="blDetalle" data-id="${b.id}" placeholder="Agrega detalles, enlaces o contexto para cuando decidas convertirlo en pendiente…">${esc(b.detalle || '')}</textarea></div>
+    <div class="f-sec"><span class="f-l">Área (opcional)</span><div class="chips">${areas().map(a => `<button type="button" class="chip area ${b.area === a.id ? 'on' : ''}" style="--a:${a.c}" data-a="blArea" data-id="${b.id}" data-v="${a.id}"><i class="dot"></i>${esc(a.n)}</button>`).join('')}<button type="button" class="chip ${!b.area ? 'on' : ''}" data-a="blArea" data-id="${b.id}" data-v="">Sin área</button></div></div>
+    <p class="hint">Guardado ${haceCuanto(b.creado).toLowerCase()}. Permanece como ${T.n.toLowerCase()} en tu backlog hasta que decidas convertirlo en pendiente.</p>
+    <div class="sh-foot"><button class="btn danger" data-a="blQuitarSheet" data-id="${b.id}">${ic('trash')}Eliminar</button><button class="btn pri" data-a="blConvertirSheet" data-id="${b.id}">${ic('arrowUp')}Convertir en pendiente</button></div>`;
 }
 function htmlVerbo() {
   return cab('<h2>Elige un verbo</h2>') + `<p class="hint u-m04">Empieza el pendiente con la acción. Los que más usas aparecen primero.</p>
@@ -5240,7 +5056,7 @@ function htmlFiltro() {
   const n = base.filter(t => pasaFiltro(t)).length;
   const grupo = (k, titulo, ops) => `<div class="f-sec"><span class="f-l">${titulo}</span><div class="chips" role="radiogroup" aria-label="${titulo}">${ops.map(([v, nm, c]) => `<button class="chip ${f[k] === v ? 'on' : ''}" data-a="filtroSet" data-k="${k}" data-v="${esc(v)}" role="radio" aria-checked="${f[k] === v}">${c ? `<i class="dot" style="--a:${c}"></i>` : ''}${esc(nm)}</button>`).join('')}</div></div>`;
   const proys = proyectosGuardados();
-  return cab('<h2>Filtrar</h2>') + `<p class="hint u-m02">Se aplica a Tablero y Agenda. Hoy y Bandeja no cambian.</p>
+  return cab('<h2>Filtrar</h2>') + `<p class="hint u-m02">Se aplica al Tablero. Acción y Bandeja no cambian.</p>
     ${grupo('area', 'Área', [['todas', 'Todas'], ...areas().map(a => [a.id, a.n, a.c]), ['sin', 'Sin área', 'var(--mut2)']])}
     ${grupo('proyecto', 'Proyecto', [['', 'Todos'], ...proys.map(p => [p, p]), ['-', 'Sin proyecto']])}
     ${ui.view === 'tablero' ? '' : grupo('estado', 'Estado', [['', 'Todos'], ...Object.entries(EST_F)])}
@@ -5289,10 +5105,11 @@ function htmlBuscar() {
 }
 function htmlResultados() {
   const qt = ui.buscarQ.trim(), q = norm(qt);
-  if (!q) return `<p class="hint">Busca entre todas tus tareas, también las terminadas, por título, proyecto, área o texto de sus notas.</p>`;
+  if (!q) return `<p class="hint">Busca entre todas tus tareas, ideas y notas del backlog, por título, proyecto, área o texto.</p>`;
   const notas = t => (t.notas || []).map(n => n.x);
   const ts = vivas().filter(t => norm([t.titulo, t.proyecto, area(t.area)?.n || '', t.espera || '', ...notas(t)].join(' ')).includes(q));
-  if (!ts.length) return `<div class="empty u-mt4">Sin coincidencias para «${esc(qt)}».</div>`;
+  const bls = blVivos().filter(b => norm([b.texto, b.detalle || '', area(b.area)?.n || '', BL_TIPOS[b.tipo]?.n || ''].join(' ')).includes(q));
+  if (!ts.length && !bls.length) return `<div class="empty u-mt4">Sin coincidencias para «${esc(qt)}».</div>`;
   const act = ts.filter(t => t.estado !== 'hecho').sort(ordenPrioridad);
   const hechas = ts.filter(t => t.estado === 'hecho').sort((a, b) => (b.hecho || '').localeCompare(a.hecho || ''));
   const fila = t => {
@@ -5302,7 +5119,14 @@ function htmlResultados() {
       <span class="mt"><span class="est ${t.estado}">${ESTADOS[t.estado]}</span>${t.rec ? recBadge(t, true) : ''}${area(t.area) ? `<span class="tag"><i class="dot" style="--a:${colorA(t.area)}"></i>${esc(area(t.area).n)}</span>` : ''}${t.proyecto ? `<span class="tag">${ic('folder')}${esc(t.proyecto)}</span>` : ''}${cuando}</span>
       ${nota ? `<span class="bnota">${ic('note')}${esc(nota.length > 90 ? nota.slice(0, 89) + '…' : nota)}</span>` : ''}</span>${t.estado === 'hecho' ? `<span class="ck on" aria-hidden="true">${ic('check')}</span>` : `<button class="ck" data-a="ck" data-id="${t.id}" aria-label="Marcar como hecha: ${esc(t.titulo)}">${ic('check')}</button>`}</div>`;
   };
+  const filaBl = b => {
+    const T = BL_TIPOS[b.tipo] || BL_TIPOS.idea, ar = area(b.area);
+    return `<div class="tr opt bres ${ar ? 'ca' : ''}" data-a="blAbrir" data-id="${b.id}" role="button" tabindex="0" style="--a:${ar ? ar.c : 'transparent'};--bl-c:${T.c};--bl-bg:${T.bg}"><span class="bl-ico" aria-hidden="true">${ic(T.ic)}</span><span class="tb"><span class="tt">${esc(b.texto)}</span>
+      <span class="mt"><span class="tag bl-tag">${T.n}</span><span class="tag">Backlog</span>${ar ? `<span class="tag"><i class="dot" style="--a:${ar.c}"></i>${esc(ar.n)}</span>` : ''}</span>
+      ${b.detalle ? `<span class="bnota">${ic('note')}${esc(b.detalle.length > 90 ? b.detalle.slice(0, 89) + '…' : b.detalle)}</span>` : ''}</span></div>`;
+  };
   return (act.length ? `<div class="sec-t">Activas <span class="n">${act.length}</span></div><div class="group">${act.slice(0, 40).map(fila).join('')}</div>` : '')
+    + (bls.length ? `<div class="sec-t">Backlog · Ideas y notas <span class="n">${bls.length}</span></div><div class="group">${bls.slice(0, 30).map(filaBl).join('')}</div>` : '')
     + (hechas.length ? `<div class="sec-t">${ic('check')}Completadas <span class="n">${hechas.length}</span></div><div class="group">${hechas.slice(0, 40).map(fila).join('')}</div>` : '');
 }
 // Detalle: jerarquía clara de arriba abajo (título con check/estrella, cuándo, organización, detalles opcionales y pie fijo con Enfocar).
@@ -5435,7 +5259,7 @@ function htmlAjustes() {
       <div class="set-r"><span class="sl">Empiezas</span><input type="time" class="in sm-in" data-in="cfgHora" data-k="jIni" value="${a.jIni}" step="900" aria-label="Hora de inicio"></div>
       <div class="set-r"><span class="sl">Terminas</span><input type="time" class="in sm-in" data-in="cfgHora" data-k="jFin" value="${a.jFin}" step="900" aria-label="Hora de fin"></div>
       ${stp('pausa', 'Pausas', 'Minutos al día (comida, descansos)', 0, 180, 15)}${stp('margen', 'Margen para imprevistos', 'Porcentaje que no planeas', 0, 50, 5)}</div>
-      <p class="hint">Disponible por día: ${txtHM(capacidadMin()) || '0 min'}. La Agenda muestra este rango y avisa cuando planeas más de lo que cabe.</p></div>
+      <p class="hint">Disponible por día: ${txtHM(capacidadMin()) || '0 min'}.</p></div>
     <div class="f-sec"><span class="f-l">Pomodoro</span><div class="group">
       ${stp('pomo', 'Enfoque', 'Minutos por pomodoro', 5, 90)}${stp('corto', 'Descanso corto', 'Minutos', 1, 30)}${stp('largo', 'Descanso largo', 'Minutos', 5, 60)}${stp('cada', 'Descanso largo cada', 'Pomodoros', 2, 8)}${stp('meta', 'Meta diaria', 'Pomodoros por día', 1, 16)}
       <div class="set-r"><span class="sl">Sonido al terminar</span><button class="sw ${a.sonido ? 'on' : ''}" data-a="cfgSonido" role="switch" aria-checked="${a.sonido}" aria-label="Sonido al terminar"></button></div></div></div>
@@ -5445,7 +5269,7 @@ function htmlAjustes() {
     <div class="f-sec"><span class="f-l">Ayuda y datos</span><div class="group">
       <button class="set-r" data-a="verGuia"><span class="sl">Guía de Foco<small>Cómo funciona el método, paso a paso</small></span>${ic('chevR')}</button>
       <button class="set-r" data-a="resetTips"><span class="sl">Mostrar consejos otra vez<small>Vuelve a ver las pistas que ocultaste</small></span>${ic('chevR')}</button>
-      <button class="set-r" data-a="exportar"><span class="sl">Descargar respaldo<small>${vivas().length} tareas · ${S.sesiones.length} sesiones · ${mnVivos().length} pensamientos, en un archivo JSON</small></span>${ic('download')}</button></div></div>
+      <button class="set-r" data-a="exportar"><span class="sl">Descargar respaldo<small>${vivas().length} tareas · ${blVivos().length} en backlog · ${S.sesiones.length} sesiones · ${mnVivos().length} pensamientos, en un archivo JSON</small></span>${ic('download')}</button></div></div>
     <p class="hint u-tc">Foco · GTD, Ivy Lee, Kanban y Pomodoro</p>
     <div class="sh-end"></div>`;
 }
@@ -5653,7 +5477,54 @@ const ACT = {
     ui.mnIAprobando = false; guardarYa(); refrescarSheet(); if (ui.view === 'bandeja' && ui.bModo === 'mente') { pintarMnPrev(); pintarMnZona(); }
   },
   mnIAborrar:() => { S.ia = { on:false, key:'', modelo:'', preo:false }; ui.mnIAmsg = { ok:true, t:'Clave borrada de este dispositivo.' }; guardarYa(); refrescarSheet(); if (ui.view === 'bandeja' && ui.bModo === 'mente') { pintarMnPrev(); pintarMnZona(); } },
+  capTipo:el => {
+    const t = el.dataset.v, pfx = el.dataset.dest || 'cap';
+    if (!CAP_TIPOS[t]) return;
+    ui.capTipo = t;
+    pintarCapForm(pfx);
+    $(`#${pfx}In`)?.focus();
+  },
+  blFiltro:el => { ui.blFiltro = el.dataset.v || 'todos'; pintarBandejaLista(); },
+  blAbrir:el => abrirSheet({ k:'backlog', id:el.dataset.id, volver:ui.sheet && ui.sheet.k === 'buscar' ? { k:'buscar' } : null }),
+  blTipo:el => {
+    const b = blById(el.dataset.id); if (!b || !BL_TIPOS[el.dataset.v]) return;
+    b.tipo = el.dataset.v; blGuardar(b); refrescarSheet();
+    if (ui.view === 'bandeja' && ui.bModo !== 'mente') pintarBandejaLista();
+  },
+  blArea:el => {
+    const b = blById(el.dataset.id); if (!b) return;
+    b.area = el.dataset.v || ''; blGuardar(b); refrescarSheet();
+    if (ui.view === 'bandeja' && ui.bModo !== 'mente') pintarBandejaLista();
+  },
+  blConvertir:(el, e) => { if (e) e.stopPropagation(); convertirBacklog(blById(el.dataset.id), false); },
+  blConvertirSheet:el => { flushDebs('dt:'); convertirBacklog(blById(el.dataset.id), true); },
+  blQuitar:(el, e) => {
+    if (e) e.stopPropagation();
+    const b = blById(el.dataset.id), card = el.closest('.tr'); if (!b) return;
+    if (card) card.classList.add('out');
+    setTimeout(() => {
+      b.borrado = true; blGuardar(b); renderVista();
+      toast(`${(BL_TIPOS[b.tipo] || BL_TIPOS.idea).n} eliminada`, 'Deshacer', () => { b.borrado = false; blGuardar(b); renderVista(); });
+    }, 220);
+  },
+  blQuitarSheet:el => {
+    const b = blById(el.dataset.id); if (!b) return;
+    b.borrado = true; blGuardar(b); cerrarSheet(false, true);
+    toast(`${(BL_TIPOS[b.tipo] || BL_TIPOS.idea).n} eliminada`, 'Deshacer', () => { b.borrado = false; blGuardar(b); renderVista(); });
+  },
   capAdd:async () => {
+    if (capEsBacklog('cap')) {
+      const tipo = ui.capTipo === 'nota' ? 'nota' : 'idea';
+      const c = capturarBacklogDe('#capIn', tipo, ui.capAreaManual && ui.capArea ? ui.capArea : '');
+      if (c.length) capAreaReset();
+      pintarCapForm('cap');
+      if (c.length) {
+        const T = BL_TIPOS[tipo];
+        pintarBandejaLista([], c.map(b => b.id)); encabezado(); pintarTabs();
+        toast(c.length > 1 ? `${c.length} ${T.pl.toLowerCase()} en backlog` : `${T.n} en backlog: «${c[0].texto}»`, null, null, 'check');
+      }
+      return;
+    }
     if (!capAreaOk('#capIn', 'cap')) return;
     const c = await capturarDe('#capIn', 'bandeja', ui.capAreaManual && ui.capArea ? { area:ui.capArea } : {});
     if (c.length) capAreaReset();
@@ -5668,8 +5539,18 @@ const ACT = {
     abrirSheet({ k:'captura', estado:est });
   },
   capSheetAdd:async () => {
-    if (!capAreaOk('#capSheetIn', 'capSheet')) return;
     const est = (ui.sheet && ui.sheet.estado) || 'bandeja';
+    if (est === 'bandeja' && capEsBacklog('capSheet')) {
+      const tipo = ui.capTipo === 'nota' ? 'nota' : 'idea';
+      const c = capturarBacklogDe('#capSheetIn', tipo, ui.capAreaManual && ui.capArea ? ui.capArea : '');
+      if (c.length) {
+        capAreaReset(); cerrarSheet(false, true);
+        const T = BL_TIPOS[tipo], enB = ui.view === 'bandeja' && ui.bModo !== 'mente';
+        toast(c.length > 1 ? `${c.length} ${T.pl.toLowerCase()} en backlog` : `${T.n} en backlog: «${c[0].texto}»`, enB ? null : 'Ver', enB ? null : () => { ui.bModo = 'capturar'; ir('bandeja'); }, T.ic);
+      }
+      return;
+    }
+    if (!capAreaOk('#capSheetIn', 'capSheet')) return;
     const extra = Object.assign(est !== 'bandeja' ? ctxCaptura() : {}, ui.capAreaManual && ui.capArea ? { area:ui.capArea } : {}, est === 'hoy' ? { fecha:hoy() } : {});
     const c = await capturarDe('#capSheetIn', est, extra);
     if (c.length) {
@@ -5806,45 +5687,7 @@ const ACT = {
     toast(`Movida a ${COLN[dest]}`, 'Deshacer', () => { t.estado = prev; t.fecha = pf; upsertT(t); renderVista(); }, null, dest === 'hoy' && ui.view !== 'hoy' ? 'Ver' : null, dest === 'hoy' && ui.view !== 'hoy' ? () => ir('hoy') : null);
   },
   activar:el => { const t = byId(el.dataset.id); setEstado(t, 'prox'); renderVista(); toast('Movida a Próximas'); },
-  agVista:el => { pref.set('agVista', el.dataset.v); ui.agY = null; renderVista(); },
-  agVerDia:el => { ui.dia = el.dataset.v; ui.agY = null; pref.set('agVista', 'dia'); renderVista(); },
-  agPendSem:() => { const ids = tareasEn('prox').filter(t => !t.fecha && pasaFiltro(t)).sort(ordenPrioridad).map(t => t.id); ui.agPend = { sin:[], por:ids }; pref.set('agVista', 'dia'); renderVista(); abrirSheet({ k:'agPend' }); },
-  dia:el => { ui.dia = el.dataset.v; ui.agY = null; if (ui.sheet && ui.sheet.k === 'agOpc') cerrarSheet(true); renderVista(); },
-  semMov:el => { const n = +el.dataset.v; ui.semIni = n ? addDays(ui.semIni || hoy(), n) : hoy(); ui.smY = null; renderVista(); },
-  agCompleto:() => { ui.diaCompleto = !ui.diaCompleto; ui.agY = null; ui.smY = null; renderVista(); if (ui.sheet && ui.sheet.k === 'agOpc') refrescarSheet(); },
-  agPend:() => abrirSheet({ k:'agPend' }),
-  agOpc:() => abrirSheet({ k:'agOpc' }),
-  agSelPend:el => { ui.agSel = el.dataset.id; cerrarSheet(true); renderVista(); },
-  agSelNo:() => { ui.agSel = ''; renderVista(); },
-  agSlotPon:el => { const s = ui.agSlot, t = byId(el.dataset.id); if (!s || !t) return; cerrarSheet(true); agendar(t, s.d, s.m); },
-  agSlotCrear:() => {
-    const s = ui.agSlot, inp = $('#agSlotIn'); if (!s || !inp) return;
-    const v = inp.value.trim(); if (!v) { sacudir(inp, 'Escribe qué vas a agendar'); inp.focus(); return; }
-    const ar = predecirArea(limpiarTitulo(v)) || (areas()[0] && areas()[0].id) || '';
-    const est = s.d === hoy() ? 'hoy' : 'prox';
-    const { creadas } = capturar(v, est, { area:ar, fecha:s.d, hora:min2hm(s.m), dur:25 }, true);
-    cerrarSheet(true); renderVista();
-    if (creadas.length) toast(`Agendada ${s.d === hoy() ? 'hoy' : fechaCorta(s.d).toLowerCase()} a las ${min2hm(s.m)}`, null, null, 'check');
-  },
-  solMover:el => { const t = byId(el.dataset.id); if (!t) return; const m = siguienteHueco(t); if (m == null) { toast('No hay otro hueco libre ese día'); return; } agendar(t, t.fecha, m); },
-  solMantener:el => { const t = byId(el.dataset.id); if (!t) return; t.solOk = planStr(t); upsertT(t); renderVista(); toast('Solapamiento aceptado', 'Deshacer', () => { t.solOk = ''; upsertT(t); renderVista(); }); },
-  semTap:(el, e) => {
-    if (e.target.closest('.tl-b')) return;
-    const y = e.clientY - el.getBoundingClientRect().top;
-    const m = clamp(Math.round(y / 15) * 15, 0, (AG_FIN - AG_INI) * 60 - 15) + AG_INI * 60;
-    if (!ui.agSel) { ui.agSlot = { d:el.dataset.dia, m }; abrirSheet({ k:'agSlot' }); return; }
-    agendar(byId(ui.agSel), el.dataset.dia, m);
-  },
   bModo:el => { const m = el.dataset.v === 'mente' ? 'mente' : 'capturar'; if (ui.bModo === m) return; ui.bModo = m; encabezado(); renderBandeja(); },
-  agSel:el => { ui.agSel = ui.agSel === el.dataset.id ? '' : el.dataset.id; renderVista(); },
-  tlTap:(el, e) => {
-    if (e.target.closest('.tl-b')) return;
-    const y = e.clientY - el.getBoundingClientRect().top;
-    const m = clamp(Math.round(y / 15) * 15, 0, (AG_FIN - AG_INI) * 60 - 15) + AG_INI * 60;
-    if (!ui.agSel) { ui.agSlot = { d:ui.dia || hoy(), m }; abrirSheet({ k:'agSlot' }); return; }
-    const t = byId(ui.agSel); if (!t) return;
-    agendar(t, ui.dia || hoy(), m);
-  },
   pPer:el => { ui.pPer = el.dataset.v; ui.pDia = ''; renderVista(); },
   pDia:el => { ui.pDia = ui.pDia === el.dataset.v ? '' : el.dataset.v; renderVista(); },
   pCal:el => { ui.pCal = ui.pCal === el.dataset.v ? '' : el.dataset.v; renderVista(); },
@@ -6214,7 +6057,7 @@ const ACT = {
   irAreas:() => { cerrarSheet(true); abrirSheet({ k:'ajustes' }); ACT.areaAdd(); },
   tema:el => { aplicarTema(el.dataset.v); refrescarSheet(); },
   exportar:() => {
-    const blob = new Blob([JSON.stringify({ exportado:nowISO(), tareas:S.tareas, sesiones:S.sesiones, ajustes:S.ajustes, mente:S.mente }, null, 1)], { type:'application/json' });
+    const blob = new Blob([JSON.stringify({ exportado:nowISO(), tareas:S.tareas, backlog:S.backlog, sesiones:S.sesiones, ajustes:S.ajustes, mente:S.mente }, null, 1)], { type:'application/json' });
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `foco-respaldo-${hoy()}.json`; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
     toast('Respaldo descargado');
   }
@@ -6259,13 +6102,19 @@ const IN = {
     const t = dtT(); if (!t) return;
     t.hora = el.value ? min2hm(hm2min(el.value)) : '';
     if (t.hora && !t.dur) t.dur = 25;
-    if (t.hora && !t.fecha && ['prox', 'bandeja'].includes(t.estado)) { t.estado = 'hoy'; t.fecha = hoy(); toast('Se agregó a Hoy para que aparezca en tu Agenda'); }
+    if (t.hora && !t.fecha && ['prox', 'bandeja'].includes(t.estado)) { t.estado = 'hoy'; t.fecha = hoy(); toast('Se agregó a Hoy'); }
     upsertT(t); renderVista();
     const v = $('.dr.open .dr-v'); if (v) v.textContent = t.hora || 'Sin hora';
   },
   buscarQ:el => { ui.buscarQ = el.value; const r = $('#buscarRes'); if (r) r.innerHTML = htmlResultados(); },
-  agIr:el => { if (!el.value) return; ui.dia = el.value; ui.agY = null; if (ui.sheet && ui.sheet.k === 'agOpc') cerrarSheet(true); renderVista(); },
-  semIr:el => { if (!el.value) return; ui.semIni = el.value; ui.smY = null; renderVista(); },
+  blTexto:el => {
+    autoAlto(el); const v = el.value, id = el.dataset.id; guardando();
+    deb('dt:blt:' + id, () => { const b = blById(id); if (!b || !v.trim()) return; b.texto = limpiarTitulo(v); blGuardar(b); if (ui.view === 'bandeja' && ui.bModo !== 'mente') pintarBandejaLista(); });
+  },
+  blDetalle:el => {
+    autoAlto(el); const v = el.value, id = el.dataset.id; guardando();
+    deb('dt:bld:' + id, () => { const b = blById(id); if (!b) return; b.detalle = v.trim().slice(0, 3000); blGuardar(b); if (ui.view === 'bandeja' && ui.bModo !== 'mente') pintarBandejaLista(); });
+  },
   loteProy:el => { const L = ui.lote || (ui.lote = {}); L.proyecto = el.value; const dd = $('#loteProyDd'); if (dd) dd.innerHTML = htmlProyMenu(L.proyecto, el.value, 'loteProySel', 'loteProyAdd'); },
   loteFecha:el => { const L = ui.lote || (ui.lote = {}); L.fecha = el.value; if (el.value) L.dest = ''; },
   histQ:el => { ui.histQ = el.value; ui.histN = 40; pintarHistorial(); },
@@ -6337,7 +6186,6 @@ document.addEventListener('keydown', e => {
   else if (el.id === 'pEsperaIn') { e.preventDefault(); ACT.pGuardarEsp(); }
   else if (el.id === 'cfgClave') { e.preventDefault(); ACT.cfgGuardar(); }
   else if (el.id === 'areaNuevaN') { e.preventDefault(); ACT.areaNuevaOk(); }
-  else if (el.id === 'agSlotIn') { e.preventDefault(); ACT.agSlotCrear(); }
   else if (el.id === 'dtProyIn') { e.preventDefault(); const n = registrarProyecto(el.value); const t = dtT(); if (t) { t.proyecto = n; upsertT(t); ui.dtOpen = ''; dtRefrescar(); } }
   else if (el.id === 'loteProy') { e.preventDefault(); const n = registrarProyecto(el.value); if (n) { (ui.lote || (ui.lote = {})).proyecto = n; refrescarSheet(); } }
   else if (el.id === 'rutIn') { e.preventDefault(); ACT.rutCrear(); }
@@ -6684,14 +6532,16 @@ function arrancar() {
   S.tareas = S.tareas.filter(t => !(t.borrado && !pend.has(t.id) && Date.now() - new Date(t.actualizado) > 30 * 864e5));
   const pendM = new Set(S.cola.map(o => o.fila.clave));
   S.mente = S.mente.filter(m => !(m.borrado && !pendM.has('mente:' + m.id) && Date.now() - new Date(m.actualizado) > 30 * 864e5));
+  S.backlog = (S.backlog || []).filter(b => !(b.borrado && !pendM.has('backlog:' + b.id) && Date.now() - new Date(b.actualizado) > 30 * 864e5));
   rollover();
   if (S.insVistas === null) revisarLogros();
   const q = new URLSearchParams(location.search);
   // Pantalla inicial: Hoy por defecto, o la última vista si así lo eligió. Sin tareas, la Bandeja para capturar la primera.
-  const ult = pref.v('ultVista');
+  const ultRaw = pref.v('ultVista'), ult = ultRaw === 'agenda' ? 'tablero' : ultRaw;
   if (pref.v('inicio') === 'ultima' && ult && ult !== 'enfoque' && VISTAS.some(x => x.k === ult)) ui.view = ult;
-  if (!vivas().length) ui.view = 'bandeja';
-  if (q.get('v') && VISTAS.some(x => x.k === q.get('v'))) ui.view = q.get('v');
+  if (!vivas().length && !blVivos().length) ui.view = 'bandeja';
+  const qv = q.get('v') === 'agenda' ? 'tablero' : q.get('v');
+  if (qv && VISTAS.some(x => x.k === qv)) ui.view = qv;
   ui.ult[grupoDe(ui.view).k] = ui.view;
   $$('.view').forEach(s => s.classList.toggle('on', s.id === 'v-' + ui.view));
   estadoS = S.conn.url ? (S.cola.length ? 'pend' : 'ok') : 'sin';
@@ -6707,7 +6557,7 @@ function arrancar() {
   addEventListener('online', () => sincronizar(false));
   addEventListener('pagehide', alSalir);
   let rszT;
-  addEventListener('resize', () => { clearTimeout(rszT); rszT = setTimeout(() => { if (ui.view === 'tablero') ajustarBoard(); if (ui.view === 'agenda') { if (desk()) renderSemana(); else ajustarAgenda(); } }, 120); });
+  addEventListener('resize', () => { clearTimeout(rszT); rszT = setTimeout(() => { if (ui.view === 'tablero') ajustarBoard(); }, 120); });
   mqDesk.addEventListener('change', () => render());
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if ((pref.v('tema') || 'auto') === 'auto') aplicarTema('auto'); });
   document.addEventListener('touchend', audioListo, { once:true });
