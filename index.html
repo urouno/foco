@@ -1480,14 +1480,11 @@ div.mn-ia{animation:pulse 1.6s infinite}
 .cap-tipo button svg.i{width:14px;height:14px}
 .cap-tipo button.on{background:var(--sf);color:var(--tx);box-shadow:var(--sh-1)}
 .cap-tipo button.on.t-idea{color:var(--vio)}
-.cap-tipo button.on.t-nota{color:var(--warn)}
 .cap-tipo button.on.t-pendiente{color:var(--ac-t)}
 .bl-ico{width:30px;height:30px;border-radius:var(--r-s);display:grid;place-items:center;flex:none;background:var(--bl-bg,var(--sf2));color:var(--bl-c,var(--mut))}
 .bl-ico svg.i{width:16px;height:16px}
 .bl-det{font-size:var(--fs-xs);color:var(--mut);margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.35}
 .bl-tag{background:var(--bl-bg,var(--sf2));color:var(--bl-c,var(--mut));font-weight:600}
-.bl-filt{display:flex;gap:6px;flex-wrap:wrap;margin:-2px 0 10px}
-.bl-filt .chip{min-height:30px;padding:0 11px;font-size:var(--fs-xs)}
 .bl-sheet-det{min-height:110px;resize:vertical;line-height:1.45}
 .conn.slim{padding:10px 10px 10px 12px;margin-top:16px;background:var(--sf2);box-shadow:none;gap:10px}
 .conn.slim .ci{width:34px;height:34px;border-radius:var(--r-s)}
@@ -1958,6 +1955,7 @@ function migrar() {
     if (t.reprog.u === undefined) { t.reprog.u = planStr(t); if (t.fecha && !t.reprog.o) t.reprog.d = 1; }
   });
   if (!S.planes || typeof S.planes !== 'object') S.planes = {};
+  (S.backlog || []).forEach(b => { if (b && b.tipo !== 'idea') b.tipo = 'idea'; });
   S.esquema = ESQUEMA;
 }
 S = Object.assign({ tareas:[], sesiones:[], ajustes:defAjustes(), cola:[], timer:null, conn:{ url:'', clave:'' }, ultSync:'', lvlVisto:0, insVistas:null, diaRoll:'', procRec:[], mente:[], menteBor:'', backlog:[] }, S);
@@ -1992,7 +1990,7 @@ const pref = {
 };
 
 const D = { st:null, justDragged:false };
-const ui = { view:'hoy', scroll:{}, f:{ area:'todas', proyecto:'', estado:'', prio:'', rec:'' }, buscarQ:'', volverDe:'hoy', ult:{}, dia:'', bModo:'capturar', capTipo:'pendiente', blFiltro:'todos', hoyVista:'lista', filtro:'todas', col:'prox', histQ:'', histN:40, sheet:null,
+const ui = { view:'hoy', scroll:{}, f:{ area:'todas', proyecto:'', estado:'', prio:'', rec:'' }, buscarQ:'', volverDe:'hoy', ult:{}, dia:'', bModo:'capturar', capTipo:'pendiente', hoyVista:'lista', filtro:'todas', col:'prox', histQ:'', histN:40, sheet:null,
   capArea:'', enfCaps:[], dtOpen:'', savedAt:0, nuevoTomate:false, syncErr:'', cfgMsg:null, cfgDraft:null, areaNueva:null, areaColor:'', onb:0 };
 const abierto = k => !!pref.v('ab-' + k);
 
@@ -2450,7 +2448,7 @@ function fusionar(j) {
   (j.ajustes || []).filter(a => String(a.clave).startsWith('backlog:') && !pendM.has(a.clave)).forEach(a => {
     const l = S.backlog.find(b => b.id === a.clave.slice(8));
     if (l && (a.actualizado || '') <= (l.actualizado || '')) return;
-    try { const o = JSON.parse(a.valor); if (l) Object.assign(l, o); else if (!o.borrado) S.backlog.push(o); else return; cambio = true; } catch (e) {}
+    try { const o = JSON.parse(a.valor); if (o) o.tipo = 'idea'; if (l) Object.assign(l, o); else if (!o.borrado) S.backlog.push(o); else return; cambio = true; } catch (e) {}
   });
   const cfg = (j.ajustes || []).find(a => a.clave === 'config');
   const pendA = S.cola.some(o => o.hoja === 'Ajustes' && o.fila.clave === 'config');
@@ -3042,7 +3040,7 @@ const VISTAS = [
     if (n && nb) return `${n} por organizar · ${nb} en backlog`;
     if (n) return `${n} por organizar`;
     if (nb) return `${nb} en backlog`;
-    return 'Captura pendientes, ideas y notas';
+    return 'Captura pendientes e ideas';
   } },
   { k:'tablero', n:'Tablero', ic:'kanban', sub:() => 'Todas tus tareas por estado' },
   { k:'rutinas', n:'Rutinas', ic:'repeat', sub:() => 'Crea y administra tus tareas recurrentes' },
@@ -3401,30 +3399,28 @@ function renderBandeja() {
   }
   pintarCapForm('cap'); pintarBandejaLista();
 }
-const BL_TIPOS = {
-  idea: { n:'Idea', pl:'Ideas', ic:'bulb', c:'var(--vio)', bg:'var(--vio-s)' },
-  nota: { n:'Nota', pl:'Notas', ic:'note', c:'var(--warn)', bg:'var(--warn-s)' }
-};
+const BL_IDEA = { n:'Idea', pl:'Ideas', ic:'bulb', c:'var(--vio)', bg:'var(--vio-s)' };
 const blVivos = () => (S.backlog || []).filter(b => !b.borrado);
 const blById = id => (S.backlog || []).find(b => b.id === id);
 function blGuardar(b) {
+  b.tipo = 'idea';
   b.actualizado = nowISO();
   encolar('Ajustes', { clave:'backlog:' + b.id, valor:JSON.stringify(b), actualizado:b.actualizado });
   save();
 }
 function nuevoBacklog(texto, extra = {}) {
-  const b = { id:uid(), texto:texto.slice(0, MAX_TITULO), tipo:'idea', detalle:'', area:'', creado:nowISO(), actualizado:'', borrado:false, ...extra };
+  const b = { id:uid(), texto:texto.slice(0, MAX_TITULO), detalle:'', area:'', creado:nowISO(), actualizado:'', borrado:false, ...extra, tipo:'idea' };
   S.backlog.push(b); blGuardar(b);
   return b;
 }
-function capturarBacklogDe(sel, tipo = 'idea', areaId = '') {
+function capturarBacklogDe(sel, areaId = '') {
   const ta = $(sel); if (!ta) return [];
   const txt = ta.value.trim();
-  if (!txt) { sacudir(ta.closest('.cap,.capf,.qcap') || ta, tipo === 'nota' ? 'Escribe una nota primero' : 'Escribe una idea primero'); ta.focus(); return []; }
+  if (!txt) { sacudir(ta.closest('.cap,.capf,.qcap') || ta, 'Escribe una idea primero'); ta.focus(); return []; }
   const lns = lineasDe(txt), creados = [];
   lns.forEach(l => {
     const t = limpiarTitulo(l); if (!t) return;
-    creados.push(nuevoBacklog(t, { tipo, area:areaId || predecirArea(t) || '' }));
+    creados.push(nuevoBacklog(t, { area:areaId || predecirArea(t) || '' }));
   });
   ta.value = ''; autoAlto(ta); ta.focus();
   return creados;
@@ -3453,18 +3449,17 @@ const CAP_DEST = {
 };
 const CAP_TIPOS = {
   pendiente: { n:'Pendiente', ic:'inbox', ph:'¿Qué pendiente quieres anotar?', btn:'Guardar pendiente', ar:'Anota un pendiente' },
-  idea: { n:'Idea', ic:'bulb', ph:'Anota una idea para guardar en el backlog…', btn:'Guardar idea', ar:'Anota una idea' },
-  nota: { n:'Nota', ic:'note', ph:'Escribe una nota o asunto pendiente de organizar…', btn:'Guardar nota', ar:'Escribe una nota' }
+  idea: { n:'Idea', ic:'bulb', ph:'Anota una idea para guardar en el backlog…', btn:'Guardar idea', ar:'Anota una idea' }
 };
 const capEsBacklog = pfx => {
   const est = pfx === 'cap' ? 'bandeja' : ((ui.sheet && ui.sheet.estado) || 'bandeja');
-  return est === 'bandeja' && ui.capTipo !== 'pendiente';
+  return est === 'bandeja' && ui.capTipo === 'idea';
 };
-// Captura rápida: pendientes (con área) o ideas/notas al backlog (área opcional).
+// Captura rápida: pendientes (con área) o ideas al backlog (área opcional).
 function htmlCapForm(pfx, est = 'bandeja') {
   const d = CAP_DEST[est] || CAP_DEST.bandeja;
   const esBandeja = est === 'bandeja';
-  const tipo = esBandeja ? (CAP_TIPOS[ui.capTipo] ? ui.capTipo : 'pendiente') : 'pendiente';
+  const tipo = esBandeja && ui.capTipo === 'idea' ? 'idea' : 'pendiente';
   const ct = CAP_TIPOS[tipo];
   const selTipo = esBandeja ? `<div class="cap-tipo" id="${pfx}Tipo" role="tablist" aria-label="Tipo de captura">${Object.entries(CAP_TIPOS).map(([k, o]) => `<button type="button" class="t-${k} ${tipo === k ? 'on' : ''}" data-a="capTipo" data-v="${k}" data-dest="${pfx}" role="tab" aria-selected="${tipo === k}">${ic(o.ic)}${o.n}</button>`).join('')}</div>` : '';
   return `<div class="panel capf" id="${pfx}Box" data-est="${est}">
@@ -3479,8 +3474,8 @@ function pintarCapForm(pfx) {
   const ta = $(`#${pfx}In`); if (!ta) return;
   const box = $(`#${pfx}Box`), est = (box && box.dataset.est) || 'bandeja';
   const esBandeja = est === 'bandeja';
-  const tipo = esBandeja && CAP_TIPOS[ui.capTipo] ? ui.capTipo : 'pendiente';
-  const esBl = esBandeja && tipo !== 'pendiente';
+  const tipo = esBandeja && ui.capTipo === 'idea' ? 'idea' : 'pendiente';
+  const esBl = esBandeja && tipo === 'idea';
   const ct = CAP_TIPOS[tipo], d = CAP_DEST[est] || CAP_DEST.bandeja;
   const tw = $(`#${pfx}Tipo`);
   if (tw) $$('button', tw).forEach(b => { const on = b.dataset.v === tipo; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
@@ -3504,14 +3499,14 @@ function pintarCapForm(pfx) {
   }
   let h = '';
   if (lns.length === 1 && lns[0].length > 60 && mnSegmentar(lns[0]).length >= 3) h = `Parece que traes varias cosas juntas. <button data-a="mnDesdeCap" data-dest="${pfx}">Vaciar la mente</button>`;
-  else if (lns.length > 1) h = `${lns.length} ${tipo === 'idea' ? 'ideas (una por línea)' : tipo === 'nota' ? 'notas (una por línea)' : 'pendientes (uno por línea)'}`;
+  else if (lns.length > 1) h = `${lns.length} ${esBl ? 'ideas (una por línea)' : 'pendientes (uno por línea)'}`;
   else if (!esBl && lns.length === 1 && txt.trim().length > 2) {
     const i = analizar(lns[0]).find(x => ['relleno', 'verbo', 'vago'].includes(x.k));
     if (i && i.propuesta) h = `<button data-a="clarUsar" data-dest="${pfx}" data-v="${esc(i.propuesta)}">Usar «${esc(i.propuesta)}»</button>`;
   }
   $(`#${pfx}Hint`).innerHTML = h;
 }
-// Un pendiente no se guarda sin área: la elegida o la que se predice para cada línea. Ideas y notas no exigen área.
+// Un pendiente no se guarda sin área: la elegida o la que se predice para cada línea. Las ideas no exigen área.
 function capAreaOk(sel, pfx) {
   if (capEsBacklog(pfx)) return true;
   const ta = $(sel); if (!ta) return true;
@@ -3527,10 +3522,6 @@ function pintarBandejaLista(nuevos = [], nuevosBl = []) {
   const z = $('#bandejaZona'); if (!z) return;
   const items = tareasEn('bandeja').sort((a, b) => b.creado.localeCompare(a.creado));
   const blTodos = blVivos().sort((a, b) => b.creado.localeCompare(a.creado));
-  const nIdeas = blTodos.filter(b => b.tipo === 'idea').length, nNotas = blTodos.filter(b => b.tipo === 'nota').length;
-  if (ui.blFiltro === 'idea' && !nIdeas) ui.blFiltro = 'todos';
-  if (ui.blFiltro === 'nota' && !nNotas) ui.blFiltro = 'todos';
-  const blVis = ui.blFiltro === 'todos' ? blTodos : blTodos.filter(b => b.tipo === ui.blFiltro);
   ui.bIds = items.map(t => t.id);
   let html = '';
   if (items.length) {
@@ -3545,24 +3536,18 @@ function pintarBandejaLista(nuevos = [], nuevosBl = []) {
         <button class="ck" data-a="ck" data-id="${t.id}" aria-label="Marcar como hecha: ${esc(t.titulo)}">${ic('check')}</button></div>`).join('')}</div>`;
   }
   if (blTodos.length) {
-    const filtHtml = (nIdeas && nNotas) ? `<div class="bl-filt" role="tablist" aria-label="Filtrar backlog">
-      <button type="button" class="chip ${ui.blFiltro === 'todos' ? 'on' : ''}" data-a="blFiltro" data-v="todos" role="tab" aria-selected="${ui.blFiltro === 'todos'}">Todo (${blTodos.length})</button>
-      <button type="button" class="chip ${ui.blFiltro === 'idea' ? 'on' : ''}" data-a="blFiltro" data-v="idea" role="tab" aria-selected="${ui.blFiltro === 'idea'}">${ic('bulb')}Ideas (${nIdeas})</button>
-      <button type="button" class="chip ${ui.blFiltro === 'nota' ? 'on' : ''}" data-a="blFiltro" data-v="nota" role="tab" aria-selected="${ui.blFiltro === 'nota'}">${ic('note')}Notas (${nNotas})</button>
-    </div>` : '';
-    html += `<div class="sec-t">Backlog · Ideas y notas <span class="n">${blTodos.length}</span></div>${filtHtml}
-      <div class="group bandeja-lista">${blVis.map(b => {
-        const T = BL_TIPOS[b.tipo] || BL_TIPOS.idea;
+    html += `<div class="sec-t">Backlog · Ideas <span class="n">${blTodos.length}</span></div>
+      <div class="group bandeja-lista">${blTodos.map(b => {
         const ar = area(b.area);
-        return `<div class="tr b-item bl-item ${ar ? 'ca' : ''} ${nuevosBl.includes(b.id) ? 'in-anim' : ''}" style="--a:${ar ? ar.c : 'transparent'};--bl-c:${T.c};--bl-bg:${T.bg}" data-a="blAbrir" data-id="${b.id}" role="button" tabindex="0" aria-label="${T.n}: ${esc(b.texto)}. Abrir detalle">
-          <span class="bl-ico" aria-hidden="true">${ic(T.ic)}</span>
-          <div class="tb"><div class="tt">${esc(b.texto)}</div>${b.detalle ? `<div class="bl-det">${esc(b.detalle)}</div>` : ''}<div class="mt"><span class="tag bl-tag">${T.n}</span><span class="tag">${haceCuanto(b.creado)}</span>${ar ? `<span class="tag"><i class="dot" style="--a:${ar.c}"></i>${esc(ar.n)}</span>` : ''}</div></div>
+        return `<div class="tr b-item bl-item ${ar ? 'ca' : ''} ${nuevosBl.includes(b.id) ? 'in-anim' : ''}" style="--a:${ar ? ar.c : 'transparent'};--bl-c:${BL_IDEA.c};--bl-bg:${BL_IDEA.bg}" data-a="blAbrir" data-id="${b.id}" role="button" tabindex="0" aria-label="Idea: ${esc(b.texto)}. Abrir detalle">
+          <span class="bl-ico" aria-hidden="true">${ic(BL_IDEA.ic)}</span>
+          <div class="tb"><div class="tt">${esc(b.texto)}</div>${b.detalle ? `<div class="bl-det">${esc(b.detalle)}</div>` : ''}<div class="mt"><span class="tag bl-tag">Idea</span><span class="tag">${haceCuanto(b.creado)}</span>${ar ? `<span class="tag"><i class="dot" style="--a:${ar.c}"></i>${esc(ar.n)}</span>` : ''}</div></div>
           <div class="b-acts"><button class="b-act conv" data-a="blConvertir" data-id="${b.id}" title="Convertir en pendiente" aria-label="Convertir en pendiente: ${esc(b.texto)}">${ic('arrowUp')}Pendiente</button><button class="b-act del" data-a="blQuitar" data-id="${b.id}" title="Eliminar" aria-label="Eliminar: ${esc(b.texto)}">${ic('trash')}</button></div>
         </div>`;
       }).join('')}</div>`;
   }
   if (!items.length && !blTodos.length) {
-    html += `<div class="zero"><div class="orb">${ic('check')}</div><h3>Bandeja vacía</h3><p>Captura pendientes rápidos o guarda ideas y notas en tu backlog para decidir después.</p></div>`;
+    html += `<div class="zero"><div class="orb">${ic('check')}</div><h3>Bandeja vacía</h3><p>Captura pendientes rápidos o guarda ideas en tu backlog para decidir después.</p></div>`;
   }
   if (!S.conn.url && !pref.v('connOff')) html += `<div class="panel conn slim"><span class="ci">${ic('cloudOff')}</span><div class="tb"><b>Respaldo en Google Sheets</b><div class="mut sm">Guardado solo en este dispositivo</div></div><button class="btn sm u-ac" data-a="ajustes">Conectar</button><button class="ib" data-a="connCerrar" aria-label="Ocultar aviso">${ic('x')}</button></div>`;
   z.innerHTML = html;
@@ -4132,6 +4117,7 @@ function renderHoy() {
 // Disponible = horario de trabajo − pausas − margen para imprevistos.
 function capacidadMin() { const a = S.ajustes; return Math.max(0, Math.round((hm2min(a.jFin) - hm2min(a.jIni) - (+a.pausa || 0)) * (1 - (+a.margen || 0) / 100))); }
 function intervalos(ts) { return ts.filter(t => t.hora).map(t => ({ t, s:hm2min(t.hora), e:Math.min(hm2min(t.hora) + Math.max(+t.dur || 30, 15), 1440) })).sort((a, b) => a.s - b.s); }
+const hCorta = m => !m ? '0 min' : m < 60 ? `${m} min` : `${Math.floor(m / 60)} h${m % 60 ? ' ' + pad(m % 60) : ''}`;
 // Momento de una tarea con hora respecto a ahora: 'pronto' (menos de 1 h), 'ahora' o 'tarde'.
 function franja(t) {
   if (!t.hora || t.estado === 'hecho' || t.fecha !== hoy()) return null;
@@ -4767,10 +4753,10 @@ function pintarHistorial() {
 function ayuda(k) {
   const a = S.ajustes;
   return ({
-    bandeja:{ d:'Tu espacio de captura rápida y backlog. Registra pendientes accionables o guarda ideas y notas hasta que decidas convertirlas en pendientes.', p:[
-      ['plus', 'Pendientes, ideas y notas', 'Elige arriba si capturas un Pendiente, una Idea o una Nota. Si pegas una lista, cada línea se guarda por separado.'],
-      ['bulb', 'Backlog sin presión', 'Las ideas y notas se quedan en el backlog sin exigir área ni mezclarse con tus tareas. Ábrelas para agregar más detalle cuando quieras.'],
-      ['arrowUp', 'Convertir en pendiente', 'Cuando una idea o nota esté lista para pasar a la acción, toca «Pendiente» y pasará a la lista de pendientes por organizar.'],
+    bandeja:{ d:'Tu espacio de captura rápida y backlog. Registra pendientes accionables o guarda ideas hasta que decidas convertirlas en pendientes.', p:[
+      ['plus', 'Pendientes e ideas', 'Elige arriba si capturas un Pendiente o una Idea. Si pegas una lista, cada línea se guarda por separado.'],
+      ['bulb', 'Backlog sin presión', 'Las ideas se quedan en el backlog sin exigir área ni mezclarse con tus tareas. Ábrelas para agregar más detalle cuando quieras.'],
+      ['arrowUp', 'Convertir en pendiente', 'Cuando una idea esté lista para pasar a la acción, toca «Pendiente» y pasará a la lista de pendientes por organizar.'],
       ['sparkle', 'Organiza tus pendientes', 'Cuando tengas varios pendientes, toca «Organizar» para decidir uno por uno: hacerlo ya, moverlo a Hoy, Mañana, Próximas, En espera o Algún día.']] },
     mente:{ d:'Tu espacio para sacar lo que te hace ruido, aunque todavía no sepas qué es. Primero escribes; el orden viene después.', p:[
       ['brain', 'Escribe sin formato', 'Un párrafo, frases sueltas o una lista: da igual. Lo que escribes se guarda solo como borrador, también sin internet.'],
@@ -4813,7 +4799,7 @@ function ayuda(k) {
   })[k];
 }
 const ONB = [
-  { ic:'inbox', paso:'Bandeja', t:'Captura y backlog', d:'Anota pendientes rápidos o guarda ideas y notas en tu backlog sin presión. Cuando una idea esté lista, conviértela en pendiente y organízala en un toque.' },
+  { ic:'inbox', paso:'Bandeja', t:'Captura y backlog', d:'Anota pendientes rápidos o guarda ideas en tu backlog sin presión. Cuando una idea esté lista, conviértela en pendiente y organízala en un toque.' },
   { ic:'kanban', paso:'Plan', t:'Mira todo y organízalo', d:'En Tablero y Rutinas ves todo lo que organizaste, con filtros por área, proyecto o prioridad. Dale día y elige el orden de tus tareas de hoy o de mañana.' },
   { ic:'sun', paso:'Acción', t:'Una a la vez', d:'Trabaja tus tareas en orden con un Pomodoro que corre en la misma tarjeta, o ábrelo en grande con Enfoque. En Progreso verás tu avance.' }
 ];
@@ -4908,13 +4894,11 @@ function refrescarSheet(inicio) {
   $$('textarea', b).forEach(autoAlto);
 }
 function htmlBacklogDetalle(b) {
-  const T = BL_TIPOS[b.tipo] || BL_TIPOS.idea;
-  return cab(`<h2>${T.n} en backlog</h2>`) + `
-    <div class="f-sec"><span class="f-l">Tipo</span><div class="chips" role="radiogroup" aria-label="Tipo">${Object.entries(BL_TIPOS).map(([k, o]) => `<button type="button" class="chip ${b.tipo === k ? 'on' : ''}" data-a="blTipo" data-id="${b.id}" data-v="${k}" role="radio" aria-checked="${b.tipo === k}">${ic(o.ic)}${o.n}</button>`).join('')}</div></div>
-    <div class="f-sec"><label class="f-l" for="blTxtIn">Título o idea</label><textarea class="in" id="blTxtIn" rows="2" maxlength="${MAX_TITULO}" data-in="blTexto" data-id="${b.id}" placeholder="Escribe la idea o nota…">${esc(b.texto)}</textarea></div>
-    <div class="f-sec"><label class="f-l" for="blDetIn">Notas o contexto (opcional)</label><textarea class="in bl-sheet-det" id="blDetIn" rows="4" maxlength="3000" data-in="blDetalle" data-id="${b.id}" placeholder="Agrega detalles, enlaces o contexto para cuando decidas convertirlo en pendiente…">${esc(b.detalle || '')}</textarea></div>
+  return cab('<h2>Idea en backlog</h2>') + `
+    <div class="f-sec"><label class="f-l" for="blTxtIn">Idea</label><textarea class="in" id="blTxtIn" rows="2" maxlength="${MAX_TITULO}" data-in="blTexto" data-id="${b.id}" placeholder="Escribe la idea…">${esc(b.texto)}</textarea></div>
+    <div class="f-sec"><label class="f-l" for="blDetIn">Detalles o contexto (opcional)</label><textarea class="in bl-sheet-det" id="blDetIn" rows="4" maxlength="3000" data-in="blDetalle" data-id="${b.id}" placeholder="Agrega detalles, enlaces o contexto para cuando decidas convertirla en pendiente…">${esc(b.detalle || '')}</textarea></div>
     <div class="f-sec"><span class="f-l">Área (opcional)</span><div class="chips">${areas().map(a => `<button type="button" class="chip area ${b.area === a.id ? 'on' : ''}" style="--a:${a.c}" data-a="blArea" data-id="${b.id}" data-v="${a.id}"><i class="dot"></i>${esc(a.n)}</button>`).join('')}<button type="button" class="chip ${!b.area ? 'on' : ''}" data-a="blArea" data-id="${b.id}" data-v="">Sin área</button></div></div>
-    <p class="hint">Guardado ${haceCuanto(b.creado).toLowerCase()}. Permanece como ${T.n.toLowerCase()} en tu backlog hasta que decidas convertirlo en pendiente.</p>
+    <p class="hint">Guardada ${haceCuanto(b.creado).toLowerCase()}. Permanece como idea en tu backlog hasta que decidas convertirla en pendiente.</p>
     <div class="sh-foot"><button class="btn danger" data-a="blQuitarSheet" data-id="${b.id}">${ic('trash')}Eliminar</button><button class="btn pri" data-a="blConvertirSheet" data-id="${b.id}">${ic('arrowUp')}Convertir en pendiente</button></div>`;
 }
 function htmlVerbo() {
@@ -5052,7 +5036,7 @@ function htmlPicker() {
     <div class="sh-end"></div>`;
 }
 function htmlFiltro() {
-  const f = ui.f, base = activas().filter(t => ['prox', 'hoy', 'proceso', 'espera'].includes(t.estado));
+  const f = ui.f, base = activas().filter(t => ['algun', 'prox', 'hoy', 'proceso', 'espera'].includes(t.estado));
   const n = base.filter(t => pasaFiltro(t)).length;
   const grupo = (k, titulo, ops) => `<div class="f-sec"><span class="f-l">${titulo}</span><div class="chips" role="radiogroup" aria-label="${titulo}">${ops.map(([v, nm, c]) => `<button class="chip ${f[k] === v ? 'on' : ''}" data-a="filtroSet" data-k="${k}" data-v="${esc(v)}" role="radio" aria-checked="${f[k] === v}">${c ? `<i class="dot" style="--a:${c}"></i>` : ''}${esc(nm)}</button>`).join('')}</div></div>`;
   const proys = proyectosGuardados();
@@ -5105,10 +5089,10 @@ function htmlBuscar() {
 }
 function htmlResultados() {
   const qt = ui.buscarQ.trim(), q = norm(qt);
-  if (!q) return `<p class="hint">Busca entre todas tus tareas, ideas y notas del backlog, por título, proyecto, área o texto.</p>`;
+  if (!q) return `<p class="hint">Busca entre todas tus tareas e ideas del backlog, por título, proyecto, área o texto.</p>`;
   const notas = t => (t.notas || []).map(n => n.x);
   const ts = vivas().filter(t => norm([t.titulo, t.proyecto, area(t.area)?.n || '', t.espera || '', ...notas(t)].join(' ')).includes(q));
-  const bls = blVivos().filter(b => norm([b.texto, b.detalle || '', area(b.area)?.n || '', BL_TIPOS[b.tipo]?.n || ''].join(' ')).includes(q));
+  const bls = blVivos().filter(b => norm([b.texto, b.detalle || '', area(b.area)?.n || '', BL_IDEA.n].join(' ')).includes(q));
   if (!ts.length && !bls.length) return `<div class="empty u-mt4">Sin coincidencias para «${esc(qt)}».</div>`;
   const act = ts.filter(t => t.estado !== 'hecho').sort(ordenPrioridad);
   const hechas = ts.filter(t => t.estado === 'hecho').sort((a, b) => (b.hecho || '').localeCompare(a.hecho || ''));
@@ -5120,13 +5104,13 @@ function htmlResultados() {
       ${nota ? `<span class="bnota">${ic('note')}${esc(nota.length > 90 ? nota.slice(0, 89) + '…' : nota)}</span>` : ''}</span>${t.estado === 'hecho' ? `<span class="ck on" aria-hidden="true">${ic('check')}</span>` : `<button class="ck" data-a="ck" data-id="${t.id}" aria-label="Marcar como hecha: ${esc(t.titulo)}">${ic('check')}</button>`}</div>`;
   };
   const filaBl = b => {
-    const T = BL_TIPOS[b.tipo] || BL_TIPOS.idea, ar = area(b.area);
-    return `<div class="tr opt bres ${ar ? 'ca' : ''}" data-a="blAbrir" data-id="${b.id}" role="button" tabindex="0" style="--a:${ar ? ar.c : 'transparent'};--bl-c:${T.c};--bl-bg:${T.bg}"><span class="bl-ico" aria-hidden="true">${ic(T.ic)}</span><span class="tb"><span class="tt">${esc(b.texto)}</span>
-      <span class="mt"><span class="tag bl-tag">${T.n}</span><span class="tag">Backlog</span>${ar ? `<span class="tag"><i class="dot" style="--a:${ar.c}"></i>${esc(ar.n)}</span>` : ''}</span>
+    const ar = area(b.area);
+    return `<div class="tr opt bres ${ar ? 'ca' : ''}" data-a="blAbrir" data-id="${b.id}" role="button" tabindex="0" style="--a:${ar ? ar.c : 'transparent'};--bl-c:${BL_IDEA.c};--bl-bg:${BL_IDEA.bg}"><span class="bl-ico" aria-hidden="true">${ic(BL_IDEA.ic)}</span><span class="tb"><span class="tt">${esc(b.texto)}</span>
+      <span class="mt"><span class="tag bl-tag">Idea</span><span class="tag">Backlog</span>${ar ? `<span class="tag"><i class="dot" style="--a:${ar.c}"></i>${esc(ar.n)}</span>` : ''}</span>
       ${b.detalle ? `<span class="bnota">${ic('note')}${esc(b.detalle.length > 90 ? b.detalle.slice(0, 89) + '…' : b.detalle)}</span>` : ''}</span></div>`;
   };
   return (act.length ? `<div class="sec-t">Activas <span class="n">${act.length}</span></div><div class="group">${act.slice(0, 40).map(fila).join('')}</div>` : '')
-    + (bls.length ? `<div class="sec-t">Backlog · Ideas y notas <span class="n">${bls.length}</span></div><div class="group">${bls.slice(0, 30).map(filaBl).join('')}</div>` : '')
+    + (bls.length ? `<div class="sec-t">Backlog · Ideas <span class="n">${bls.length}</span></div><div class="group">${bls.slice(0, 30).map(filaBl).join('')}</div>` : '')
     + (hechas.length ? `<div class="sec-t">${ic('check')}Completadas <span class="n">${hechas.length}</span></div><div class="group">${hechas.slice(0, 40).map(fila).join('')}</div>` : '');
 }
 // Detalle: jerarquía clara de arriba abajo (título con check/estrella, cuándo, organización, detalles opcionales y pie fijo con Enfocar).
@@ -5484,13 +5468,7 @@ const ACT = {
     pintarCapForm(pfx);
     $(`#${pfx}In`)?.focus();
   },
-  blFiltro:el => { ui.blFiltro = el.dataset.v || 'todos'; pintarBandejaLista(); },
   blAbrir:el => abrirSheet({ k:'backlog', id:el.dataset.id, volver:ui.sheet && ui.sheet.k === 'buscar' ? { k:'buscar' } : null }),
-  blTipo:el => {
-    const b = blById(el.dataset.id); if (!b || !BL_TIPOS[el.dataset.v]) return;
-    b.tipo = el.dataset.v; blGuardar(b); refrescarSheet();
-    if (ui.view === 'bandeja' && ui.bModo !== 'mente') pintarBandejaLista();
-  },
   blArea:el => {
     const b = blById(el.dataset.id); if (!b) return;
     b.area = el.dataset.v || ''; blGuardar(b); refrescarSheet();
@@ -5504,24 +5482,22 @@ const ACT = {
     if (card) card.classList.add('out');
     setTimeout(() => {
       b.borrado = true; blGuardar(b); renderVista();
-      toast(`${(BL_TIPOS[b.tipo] || BL_TIPOS.idea).n} eliminada`, 'Deshacer', () => { b.borrado = false; blGuardar(b); renderVista(); });
+      toast('Idea eliminada', 'Deshacer', () => { b.borrado = false; blGuardar(b); renderVista(); });
     }, 220);
   },
   blQuitarSheet:el => {
     const b = blById(el.dataset.id); if (!b) return;
     b.borrado = true; blGuardar(b); cerrarSheet(false, true);
-    toast(`${(BL_TIPOS[b.tipo] || BL_TIPOS.idea).n} eliminada`, 'Deshacer', () => { b.borrado = false; blGuardar(b); renderVista(); });
+    toast('Idea eliminada', 'Deshacer', () => { b.borrado = false; blGuardar(b); renderVista(); });
   },
   capAdd:async () => {
     if (capEsBacklog('cap')) {
-      const tipo = ui.capTipo === 'nota' ? 'nota' : 'idea';
-      const c = capturarBacklogDe('#capIn', tipo, ui.capAreaManual && ui.capArea ? ui.capArea : '');
+      const c = capturarBacklogDe('#capIn', ui.capAreaManual && ui.capArea ? ui.capArea : '');
       if (c.length) capAreaReset();
       pintarCapForm('cap');
       if (c.length) {
-        const T = BL_TIPOS[tipo];
         pintarBandejaLista([], c.map(b => b.id)); encabezado(); pintarTabs();
-        toast(c.length > 1 ? `${c.length} ${T.pl.toLowerCase()} en backlog` : `${T.n} en backlog: «${c[0].texto}»`, null, null, 'check');
+        toast(c.length > 1 ? `${c.length} ideas en backlog` : `Idea en backlog: «${c[0].texto}»`, null, null, 'check');
       }
       return;
     }
@@ -5541,12 +5517,11 @@ const ACT = {
   capSheetAdd:async () => {
     const est = (ui.sheet && ui.sheet.estado) || 'bandeja';
     if (est === 'bandeja' && capEsBacklog('capSheet')) {
-      const tipo = ui.capTipo === 'nota' ? 'nota' : 'idea';
-      const c = capturarBacklogDe('#capSheetIn', tipo, ui.capAreaManual && ui.capArea ? ui.capArea : '');
+      const c = capturarBacklogDe('#capSheetIn', ui.capAreaManual && ui.capArea ? ui.capArea : '');
       if (c.length) {
         capAreaReset(); cerrarSheet(false, true);
-        const T = BL_TIPOS[tipo], enB = ui.view === 'bandeja' && ui.bModo !== 'mente';
-        toast(c.length > 1 ? `${c.length} ${T.pl.toLowerCase()} en backlog` : `${T.n} en backlog: «${c[0].texto}»`, enB ? null : 'Ver', enB ? null : () => { ui.bModo = 'capturar'; ir('bandeja'); }, T.ic);
+        const enB = ui.view === 'bandeja' && ui.bModo !== 'mente';
+        toast(c.length > 1 ? `${c.length} ideas en backlog` : `Idea en backlog: «${c[0].texto}»`, enB ? null : 'Ver', enB ? null : () => { ui.bModo = 'capturar'; ir('bandeja'); }, 'bulb');
       }
       return;
     }
@@ -6233,20 +6208,17 @@ function dInicio(e, p) {
 function levantar(st) {
   if (D.st !== st || st.lifted) return;
   const it = st.item, r = it.getBoundingClientRect();
-  st.lifted = true; st.free = it.hasAttribute('data-free');
+  st.lifted = true;
   st.origen = it.parentElement.dataset.list; st.enBoard = !!it.closest('.board');
   if (['hoy', 'atrasada', 'hecho'].includes(st.origen)) { const dh = $('details[data-k="hechas"]'); if (dh) dh.open = true; }
   document.body.classList.add('dragging');
   haptico('grab');
-  if (st.free) { st.wrap = it.closest('.tl-wrap'); st.top0 = it.offsetTop; st.yL = st.y; st.sy0 = st.wrap ? st.wrap.scrollTop : scrollY; it.classList.add('lift'); }
-  else {
-    const g = it.cloneNode(true); g.classList.add('drag-ghost'); g.removeAttribute('data-drag');
-    g.style.width = r.width + 'px'; g.style.left = r.left + 'px'; g.style.top = r.top + 'px';
-    g.style.transform = 'scale(1.03)';
-    document.body.appendChild(g); st.g = g; st.dx = st.x - r.left; st.dy = st.y - r.top;
-    st.gx = r.left; st.gy = r.top; st.vx = 0; st.vy = 0; st.rot = 0; st.tPrev = performance.now();
-    it.classList.add('ph');
-  }
+  const g = it.cloneNode(true); g.classList.add('drag-ghost'); g.removeAttribute('data-drag');
+  g.style.width = r.width + 'px'; g.style.left = r.left + 'px'; g.style.top = r.top + 'px';
+  g.style.transform = 'scale(1.03)';
+  document.body.appendChild(g); st.g = g; st.dx = st.x - r.left; st.dy = st.y - r.top;
+  st.gx = r.left; st.gy = r.top; st.vx = 0; st.vy = 0; st.rot = 0; st.tPrev = performance.now();
+  it.classList.add('ph');
   st.raf = requestAnimationFrame(() => bucle(st));
 }
 function dMover(e) {
@@ -6264,15 +6236,6 @@ function dMover(e) {
   mover(st);
 }
 function mover(st) {
-  if (st.free) {
-    const it = st.item, maxTop = (AG_FIN - AG_INI) * 60 - it.offsetHeight;
-    const sc = st.wrap ? st.wrap.scrollTop : scrollY;
-    const nt = clamp(Math.round((st.top0 + (st.y - st.yL) + (sc - st.sy0)) / 15) * 15, 0, maxTop);
-    it.style.top = nt + 'px'; st.nt = nt;
-    const t = byId(it.dataset.id), ini = AG_INI * 60 + nt;
-    const lbl = $('.tl-t', it); if (lbl && t) lbl.textContent = `${min2hm(ini)} – ${min2hm(ini + Math.max(+t.dur || 30, 15))}`;
-    return;
-  }
   if (calma()) {
     st.gx = st.x - st.dx; st.gy = st.y - st.dy;
     st.g.style.left = st.gx + 'px'; st.g.style.top = st.gy + 'px';
@@ -6304,7 +6267,7 @@ function colocar(st) {
 function bucle(st) {
   if (D.st !== st || !st.lifted) return;
   if (!document.contains(st.item)) { dFin(); return; }
-  if (!st.free && st.g && !calma()) {
+  if (st.g && !calma()) {
     const now = performance.now(), dt = Math.min(0.032, (now - st.tPrev) / 1000) || 0.016;
     st.tPrev = now;
     const tx = st.x - st.dx, ty = st.y - st.dy, k = 420, c = 32;
@@ -6319,17 +6282,14 @@ function bucle(st) {
   }
   let movio = false;
   const board = $('#board');
-  if (board && st.enBoard && !st.free) {
+  if (board && st.enBoard) {
     const r = board.getBoundingClientRect();
     const z = 44; // más cerca del borde, más rápido
     if (st.x < r.left + z && board.scrollLeft > 0) { board.scrollLeft -= Math.ceil((r.left + z - st.x) / z * 10); movio = true; }
     else if (st.x > r.right - z) { board.scrollLeft += Math.ceil((st.x - (r.right - z)) / z * 10); movio = true; }
   }
   const list = st.item.parentElement;
-  if (st.free && st.wrap) {
-    const r = st.wrap.getBoundingClientRect();
-    if (st.y < r.top + 40) { st.wrap.scrollTop -= 8; movio = true; } else if (st.y > r.bottom - 40) { st.wrap.scrollTop += 8; movio = true; }
-  } else if (!st.free && st.enBoard && list && list.scrollHeight > list.clientHeight + 2) {
+  if (st.enBoard && list && list.scrollHeight > list.clientHeight + 2) {
     const r = list.getBoundingClientRect();
     if (st.y < r.top + 44) { list.scrollTop -= 8; movio = true; } else if (st.y > r.bottom - 44) { list.scrollTop += 8; movio = true; }
   } else {
@@ -6346,11 +6306,6 @@ function dFin() {
   D.justDragged = true; setTimeout(() => D.justDragged = false, 400);
   document.body.classList.remove('dragging');
   $$('.col.over,.hero.over,.dz.over').forEach(c => c.classList.remove('over'));
-  if (st.free) {
-    st.item.classList.remove('lift'); D.st = null; haptico('drop');
-    if (st.nt != null) { const t = byId(st.item.dataset.id); if (!t) { renderVista(); return; } const ph = t.hora; t.hora = min2hm(AG_INI * 60 + st.nt); upsertT(t); renderVista(); toast(`Movida a las ${t.hora}`, 'Deshacer', () => { t.hora = ph; upsertT(t); renderVista(); }); }
-    return;
-  }
   if (st.top) { st.g.remove(); st.item.classList.remove('ph'); D.st = null; haptico('drop'); hacerPrimera(st.item.dataset.id); return; }
   const r = st.item.getBoundingClientRect();
   const x0 = st.gx != null ? st.gx : parseFloat(st.g.style.left) || r.left;
