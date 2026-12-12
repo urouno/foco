@@ -1305,6 +1305,19 @@ div.mn-ia{animation:pulse 1.6s infinite}
 /* ===== Orden del día aparte del botón de completar ===== */
 .orden-n{flex:none;min-width:16px;text-align:center;font-size:var(--fs-s);font-weight:500;color:var(--mut2);font-variant-numeric:tabular-nums}
 @media (hover:hover){.tr:not(.done) .ck.hint:not(.on):hover svg.i{opacity:.75;transform:none;color:var(--ac-t)}}
+/* ===== Consolidación: Tareas, Asuntos, Enfoque y Planeadas ===== */
+.mn-acceso{margin-top:16px;text-align:left}
+.mn-acceso-sub{margin:0;font-size:var(--fs-s);color:var(--mut)}
+.mn-acceso .mn-ir{margin-top:2px}
+.tr.b-item .b-del{flex:none;margin-left:-6px}
+.proc-row{display:flex;align-items:flex-start;gap:6px}
+.proc-row .proc-ew{flex:1;min-width:0}
+.proc-row .proc-del{flex:none;margin-top:4px}
+#proc .acts.acts-4{grid-template-columns:1fr 1fr}
+.ar-r.cerrado .sw-c{opacity:.45}
+.ar-r.cerrado input[type=text]{color:var(--mut)}
+.ar-cerrar{flex:none;min-height:32px;padding:0 10px;border:1px solid var(--ln2);border-radius:var(--r-s);font-size:var(--fs-s);color:var(--mut)}
+.lnk2 svg.i{width:var(--ic-s);height:var(--ic-s)}
 </style>
 </head>
 <body>
@@ -1357,6 +1370,7 @@ const isTrue = v => v === true || v === 'sí' || v === 'si' || v === 'true' || v
 const norm = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const MAX_TITULO = 240;
+const MAX_ASUNTOS = 30;
 const DIAS = ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
 const DIAS3 = ['dom','lun','mar','mié','jue','vie','sáb'];
 const DIAS1 = ['D','L','M','M','J','V','S'];
@@ -1449,9 +1463,9 @@ const ic = (n, cls = '') => `<svg class="i ${cls}" viewBox="0 0 24 24" aria-hidd
 
 /* ================= Estado y almacenamiento local ================= */
 const LS = 'foco.v1';
-const ESTADOS = { bandeja:'Bandeja', prox:'Próxima', hoy:'Hoy', proceso:'En curso', espera:'En espera', algun:'Algún día', hecho:'Hecha' };
+// «espera» ya no es un destino: solo se conserva el nombre para leer datos antiguos mientras se migran.
+const ESTADOS = { bandeja:'Por organizar', prox:'Próximas', hoy:'Hoy', proceso:'En curso', espera:'Por organizar', algun:'Algún día', hecho:'Completada' };
 const EST_CLS = { bandeja:'', prox:'', hoy:'ac', proceso:'ac', espera:'', algun:'', hecho:'ok' };
-const DEST = { hecho:'Hecha en el momento', ya:'En marcha (5 min)', hoy:'Para hoy', prox:'A Próximas', espera:'En espera', algun:'A Algún día', borrado:'Eliminada' };
 // Paleta corta y apagada para áreas (salvia, ocre, azul grisáceo suave, rosa polvo) pensada para convivir con el verde principal.
 const PALETA = ['#6F8F80','#B8935A','#6E8599','#B57F86'];
 const PALETA_VIVA = ['#5856D6','#007AFF','#32ADE6','#30B0C7','#34C759','#A2845E','#FF9500','#FF6B22','#FF3B30','#FF2D55','#AF52DE','#8E8E93'];
@@ -1464,13 +1478,16 @@ const tono = c => {
   if (u === '#C08A4E') return '#B8935A';
   return c;
 };
-// Las áreas base son Trabajo y Personal: si faltan (datos antiguos), se agregan sin tocar las demás.
+// Asuntos (antes «áreas»; internamente se siguen guardando en ajustes.areas y en el campo «area» de cada tarea
+// para no romper la hoja de Google ni los widgets). Los asuntos base se agregan una sola vez: si luego los borras, no vuelven.
 const suavizarAreas = aj => {
   aj.areas = aj.areas || []; aj.areas.forEach(a => { a.c = tono(a.c); });
-  if (!aj.areas.some(a => a.id === 'trabajo')) aj.areas.unshift({ id:'trabajo', n:'Trabajo', c:'#6E8599' });
-  if (!aj.areas.some(a => a.id === 'personal')) aj.areas.push({ id:'personal', n:'Personal', c:'#B57F86' });
-  // Hobbies se agrega una sola vez a datos anteriores; si luego la borras, no vuelve.
-  if (!aj.hobbies) { aj.hobbies = 1; if (!aj.areas.some(a => a.id === 'hobbies')) aj.areas.push({ id:'hobbies', n:'Hobbies', c:'#B8935A' }); }
+  if (!aj.asuntosIni) {
+    aj.asuntosIni = 1;
+    if (!aj.areas.some(a => a.id === 'trabajo')) aj.areas.unshift({ id:'trabajo', n:'Trabajo', c:'#6E8599' });
+    if (!aj.areas.some(a => a.id === 'personal')) aj.areas.push({ id:'personal', n:'Personal', c:'#B57F86' });
+    if (!aj.hobbies) { aj.hobbies = 1; if (!aj.areas.some(a => a.id === 'hobbies')) aj.areas.push({ id:'hobbies', n:'Hobbies', c:'#B8935A' }); }
+  }
   return aj;
 };
 function defAjustes() {
@@ -1479,7 +1496,7 @@ function defAjustes() {
       { id:'personal', n:'Personal', c:'#B57F86' },
       { id:'trabajo', n:'Trabajo', c:'#6E8599' },
       { id:'hobbies', n:'Hobbies', c:'#B8935A' }
-    ], hobbies:1,
+    ], hobbies:1, asuntosIni:1,
     pomo:25, corto:5, largo:15, cada:4, meta:6, sonido:true,
     jIni:'09:00', jFin:'18:00', pausa:60, margen:15,
     actualizado:'2000-01-01T00:00:00.000Z'
@@ -1495,7 +1512,7 @@ function cargar() {
   catch (e) { datosDanados = LS + '.danado-' + Date.now(); try { localStorage.setItem(datosDanados, raw); } catch (e2) {} return null; }
 }
 let S = cargar() || {};
-const ESQUEMA = 2;
+const ESQUEMA = 3;
 // Migración repetible: solo completa lo que falta. Antes de la primera, guarda un respaldo recuperable.
 function migrar() {
   if ((S.esquema || 1) < ESQUEMA && (S.tareas || []).length) {
@@ -1546,7 +1563,7 @@ const pref = {
 };
 
 const D = { st:null, justDragged:false };
-const ui = { view:'hoy', scroll:{}, f:{ area:'todas', proyecto:'', estado:'', prio:'', rec:'' }, buscarQ:'', volverDe:'hoy', ult:{}, dia:'', bModo:'capturar', capTipo:'pendiente', hoyVista:'lista', filtro:'todas', col:'prox', histQ:'', histN:40, sheet:null,
+const ui = { view:'hoy', scroll:{}, f:{ area:'todas', proyecto:'', estado:'', rec:'' }, buscarQ:'', volverDe:'hoy', ult:{}, dia:'', bModo:'capturar', capTipo:'pendiente', hoyVista:'lista', filtro:'todas', col:'prox', histQ:'', histN:40, sheet:null,
   capArea:'', enfCaps:[], dtOpen:'', savedAt:0, syncErr:'', cfgMsg:null, cfgDraft:null, areaNueva:null, areaColor:'', onb:0 };
 const abierto = k => !!pref.v('ab-' + k);
 
@@ -1556,15 +1573,15 @@ const byId = id => S.tareas.find(t => t.id === id);
 const tareasEn = est => vivas().filter(t => t.estado === est);
 const activas = () => vivas().filter(t => t.estado !== 'hecho');
 const byOrden = (a, b) => (+a.orden || 0) - (+b.orden || 0);
+// Asuntos: todos (para mostrar la etiqueta de cualquier tarea) y abiertos (para elegir).
 const areas = () => S.ajustes.areas;
+const asuntosAbiertos = () => areas().filter(a => !a.cerrado);
 const area = id => areas().find(a => a.id === id);
 const colorA = id => (area(id) || {}).c || 'var(--mut2)';
-const esPrioritaria = t => !!(t && (t.importante || t.urgente));
-function cuad(t) {
-  return esPrioritaria(t) ? { k:'q1', n:'Prioritaria', ic:'star' } : null;
-}
-const pesoQ = t => esPrioritaria(t) ? 0 : 1;
-const ordenPrioridad = (a, b) => pesoQ(a) - pesoQ(b) || byOrden(a, b);
+/* Orden de ejecución de un día (Hoy o Mañana): primero la que está en curso, luego las tareas sin hora en el orden
+   que elijas y al final las que tienen hora, de la más temprana a la más tardía. La primera es «Enfoque». */
+const ordenEjecucion = (a, b) => (b.estado === 'proceso') - (a.estado === 'proceso') || (a.hora ? 1 : 0) - (b.hora ? 1 : 0) || hm2min(a.hora || '0:0') - hm2min(b.hora || '0:0') || byOrden(a, b);
+const ordenarDia = ts => ts.slice().sort(ordenEjecucion);
 const hechasEl = d => vivas().filter(t => t.estado === 'hecho' && diaDeISO(t.hecho) === d);
 function recTexto(rec) {
   if (!rec) return '';
@@ -1757,14 +1774,6 @@ function guardarPlanDia(d, prio) {
   S.planes[d] = rec;
   encolar('Ajustes', { clave:'plan:' + d, valor:JSON.stringify(rec), actualizado:ahora });
 }
-function reordenarPlanHoy(pendIds) {
-  const rec = planDe(hoy()); if (!rec) return;
-  const viv = id => { const t = byId(id); return t && !t.borrado; };
-  const hechas = rec.prio.filter(id => viv(id) && byId(id).estado === 'hecho');
-  const limpias = pendIds.filter(id => viv(id) && !hechas.includes(id));
-  const restos = rec.prio.filter(id => viv(id) && !hechas.includes(id) && !limpias.includes(id));
-  guardarPlanDia(hoy(), [...limpias, ...restos, ...hechas]);
-}
 function guardarAjustes() {
   S.ajustes.actualizado = nowISO();
   const { actualizado, ...resto } = S.ajustes;
@@ -1823,7 +1832,7 @@ function datosWidget() {
   return { v:2, gen:nowISO(), dia:hoyS,
     hoy:{ hechas:hechasP, total, prio:prioIds ? 1 : 0, racha:st.racha, focoMin:focoHoy }, lista, bandeja:bandejaList.length, recientes, mente:mnAbiertos().length,
     prog:{ l:lvl, nom:nombreNivel(lvl), xp:st.xp, a:lvlA, b:lvlB, rachaMax:st.rachaMax || 0, diasAct, ini:semIni, cal },
-    areas:(S.ajustes.areas || []).map(a => ({ id:a.id, n:a.n, c:a.c })),
+    areas:(S.ajustes.areas || []).filter(a => !a.cerrado).map(a => ({ id:a.id, n:a.n, c:a.c })),
     timer:{ fase:t.fase, modo:t.modo, corriendo:t.corriendo ? 1 : 0, fin:t.fin, restante:t.restante, total:t.total, tareaId:t.tareaId || '', tarea:x ? x.titulo.slice(0, 90) : '', c:x ? hexA(x.area) : '#B85D38', fases:fasesTimer() },
     dias:{ [hoyS]:bloquesDe(hoyS), [manana()]:bloquesDe(manana()) },
     jornada:{ ini:S.ajustes.jIni, fin:S.ajustes.jFin }, sinPlan:datosSinPlan(), planAviso:{ on:avisoCfg().planear ? 1 : 0, h:avisoCfg().planHora || '20:00', ok:{ [hoyS]:mananaPlaneada(hoyS) ? 1 : 0, [manana()]:mananaPlaneada(manana()) ? 1 : 0 } } };
@@ -2011,7 +2020,7 @@ function fusionar(j) {
   if (cfg && !pendA && cfg.actualizado > S.ajustes.actualizado) {
     try { S.ajustes = suavizarAreas(Object.assign(defAjustes(), JSON.parse(cfg.valor), { actualizado:cfg.actualizado })); cambio = true; } catch (e) {}
   }
-  if (cambio) { rollover(); renderSeguro(); }
+  if (cambio) { migrarEspera(); rollover(); renderSeguro(); }
 }
 function estadoSyncInfo() {
   const n = S.cola.length;
@@ -2033,7 +2042,7 @@ function pintarSync() {
 
 /* ================= Estadísticas (los puntos y el nivel solo los usa el widget de Scriptable) ================= */
 const NIVELES = ['Novato','Aprendiz','Constante','Enfocado','Productivo','Imparable','Estratega','Maestro','Leyenda','Mítico'];
-const xpTarea = t => 10 + (t.importante ? 10 : 0) + (t.urgente && t.importante ? 5 : 0);
+const xpTarea = () => 10;
 function xpSesion(s) {
   const m = +s.min || 0;
   if (s.tipo === 'pomodoro') return isTrue(s.completa) ? 25 : Math.floor(m / 2);
@@ -2081,10 +2090,10 @@ function nuevaTarea(titulo, extra = {}) {
   return t;
 }
 function parsearCaptura(txt) {
-  return { titulo:limpiarTitulo(txt), area:'', urgente:false, importante:false };
+  return { titulo:limpiarTitulo(txt), area:'' };
 }
-/* ---- Predicción de área (Trabajo o Personal) ----
-   Combina palabras clave con lo que ya has capturado: cada pendiente con área enseña qué palabras suelen ir con cuál. */
+/* ---- Sugerencia de asunto (Trabajo o Personal) ----
+   Solo sugiere, nunca obliga: combina palabras clave con lo que ya has capturado. Si el asunto no existe o está cerrado, no sugiere nada. */
 const AREA_PERSONAL = /\b(?:casa|hogar|mama|papa|abuel[oa]s?|famil\w*|hij[oa]s?|espos[oa]|espos|novi[oa]|pareja|herman[oa]s?|tio|tia|primo|amig[oa]s?|cumple\w*|regalo|fiesta|medic[oa]|doctor\w*|dentista|cita medica|analisis|farmacia|medicina\w*|salud|terapia|gym|gimnasio|ejercicio|correr|yoga|super|mercado|despensa|comprar|cocin\w+|comida|cena|desayuno|limpiar|lavar|ropa|planchar|barrer|mascota|perro|gato|veterinari\w*|viaje|vacaciones|vuelo|hotel|boletos?|renta|recibo|luz|agua|gas|predial|escuela|colegio|tarea de|inscripci\w*|peluquer\w*|corte de pelo|cine|pelicula|serie|libro|leer|jardin|plantas?|auto|coche|carro|gasolina|verificacion|tenencia|seguro de|pasaporte|licencia|tramite personal|banco personal|ahorro|meditar|dormir|descansar)\b/;
 const AREA_TRABAJO = /\b(?:reunion|junta|cliente\w*|proveedor\w*|cotizacion\w*|factura\w*|presupuesto|contrato\w*|propuesta|informe|reporte|presentacion|deck|equipo|jefe|jefa|colega|compan?ero|oficina|empresa|negocio|venta\w*|lead\w*|campan\w+|marketing|anuncio\w*|nomina|empleado\w*|contrat\w+|entrevista|vacante|proyecto|sprint|deploy|codigo|bug|app|apps|sitio web|pagina web|landing|servidor|repositorio|pull request|pr|correo de trabajo|mail|email|correo|agenda con|entregable|entrega|kpi|metricas?|dashboard|sat|impuestos?|contador|contabilidad|omova|marelo|esphabit|slack|zoom|llamada con|llamar a (?:el |la )?cliente|seguimiento|cobrar|cobranza|inventario|pedido\w*|orden de compra|proceso|documentar|capacitacion|curso de trabajo)\b/;
 const AREA_STOP = new Set(['para', 'como', 'esto', 'esta', 'este', 'esos', 'esas', 'pero', 'porque', 'sobre', 'entre', 'hacer', 'tengo', 'tener', 'cada', 'desde', 'hasta', 'cuando', 'donde', 'todo', 'toda', 'todos', 'todas', 'algo', 'mas', 'muy', 'con', 'sin', 'una', 'unos', 'unas', 'del', 'los', 'las']);
@@ -2095,7 +2104,7 @@ function predecirArea(txt) {
   const sc = { personal:0, trabajo:0 };
   if (AREA_PERSONAL.test(n)) sc.personal += 3;
   if (AREA_TRABAJO.test(n)) sc.trabajo += 3;
-  // Aprende de tus propios pendientes: palabras que ya has usado con cada área.
+  // Aprende de tus propias tareas: palabras que ya has usado con cada asunto.
   const toks = tokensArea(n);
   if (toks.length) {
     const cnt = {}; 
@@ -2106,10 +2115,11 @@ function predecirArea(txt) {
     toks.forEach(w => { const c = cnt[w]; if (!c) return; const tot = c.personal + c.trabajo; sc.personal += 2 * c.personal / tot * Math.min(tot, 3) / 3 + (c.personal ? 0.5 : 0); sc.trabajo += 2 * c.trabajo / tot * Math.min(tot, 3) / 3 + (c.trabajo ? 0.5 : 0); });
   }
   const [a, b] = sc.trabajo >= sc.personal ? ['trabajo', 'personal'] : ['personal', 'trabajo'];
-  return sc[a] >= 2 && sc[a] - sc[b] >= 1 ? a : '';
+  const ok = area(a) && !area(a).cerrado;
+  return ok && sc[a] >= 2 && sc[a] - sc[b] >= 1 ? a : '';
 }
 function duplicada(titulo) { const n = norm(titulo).trim(); return n ? activas().find(t => norm(t.titulo).trim() === n) : null; }
-// Una línea por pendiente; quita viñetas ("- ", "• ", "1. ") pero respeta cantidades ("3 llamadas").
+// Una línea por tarea; quita viñetas ("- ", "• ", "1. ") pero respeta cantidades ("3 llamadas").
 function lineasDe(texto) { return texto.split(/\n+/).map(s => s.replace(/^\s*(?:[-•*·]|\d+[.)])\s+/, '').trim()).filter(Boolean); }
 // Crea tareas a partir de texto. Omite repetidas (salvo forzar) y regresa { creadas, repetidas }.
 function capturar(texto, estado = 'bandeja', extra = {}, forzar = false) {
@@ -2119,7 +2129,7 @@ function capturar(texto, estado = 'bandeja', extra = {}, forzar = false) {
     if (!p.titulo) return;
     const dup = !forzar && (duplicada(p.titulo) || creadas.find(c => norm(c.titulo) === norm(p.titulo)));
     if (dup) { repetidas.push(dup); return; }
-    creadas.push(nuevaTarea(p.titulo, { ...extra, estado, area:extra.area || predecirArea(p.titulo), urgente:p.urgente, importante:p.importante }));
+    creadas.push(nuevaTarea(p.titulo, { ...extra, estado, area:'area' in extra ? extra.area : predecirArea(p.titulo) }));
   });
   return { creadas, repetidas };
 }
@@ -2134,8 +2144,10 @@ function setEstado(t, est) {
       toast('Reabierta como copia única (la rutina ya sigue activa)');
     }
   }
+  if (est === 'espera') est = 'bandeja';
   if (est === 'hoy' || est === 'proceso') t.fecha = hoy();
   if (est === 'prox' && t.fecha && t.fecha <= hoy()) t.fecha = '';
+  if (est === 'algun' || est === 'bandeja') { t.fecha = ''; t.hora = ''; }
   if (est === 'proceso') tareasEn('proceso').forEach(o => { if (o.id !== t.id) { o.estado = 'hoy'; upsertT(o); } });
   t.estado = est; upsertT(t);
 }
@@ -2154,7 +2166,7 @@ function completar(t, origen) {
       const sig = siguienteFecha(t.rec, base);
       const detId = `r_${serie}_${sig}`;
       clon = nuevaTarea(t.titulo, { id:byId(detId) ? uid() : detId, estado:sig === hoy() ? 'hoy' : 'prox', area:t.area, proyecto:t.proyecto,
-        urgente:t.urgente, importante:t.importante, dur:t.dur, hora:t.hora, rec:t.rec, serie, fecha:sig, orden:t.orden });
+        dur:t.dur, hora:t.hora, rec:t.rec, serie, fecha:sig, orden:t.orden });
     }
   }
   // Completar la tarea del reloj cierra su tramo (una sola vez) y libera el reloj; otra tarea no lo interrumpe.
@@ -2203,7 +2215,25 @@ function rollover() {
   porAuto = false;
   S.diaRoll = h; save();
 }
-const pendientesAnteriores = () => vivas().filter(t => ['prox', 'hoy', 'proceso'].includes(t.estado) && t.fecha && t.fecha < hoy()).sort((a, b) => a.fecha.localeCompare(b.fecha) || ordenPrioridad(a, b));
+// Atrasadas: planeadas para un día que ya pasó y sin completar. Se quedan aquí hasta que las reorganices o completes.
+const pendientesAnteriores = () => vivas().filter(t => ['prox', 'hoy', 'proceso'].includes(t.estado) && t.fecha && t.fecha < hoy()).sort((a, b) => a.fecha.localeCompare(b.fecha) || byOrden(a, b));
+/* «En espera» dejó de existir. Sus tareas se conservan: si tienen una fecha válida (planeada o de seguimiento) la respetan;
+   si no, vuelven a Por organizar. De quién se esperaba queda en las notas para no perder información. */
+const esFechaValida = f => /^\d{4}-\d{2}-\d{2}$/.test(f || '') && !isNaN(parseYmd(f));
+function migrarEspera() {
+  let n = 0;
+  S.tareas.forEach(t => {
+    if (t.estado !== 'espera') return;
+    const nota = t.espera ? `En espera de: ${t.espera}` : '';
+    t.notas = t.notas || [];
+    if (nota && !t.notas.some(x => x.x === nota)) t.notas.push({ t:nowISO(), x:nota });
+    const f = esFechaValida(t.fecha) ? t.fecha : esFechaValida(t.seg) ? t.seg : '';
+    if (f) { t.fecha = f; t.estado = f === hoy() ? 'hoy' : 'prox'; }
+    else { t.fecha = ''; t.hora = ''; t.estado = 'bandeja'; }
+    upsertT(t); n++;
+  });
+  return n;
+}
 
 
 /* ================= Redacción de pendientes =================
@@ -2323,7 +2353,7 @@ function htmlClaridad(texto, dest) {
    Nunca decide por ti: lo dudoso se pregunta y lo que escribiste se conserva tal cual. */
 const MN_MAX = 20000;
 const MN_TIPOS = {
-  pendiente:{ n:'Pendiente', pl:'Pendientes', ic:'listo', c:'var(--ac-t)', s:'var(--ac-s)', guia:'Algo concreto que hacer. Pásalo a tus tareas y deja de cargarlo en la cabeza.' },
+  pendiente:{ n:'Tarea', pl:'Tareas', ic:'listo', c:'var(--ac-t)', s:'var(--ac-s)', guia:'Algo concreto que hacer. Pásalo a tus tareas y deja de cargarlo en la cabeza.' },
   problema:{ n:'Problema', pl:'Problemas', ic:'flag', c:'var(--hot)', s:'var(--hot-s)', guia:'Algo que no está funcionando. No tienes que resolverlo todo: basta con elegir el primer paso.' },
   preocupacion:{ n:'Preocupación', pl:'Preocupaciones', ic:'cloud', c:'var(--warn)', s:'var(--warn-s)', guia:'¿Puedes hacer algo al respecto? Si sí, conviértelo en un paso. Si no depende de ti, suéltalo o elige cuándo volver a pensarlo.' },
   duda:{ n:'Duda', pl:'Dudas', ic:'help', c:'var(--mut)', s:'var(--sf3)', guia:'Algo que te falta saber o decidir. Ponerle fecha evita que siga dando vueltas.' },
@@ -2538,7 +2568,7 @@ function mnPasos(txt, tipo, tema) {
 // Crea el registro de un pensamiento a partir de un fragmento ya separado.
 function mnNuevo(seg, vol) {
   const p = parsearCaptura(seg);
-  // «Omova: revisar la campaña»: el prefijo es el área y el resto es el pensamiento.
+  // «Omova: revisar la campaña»: el prefijo es el asunto y el resto es el pensamiento.
   const pre = (p.titulo || '').match(/^([\p{L}\d_-]{2,24}):\s+(.+)$/u), arPre = pre && buscarArea(pre[1]);
   const texto = arPre ? cap1(pre[2]) : p.titulo || limpiarTitulo(seg), c = mnClasificar(texto), apoyo = mnNecesitaApoyo(texto);
   if (arPre && !p.area) p.area = arPre.id;
@@ -2576,7 +2606,7 @@ const VISTAS = [
   { k:'enfoque', n:'Enfoque', ic:'timer', sub:() => '' },
   { k:'progreso', n:'Progreso', ic:'chart', sub:() => { const n = stats().racha; return n > 1 ? `${n} días seguidos con actividad` : ''; } }
 ];
-// Cuatro secciones: Bandeja (incluye Backlog y Vaciar la mente), Acción (con Enfoque como modo ampliado), Plan (Tablero y Rutinas) y Progreso.
+// Cuatro secciones: Bandeja (incluye Ideas y Vacía tu mente), Acción (con Enfoque como modo ampliado), Plan (Tablero y Rutinas) y Progreso.
 // «ocultas» son vistas del grupo que no aparecen como subpestaña.
 const GRUPOS = [
   { k:'bandeja', n:'Bandeja', ic:'inbox', vs:['bandeja'] },
@@ -2629,8 +2659,7 @@ function listaProyectos() {
 }
 function metaProy(t) {
   if (t.estado === 'proceso') return 'En curso';
-  if (t.estado === 'bandeja') return 'Bandeja';
-  if (t.estado === 'espera') return 'En espera';
+  if (t.estado === 'bandeja') return 'Por organizar';
   if (t.estado === 'algun') return 'Algún día';
   if (!t.fecha) return 'Sin día';
   return [t.fecha < hoy() ? 'Atrasada' : fechaCorta(t.fecha), t.hora].filter(Boolean).join(' · ');
@@ -2640,11 +2669,11 @@ function htmlProyectos() {
   if (!ps.length) return `<p class="sp-vacio">Aún no tienes proyectos. Escribe uno en el campo <b>Proyecto</b> de cualquier tarea y aparecerá aquí con todas sus tareas.</p>`;
   const fila = (t, hecha) => `<div class="sp-t ${hecha ? 'hecha' : ''}" style="--a:${colorA(t.area)}">
     <button class="sp-tb" data-a="spAbrir" data-id="${t.id}" aria-label="${esc(t.titulo)}. Abrir detalle"><span class="sp-tt">${esc(t.titulo)}</span><span class="sp-tm ${!hecha && t.estado === 'prox' && t.fecha && t.fecha < hoy() ? 'tarde' : ''}">${hecha ? 'Hecha ' + haceCuanto(t.hecho).toLowerCase() : esc(metaProy(t))}</span></button>
-    <button class="ck" data-a="${hecha ? 'spReabrir' : 'ck'}" data-id="${t.id}" aria-label="${hecha ? 'Volver a dejar pendiente' : 'Marcar como hecha'}: ${esc(t.titulo)}">${ic('check')}</button></div>`;
+    <button class="ck" data-a="${hecha ? 'spReabrir' : 'ck'}" data-id="${t.id}" aria-label="${hecha ? 'Reabrir' : 'Marcar como hecha'}: ${esc(t.titulo)}">${ic('check')}</button></div>`;
   return ps.map(p => {
     const k = 'sp-' + p.n, tot = p.pend.length + p.hechas.length, pct = Math.round(p.hechas.length / tot * 100);
     const hechas = p.hechas.slice().sort((a, b) => (b.hecho || '').localeCompare(a.hecho || ''));
-    return `<details class="sp-p" data-k="${esc(k)}" ${abierto(k) ? 'open' : ''}><summary>${ic('chevR', 'chev')}<span class="sp-n">${esc(p.n)}</span><span class="sp-c ${p.pend.length ? '' : 'ok'}" aria-label="${p.pend.length} pendientes de ${tot}">${p.pend.length || ic('check')}</span></summary>
+    return `<details class="sp-p" data-k="${esc(k)}" ${abierto(k) ? 'open' : ''}><summary>${ic('chevR', 'chev')}<span class="sp-n">${esc(p.n)}</span><span class="sp-c ${p.pend.length ? '' : 'ok'}" aria-label="${p.pend.length} por hacer de ${tot}">${p.pend.length || ic('check')}</span></summary>
       <div class="sp-b">
         <div class="sp-av"><span class="sp-bar"><i style="width:${pct}%"></i></span><span>${p.hechas.length} de ${tot} ${tot === 1 ? 'hecha' : 'hechas'}</span><button data-a="spVer" data-p="${esc(p.n)}">Ver en Tablero</button></div>
         ${p.pend.sort(ordProy).map(t => fila(t)).join('')}
@@ -2671,10 +2700,10 @@ function pintarTabs() {
       + (hijas.length ? `<div class="sub">${hijas.map(k => { const V = VISTAS.find(x => x.k === k), sel = ui.view === k; return `<button class="${sel ? 'on' : ''}" data-a="tab" data-v="${k}" ${sel ? 'aria-current="page"' : ''}>${ic(V.ic)}<span class="tl">${V.n}</span>${cuenta[k] ? `<i class="cnt">${cuenta[k] > 99 ? '99+' : cuenta[k]}</i>` : ''}</button>`; }).join('')}</div>` : '');
   }).join('');
   const html = `<div class="brand"><img src="icon-180.png" alt="" width="28" height="28">Foco</div>` + grupos
-    + `<button class="tcap" data-a="capFab" aria-label="Capturar pendiente"><span class="tp">${ic('plus')}</span><span class="tl">Capturar</span><kbd>N</kbd></button>`
+    + `<button class="tcap" data-a="capFab" aria-label="Capturar tarea o idea"><span class="tp">${ic('plus')}</span><span class="tl">Capturar</span><kbd>N</kbd></button>`
     + `<button class="tbus" data-a="buscar" aria-label="Buscar tareas"><span class="tp">${ic('search')}</span><span class="tl">Buscar</span><kbd>/</kbd></button>`
     + (dk ? `<div class="side-p"><details class="sp-sec" data-k="sp" ${pref.v('ab-sp') === 0 ? '' : 'open'}><summary>Proyectos${ic('chevD', 'chev')}</summary><div class="sp-l">${htmlProyectos()}</div></details></div>` : '')
-    + `<div class="side-f"><button data-a="ajustes">${ic('gear')}Ajustes</button><details><summary>${ic('info')}Atajos de teclado</summary><span><kbd>N</kbd>Capturar</span><span><kbd>1</kbd>–<kbd>4</kbd>Cambiar de sección</span><span><kbd>M</kbd>Vaciar la mente</span><span><kbd>/</kbd>Buscar</span><span><kbd>F</kbd>Enfoque</span><span><kbd>Espacio</kbd>Pausar o seguir</span><span><kbd>Esc</kbd>Cerrar</span></details></div>`;
+    + `<div class="side-f"><button data-a="ajustes">${ic('gear')}Ajustes</button><details><summary>${ic('info')}Atajos de teclado</summary><span><kbd>N</kbd>Capturar</span><span><kbd>1</kbd>–<kbd>4</kbd>Cambiar de sección</span><span><kbd>M</kbd>Vacía tu mente</span><span><kbd>/</kbd>Buscar</span><span><kbd>F</kbd>Enfoque</span><span><kbd>Espacio</kbd>Pausar o seguir</span><span><kbd>Esc</kbd>Cerrar</span></details></div>`;
   // Solo se repinta si algo cambió: el panel conserva su desplazamiento y lo que se esté escribiendo.
   if (html !== tabsHtml) {
     const nav = $('#tabs'), sp0 = $('.side-p', nav), y = sp0 ? sp0.scrollTop : 0, a = document.activeElement;
@@ -2731,7 +2760,7 @@ function renderSeguro() {
 document.addEventListener('focusout', e => {
   const el = e.target;
   if (el.matches && el.matches('[data-in="dtTitulo"]') && !el.value.trim()) { const t = dtT(); if (t) { el.value = t.titulo; autoAlto(el); toast('El título no puede quedar vacío'); } }
-  if (el.matches && el.matches('[data-in="areaN"]') && !el.value.trim()) { const a = area(el.dataset.id); if (a) { el.value = a.n; toast('El área necesita un nombre'); } }
+  if (el.matches && el.matches('[data-in="areaN"]') && !el.value.trim()) { const a = area(el.dataset.id); if (a) { el.value = a.n; toast('El asunto necesita un nombre'); } }
   setTimeout(() => { if (renderPend && !D.st) { renderPend = false; renderSeguro(); } }, 300);
 });
 
@@ -2828,17 +2857,12 @@ function sonidoCheck() {
   o.connect(g).connect(actx.destination); o.start(t); o.stop(t + .3);
 }
 /* ================= Piezas de tarea ================= */
-const PQ_CORTO = { q1:'Prioritaria' };
-const pq = t => { const q = cuad(t); return q ? `<span class="pq q1" title="Prioritaria">${ic('star')}Prioritaria</span>` : ''; };
 const recBadge = (t, corto) => t.rec ? `<span class="pq rec${corto ? ' sm' : ''}" title="${esc(recTexto(t.rec))}">${ic('repeat')}${esc(recCorto(t.rec) || 'Se repite')}</span>` : '';
 // Máximo 2 o 3 datos por tarjeta: lo que sirve para decidir. El resto vive en el detalle.
 // Datos por relevancia: lo comprometido (hora, duración, seguimiento, límite cercano) siempre se ve;
 // el resto llena el espacio que quede. El orden y los iconos son siempre los mismos.
 function metaCorta(t, max = 2, op = {}) {
   const it = [], add = (html, must) => it.push({ html, must, i:it.length });
-  if (t.estado === 'espera' && t.espera) add(`<span class="tag">${ic('hourglass')}${esc(t.espera)}</span>`, true);
-  if (t.estado === 'espera' && t.seg) add(`<span class="tag ${t.seg <= hoy() ? 'f-ahora' : ''}">${ic('refresh')}Seguimiento ${t.seg === hoy() ? 'hoy' : fechaCorta(t.seg).toLowerCase()}</span>`, true);
-  if (cuad(t)) add(pq(t));
   if (op.area) { const a = area(t.area); if (a) add(`<span class="tag"><i class="dot" style="--a:${a.c}"></i>${esc(a.n)}</span>`); }
   if (t.hora) { const f = franja(t); add(`<span class="tag ${f ? 'f-' + f.k : ''}">${ic('clock')}${t.hora}${f ? ' · ' + f.txt : ''}</span>`, true); }
   if (t.fecha && t.fecha !== hoy() && t.estado !== 'hecho') add(`<span class="tag ${t.fecha < hoy() ? 'f-tarde' : ''}">${ic('cal')}${fechaCorta(t.fecha)}</span>`, t.fecha < hoy());
@@ -2849,27 +2873,23 @@ function metaCorta(t, max = 2, op = {}) {
   const must = it.filter(x => x.must), resto = it.filter(x => !x.must).slice(0, Math.max(0, max - must.length));
   return [...must, ...resto].sort((a, b) => a.i - b.i).map(x => x.html).join('');
 }
+// Fila de Planeadas (Hoy y Mañana): asa para ordenar, posición en el orden de ejecución, nombre y datos.
 function filaHoy(t, n, op = {}) {
-  return `<div class="tr ${area(t.area) ? 'ca' : ''}" style="--a:${colorA(t.area)}" data-id="${t.id}" data-a="abrir" data-swipe="1" ${n ? 'data-drag="grip"' : ''} role="button" tabindex="0" aria-label="${esc(t.titulo)}. Abrir detalle">
+  return `<div class="tr ${area(t.area) ? 'ca' : ''}" style="--a:${colorA(t.area)}" data-id="${t.id}" data-a="abrir" ${op.sinCk ? '' : 'data-swipe="1"'} ${n ? 'data-drag="grip"' : ''} role="button" tabindex="0" aria-label="${n ? `${n}. ` : ''}${esc(t.titulo)}. Abrir detalle">
     ${n ? `<span class="grip" data-grip aria-hidden="true">${ic('grip', 'fill')}</span><span class="orden-n" aria-hidden="true">${n}</span>` : ''}
     <div class="tb"><div class="tt">${esc(t.titulo)}</div><div class="mt">${op.curso ? `<span class="pq cur">En curso</span>` : ''}${metaCorta(t, 2, { area:true })}</div></div>
-    ${op.otra ? `<button class="qk-up" data-a="hacerPrio" data-id="${t.id}" title="Subir al orden de hoy" aria-label="Subir al orden de hoy: ${esc(t.titulo)}">${ic('arrowUp')}Subir</button>` : ''}
-    <button class="ck hint" data-a="ck" data-id="${t.id}" aria-label="${n ? `Prioridad ${n}. ` : ''}Marcar como hecha: ${esc(t.titulo)}">${ic('check')}</button>
+    ${op.sinCk ? '' : `<button class="ck hint" data-a="ck" data-id="${t.id}" aria-label="Marcar como hecha: ${esc(t.titulo)}">${ic('check')}</button>`}
   </div>`;
 }
 function filaHecha(t, drag) {
   return `<div class="tr hecha ${area(t.area) ? 'ca' : ''}" style="--a:${colorA(t.area)}" data-a="abrir" data-id="${t.id}" ${drag ? 'data-drag' : ''} role="button" tabindex="0">
     <div class="tb"><div class="tt">${esc(t.titulo)}</div><div class="mt"><span class="tag">${horaDe(t.hecho)}</span>${t.rec ? recBadge(t, true) : ''}${t.pomos ? `<span class="tag">${ic('tomato')}${t.pomos}</span>` : ''}</div></div><span class="ck on">${ic('check')}</span></div>`;
 }
-// Prioridad simplificada: solo prioritaria o normal.
-function togglePrio(on, accion) {
-  return `<button class="prio-tog ${on ? 'on' : ''}" data-a="${accion}" role="switch" aria-checked="${!!on}">${ic('star', on ? 'fill' : '')}${on ? 'Prioritaria' : 'Marcar como prioritaria'}</button>`;
-}
 
-/* ================= Vista: Bandeja (incluye modo «Vaciar la mente») ================= */
-function htmlIrMente() {
+/* ================= Vista: Bandeja (incluye modo «Vacía tu mente») ================= */
+function htmlIrMente(id = 'bIrMente', accion = 'data-a="bModo" data-v="mente"') {
   const n = mnAbiertos().length;
-  return `<button class="mn-ir" id="bIrMente" data-a="bModo" data-v="mente"><span class="tb">Vaciar la mente${n ? `<small>${n} por aclarar</small>` : ''}</span>${ic('chevR', 'chev-r')}</button>`;
+  return `<div class="mn-acceso" id="${id}"><p class="mn-acceso-sub">¿Demasiadas cosas en tu cabeza?</p><button class="mn-ir" ${accion}><span class="tb">Vacía tu mente${n ? `<small>${n} por aclarar</small>` : ''}</span>${ic('chevR', 'chev-r')}</button></div>`;
 }
 function renderBandeja() {
   const v = $('#v-bandeja'), esMente = ui.bModo === 'mente';
@@ -2878,7 +2898,7 @@ function renderBandeja() {
     if (!$('#mnIn', v)) {
       v.innerHTML = `<button class="lnk2 u-mb2" data-a="bModo" data-v="capturar">${ic('arrowL')}Volver a Bandeja</button>
         <div class="mn-izq"><div class="panel mn-cap" id="mnBox">
-          <textarea id="mnIn" class="mn-in" data-in="mnIn" maxlength="${MN_MAX}" autocomplete="off" autocapitalize="sentences" spellcheck="true" aria-label="Escribe lo que traes en la cabeza" placeholder="¿Qué traes en la cabeza?&#10;&#10;Escríbelo como salga: pendientes, ideas, lo que te preocupa, lo que no sabes qué es. El orden viene después."></textarea>
+          <textarea id="mnIn" class="mn-in" data-in="mnIn" maxlength="${MN_MAX}" autocomplete="off" autocapitalize="sentences" spellcheck="true" aria-label="Escribe lo que traes en la cabeza" placeholder="Lluvia de pensamientos. No hay formatos, no hay reglas. Anota todo lo que quieras, ordena después."></textarea>
           <div class="mn-prev" id="mnPrev"></div>
           <div class="mn-bot"><button class="lnk2" id="mnIAbtn" data-a="mnIA"></button><span class="sp"></span><button class="btn sm pri" id="mnOrdenar" data-a="mnOrdenar" title="También con ⌘ + Enter o Ctrl + Enter">Ordenar</button></div>
         </div></div><div id="mnZona"></div>`;
@@ -2923,13 +2943,13 @@ function capturarBacklogDe(sel, areaId = '') {
 function convertirBacklog(b, desdeSheet = false) {
   if (!b || b.borrado) return null;
   const notas = b.detalle && b.detalle.trim() ? [{ t:nowISO(), x:b.detalle.trim() }] : [];
-  const t = nuevaTarea(b.texto, { estado:'bandeja', area:b.area || predecirArea(b.texto) || '', notas });
+  const t = nuevaTarea(b.texto, { estado:'bandeja', area:b.area || '', notas });
   b.borrado = true; blGuardar(b);
   if (desdeSheet) cerrarSheet(true, true);
   if (ui.view === 'bandeja' && ui.bModo !== 'mente') { pintarBandejaLista([t.id]); encabezado(); pintarTabs(); }
   else renderVista();
   pulsarTab('bandeja');
-  toast(`Convertido en pendiente: «${t.titulo}»`, 'Deshacer', () => {
+  toast(`Convertida en tarea: «${t.titulo}»`, 'Deshacer', () => {
     t.borrado = true; upsertT(t);
     b.borrado = false; blGuardar(b);
     renderVista();
@@ -2942,15 +2962,16 @@ const CAP_DEST = {
   prox: { h:'Nuevo en Próximas', btn:'Guardar', ic:'arrowR' },
   hoy: { h:'Nuevo en Hoy', btn:'Guardar', ic:'sun' }
 };
+// La clave interna «pendiente» se conserva (preferencias guardadas); en pantalla es «Tarea».
 const CAP_TIPOS = {
-  pendiente: { n:'Pendiente', ic:'inbox', ph:'¿Qué pendiente quieres anotar?', btn:'Guardar', ar:'Anota un pendiente' },
-  idea: { n:'Idea', ic:'bulb', ph:'¿Qué idea quieres guardar?', btn:'Guardar', ar:'Anota una idea' }
+  pendiente: { n:'Tarea', ic:'inbox', ph:'Escribe lo que quieras convertir en acciones', btn:'Guardar', ar:'Anota una tarea' },
+  idea: { n:'Idea', ic:'bulb', ph:'Llena con notas sueltas', btn:'Guardar', ar:'Anota una idea' }
 };
 const capEsBacklog = pfx => {
   const est = pfx === 'cap' ? 'bandeja' : ((ui.sheet && ui.sheet.estado) || 'bandeja');
   return est === 'bandeja' && ui.capTipo === 'idea';
 };
-// Captura rápida: pendientes (con área) o ideas al backlog (área opcional).
+// Captura rápida: tareas o ideas. El asunto es opcional en ambas.
 function htmlCapForm(pfx, est = 'bandeja') {
   const d = CAP_DEST[est] || CAP_DEST.bandeja;
   const esBandeja = est === 'bandeja';
@@ -2959,9 +2980,9 @@ function htmlCapForm(pfx, est = 'bandeja') {
   const selTipo = esBandeja ? `<div class="seg cap-tipo" id="${pfx}Tipo" role="tablist" aria-label="Tipo de captura">${Object.entries(CAP_TIPOS).map(([k, o]) => `<button type="button" class="t-${k} ${tipo === k ? 'on' : ''}" data-a="capTipo" data-v="${k}" data-dest="${pfx}" role="tab" aria-selected="${tipo === k}">${o.n}</button>`).join('')}</div>` : '';
   return `<div class="panel capf" id="${pfx}Box" data-est="${est}">
     ${selTipo}
-    <textarea id="${pfx}In" class="capf-in" rows="1" maxlength="2000" placeholder="${esBandeja ? ct.ph : '¿Qué pendiente quieres anotar?'}" enterkeyhint="send" autocomplete="off" autocapitalize="sentences" aria-label="${esBandeja ? ct.ar : 'Anota un pendiente'}"></textarea>
+    <textarea id="${pfx}In" class="capf-in" rows="1" maxlength="2000" placeholder="${esBandeja ? ct.ph : CAP_TIPOS.pendiente.ph}" enterkeyhint="send" autocomplete="off" autocapitalize="sentences" aria-label="${esBandeja ? ct.ar : CAP_TIPOS.pendiente.ar}"></textarea>
     <div class="capf-bot"><div class="capf-tools">
-      <button type="button" class="areasel vacia" id="${pfx}Area" data-a="areaAbrir" data-dest="${pfx}" aria-label="Elegir área"></button>
+      <button type="button" class="areasel vacia" id="${pfx}Area" data-a="areaAbrir" data-dest="${pfx}" aria-label="Asunto (opcional)"></button>
     </div><button class="btn sm pri incompleto" id="${pfx}Btn" data-a="${pfx === 'cap' ? 'capAdd' : 'capSheetAdd'}" aria-label="${esBandeja ? ct.btn : d.btn}">${esBandeja ? ct.btn : d.btn}</button></div>
   </div><div class="capf-hint" id="${pfx}Hint" aria-live="polite"></div>`;
 }
@@ -2974,43 +2995,34 @@ function pintarCapForm(pfx) {
   const ct = CAP_TIPOS[tipo], d = CAP_DEST[est] || CAP_DEST.bandeja;
   const tw = $(`#${pfx}Tipo`);
   if (tw) $$('button', tw).forEach(b => { const on = b.dataset.v === tipo; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
-  ta.placeholder = esBandeja ? ct.ph : '¿Qué pendiente quieres anotar?';
-  ta.setAttribute('aria-label', esBandeja ? ct.ar : 'Anota un pendiente');
+  ta.placeholder = esBandeja ? ct.ph : CAP_TIPOS.pendiente.ph;
+  ta.setAttribute('aria-label', esBandeja ? ct.ar : CAP_TIPOS.pendiente.ar);
   const txt = ta.value, lns = lineasDe(txt);
-  // Con una sola línea, el área se sugiere sola mientras escribes, salvo que ya hayas elegido una.
-  if (!ui.capAreaManual) ui.capArea = lns.length === 1 ? predecirArea(limpiarTitulo(lns[0])) : '';
+  // Con una sola línea, el asunto se sugiere solo mientras escribes, salvo que ya hayas elegido uno (o «Sin asunto»).
+  if (!ui.capAreaManual) ui.capArea = !esBl && lns.length === 1 ? predecirArea(limpiarTitulo(lns[0])) : '';
   const sa = $(`#${pfx}Area`), ar = area(ui.capArea), sug = !!(ar && !ui.capAreaManual);
-  sa.classList.toggle('vacia', !ar && !esBl);
+  sa.classList.toggle('vacia', !ar);
   sa.classList.toggle('sug', sug);
-  sa.innerHTML = (ar ? `<i class="dot" style="--a:${ar.c}"></i>` : '') + `<span>${esc(ar ? ar.n : esBl ? 'Área (opcional)' : 'Elegir área')}</span>` + (sug ? '<small>sugerida</small>' : '') + ic('chevD');
-  sa.setAttribute('aria-label', esBl ? 'Elegir área (opcional)' : 'Elegir área (obligatoria)');
-  const areaLista = esBl || !!ar || (lns.length > 1 && lns.every(l => predecirArea(limpiarTitulo(l))));
+  sa.innerHTML = (ar ? `<i class="dot" style="--a:${ar.c}"></i>` : '') + `<span>${esc(ar ? ar.n : ui.capAreaManual ? 'Sin asunto' : 'Asunto')}</span>` + (sug ? '<small>sugerido</small>' : '') + ic('chevD');
+  sa.setAttribute('aria-label', ar ? `Asunto: ${ar.n}` : 'Asunto (opcional)');
   const btn = $(`#${pfx}Btn`);
   if (btn) {
     const lbl = esBandeja ? ct.btn : d.btn;
     btn.textContent = lbl;
     btn.setAttribute('aria-label', lbl);
-    btn.classList.toggle('incompleto', !lns.length || !areaLista);
+    btn.classList.toggle('incompleto', !lns.length);
   }
   let h = '';
-  if (lns.length === 1 && lns[0].length > 60 && mnSegmentar(lns[0]).length >= 3) h = `Parece que traes varias cosas juntas. <button data-a="mnDesdeCap" data-dest="${pfx}">Vaciar la mente</button>`;
-  else if (lns.length > 1) h = `${lns.length} ${esBl ? 'ideas (una por línea)' : 'pendientes (uno por línea)'}`;
+  if (lns.length === 1 && lns[0].length > 60 && mnSegmentar(lns[0]).length >= 3) h = `Parece que traes varias cosas juntas. <button data-a="mnDesdeCap" data-dest="${pfx}">Vacía tu mente</button>`;
+  else if (lns.length > 1) h = `${lns.length} ${esBl ? 'ideas (una por línea)' : 'tareas (una por línea)'}`;
   else if (!esBl && lns.length === 1 && txt.trim().length > 2) {
     const i = analizar(lns[0]).find(x => ['relleno', 'verbo', 'vago'].includes(x.k));
     if (i && i.propuesta) h = `<button data-a="clarUsar" data-dest="${pfx}" data-v="${esc(i.propuesta)}">Usar «${esc(i.propuesta)}»</button>`;
   }
   $(`#${pfx}Hint`).innerHTML = h;
 }
-// Un pendiente no se guarda sin área: la elegida o la que se predice para cada línea. Las ideas no exigen área.
-function capAreaOk(sel, pfx) {
-  if (capEsBacklog(pfx)) return true;
-  const ta = $(sel); if (!ta) return true;
-  const ls = lineasDe(ta.value); if (!ls.length) return true;
-  if (ui.capAreaManual && ui.capArea) return true;
-  if (ls.every(l => predecirArea(limpiarTitulo(l)))) return true;
-  sacudir($(`#${pfx}Area`), 'Elige un área para guardar');
-  return false;
-}
+// Asunto de la captura: el elegido a mano (incluido «Sin asunto») o, si no elegiste, el que se sugiera para cada línea.
+const capExtraAsunto = () => ui.capAreaManual ? { area:ui.capArea || '' } : {};
 function capAreaReset() { ui.capArea = ''; ui.capAreaManual = false; }
 function pintarCapAreas() { pintarCapForm('cap'); pintarCapForm('capSheet'); }
 function pintarBandejaLista(nuevos = [], nuevosBl = []) {
@@ -3021,13 +3033,13 @@ function pintarBandejaLista(nuevos = [], nuevosBl = []) {
   let html = '';
   if (items.length) {
     html += `<div class="sec-t">Por organizar <span class="n">${items.length}</span><span class="sp"></span>${items.length > 1 ? `<button class="lnk2" data-a="bSelModo">${ui.bSel ? 'Cancelar' : 'Seleccionar'}</button>` : ''}${ui.bSel ? '' : '<button class="btn sm" data-a="procesar">Organizar</button>'}</div>
-      ${ui.bSel ? `<div class="lote-bar"><button class="chip" data-a="bSelTodos">${items.every(t => ui.bSel.has(t.id)) ? 'Ninguno' : 'Todos'}</button><b>${ui.bSel.size} ${ui.bSel.size === 1 ? 'seleccionado' : 'seleccionados'}</b><button class="btn sm danger" data-a="loteBorrar" ${ui.bSel.size ? '' : 'disabled'} aria-label="Eliminar seleccionados" title="Eliminar seleccionados">${ic('trash')}</button><button class="btn sm pri" data-a="loteAbrir" ${ui.bSel.size ? '' : 'disabled'}>Asignar</button></div>` : ''}
+      ${ui.bSel ? `<div class="lote-bar"><button class="chip" data-a="bSelTodos">${items.every(t => ui.bSel.has(t.id)) ? 'Ninguno' : 'Todos'}</button><b>${ui.bSel.size} ${ui.bSel.size === 1 ? 'seleccionada' : 'seleccionadas'}</b><button class="btn sm danger" data-a="loteBorrar" ${ui.bSel.size ? '' : 'disabled'} aria-label="Eliminar seleccionadas" title="Eliminar seleccionadas">${ic('trash')}</button><button class="btn sm pri" data-a="loteAbrir" ${ui.bSel.size ? '' : 'disabled'}>Reasignar asunto</button></div>` : ''}
       <div class="group ${ui.bSel ? '' : 'bandeja-lista'}">${items.map(t => ui.bSel ? `<button class="tr pl ${ui.bSel.has(t.id) ? 'on' : ''}" style="--a:${t.area ? colorA(t.area) : 'transparent'}" data-a="bSelTog" data-id="${t.id}" aria-pressed="${ui.bSel.has(t.id)}"><span class="ck">${ui.bSel.has(t.id) ? ic('check') : ''}</span>
         <span class="tb"><span class="tt">${esc(t.titulo)}</span><span class="mt">${metaCorta(t, 2, { area:true })}</span></span></button>`
         : `<div class="tr b-item ${area(t.area) ? 'ca' : ''} ${nuevos.includes(t.id) ? 'in-anim' : ''}" style="--a:${t.area ? colorA(t.area) : 'transparent'}" data-a="abrir" data-id="${t.id}" data-swipe="1" role="button" tabindex="0" aria-label="${esc(t.titulo)}. Abrir detalle">
-        <div class="tb"><div class="tt">${esc(t.titulo)}</div><div class="mt">${Date.now() - new Date(t.creado) > 3 * 864e5 ? `<span class="tag f-olv">${haceCuanto(t.creado)}</span>` : ''}${metaCorta(t, 2, { area:true })}</div></div>
-        <div class="b-acts"><button class="b-act" data-a="bHoy" data-id="${t.id}" aria-label="Pasar a Hoy: ${esc(t.titulo)}">Hoy</button><button class="b-act del" data-a="quitar" data-id="${t.id}" title="Eliminar" aria-label="Eliminar: ${esc(t.titulo)}">${ic('trash')}</button></div>
-        <button class="ck" data-a="ck" data-id="${t.id}" aria-label="Marcar como hecha: ${esc(t.titulo)}">${ic('check')}</button></div>`).join('')}</div>`;
+        <button class="b-act del b-del" data-a="quitar" data-id="${t.id}" title="Eliminar" aria-label="Eliminar: ${esc(t.titulo)}">${ic('trash')}</button>
+        <div class="tb"><div class="tt">${esc(t.titulo)}</div><div class="mt">${metaCorta(t, 2, { area:true })}</div></div>
+        <div class="b-acts"><button class="b-act" data-a="bDest" data-v="hoy" data-id="${t.id}" aria-label="Pasar a Hoy: ${esc(t.titulo)}">Hoy</button><button class="b-act" data-a="bDest" data-v="algun" data-id="${t.id}" aria-label="Pasar a Algún día: ${esc(t.titulo)}">Algún día</button></div></div>`).join('')}</div>`;
   }
   if (blTodos.length) {
     html += `<div class="sec-t">Ideas <span class="n">${blTodos.length}</span></div>
@@ -3035,7 +3047,7 @@ function pintarBandejaLista(nuevos = [], nuevosBl = []) {
         const ar = area(b.area);
         return `<div class="tr b-item bl-item ${ar ? 'ca' : ''} ${nuevosBl.includes(b.id) ? 'in-anim' : ''}" style="--a:${ar ? ar.c : 'transparent'}" data-a="blAbrir" data-id="${b.id}" role="button" tabindex="0" aria-label="Idea: ${esc(b.texto)}. Abrir detalle">
           <div class="tb"><div class="tt">${esc(b.texto)}</div>${b.detalle ? `<div class="bl-det">${esc(b.detalle)}</div>` : ''}<div class="mt">${ar ? `<span class="tag"><i class="dot" style="--a:${ar.c}"></i>${esc(ar.n)}</span>` : ''}</div></div>
-          <div class="b-acts"><button class="b-act conv" data-a="blConvertir" data-id="${b.id}" title="Convertir en pendiente" aria-label="Convertir en pendiente: ${esc(b.texto)}">Convertir</button><button class="b-act del" data-a="blQuitar" data-id="${b.id}" title="Eliminar" aria-label="Eliminar: ${esc(b.texto)}">${ic('trash')}</button></div>
+          <div class="b-acts"><button class="b-act conv" data-a="blConvertir" data-id="${b.id}" title="Convertir en tarea" aria-label="Convertir en tarea: ${esc(b.texto)}">Convertir</button><button class="b-act del" data-a="blQuitar" data-id="${b.id}" title="Eliminar" aria-label="Eliminar: ${esc(b.texto)}">${ic('trash')}</button></div>
         </div>`;
       }).join('')}</div>`;
   }
@@ -3069,7 +3081,7 @@ async function capturarDe_(sel, estado, extra) {
   const { creadas, repetidas } = capturar(txt, estado, extra, forzar);
   ta.value = ''; autoAlto(ta); ta.focus();
   if (repetidas.length && creadas.length) toast(`${creadas.length} agregados · ${repetidas.length} ${repetidas.length === 1 ? 'repetido omitido' : 'repetidos omitidos'}`);
-  else if (repetidas.length) toast(repetidas.length === 1 ? 'Ese pendiente ya existía' : 'Esos pendientes ya existían');
+  else if (repetidas.length) toast(repetidas.length === 1 ? 'Esa tarea ya existía' : 'Esas tareas ya existían');
   return creadas;
 }
 function autoAlto(ta) { if (!ta || ta.tagName !== 'TEXTAREA') return; ta.style.height = 'auto'; ta.style.height = Math.min(ta.scrollHeight, 200) + 'px'; }
@@ -3113,7 +3125,6 @@ function mnCard(m, nuevos, conTipo) {
   const ar = area(m.area), showArea = ar && !(conTipo && norm(ar.n) === norm(m.tema || ''));
   const tags = [
     conTipo ? `<span class="mn-tp" style="--c:${T.c}">${ic(T.ic)}${T.n}</span>` : '',
-    m.urgente ? `<span class="pq q1">${ic('star')}Prioritaria</span>` : '',
     m.fecha ? `<span class="tag">${ic('cal')}${fechaCorta(m.fecha)}</span>` : '',
     m.retomar ? `<span class="tag f-ahora">${ic('refresh')}Para retomar</span>` : '',
     showArea ? `<span class="tag"><i class="dot" style="--a:${colorA(m.area)}"></i>${esc(ar.n)}</span>` : '',
@@ -3121,7 +3132,7 @@ function mnCard(m, nuevos, conTipo) {
     m.por === 'ia' ? `<span class="tag" title="Afinado con IA">IA</span>` : ''
   ].filter(Boolean).join('');
   let pie = '';
-  const mnDestTxt = m.fecha && m.tipo === 'pendiente' ? (m.fecha <= hoy() ? 'Hoy' : fechaCorta(m.fecha)) : 'Bandeja';
+  const mnDestTxt = m.fecha && m.tipo === 'pendiente' ? (m.fecha <= hoy() ? 'Hoy' : fechaCorta(m.fecha)) : 'Por organizar';
   if (m.apoyo) pie = htmlMnApoyo();
   else if (m.tipo === 'nota') pie = `<div class="mn-q"><span>¿Qué es esto?</span><div class="chips">${MN_ELEGIBLES.map(k => `<button class="chip mn-qc ${m.sug === k ? 'on' : ''}" data-a="mnTipo" data-id="${m.id}" data-v="${k}">${MN_TIPOS[k].n}</button>`).join('')}</div></div>`;
   else if (p) pie = `<div class="mn-p"><span>${ic('arrowR')}<em>${esc(p.x)}</em></span><button class="mn-add" data-a="mnTarea" data-id="${m.id}" aria-label="Pasar a ${mnDestTxt}: ${esc(p.x)}">${ic('plus')}${mnDestTxt}</button></div>`;
@@ -3140,7 +3151,7 @@ function pintarMnZona(nuevos = []) {
   v.classList.toggle('con', ab.length + cerr.length > 0);
   let h = '';
   if (!ab.length && !cerr.length) {
-    h = `<p class="hint">Al tocar Ordenar, Foco separa pendientes, problemas, preocupaciones, dudas e ideas.</p>`;
+    h = `<p class="hint">Al tocar Ordenar, Foco separa tareas, problemas, preocupaciones, dudas e ideas.</p>`;
   } else if (!ab.length) {
     h = `<div class="zero"><h3>Nada por aclarar</h3></div>`;
   } else {
@@ -3148,7 +3159,7 @@ function pintarMnZona(nuevos = []) {
     const ver = ui.mnVer || pref.v('mnVer') || 'tipo', lead = ab.length >= 3 ? mnEmpezar(ab) : null;
     if (ui.mnIAest === 'run') h += `<div class="mn-ia">Afinando con IA…</div>`;
     else if (S.ia.on && S.ia.key) { const n = ab.filter(m => m.por === 'local' && mnIAPermitido(m)).length; if (n) h += `<button class="lnk2 mn-ia" data-a="mnAfinar">Afinar ${n} con IA</button>`; }
-    if (lead) { const p = mnSiguiente(lead), T = MN_TIPOS[lead.tipo], fut = lead.fecha && lead.fecha > hoy() && lead.tipo === 'pendiente'; h += `<div class="mn-lead"><small>Empieza por aquí</small><b>${esc(p.x)}</b>${norm(p.x) !== norm(lead.texto) ? `<span class="mn-org" style="--c:${T.c}">${ic(T.ic)}<span>${esc(lead.texto)}</span></span>` : ''}<div class="mn-lb">${fut ? `<button class="btn sm pri" data-a="mnTarea" data-id="${lead.id}">Para ${lead.fecha === manana() ? 'mañana' : fechaCorta(lead.fecha).toLowerCase()}</button><button class="btn sm" data-a="mnTarea" data-id="${lead.id}" data-dest="hoy">Para hoy</button>` : `<button class="btn sm pri" data-a="mnTarea" data-id="${lead.id}" data-dest="hoy">Para hoy</button><button class="btn sm" data-a="mnTarea" data-id="${lead.id}">A la Bandeja</button>`}</div></div>`; }
+    if (lead) { const p = mnSiguiente(lead), T = MN_TIPOS[lead.tipo], fut = lead.fecha && lead.fecha > hoy() && lead.tipo === 'pendiente'; h += `<div class="mn-lead"><small>Empieza por aquí</small><b>${esc(p.x)}</b>${norm(p.x) !== norm(lead.texto) ? `<span class="mn-org" style="--c:${T.c}">${ic(T.ic)}<span>${esc(lead.texto)}</span></span>` : ''}<div class="mn-lb">${fut ? `<button class="btn sm pri" data-a="mnTarea" data-id="${lead.id}">Para ${lead.fecha === manana() ? 'mañana' : fechaCorta(lead.fecha).toLowerCase()}</button><button class="btn sm" data-a="mnTarea" data-id="${lead.id}" data-dest="hoy">Para hoy</button>` : `<button class="btn sm pri" data-a="mnTarea" data-id="${lead.id}" data-dest="hoy">Para hoy</button><button class="btn sm" data-a="mnTarea" data-id="${lead.id}">A Por organizar</button>`}</div></div>`; }
     h += `<div class="seg mn-seg" role="radiogroup" aria-label="Agrupar">${[['tipo', 'Por tipo'], ['tema', 'Por tema']].map(([k, n]) => `<button class="${ver === k ? 'on' : ''}" data-a="mnVer" data-v="${k}" role="radio" aria-checked="${ver === k}">${n}</button>`).join('')}</div>`;
     if (ver === 'tema') {
       const g = {}; ab.forEach(m => { const k = m.tema || 'Sin tema'; (g[k] = g[k] || []).push(m); });
@@ -3158,7 +3169,7 @@ function pintarMnZona(nuevos = []) {
     } else {
       MN_ORDEN.filter(k => cuenta[k]).forEach(k => {
         const T = MN_TIPOS[k], ls = ab.filter(m => m.tipo === k).sort(mnPrioridad);
-        const todos = k === 'pendiente' && ls.filter(mnSiguiente).length > 1 ? `<span class="sp"></span><button class="lnk2" data-a="mnTodos">Pasar todos a Bandeja</button>` : '';
+        const todos = k === 'pendiente' && ls.filter(mnSiguiente).length > 1 ? `<span class="sp"></span><button class="lnk2" data-a="mnTodos">Pasar todas a Por organizar</button>` : '';
         h += `<div class="sec-t">${T.pl} <span class="n">${ls.length}</span>${todos}</div><div class="mn-l">${ls.map(m => mnCard(m, nuevos, false)).join('')}</div>`;
       });
     }
@@ -3188,8 +3199,8 @@ function htmlMente(m) {
     ${m.apoyo ? '' : `<div class="f-sec"><span class="f-l">${esPend ? 'Tarea propuesta' : 'Posibles pasos'}</span>
       <div id="mnPasos">${mnFilasPasos(m, esPend)}</div>
       <input class="in mn-pin" id="mnPasoIn" maxlength="${MAX_TITULO}" placeholder="Agregar un paso propio" enterkeyhint="done" autocomplete="off" autocapitalize="sentences" aria-label="Agregar un paso propio"></div>
-    ${esPend && sig ? `<div class="mn-acts"><button class="btn pri grow" data-a="mnTarea" data-id="${m.id}">A la Bandeja</button><button class="btn grow" data-a="mnTarea" data-id="${m.id}" data-dest="hoy">Para hoy</button></div>` : ''}`}
-    <div class="f-sec"><span class="f-l">Área</span><div class="chips">${areas().map(a => `<button class="chip area ${m.area === a.id ? 'on' : ''}" style="--a:${a.c}" data-a="mnAreaSel" data-id="${m.id}" data-v="${a.id}" aria-pressed="${m.area === a.id}"><i class="dot"></i>${esc(a.n)}</button>`).join('')}</div></div>
+    ${esPend && sig ? `<div class="mn-acts"><button class="btn pri grow" data-a="mnTarea" data-id="${m.id}">A Por organizar</button><button class="btn grow" data-a="mnTarea" data-id="${m.id}" data-dest="hoy">Para hoy</button></div>` : ''}`}
+    <div class="f-sec"><span class="f-l">Asunto</span><div class="chips" role="radiogroup" aria-label="Asunto">${htmlChipsAsunto(m.area, 'mnAreaSel', `data-id="${m.id}"`)}</div></div>
     <div class="f-sec"><label for="mnTemaIn">Tema</label><input class="in" id="mnTemaIn" data-in="mnTemaIn" data-id="${m.id}" maxlength="24" value="${esc(m.tema || '')}" placeholder="Dinero, Salud, Trabajo…" autocomplete="off" autocapitalize="sentences"></div>
     ${ab ? `<div class="f-sec"><span class="f-l">${m.tipo === 'preocupacion' ? 'Volver a pensarlo' : 'Retomar'}</span><div class="chips">${dias.map(([n, d]) => `<button class="chip" data-a="mnRetomar" data-id="${m.id}" data-d="${d}">${n}</button>`).join('')}</div></div>
       <div class="mn-acts"><button class="btn grow" data-a="mnCerrar" data-id="${m.id}" data-v="${cierre[0]}">${ic(cierre[2])}${cierre[1]}</button></div>`
@@ -3202,9 +3213,11 @@ function mnCrearTarea(m, i, dest) {
   const p = m.pasos[i]; if (!p || !mnLibre(p)) return null;
   const titulo = limpiarTitulo(p.x), previo = { estado:m.estado, retomar:m.retomar }, dup = duplicada(titulo);
   if (dup) { p.t = dup.id; m.estado = 'accion'; m.retomar = ''; mnGuardar(m); return { t:dup, dup:true, m, p, previo }; }
-  const extra = { estado:'bandeja', area:m.area || '', urgente:!!m.urgente, importante:!!m.importante, notas:norm(m.texto) !== norm(titulo) ? [{ t:nowISO(), x:`Desde Mente: ${m.texto}` }] : [] };
+  const extra = { estado:'bandeja', area:m.area || '', notas:norm(m.texto) !== norm(titulo) ? [{ t:nowISO(), x:`Desde Mente: ${m.texto}` }] : [] };
   if (dest === 'hoy') extra.estado = 'hoy';
   else if (m.fecha && m.tipo === 'pendiente') { extra.fecha = m.fecha; extra.estado = m.fecha <= hoy() ? 'hoy' : 'prox'; }
+  if (extra.estado === 'hoy') extra.orden = sigOrden('hoy');
+  else if (extra.fecha === manana()) extra.orden = sigOrden('manana');
   const t = nuevaTarea(titulo, extra);
   p.t = t.id; m.estado = 'accion'; m.retomar = ''; mnGuardar(m);
   return { t, m, p, previo };
@@ -3347,47 +3360,40 @@ function renderProc() {
   while (P.i < P.ids.length) { const t = byId(P.ids[P.i]); if (t && t.estado === 'bandeja' && !t.borrado) break; P.i++; }
   if (P.i >= P.ids.length) return finProc();
   const t = tActualProc(), n = P.ids.length;
-  if (P.qaId !== t.id) { P.qaId = t.id; P.qa = t.area || predecirArea(t.titulo); P.prio = esPrioritaria(t); }
+  if (P.qaId !== t.id) { P.qaId = t.id; P.qa = t.area || ''; }
   o.innerHTML = `
-    <div class="proc-top"><button class="ib" data-a="cerrarProc" aria-label="Cerrar">${ic('x')}</button><div class="proc-prog" role="progressbar" aria-valuenow="${P.i}" aria-valuemax="${n}" aria-label="Pendiente ${P.i + 1} de ${n}"><div style="width:${P.i / n * 100}%"></div></div><span class="proc-n">${P.i + 1}/${n}</span></div>
-    <div class="proc-card ${P.anim}" id="procCard">${P.paso === 'espera' ? '<div class="proc-q">En espera</div>' : ''}
-      <div class="edit-wrap proc-ew"><textarea class="proc-tt" id="procTt" rows="2" maxlength="${MAX_TITULO}" aria-label="Título de la tarea">${esc(t.titulo)}</textarea><span class="edit-ico" aria-hidden="true">${ic('pencil')}</span></div>
-      <div class="proc-meta">Capturado ${haceCuanto(t.creado).toLowerCase()}${t.area ? ' · ' + esc(area(t.area)?.n || '') : ''}</div></div>
+    <div class="proc-top"><button class="ib" data-a="cerrarProc" aria-label="Cerrar">${ic('x')}</button><div class="proc-prog" role="progressbar" aria-valuenow="${P.i}" aria-valuemax="${n}" aria-label="Tarea ${P.i + 1} de ${n}"><div style="width:${P.i / n * 100}%"></div></div><span class="proc-n">${P.i + 1}/${n}</span></div>
+    <div class="proc-card ${P.anim}" id="procCard">
+      <div class="proc-row"><button class="b-act del proc-del" data-a="pBorrar" title="Eliminar" aria-label="Eliminar: ${esc(t.titulo)}">${ic('trash')}</button>
+      <div class="edit-wrap proc-ew"><textarea class="proc-tt" id="procTt" rows="2" maxlength="${MAX_TITULO}" aria-label="Título de la tarea">${esc(t.titulo)}</textarea><span class="edit-ico" aria-hidden="true">${ic('pencil')}</span></div></div>
+      <div class="proc-meta">Capturada ${haceCuanto(t.creado).toLowerCase()}</div></div>
     <div class="u-col u-f1" id="procBody">${cuerpoProc(t)}</div>`;
   P.anim = '';
   autoAlto($('#procTt'));
 }
-function cuerpoProc(t) {
-  const P = proc;
-  if (P.paso === 'que') return `
-    <div id="procClar">${htmlClaridad(t.titulo, 'proc')}</div>
-    <div class="f-sec u-mt2 u-wrap">
-      ${togglePrio(P.prio, 'pPrio')}
-      ${t.area ? '' : `<div class="areapick" id="procQa" role="radiogroup" aria-label="Área (obligatoria)">${areas().map(a => `<button class="chip area ${P.qa === a.id ? 'on' : ''}" style="--a:${a.c}" data-a="pQa" data-v="${a.id}" role="radio" aria-checked="${P.qa === a.id}"><i class="dot"></i>${esc(a.n)}</button>`).join('')}</div>`}
-    </div>
-        <button class="two" data-a="pYa"><span class="ico">${ic('bolt')}</span><span><b>Lo hago ahora</b><small>Temporizador de 5 min</small></span>${ic('play', 'fill')}</button>
-    <div class="sec-t u-mt4">Mover a</div>
-    <div class="acts">
-      <button class="act" data-a="pHoy"><span class="ico">${ic('sun')}</span><span><b>Hoy</b><span>En tu lista de hoy</span></span></button>
-      <button class="act" data-a="pManana"><span class="ico">${ic('moon')}</span><span><b>Mañana</b><span>Programada para mañana</span></span></button>
-      <button class="act" data-a="pProx"><span class="ico">${ic('list')}</span><span><b>Próximas</b><span>Sin fecha fija aún</span></span></button>
-      <button class="act" data-a="pEspera"><span class="ico">${ic('hourglass')}</span><span><b>En espera</b><span>Depende de alguien más</span></span></button>
-      <button class="act" data-a="pAlgun"><span class="ico">${ic('bulb')}</span><span><b>Algún día</b><span>Idea sin fecha</span></span></button>
-      <button class="act del" data-a="pBorrar"><span class="ico">${ic('trash')}</span><span><b>Eliminar</b><span>Ya no hace falta</span></span></button>
-    </div>`;
-  const d = P.d;
-  return `
-    <div class="f-sec"><label for="pEsperaIn">¿Qué o a quién esperas?</label><input class="in ${d.errEsp ? 'bad' : ''}" id="pEsperaIn" maxlength="120" placeholder="Ej. respuesta de Omar" value="${esc(d.espera || '')}">${d.errEsp ? '<div class="err">Escribe de quién o de qué dependes para poder darle seguimiento.</div>' : ''}</div>
-    <div class="f-sec"><label>¿Cuándo le doy seguimiento?</label><div class="chips">${[['', 'Sin fecha'], [manana(), 'Mañana'], [addDays(hoy(), 3), 'En 3 días'], [addDays(hoy(), 7), 'En una semana']].map(([v, n]) => `<button class="chip ${(d.seg || '') === v ? 'on' : ''}" data-a="pSeg" data-v="${v}">${n}</button>`).join('')}</div></div>
-    <div class="proc-foot"><button class="btn" data-a="pAtras">Atrás</button><button class="btn pri" data-a="pGuardarEsp">Guardar</button></div>`;
+// Chips de asunto (opcional): toca uno para asignarlo y tócalo otra vez para dejar la tarea sin asunto.
+function htmlChipsAsunto(sel, accion, extra = '') {
+  const ls = areas().filter(a => !a.cerrado || a.id === sel);
+  return ls.map(a => `<button class="chip area ${sel === a.id ? 'on' : ''}" style="--a:${a.c}" data-a="${accion}" data-v="${a.id}" ${extra} role="radio" aria-checked="${sel === a.id}"><i class="dot"></i>${esc(a.n)}</button>`).join('')
+    + `<button class="chip ${!sel ? 'on' : ''}" data-a="${accion}" data-v="" ${extra} role="radio" aria-checked="${!sel}">Sin asunto</button>`;
 }
-// Todo pendiente organizado necesita área: se guarda la elegida o la sugerida, junto con la prioridad.
+// Cuatro destinos, los mismos en toda la app: Hoy, Mañana, Próximas y Algún día.
+function cuerpoProc(t) {
+  return `
+    <div id="procClar">${htmlClaridad(t.titulo, 'proc')}</div>
+    <div class="f-sec u-mt2"><span class="f-l">Asunto</span><div class="areapick" id="procQa" role="radiogroup" aria-label="Asunto (opcional)">${htmlChipsAsunto(proc.qa, 'pQa')}</div></div>
+    <div class="sec-t u-mt4">Organizar en</div>
+    <div class="acts acts-4">
+      <button class="act" data-a="pHoy"><span class="ico">${ic('sun')}</span><span><b>Hoy</b><span>En tu lista de hoy</span></span></button>
+      <button class="act" data-a="pManana"><span class="ico">${ic('moon')}</span><span><b>Mañana</b><span>Planeada para mañana</span></span></button>
+      <button class="act" data-a="pProx"><span class="ico">${ic('list')}</span><span><b>Próximas</b><span>Sin fecha fija aún</span></span></button>
+      <button class="act" data-a="pAlgun"><span class="ico">${ic('bulb')}</span><span><b>Algún día</b><span>Sin prisa ni fecha</span></span></button>
+    </div>`;
+}
+// El asunto es opcional: se guarda el elegido (o ninguno). Siempre deja continuar.
 function procArea() {
   const t = tActualProc(); if (!t) return false;
-  if (!proc.qa) { sacudir($('#procQa'), 'Elige un área primero'); return false; }
-  if (t.area !== proc.qa) t.area = proc.qa;
-  t.importante = !!proc.prio;
-  t.urgente = false;
+  if (t.area !== proc.qa) t.area = proc.qa || '';
   return true;
 }
 function repintarCuerpoProc() { const t = tActualProc(); if (t) $('#procBody').innerHTML = cuerpoProc(t); }
@@ -3402,104 +3408,94 @@ function finProc() {
   if (proc.hechos && vacia) {
     registrarEvento('bandeja0');
     $('#proc').innerHTML = `<div class="u-center">
-      <div class="zero"><h3 class="u-fl">Bandeja vacía</h3><p>Organizaste ${proc.hechos} ${proc.hechos === 1 ? 'pendiente' : 'pendientes'}.</p></div>
+      <div class="zero"><h3 class="u-fl">Nada por organizar</h3><p>Organizaste ${proc.hechos} ${proc.hechos === 1 ? 'tarea' : 'tareas'}.</p></div>
       <div class="u-col u-g3 u-mt4">
-        <button class="btn pri" data-a="procPlan">Elegir mis tareas de ${new Date().getHours() >= 17 ? 'mañana' : 'hoy'}</button>
+        <button class="btn pri" data-a="procPlan">Ver mis tareas de ${new Date().getHours() >= 17 ? 'mañana' : 'hoy'}</button>
         <button class="btn" data-a="cerrarProc">Listo</button></div></div>`;
     haptico('drop'); sonido('nivel');
   } else cerrarProc();
 }
 
-/* ================= Planear (orden del día) ================= */
+/* ================= Agregar tareas a Hoy o Mañana =================
+   Solo se eligen tareas de Próximas y de Algún día; el orden del día se ajusta en la lista (arrastrando). */
 let plan = null;
+const diaDe = para => para === 'manana' ? manana() : hoy();
+// Tareas planeadas de un día, sin completar, en su orden de ejecución.
+function tareasDeHoy() { return [...tareasEn('proceso'), ...tareasEn('hoy')].filter(t => !t.fecha || t.fecha >= hoy() || t.estado === 'proceso'); }
+function tareasManana() { const d = manana(); return vivas().filter(t => t.estado === 'prox' && t.fecha === d); }
+const tareasDelDia = para => ordenarDia(para === 'manana' ? tareasManana() : tareasDeHoy());
+// Siguiente posición libre al final del día (las nuevas se agregan al final, nunca en medio).
+const sigOrden = para => tareasDelDia(para).reduce((m, t) => Math.max(m, +t.orden || 0), 0) + 1;
+// Copia del orden del día en «planes» (lo usan Progreso, los avisos y los widgets). Conserva las ya completadas.
+function registrarOrdenDia(para) {
+  const d = diaDe(para), prev = planDe(d);
+  const hechas = prev ? prev.prio.filter(id => { const t = byId(id); return t && !t.borrado && t.estado === 'hecho'; }) : [];
+  guardarPlanDia(d, [...hechas, ...tareasDelDia(para).map(t => t.id)]);
+}
 function abrirPlan(para) {
-  para = para || (new Date().getHours() >= 17 ? 'manana' : 'hoy');
-  const f = para === 'hoy' ? hoy() : manana();
-  const rec = planDe(f);
-  const sel = rec ? rec.prio.filter(id => byId(id) && !byId(id).borrado)
-    : para === 'hoy' ? [...tareasEn('proceso'), ...tareasEn('hoy').sort(byOrden)].map(t => t.id)
-    : tareasEn('prox').filter(t => t.fecha === f).sort(byOrden).map(t => t.id);
-  plan = { para, sel:sel.slice(), regresar:true, selPor:{} };
+  plan = { para:para === 'manana' ? 'manana' : 'hoy', sel:[] };
   abrirSheet({ k:'plan' });
 }
+// Próximas: sin fecha o con un día después de mañana (Mañana y Atrasadas tienen su propia lista).
 function candidatosPlan() {
-  const f = plan.para === 'hoy' ? hoy() : manana();
+  const rango = t => t.fecha ? 0 : 1;
   return {
-    enHoy:[...tareasEn('proceso'), ...tareasEn('hoy')].sort(ordenPrioridad),
-    prox:tareasEn('prox').filter(t => !t.fecha || t.fecha <= f).sort(ordenPrioridad),
-    algun:plan.para === 'manana' ? tareasEn('algun').sort(ordenPrioridad) : []
+    prox:tareasEn('prox').filter(t => !(t.fecha && t.fecha <= manana())).sort((a, b) => rango(a) - rango(b) || (a.fecha || '').localeCompare(b.fecha || '') || byOrden(a, b)),
+    algun:tareasEn('algun').sort((a, b) => (b.creado || '').localeCompare(a.creado || ''))
   };
 }
+// Atrasadas: cada tarjeta solo ofrece Hoy, Mañana o Algún día. Al elegir, sale de Atrasadas (no se duplica).
 function decidirPendiente(id, dest) {
-  const t = byId(id); if (!t) return;
-  const prev = [t.estado, t.fecha, t.hora];
-  if (dest === 'hoy') { t.estado = 'hoy'; t.fecha = hoy(); } else { t.estado = 'prox'; t.fecha = ''; t.hora = ''; }
-  upsertT(t); renderVista();
-  toast(dest === 'hoy' ? `«${t.titulo}» se queda hoy` : `«${t.titulo}» volvió a próximas acciones`, 'Deshacer', () => { [t.estado, t.fecha, t.hora] = prev; upsertT(t); renderVista(); });
+  const t = byId(id); if (!t || t.estado === 'hecho') return;
+  const prev = [t.estado, t.fecha, t.hora, t.orden];
+  if (dest === 'hoy') { t.orden = sigOrden('hoy'); if (t.estado !== 'proceso') t.estado = 'hoy'; t.fecha = hoy(); }
+  else if (dest === 'manana') { t.orden = sigOrden('manana'); t.estado = 'prox'; t.fecha = manana(); }
+  else { t.estado = 'algun'; t.fecha = ''; t.hora = ''; }
+  upsertT(t); if (dest !== 'algun') registrarOrdenDia(dest); renderVista();
+  const nom = { hoy:'Hoy', manana:'Mañana', algun:'Algún día' }[dest];
+  toast(`«${t.titulo}» pasó a ${nom}`, 'Deshacer', () => { [t.estado, t.fecha, t.hora, t.orden] = prev; upsertT(t); renderVista(); });
 }
 function htmlPlan() {
-  const { enHoy, prox, algun } = candidatosPlan();
+  const { prox, algun } = candidatosPlan(), dia = plan.para === 'manana' ? 'Mañana' : 'Hoy';
   const fila = t => {
-    const i = plan.sel.indexOf(t.id), hecha = t.estado === 'hecho';
-    return `<button class="tr pl ${i >= 0 ? 'on' : ''}" data-a="plSel" data-id="${t.id}" style="--a:${colorA(t.area)}" aria-pressed="${i >= 0}" ${hecha ? 'disabled' : ''}><span class="ck">${i >= 0 ? `<b>${i + 1}</b>` : ''}</span><span class="tb"><span class="tt">${esc(t.titulo)}</span><span class="mt">${metaCorta(t, 2, { area:true })}</span></span></button>`;
+    const on = plan.sel.includes(t.id);
+    return `<button class="tr pl ${on ? 'on' : ''}" data-a="plSel" data-id="${t.id}" style="--a:${colorA(t.area)}" aria-pressed="${on}"><span class="ck">${on ? ic('check') : ''}</span><span class="tb"><span class="tt">${esc(t.titulo)}</span><span class="mt">${metaCorta(t, 2, { area:true })}</span></span></button>`;
   };
-  const nada = !enHoy.length && !prox.length && !algun.length;
-  const hechasSel = plan.sel.map(byId).filter(t => t && t.estado === 'hecho');
-  return cab(`<h2>Orden de ${plan.para === 'hoy' ? 'hoy' : 'mañana'}</h2>`, `<span class="pl-cnt">${plan.sel.length} ${plan.sel.length === 1 ? 'tarea' : 'tareas'}</span>`) + `
-    <div class="seg" role="tablist"><button class="${plan.para === 'hoy' ? 'on' : ''}" data-a="plPara" data-v="hoy" role="tab">Hoy</button><button class="${plan.para === 'manana' ? 'on' : ''}" data-a="plPara" data-v="manana" role="tab">Mañana</button></div>
-    ${hechasSel.length ? `<div class="sec-t">Completadas <span class="n">${hechasSel.length}</span></div><div class="group">${hechasSel.map(fila).join('')}</div>` : ''}
-    ${enHoy.length ? `<div class="sec-t">${plan.para === 'hoy' ? 'Ya están en Hoy' : 'Sin terminar hoy'}</div><div class="group">${enHoy.map(fila).join('')}</div>` : ''}
+  const nada = !prox.length && !algun.length, n = plan.sel.length;
+  return cab(`<h2>Agregar a ${dia}</h2>`, `<span class="pl-cnt">${n} ${n === 1 ? 'elegida' : 'elegidas'}</span>`) + `
+    <p class="hint u-m04">Elige las tareas que quieres pasar a ${dia}. Se agregan al final de Planeadas.</p>
     ${prox.length ? `<div class="sec-t">Próximas <span class="n">${prox.length}</span></div><div class="group">${prox.map(fila).join('')}</div>` : ''}
     ${algun.length ? `<div class="sec-t">Algún día <span class="n">${algun.length}</span></div><div class="group">${algun.map(fila).join('')}</div>` : ''}
-    ${nada ? `<div class="zero"><h3>No hay tareas para elegir</h3><p>Anota pendientes en la Bandeja para organizarlos aquí.</p><button class="btn pri u-mt4" data-a="irBandeja">Ir a la Bandeja</button></div>` : ''}
-    ${plan.para === 'manana' && enHoy.length ? `<div class="group u-mt4"><div class="set-r"><span class="sl">Regresar a Próximas las que no elija<small>Mañana empiezas solo con estas</small></span><button class="sw ${plan.regresar ? 'on' : ''}" data-a="plReg" role="switch" aria-checked="${plan.regresar}" aria-label="Regresar las no elegidas"></button></div></div>` : ''}
-    ${nada ? '<div class="sh-end"></div>' : `<div class="sh-foot"><button class="btn" data-a="cerrarSheet">Cancelar</button><button class="btn pri" data-a="plGuardar">Guardar orden</button></div>`}`;
+    ${nada ? `<div class="zero"><h3>No hay tareas para agregar</h3><p>Tus tareas de Próximas y Algún día aparecerán aquí.</p><button class="btn pri u-mt4" data-a="irBandeja">Ir a la Bandeja</button></div>` : ''}
+    ${nada ? '<div class="sh-end"></div>' : `<div class="sh-foot"><button class="btn" data-a="cerrarSheet">Cancelar</button><button class="btn pri" data-a="plGuardar" ${n ? '' : 'disabled'}>Agregar${n ? ' ' + n : ''}</button></div>`}`;
 }
-async function guardarPlan() {
-  if (!plan.sel.length) {
-    const hay = plan.para === 'hoy' && (tareasEn('hoy').length || tareasEn('proceso').length);
-    if (!hay) { toast('Elige al menos una tarea'); sacudir($('.pl-cnt')); return; }
-    const r = await dialogo({ titulo:'Guardar sin orden fijo', texto:'Tus tareas de hoy se conservan en Hoy.', ok:'Guardar' });
-    if (r !== 1) return;
-  }
-  const f = plan.para === 'hoy' ? hoy() : manana();
-  plan.sel.forEach((id, i) => {
-    const t = byId(id); if (!t || t.estado === 'hecho') return;
-    if (plan.para === 'hoy') { if (t.estado !== 'proceso') t.estado = 'hoy'; t.fecha = f; }
-    else { t.estado = 'prox'; t.fecha = f; }
-    t.orden = i; upsertT(t);
+function guardarPlan() {
+  const para = plan.para, ids = [...new Set(plan.sel)];
+  const ts = ids.map(byId).filter(t => t && !t.borrado && t.estado !== 'hecho');
+  if (!ts.length) { toast('Elige al menos una tarea'); sacudir($('.pl-cnt')); return; }
+  const antes = ts.map(t => [t, { estado:t.estado, fecha:t.fecha, hora:t.hora, orden:t.orden }]);
+  let o = sigOrden(para);
+  ts.forEach(t => {
+    t.orden = o++;
+    if (para === 'hoy') { if (t.estado !== 'proceso') t.estado = 'hoy'; t.fecha = hoy(); }
+    else { t.estado = 'prox'; t.fecha = manana(); }
+    upsertT(t);
   });
-  guardarPlanDia(f, plan.sel.slice());
-  // Hoy: lo no elegido sigue siendo de hoy (otras tareas). Mañana: opcionalmente regresa a próximas.
-  if (plan.para === 'manana' && plan.regresar) {
-    [...tareasEn('hoy'), ...tareasEn('proceso')].filter(t => !plan.sel.includes(t.id)).forEach(t => {
-      if (plan.para === 'hoy' || !(T().corriendo && T().tareaId === t.id)) { t.estado = 'prox'; t.fecha = ''; upsertT(t); }
-    });
-  }
-  if (plan.sel.length) registrarEvento('plan');
-  const para = plan.para;
+  registrarOrdenDia(para); registrarEvento('plan');
   cerrarSheet(true);
-  toast(para === 'hoy' ? 'Orden de hoy listo' : 'Orden de mañana listo. Descansa.');
+  ui.accDia = para;
   if (ui.view !== 'hoy') ir('hoy'); else render();
+  toast(`${ts.length} ${ts.length === 1 ? 'tarea agregada' : 'tareas agregadas'} a ${para === 'manana' ? 'Mañana' : 'Hoy'}`, 'Deshacer', () => { antes.forEach(([t, v]) => { Object.assign(t, v); upsertT(t); }); registrarOrdenDia(para); renderVista(); });
 }
 
-/* ================= Vista: Hoy ================= */
+/* ================= Vista: Acción (Hoy y Mañana) ================= */
 // Hora de reloj dentro de «seg» segundos («10:45»): hace visible el tiempo.
 function horaFin(seg) { const f = new Date(Date.now() + seg * 1000); return `${f.getHours()}:${pad(f.getMinutes())}`; }
-// Tareas de hoy sin terminar, en el orden en que conviene trabajarlas.
+// Tareas de hoy sin terminar, en su orden de ejecución. La primera es la de Enfoque.
 function trabajoDeHoy() {
-  const rec = planDe(hoy());
-  const prioIds = rec ? rec.prio.filter(id => byId(id) && !byId(id).borrado) : null;
-  const esPrio = t => !prioIds || prioIds.includes(t.id);
-  const posP = t => prioIds ? prioIds.indexOf(t.id) : 0;
-  const delDia = [...tareasEn('proceso'), ...tareasEn('hoy')].filter(t => !t.fecha || t.fecha >= hoy() || t.estado === 'proceso');
-  const proceso = tareasEn('proceso').sort(byOrden);
-  const cola = delDia.filter(t => t.estado === 'hoy' && esPrio(t)).sort((a, b) => posP(a) - posP(b) || byOrden(a, b));
-  const otras = prioIds ? delDia.filter(t => t.estado === 'hoy' && !esPrio(t)).sort((a, b) => (a.hora || '99').localeCompare(b.hora || '99') || byOrden(a, b)) : [];
-  return { rec, prioIds, esPrio, proceso, cola, otras };
+  const orden = tareasDelDia('hoy');
+  return { rec:planDe(hoy()), prioIds:null, esPrio:() => true, orden, proceso:orden.filter(t => t.estado === 'proceso'), cola:orden.filter(t => t.estado !== 'proceso'), otras:[] };
 }
-/* Hoy, pensado para no saturar: primero «Ahora» (una tarea, una acción, el tiempo visible),
-   luego el avance en una sola línea, las 2 siguientes y todo lo demás plegado. */
 const esAreaTrabajo = t => {
   if (!t) return false;
   if (t.area === 'trabajo') return true;
@@ -3510,66 +3506,68 @@ function htmlAccSwitch() {
   const m = ui.accDia === 'manana';
   return `<div class="seg acc-seg" role="tablist" aria-label="Plan de acción"><button class="${m ? '' : 'on'}" data-a="accDia" data-v="hoy" role="tab" aria-selected="${!m}">Hoy</button><button class="${m ? 'on' : ''}" data-a="accDia" data-v="manana" role="tab" aria-selected="${m}">Mañana</button></div>`;
 }
+const hayParaAgregar = () => { const c = candidatosPlan(); return c.prox.length + c.algun.length > 0; };
+// Encabezado de «Planeadas» con el botón Agregar (Hoy y Mañana).
+const htmlCabPlaneadas = (n, para) => `<div class="sec-t">Planeadas <span class="n">${n}</span><span class="sp"></span><button class="lnk2" data-a="plan" data-v="${para}">${ic('plus')}Agregar</button></div>`;
+/* Mañana: la misma estructura que Hoy, solo con Enfoque y Planeadas (sin Atrasadas ni Completadas). */
 function renderAccionManana(v) {
-  const d = manana(), rec = planDe(d), ids = rec ? rec.prio.filter(id => byId(id) && !byId(id).borrado) : [];
-  const pos = t => { const i = ids.indexOf(t.id); return i < 0 ? 999 : i; };
-  const ts = tareasDia(d).filter(t => t.estado !== 'hecho').sort((a, b) => pos(a) - pos(b) || (a.hora || '99').localeCompare(b.hora || '99') || byOrden(a, b));
+  const d = manana(), ts = tareasDelDia('manana');
   const virt = proyeccionesDia(d).filter(x => !ts.some(t => t.id === x.id));
   const est = ts.reduce((a, t) => a + (+t.dur || 0), 0);
-  const filaM = (t, n) => `<div class="tr ${area(t.area) ? 'ca' : ''}" style="--a:${colorA(t.area)}" data-id="${t.id}" data-a="abrir" data-drag="grip" role="button" tabindex="0" aria-label="${esc(t.titulo)}. Abrir detalle"><span class="grip" data-grip aria-hidden="true">${ic('grip', 'fill')}</span><span class="man-n" aria-hidden="true">${n}</span><div class="tb"><div class="tt">${esc(t.titulo)}</div><div class="mt">${metaCorta(t, 2, { area:true })}</div></div></div>`;
   const filaV = t => `<div class="tr ${area(t.area) ? 'ca' : ''}" style="--a:${colorA(t.area)}" role="listitem"><div class="tb"><div class="tt">${esc(t.titulo)}</div><div class="mt">${recBadge(t, true)}${t.hora ? `<span class="tag">${ic('clock')}${t.hora}</span>` : ''}</div></div></div>`;
-  const cuerpo = ts.length || virt.length
-    ? `<div class="sec-t">Plan de mañana <span class="n">${ts.length + virt.length}</span><span class="sp"></span><button class="lnk2" data-a="plan" data-v="manana">Ordenar</button></div>
-       <div class="group" data-list="manana" id="mananaList">${ts.map((t, i) => filaM(t, i + 1)).join('')}</div>${virt.length ? `<div class="group">${virt.map(filaV).join('')}</div>` : ''}
-       ${est ? `<p class="hint">Estimado: ${txtHM(est)}${ts.some(t => !t.dur) ? ' · hay tareas sin estimar' : ''}</p>` : ''}`
-    : `<div class="panel zero"><h3>Mañana no tiene tareas</h3><button class="btn pri u-mt4" data-a="plan" data-v="manana">Planear mañana</button></div>`;
-  v.innerHTML = `<div class="hoy-top">${htmlAccSwitch()}</div><div class="hoy-man">${cuerpo}</div>`;
+  const enf = ts[0], resto = ts.slice(1);
+  let cuerpo;
+  if (!enf) {
+    const hay = hayParaAgregar();
+    cuerpo = `<div class="hoy-a"><div class="panel zero"><h3>Mañana no tiene tareas</h3><p>${hay ? 'Agrega tareas de Próximas o Algún día.' : 'Anota tareas en la Bandeja y organízalas para mañana.'}</p><button class="btn pri u-mt4" data-a="${hay ? 'plan' : 'irBandeja'}" ${hay ? 'data-v="manana"' : ''}>${hay ? 'Agregar tareas' : 'Ir a la Bandeja'}</button></div></div>
+      ${virt.length ? `<div class="hoy-b"><div class="sec-t">Rutinas de mañana <span class="n">${virt.length}</span></div><div class="group">${virt.map(filaV).join('')}</div></div>` : ''}`;
+  } else {
+    const hero = `<div class="hero hero-man ${area(enf.area) ? 'ca' : ''}" style="--ha:${colorA(enf.area)}" data-id="${enf.id}" data-a="abrir" ${resto.length ? 'data-list="mantop" data-top="manana"' : ''} role="button" tabindex="0" aria-label="Enfoque de mañana: ${esc(enf.titulo)}. Abrir detalle">
+      <div class="hero-head"><div class="hero-main"><div class="hero-l">Enfoque</div><div class="hero-t">${esc(enf.titulo)}</div></div></div>
+      <div class="mt">${metaCorta(enf, 3, { area:true })}</div></div>`;
+    cuerpo = `<div class="hoy-a">${hero}</div><div class="hoy-b">${htmlCabPlaneadas(resto.length, 'manana')}
+       <div class="group" data-list="manana" data-hero="${enf.id}" id="mananaList">${resto.map((t, i) => filaHoy(t, i + 2, { sinCk:true })).join('')}${resto.length ? '' : '<div class="empty">Nada más planeado para mañana.</div>'}</div>
+       ${virt.length ? `<div class="sec-t">Rutinas de mañana <span class="n">${virt.length}</span></div><div class="group">${virt.map(filaV).join('')}</div>` : ''}
+       ${est ? `<p class="hint">Estimado: ${txtHM(est)}${ts.some(t => !t.dur) ? ' · hay tareas sin estimar' : ''}</p>` : ''}</div>`;
+  }
+  v.innerHTML = `<div class="hoy-top">${htmlAccSwitch()}</div><div class="hoy-g hoy-man">${cuerpo}</div>`;
 }
 function renderHoy() {
   const v = $('#v-hoy');
   if (ui.accDia === 'manana') { renderAccionManana(v); return; }
   const modoTrab = !!pref.v('modoTrabajo');
   const raw = trabajoDeHoy();
-  const { rec, prioIds, esPrio } = raw;
   const fil = arr => modoTrab ? arr.filter(esAreaTrabajo) : arr;
-  const proceso = fil(raw.proceso), cola = fil(raw.cola), otras = fil(raw.otras);
-  const hechasRaw = hechasEl(hoy()).sort((a, b) => b.hecho.localeCompare(a.hecho));
-  const hechas = fil(hechasRaw);
-  const antRaw = pendientesAnteriores();
-  const ant = fil(antRaw);
-  const ocultas = modoTrab ? (raw.proceso.length - proceso.length) + (raw.cola.length - cola.length) + (raw.otras.length - otras.length) + (antRaw.length - ant.length) : 0;
-  const prioVis = prioIds ? (modoTrab ? prioIds.filter(id => esAreaTrabajo(byId(id))) : prioIds) : null;
-  const hechasP = prioVis ? prioVis.filter(id => byId(id)?.estado === 'hecho').length : hechas.length;
-  const total = prioVis ? prioVis.length : proceso.length + cola.length + hechas.length;
-  const pendP = [...proceso.filter(esPrio), ...cola];
-  const est = pendP.reduce((a, t) => a + (+t.dur || 0), 0), sinEst = pendP.filter(t => !t.dur).length;
-  const tarde = new Date().getHours() >= 17, t = T();
-  let zA = '', zT = '', zB = '';
+  const orden = fil(raw.orden);
+  const hechas = fil(hechasEl(hoy()).sort((a, b) => b.hecho.localeCompare(a.hecho)));
+  const antRaw = pendientesAnteriores(), ant = fil(antRaw);
+  const ocultas = modoTrab ? (raw.orden.length - orden.length) + (antRaw.length - ant.length) : 0;
+  const total = orden.length + hechas.length, t = T();
+  let zA = '', zB = '';
 
-  // ----- Ahora -----
-  const ahora = proceso[0] || cola[0] || otras[0];
-  if (!ahora) {
-    const hayProx = tareasEn('prox').length;
+  // ----- Enfoque: la primera tarea del orden de ejecución -----
+  const enf = orden[0];
+  if (!enf) {
+    const hay = hayParaAgregar();
     zA = modoTrab && ocultas
-      ? `<div class="panel zero"><h3>Sin pendientes de Trabajo</h3><p>Tienes ${ocultas} ${ocultas === 1 ? 'tarea oculta' : 'tareas ocultas'} de otras áreas. Siguen guardadas en Hoy.</p><button class="btn u-mt4" data-a="modoTrabajo">Ver todas las tareas</button></div>`
+      ? `<div class="panel zero"><h3>Sin tareas de Trabajo</h3><p>Tienes ${ocultas} ${ocultas === 1 ? 'tarea oculta' : 'tareas ocultas'} de otros asuntos. Siguen guardadas en Hoy.</p><button class="btn u-mt4" data-a="modoTrabajo">Ver todas las tareas</button></div>`
       : total
       ? `<div class="panel zero"><h3>Terminaste las tareas de hoy</h3><button class="btn pri u-mt4" data-a="accDia" data-v="manana">Ver plan de mañana</button></div>`
-      : `<div class="panel zero"><h3>¿Qué harás hoy?</h3><p>${hayProx ? 'Elige las tareas de hoy y trabájalas una a la vez.' : 'Anota tus pendientes en la Bandeja y después elige qué hacer hoy.'}</p><button class="btn pri u-mt4" data-a="${hayProx ? 'plan' : 'irBandeja'}" ${hayProx ? 'data-v="hoy"' : ''}>${hayProx ? 'Ordenar el día' : 'Ir a la Bandeja'}</button></div>`;
+      : `<div class="panel zero"><h3>¿Qué harás hoy?</h3><p>${hay ? 'Agrega tareas de Próximas o Algún día y trabájalas una a la vez.' : 'Anota tus tareas en la Bandeja y después elige qué hacer hoy.'}</p><button class="btn pri u-mt4" data-a="${hay ? 'plan' : 'irBandeja'}" ${hay ? 'data-v="hoy"' : ''}>${hay ? 'Agregar tareas' : 'Ir a la Bandeja'}</button></div>`;
   } else {
-    const enCurso = ahora.estado === 'proceso';
-    const run = t.tareaId === ahora.id && t.fase === 'foco' && (t.corriendo || t.restante < t.total);
-    const desc = t.tareaId === ahora.id && (t.fase === 'corto' || t.fase === 'largo');
-    const durPlan = t.modo === 'pomo' ? S.ajustes.pomo : (ahora.dur >= 10 ? ahora.dur : t.bloqueMin);
+    const enCurso = enf.estado === 'proceso';
+    const run = t.tareaId === enf.id && t.fase === 'foco' && (t.corriendo || t.restante < t.total);
+    const desc = t.tareaId === enf.id && (t.fase === 'corto' || t.fase === 'largo');
+    const durPlan = t.modo === 'pomo' ? S.ajustes.pomo : (enf.dur >= 10 ? enf.dur : t.bloqueMin);
     const r = restante(), hC = 2 * Math.PI * 22, hFrac = t.total ? r / t.total : 1;
     const tiempo = run || desc ? (t.corriendo ? `Termina a las ${horaFin(r)}` : 'En pausa')
       : `${t.modo === 'pomo' ? `Pomodoro de ${durPlan} min` : `Bloque de ${durPlan} min`} · terminarías a las ${horaFin(durPlan * 60)}`;
     const bloqueInfo = t.modo === 'pomo' && !desc ? ` · Bloque ${(t.ciclo % S.ajustes.cada) + 1} de ${S.ajustes.cada}` : '';
-    const deCola = !proceso.length && ahora === cola[0];
-    zA = `<div class="hero ${enCurso || run ? 'is-run' : ''} ${desc ? 'is-desc' : ''} ${area(ahora.area) ? 'ca' : ''}" style="--ha:${colorA(ahora.area)}" data-id="${ahora.id}" data-a="abrir" ${cola.length + otras.length > 1 ? 'data-list="hoytop"' : ''} role="button" tabindex="0" aria-label="${esc(ahora.titulo)}. Abrir detalle">
-      <div class="hero-head"><div class="hero-main"><div class="hero-l">${desc ? 'En descanso' : run ? 'Enfocando ahora' : 'Ahora'}</div>
-      <div class="hero-t">${esc(ahora.titulo)}</div></div>
-      <button class="ck" data-a="ck" data-id="${ahora.id}" aria-label="Marcar como hecha: ${esc(ahora.titulo)}">${ic('check')}</button></div>
-      <div class="mt">${metaCorta(ahora, 2, { area:true })}</div>
+    zA = `<div class="hero ${enCurso || run ? 'is-run' : ''} ${desc ? 'is-desc' : ''} ${area(enf.area) ? 'ca' : ''}" style="--ha:${colorA(enf.area)}" data-id="${enf.id}" data-a="abrir" ${orden.length > 1 ? 'data-list="hoytop" data-top="hoy"' : ''} role="button" tabindex="0" aria-label="Enfoque: ${esc(enf.titulo)}. Abrir detalle">
+      <div class="hero-head"><div class="hero-main"><div class="hero-l">${desc ? 'Enfoque · en descanso' : run ? 'Enfoque · en marcha' : 'Enfoque'}</div>
+      <div class="hero-t">${esc(enf.titulo)}</div></div>
+      <button class="ck" data-a="ck" data-id="${enf.id}" aria-label="Marcar como hecha: ${esc(enf.titulo)}">${ic('check')}</button></div>
+      <div class="mt">${metaCorta(enf, 2, { area:true })}</div>
       ${run || desc ? `<div class="hero-tmbox ${desc ? 'desc' : ''}">
         <div class="hero-ring"><svg class="hr-svg" viewBox="0 0 54 54" aria-hidden="true"><circle class="hr-bg" cx="27" cy="27" r="22"/><circle class="hr-fg" id="heroRing" cx="27" cy="27" r="22" stroke-dasharray="${hC.toFixed(2)}" stroke-dashoffset="${(hC * (1 - hFrac)).toFixed(2)}"/></svg></div>
         <div class="hero-tmcol"><div class="hero-tm" id="heroTm">${fmt(r)}</div><div class="hero-tmsub"><span id="heroFin">${tiempo}</span>${bloqueInfo}</div></div>
@@ -3578,24 +3576,20 @@ function renderHoy() {
         ? `<button class="btn ${desc ? 'pri' : 'foco'} grow" data-a="${t.corriendo ? 'pausar' : 'iniciar'}">${t.corriendo ? ic('pause') + 'Pausar' : ic('play', 'fill') + 'Reanudar'}</button>
           ${desc ? `<button class="btn sq" data-a="saltar" aria-label="Saltar descanso">${ic('skip')}</button>` : `<button class="btn sq" data-a="miniCerrar" aria-label="Terminar sesión">${ic('stop')}</button>`}
           <button class="btn sq" data-a="ir" data-v="enfoque" aria-label="Enfoque en pantalla completa">${ic('expand')}</button>`
-        : `<button class="btn pri grow" data-a="play" data-id="${ahora.id}">${ic('play', 'fill')}Empezar</button><button class="btn" data-a="cambiarTarea" aria-label="Cambiar la tarea de Ahora">Cambiar</button>`}</div>
+        : `<button class="btn pri grow" data-a="play" data-id="${enf.id}">${ic('play', 'fill')}Empezar</button><button class="btn" data-a="cambiarTarea" aria-label="Cambiar la tarea de Enfoque">Cambiar</button>`}</div>
       <div class="hero-m">${run || desc ? `<span class="mut sm">${t.modo === 'pomo' ? `Sesión de ${S.ajustes.pomo} min` : `Bloque de ${t.bloqueMin} min`}</span><button class="lnk2" data-a="cambiarTarea">Cambiar tarea</button>` : `<span id="heroFin">${tiempo}</span>`}</div></div>`;
   }
 
-  // ----- Planeados: directo debajo de Ahora, sin bloques intermedios -----
-  const dc = !!ahora && !proceso.length && ahora === cola[0];
-  const resto = cola.filter(x => x !== ahora), extra = proceso.slice(1), otrasR = otras.filter(x => x !== ahora);
-  const nPlan = extra.length + resto.length + otrasR.length;
-  const zonas = !!(ahora || nPlan || ant.length || hechas.length);
-  if (zonas) zB += `<div class="sec-t">Planeados <span class="n">${nPlan}</span><span class="sp"></span><button class="lnk2" data-a="plan" data-v="hoy">Ordenar</button></div>
-    ${extra.length ? `<div class="group">${extra.map(x => filaHoy(x, 0, { curso:true })).join('')}</div>` : ''}
-    <div class="group" data-list="hoy" data-base="${dc ? 1 : 0}" data-hero="${dc ? ahora.id : ''}" id="hoyList">${resto.map((x, i) => filaHoy(x, i + (dc ? 2 : 1))).join('')}${resto.length || extra.length || otrasR.length ? '' : '<div class="empty">Nada más planeado hoy.</div>'}</div>
-    ${otrasR.length ? `<div class="group">${otrasR.map(x => filaHoy(x, 0, { otra:true })).join('')}</div>` : ''}`;
+  // ----- Planeadas: el resto del orden, numeradas desde 2 (la 1 es Enfoque) -----
+  const resto = orden.slice(1);
+  const zonas = !!(enf || ant.length || hechas.length);
+  if (zonas) zB += `${htmlCabPlaneadas(resto.length, 'hoy')}
+    <div class="group" data-list="hoy" data-hero="${enf ? enf.id : ''}" id="hoyList">${resto.map((x, i) => filaHoy(x, i + 2, { curso:x.estado === 'proceso' })).join('')}${resto.length ? '' : '<div class="empty">Nada más planeado hoy.</div>'}</div>`;
 
-  // ----- Atrasadas (días anteriores sin terminar) y Completadas (solo las de hoy) -----
+  // ----- Atrasadas (días anteriores sin completar) y Completadas (solo las de hoy) -----
   const filaDec = (x, botones) => `<div class="tr dec ${area(x.area) ? 'ca' : ''}" style="--a:${colorA(x.area)}" data-a="abrir" data-id="${x.id}" data-drag role="button" tabindex="0"><div class="tb"><div class="tt">${esc(x.titulo)}</div><div class="mt">${metaCorta(x, 2, { area:true })}</div><div class="dec-b">${botones}</div></div><button class="ck" data-a="ck" data-id="${x.id}" aria-label="Marcar como hecha: ${esc(x.titulo)}">${ic('check')}</button></div>`;
   if (ant.length) zB += `<div class="sec-t">Atrasadas <span class="n">${ant.length}</span><span class="sp"></span><button class="lnk2" data-a="pendTodasHoy">Mover todas a hoy</button></div>
-    <div class="group" data-list="atrasada">${ant.map(x => filaDec(x, `<button class="qk pri" data-a="pendHoy" data-id="${x.id}">Hoy</button><button class="qk" data-a="pendOtro" data-id="${x.id}">Otro día</button><button class="qk" data-a="pendProx" data-id="${x.id}">A próximas</button>`)).join('')}</div>`;
+    <div class="group" data-list="atrasada">${ant.map(x => filaDec(x, `<button class="qk pri" data-a="pendDest" data-v="hoy" data-id="${x.id}">Hoy</button><button class="qk" data-a="pendDest" data-v="manana" data-id="${x.id}">Mañana</button><button class="qk" data-a="pendDest" data-v="algun" data-id="${x.id}">Algún día</button>`)).join('')}</div>`;
   if (zonas) zB += `<details class="sec-d" data-k="hechas" ${abierto('hechas') ? 'open' : ''}><summary class="sec-t">Completadas <span class="n">${hechas.length}</span><span class="sp"></span>${ic('chevD', 'chev')}</summary><div class="group" data-list="hecho">${hechas.map(x => filaHecha(x, true)).join('')}${hechas.length ? '' : '<div class="empty">Arrastra aquí una tarea para completarla.</div>'}</div></details>`;
   const barraModo = `<div class="hoy-modo ${modoTrab ? 'on' : ''}"><span>Solo trabajo${modoTrab && ocultas ? ` <small>${ocultas} ${ocultas === 1 ? 'oculta' : 'ocultas'}</small>` : ''}</span><button class="sw ${modoTrab ? 'on' : ''}" data-a="modoTrabajo" role="switch" aria-checked="${modoTrab}" aria-label="Mostrar solo tareas de Trabajo"></button></div>`;
   v.innerHTML = `<div class="hoy-top">${htmlAccSwitch()}${barraModo}</div><div class="hoy-g"><div class="hoy-a">${zA}</div><div class="hoy-b">${zB}</div></div>`;
@@ -3623,9 +3617,8 @@ function tareasDia(d) {
 const OLVIDO_DIAS = 14, OLVIDO_ALGUN = 60;
 const PEND_G = {
   atrasada:{ n:'Atrasadas', ic:'refresh', c:'var(--hot-f)', hex:'#C4493E' },
-  espera:{ n:'En espera', ic:'hourglass', c:'var(--warn-f)', hex:'#C08A4E' },
   prox:{ n:'Sin día', ic:'list', c:'var(--ac)', hex:'#3E5C52' },
-  bandeja:{ n:'Sin organizar', ic:'inbox', c:'color-mix(in srgb,var(--ac) 40%,var(--sf3))', hex:'#9DB5AB' },
+  bandeja:{ n:'Por organizar', ic:'inbox', c:'color-mix(in srgb,var(--ac) 40%,var(--sf3))', hex:'#9DB5AB' },
   algun:{ n:'Algún día', ic:'bulb', c:'var(--mut2)', hex:'#7D7973' }
 };
 const diasEntre = (a, b) => Math.round((parseYmd(b) - parseYmd(a)) / 864e5);
@@ -3634,7 +3627,6 @@ function tipoPend(t) {
   if (t.borrado || t.estado === 'hecho') return null;
   if (t.estado === 'bandeja') return 'bandeja';
   if (t.estado === 'algun') return 'algun';
-  if (t.estado === 'espera') return !t.seg || t.seg <= hoy() ? 'espera' : null;
   if (['prox', 'hoy', 'proceso'].includes(t.estado) && t.fecha && t.fecha < hoy()) return T().tareaId === t.id ? null : 'atrasada';
   if (t.estado === 'prox' && !t.fecha) return 'prox';
   return null;
@@ -3647,8 +3639,6 @@ function infoPend(t) {
   let score = Math.min(dias, 60) / 2, motivo = '', mk = '';
   if (dl != null && dl <= 7) { score += 60 - dl * 5; motivo = dl < 0 ? `Venció ${fechaCorta(t.limite).toLowerCase()}` : dl === 0 ? 'Vence hoy' : `Vence ${fechaCorta(t.limite).toLowerCase()}`; mk = 'f-tarde'; }
   if (tipo === 'atrasada') { score += 25; motivo = motivo || `Era para ${fechaCorta(t.fecha).toLowerCase()}`; mk = mk || 'f-tarde'; }
-  if (tipo === 'espera') { score += 20; motivo = motivo || (t.seg ? 'Toca dar seguimiento' : 'Sin fecha de seguimiento'); }
-  score += t.urgente && t.importante ? 30 : t.importante ? 20 : t.urgente ? 10 : 0;
   if (tipo === 'bandeja') { score += 8; motivo = motivo || 'Sin organizar'; }
   if (tipo === 'algun') score -= 40;
   if (olvidada) { motivo = motivo || `${dias} días sin moverse`; mk = mk || 'f-olv'; }
@@ -3663,7 +3653,7 @@ const COLS = [
   { k:'proceso', n:'Hoy', c:'var(--ac)', d:'' },
   { k:'hecho', n:'Hecho', c:'var(--ac)', d:'Últimos 7 días' }
 ];
-const COLN = { algun:'Algún día', prox:'Próximas', hoy:'Hoy', proceso:'Hoy', espera:'Próximas', hecho:'Hecho' };
+const COLN = { algun:'Algún día', prox:'Próximas', hoy:'Hoy', proceso:'Hoy', hecho:'Hecho' };
 // Cuatro columnas alineadas con el resto de la app: Algún día, Próximas, Hoy y Hecho.
 const atrasadaHoy = t => t.estado === 'hoy' && t.fecha && t.fecha < hoy();
 function colDe(t) {
@@ -3671,30 +3661,26 @@ function colDe(t) {
   if (t.estado === 'proceso') return 'proceso';
   if (t.estado === 'hoy' && (!t.fecha || t.fecha === hoy())) return 'proceso';
   if (t.estado === 'algun') return t.fecha ? 'prox' : 'algun';
-  if (['prox', 'espera', 'hoy'].includes(t.estado)) return 'prox';
+  if (['prox', 'hoy'].includes(t.estado)) return 'prox';
   return '';
 }
-/* Filtros compartidos de Planifica: los mismos en Tablero y Agenda. Hoy y Bandeja no se filtran. */
-const PRIO_F = { si:'Prioritarias', no:'Normales' };
+/* Filtros de Plan (Tablero). Acción y Bandeja no se filtran. */
 const EST_F = { prox:'Próximas', proceso:'Hoy' };
 const REC_F = { si:'Solo rutinas', no:'Sin recurrentes' };
-const prioDe = t => esPrioritaria(t) ? 'si' : 'no';
 function pasaFiltro(t, op = {}) {
   const f = ui.f;
   if (f.area !== 'todas' && !(f.area === 'sin' ? !area(t.area) : t.area === f.area)) return false;
   if (f.proyecto && !(f.proyecto === '-' ? !t.proyecto : t.proyecto === f.proyecto)) return false;
   if (f.estado && !op.sinEstado && ui.view !== 'tablero' && colDe(t) !== f.estado) return false;
-  if (f.prio && prioDe(t) !== f.prio) return false;
   if (f.rec === 'si' && !t.rec) return false;
   if (f.rec === 'no' && t.rec) return false;
   return true;
 }
 function chipsFiltro(op = {}) {
   const f = ui.f, out = [];
-  if (f.area !== 'todas') out.push(['area', f.area === 'sin' ? 'Sin área' : (area(f.area)?.n || 'Área'), f.area === 'sin' ? 'var(--mut2)' : colorA(f.area)]);
+  if (f.area !== 'todas') out.push(['area', f.area === 'sin' ? 'Sin asunto' : (area(f.area)?.n || 'Asunto'), f.area === 'sin' ? 'var(--mut2)' : colorA(f.area)]);
   if (f.proyecto) out.push(['proyecto', f.proyecto === '-' ? 'Sin proyecto' : f.proyecto]);
   if (f.estado && !op.sinEstado && ui.view !== 'tablero') out.push(['estado', EST_F[f.estado]]);
-  if (f.prio) out.push(['prio', PRIO_F[f.prio]]);
   if (f.rec && !(ui.view === 'tablero' && f.rec === 'no')) out.push(['rec', REC_F[f.rec]]);
   return out;
 }
@@ -3705,7 +3691,7 @@ function htmlBarraFiltros(n, total, delante = '') {
     ${ch.map(([k, nm, c]) => `<button class="chip on" data-a="quitarFiltro" data-k="${k}" aria-label="Quitar filtro: ${esc(nm)}">${c ? `<i class="dot" style="--a:${c}"></i>` : ''}${esc(nm)}${ic('x')}</button>`).join('')}
     ${hayFiltro ? `<span class="fcnt">${n} de ${total}</span><button class="lnk2" data-a="limpiarFiltros">Limpiar filtros</button>` : ''}</div>`;
 }
-// Una captura solo hereda área o proyecto si ese filtro se ve en pantalla.
+// Una captura solo hereda asunto o proyecto si ese filtro se ve en pantalla.
 function ctxCaptura() {
   if (ui.view !== 'tablero') return {};
   const f = ui.f, o = {};
@@ -3718,24 +3704,22 @@ function phCaptura() {
   return '+ Nueva próxima acción' + (d.length ? ' · ' + d.join(' · ') : '');
 }
 function tareasCol(k) {
-  const ts = [...tareasEn('algun'), ...tareasEn('prox'), ...tareasEn('espera'), ...tareasEn('hoy'), ...tareasEn('proceso'), ...tareasEn('hecho')].filter(t => colDe(t) === k && pasaFiltro(t));
+  const ts = [...tareasEn('algun'), ...tareasEn('prox'), ...tareasEn('hoy'), ...tareasEn('proceso'), ...tareasEn('hecho')].filter(t => colDe(t) === k && pasaFiltro(t));
   if (k === 'hecho') { const s0 = addDays(hoy(), -7); return ts.filter(t => diaDeISO(t.hecho) >= s0).sort((a, b) => b.hecho.localeCompare(a.hecho)).slice(0, 40); }
   if (k === 'algun') return ts.sort((a, b) => b.creado.localeCompare(a.creado));
-  if (k === 'proceso') return ts.sort((a, b) => (b.estado === 'proceso' ? 1 : 0) - (a.estado === 'proceso' ? 1 : 0) || byOrden(a, b));
+  if (k === 'proceso') return ordenarDia(ts);
   // Próximas: primero todas las que tienen fecha (ordenadas cronológicamente), sin fecha hasta abajo.
   const rango = t => t.fecha ? 0 : 1;
-  return ts.sort((a, b) => rango(a) - rango(b) || (a.fecha || '').localeCompare(b.fecha || '') || (a.hora || '99').localeCompare(b.hora || '99') || ordenPrioridad(a, b));
+  return ts.sort((a, b) => rango(a) - rango(b) || (a.fecha || '').localeCompare(b.fecha || '') || (a.hora || '99').localeCompare(b.hora || '99') || byOrden(a, b));
 }
 function cardK(t, col) {
   const out = [];
   // La tarjeta se comporta según su estado real, aunque la columna agrupe varios.
-  const k = col === 'algun' ? 'algun' : col === 'proceso' ? (t.estado === 'proceso' ? 'proceso' : 'hoy') : col === 'prox' ? (t.estado === 'espera' ? 'espera' : 'prox') : col;
+  const k = col === 'algun' ? 'algun' : col === 'proceso' ? (t.estado === 'proceso' ? 'proceso' : 'hoy') : col === 'prox' ? 'prox' : col;
   if (k === 'hecho') { out.push(`<span class="tag">${fechaCorta(diaDeISO(t.hecho))} ${horaDe(t.hecho)}</span>`); if (t.rec) out.push(recBadge(t, true)); }
   else {
     if (t.rec) out.push(recBadge(t, true));
-    if (k === 'espera' && t.espera) out.push(`<span class="tag">${ic('hourglass')}${esc(t.espera)}</span>`);
-    if (t.fecha && t.fecha !== hoy()) out.push(`<span class="tag">${ic('cal')}${fechaCorta(t.fecha)}</span>`);
-    if (cuad(t)) out.push(pq(t));
+    if (t.fecha && t.fecha !== hoy()) out.push(`<span class="tag ${t.fecha < hoy() ? 'f-tarde' : ''}">${ic('cal')}${fechaCorta(t.fecha)}</span>`);
     if (ui.f.area === 'todas' && area(t.area)) out.push(`<span class="tag"><i class="dot" style="--a:${colorA(t.area)}"></i>${esc(area(t.area).n)}</span>`);
     if (t.dur) out.push(`<span class="tag">${ic('timer')}${t.dur} min</span>`);
   }
@@ -3748,23 +3732,22 @@ function cardK(t, col) {
     prox:`<button class="qk" data-a="mover" data-id="${t.id}" data-v="hoy" aria-label="Mover a Hoy">Hoy${ic('arrowR')}</button>`,
     hoy:`<button class="qk pri" data-a="play" data-id="${t.id}">${ic('play', 'fill')}Empezar</button>`,
     proceso:`${suyo ? `<button class="qk pri" data-a="${run ? 'pausar' : 'iniciar'}" aria-label="${run ? 'Pausar' : 'Reanudar'} enfoque">${run ? ic('pause') : ic('play', 'fill')}</button>` : `<button class="qk pri" data-a="play" data-id="${t.id}" aria-label="Empezar enfoque">${ic('play', 'fill')}</button>`}`,
-    espera:`<button class="qk" data-a="mover" data-id="${t.id}" data-v="hoy">Retomar</button>`,
     algun:`<button class="qk" data-a="mover" data-id="${t.id}" data-v="prox" aria-label="Mover a Próximas">Próximas${ic('arrowR')}</button>`
   }[k] || '';
-  return `<div class="kc ${k === 'hecho' ? 'hecha' : ''} ${run ? 'run' : ''} ${area(t.area) ? 'ca' : ''}" style="--a:${colorA(t.area)}" data-id="${t.id}" data-a="abrir" ${k === 'espera' ? '' : 'data-drag'} role="button" tabindex="0">
+  return `<div class="kc ${k === 'hecho' ? 'hecha' : ''} ${run ? 'run' : ''} ${area(t.area) ? 'ca' : ''}" style="--a:${colorA(t.area)}" data-id="${t.id}" data-a="abrir" data-drag role="button" tabindex="0">
     <div class="kc-h"><div class="kc-t">${esc(t.titulo)}</div>${k === 'hecho' ? `<span class="ck on" aria-hidden="true">${ic('check')}</span>` : `<button class="ck" data-a="ck" data-id="${t.id}" aria-label="Marcar como hecha: ${esc(t.titulo)}">${ic('check')}</button>`}</div>${enf}<div class="kc-f ${k === 'proceso' ? 'pr' : ''}"><div class="mt">${out.slice(0, 2).join('')}</div>${qk}</div></div>`;
 }
 function renderTablero() {
   const v = $('#v-tablero');
   const prevLeft = $('#board', v) ? $('#board', v).scrollLeft : null;
-  const base = ['algun', 'prox', 'hoy', 'proceso', 'espera'].flatMap(k => tareasEn(k));
+  const base = ['algun', 'prox', 'hoy', 'proceso'].flatMap(k => tareasEn(k));
   const nAct = base.filter(t => pasaFiltro(t)).length;
   const sinRecBtn = `<button type="button" class="fbtn ${ui.f.rec === 'no' ? 'on' : ''}" data-a="ocultarRec" aria-pressed="${ui.f.rec === 'no'}">${ui.f.rec === 'no' ? 'Recurrentes ocultas' : 'Ocultar recurrentes'}</button>`;
   let html = htmlBarraFiltros(nAct, base.length, sinRecBtn);
   const datos = COLS.map(c => ({ c, ts:tareasCol(c.k) }));
   html += `<div class="coltabs" id="coltabs" role="tablist" aria-label="Columnas">${datos.map(({ c, ts }) => `<button class="${ui.col === c.k ? 'on' : ''}" data-a="colGo" data-v="${c.k}" role="tab"><span>${c.n}</span><b class="${c.lim && ts.length >= c.lim ? 'full' : ''}">${ts.length}${c.lim ? '/' + c.lim : ''}</b></button>`).join('')}</div>`;
   html += `<div class="board" id="board">${datos.map(({ c, ts }) => `<section class="col" style="--c:${c.c}" data-col="${c.k}" aria-label="${c.n}">
-      <div class="col-h"><div>${c.n}<span class="cnt">${ts.length}</span>${c.k !== 'hecho' ? `<button class="col-add" data-a="colAdd" data-v="${c.k}" title="Agregar pendiente en ${c.n}" aria-label="Agregar pendiente en ${c.n}">${ic('plus')}</button>` : ''}</div>${c.d ? `<small>${c.d}</small>` : ''}</div>
+      <div class="col-h"><div>${c.n}<span class="cnt">${ts.length}</span>${c.k !== 'hecho' ? `<button class="col-add" data-a="colAdd" data-v="${c.k}" title="Agregar tarea en ${c.n}" aria-label="Agregar tarea en ${c.n}">${ic('plus')}</button>` : ''}</div>${c.d ? `<small>${c.d}</small>` : ''}</div>
       <div class="list" data-list="${c.k}">${ts.map(t => cardK(t, c.k)).join('')}<div class="empty">${{ algun:'Sin tareas', prox:'Sin tareas', proceso:'Sin tareas para hoy', hecho:'Nada terminado esta semana' }[c.k]}</div></div>
       ${c.k === 'prox' ? `<div class="qadd"><input id="qaddIn" maxlength="${MAX_TITULO}" placeholder="${esc(phCaptura())}" enterkeyhint="done" autocomplete="off" aria-label="${esc(phCaptura().slice(2))}"></div>` : ''}
     </section>`).join('')}</div>`;
@@ -3801,7 +3784,7 @@ function renderRutinas() {
     <h3>Nueva rutina</h3>
     <label class="f-l" for="rutIn">Nombre de la rutina</label>
     <input class="in" id="rutIn" maxlength="${MAX_TITULO}" value="${esc(R.titulo)}" placeholder="Ej. Revisar correo, Hacer ejercicio…" autocomplete="off" data-in="rutTitulo">
-    <div class="f-sec u-mt3"><span class="f-l">Área</span>
+    <div class="f-sec u-mt3"><span class="f-l">Asunto (opcional)</span>
       <div class="chips">${areas().map(a => `<button type="button" class="chip area ${R.area === a.id ? 'on' : ''}" style="--a:${a.c}" data-a="rutArea" data-v="${a.id}"><i class="dot"></i>${esc(a.n)}</button>`).join('')}</div>
     </div>
     <div class="f-sec u-mt3"><span class="f-l">Frecuencia</span>
@@ -3841,7 +3824,7 @@ function renderRutinas() {
   const lista = `<div>
     <div class="sec-t u-mt0">Tus rutinas <span class="n">${vis.length}</span></div>
     ${filtros}
-    ${vis.length ? `<div class="group">${vis.map(fila).join('')}</div>` : `<div class="panel zero"><h3>${todas.length ? 'Sin rutinas en esta área' : 'Aún no tienes rutinas'}</h3><p>${todas.length ? 'Cambia el filtro para ver las demás.' : 'Aparecerán en Acción el día que toquen.'}</p></div>`}
+    ${vis.length ? `<div class="group">${vis.map(fila).join('')}</div>` : `<div class="panel zero"><h3>${todas.length ? 'Sin rutinas en este asunto' : 'Aún no tienes rutinas'}</h3><p>${todas.length ? 'Cambia el filtro para ver las demás.' : 'Aparecerán en Acción el día que toquen.'}</p></div>`}
   </div>`;
   v.innerHTML = `<div class="rut-grid">${form}${lista}</div>`;
 }
@@ -3865,7 +3848,7 @@ async function iniciar() {
   const t = T(); audioListo();
   // Validación: si no hay tarea elegida, propone la siguiente de Hoy antes de arrancar.
   if (t.fase === 'foco' && !t.tareaId && !enMarcha()) {
-    const sig = tareasEn('proceso')[0] || tareasEn('hoy').sort(byOrden)[0];
+    const sig = trabajoDeHoy().orden[0];
     if (sig) {
       const r = await dialogo({ titulo:'¿En qué te vas a enfocar?', texto:`Tu siguiente tarea es «${sig.titulo}».`, ok:'Enfocarme en ella', alt:'Enfoque libre, sin tarea', cancelar:'Cancelar' });
       if (r === 0) return;
@@ -4111,14 +4094,14 @@ function renderProgreso() {
   ses.forEach(s => { const d = diaDeISO(s.fin); minDia[d] = (minDia[d] || 0) + (+s.min || 0); });
   hechas.forEach(t => { const d = diaDeISO(t.hecho); tarDia[d] = (tarDia[d] || 0) + 1; });
   const maxM = Math.max(30, ...R.dias.map(d => minDia[d] || 0));
-  // Distribución por área o por proyecto
+  // Distribución por asunto o por proyecto
   const dist = ui.pDist || 'area', grupos = {};
   const clave = x => dist === 'area' ? (area(x.area) ? x.area : 'sin') : (x.proyecto || '-');
   ses.forEach(s => { const t = byId(s.tareaId), k = dist === 'area' ? (area(s.area) ? s.area : 'sin') : (t && t.proyecto || '-'); (grupos[k] = grupos[k] || { m:0, t:0 }).m += +s.min || 0; });
   hechas.forEach(t => { const k = clave(t); (grupos[k] = grupos[k] || { m:0, t:0 }).t++; });
   const usaMin = Object.values(grupos).some(x => x.m > 0), maxA = Math.max(1, ...Object.values(grupos).map(x => usaMin ? x.m : x.t));
   const filasA = Object.entries(grupos).sort((p, q) => usaMin ? q[1].m - p[1].m : q[1].t - p[1].t);
-  const nombreG = k => dist === 'area' ? (k === 'sin' ? 'Sin área' : area(k).n) : (k === '-' ? 'Sin proyecto' : k);
+  const nombreG = k => dist === 'area' ? (k === 'sin' ? 'Sin asunto' : area(k).n) : (k === '-' ? 'Sin proyecto' : k);
   const colorG = k => dist === 'area' && k !== 'sin' ? colorA(k) : 'var(--mut2)';
   // Un indicador principal (lo que terminaste) con su gráfica; lo demás, a un toque y sin porcentajes que desanimen.
   const det = ui.pDet || '';
@@ -4176,8 +4159,8 @@ function renderProgreso() {
   </div></details>`;
   // Distribución visible con barra apilada horizontal y leyenda compacta
   const totalDist = filasA.reduce((acc, [, x]) => acc + (usaMin ? x.m : x.t), 0) || 1;
-  const distCard = filasA.length ? `<div class="pdist"><div class="pdist-h"><b>${usaMin ? 'En qué se fue el tiempo' : 'Tareas terminadas'}</b><div class="seg mini" role="tablist">${[['area', 'Área'], ['proyecto', 'Proyecto']].map(([k, n]) => `<button class="${dist === k ? 'on' : ''}" data-a="pDist" data-v="${k}" role="tab">${n}</button>`).join('')}</div></div>
-    <div class="pstack" role="img" aria-label="Distribución por ${dist === 'area' ? 'área' : 'proyecto'}">${filasA.map(([k, x]) => { const pct = ((usaMin ? x.m : x.t) / totalDist * 100); return pct > 0 ? `<i style="flex:${pct.toFixed(2)};--a:${colorG(k)}" title="${esc(nombreG(k))}: ${Math.round(pct)}%"></i>` : ''; }).join('')}</div>
+  const distCard = filasA.length ? `<div class="pdist"><div class="pdist-h"><b>${usaMin ? 'En qué se fue el tiempo' : 'Tareas terminadas'}</b><div class="seg mini" role="tablist">${[['area', 'Asunto'], ['proyecto', 'Proyecto']].map(([k, n]) => `<button class="${dist === k ? 'on' : ''}" data-a="pDist" data-v="${k}" role="tab">${n}</button>`).join('')}</div></div>
+    <div class="pstack" role="img" aria-label="Distribución por ${dist === 'area' ? 'asunto' : 'proyecto'}">${filasA.map(([k, x]) => { const pct = ((usaMin ? x.m : x.t) / totalDist * 100); return pct > 0 ? `<i style="flex:${pct.toFixed(2)};--a:${colorG(k)}" title="${esc(nombreG(k))}: ${Math.round(pct)}%"></i>` : ''; }).join('')}</div>
     <div class="pleg">${filasA.filter(([, x]) => (usaMin ? x.m : x.t) > 0).slice(0, 6).map(([k, x]) => { const pct = Math.round((usaMin ? x.m : x.t) / totalDist * 100); return `<div class="pleg-i" style="--a:${colorG(k)}"><i class="dot"></i><span class="pn">${esc(nombreG(k))}</span><span class="pv">${usaMin ? hCorta(x.m) : x.t} · ${pct}%</span></div>`; }).join('')}</div></div>` : '';
   let detalle = '';
   if (det === 'hechas') detalle = listaHechas();
@@ -4220,53 +4203,54 @@ function pintarHistorial() {
 function ayuda(k) {
   const a = S.ajustes;
   return ({
-    bandeja:{ d:'Tu espacio de captura rápida y backlog. Registra pendientes accionables o guarda ideas hasta que decidas convertirlas en pendientes.', p:[
-      ['plus', 'Pendientes e ideas', 'Elige arriba si capturas un Pendiente o una Idea. Si pegas una lista, cada línea se guarda por separado.'],
-      ['bulb', 'Backlog sin presión', 'Las ideas se quedan en el backlog sin exigir área ni mezclarse con tus tareas. Ábrelas para agregar más detalle cuando quieras.'],
-      ['arrowUp', 'Convertir en pendiente', 'Cuando una idea esté lista para pasar a la acción, toca «Convertir» y pasará a la lista de pendientes por organizar.'],
-      ['sparkle', 'Organiza tus pendientes', 'Cuando tengas varios pendientes, toca «Organizar» para decidir uno por uno: hacerlo ya, moverlo a Hoy, Mañana, Próximas, En espera o Algún día.']] },
+    bandeja:{ d:'Tu espacio de captura rápida. Anota tareas o guarda ideas hasta que decidas convertirlas en tareas.', p:[
+      ['plus', 'Tareas e ideas', 'Elige arriba si capturas una Tarea o una Idea. Si pegas una lista, cada línea se guarda por separado.'],
+      ['folder', 'Asuntos', 'Un asunto agrupa tareas relacionadas. Es opcional: una tarea puede quedarse sin asunto, y un asunto puede existir sin tareas.'],
+      ['bulb', 'Ideas sin presión', 'Las ideas se quedan aparte, sin mezclarse con tus tareas. Ábrelas para agregar más detalle cuando quieras.'],
+      ['arrowUp', 'Convertir en tarea', 'Cuando una idea esté lista para pasar a la acción, toca «Convertir» y pasará a Por organizar.'],
+      ['sparkle', 'Organiza tus tareas', 'Manda una tarea directo a Hoy o Algún día con sus botones, o toca «Organizar» para decidir una por una: Hoy, Mañana, Próximas o Algún día.']] },
     mente:{ d:'Tu espacio para sacar lo que te hace ruido, aunque todavía no sepas qué es. Primero escribes; el orden viene después.', p:[
       ['brain', 'Escribe sin formato', 'Un párrafo, frases sueltas o una lista: da igual. Lo que escribes se guarda solo como borrador, también sin internet.'],
-      ['sparkle', 'Ordenar', 'Foco separa cada pensamiento y distingue pendientes, problemas, preocupaciones, dudas e ideas. Si no está seguro, te pregunta en lugar de adivinar.'],
-      ['arrowR', 'Siguiente paso', 'Cada pensamiento trae un paso concreto. Con «Tarea» lo pasas a tu Bandeja; también puedes pasar todos los pendientes de una vez.'],
+      ['sparkle', 'Ordenar', 'Foco separa cada pensamiento y distingue tareas, problemas, preocupaciones, dudas e ideas. Si no está seguro, te pregunta en lugar de adivinar.'],
+      ['arrowR', 'Siguiente paso', 'Cada pensamiento trae un paso concreto. Con «Tarea» lo pasas a Por organizar; también puedes pasar todas las tareas de una vez.'],
       ['cloud', 'Preocupaciones', 'Si puedes hacer algo, conviértelo en un paso. Si no depende de ti, suéltalo o elige cuándo volver a pensarlo: mientras tanto no aparece.'],
       ['check', 'Corrige con un toque', 'Abre un pensamiento para cambiar su tipo o sus pasos. Foco aprende de tus correcciones.'],
       ['bolt', 'IA opcional', 'Foco funciona sin IA. Si quieres resultados más finos, conecta tu clave gratuita de Google Gemini en esta pantalla. Está apagada hasta que tú la actives.'],
       ['cloudOk', 'Respaldo', 'Si conectaste tu hoja de Google, lo que ordenas se respalda en ella, en la pestaña de Ajustes.']] },
-    hoy:{ d:'Tus prioridades del día en orden de importancia, trabajadas una a la vez.', p:[
-      ['play', 'La tarjeta de arriba', 'Es la tarea que toca ahora. Toca «Empezar» y el reloj corre ahí mismo: puedes pausar, terminar o abrirlo en pantalla completa.'],
-      ['check', 'Marcar como hecha', 'Toca el círculo de cualquier tarea. Siempre puedes deshacerlo desde el aviso.'],
-      ['grip', 'Cambiar el orden', 'Arrastra desde los seis puntos de la derecha. Si sueltas la tarea sobre la tarjeta de arriba, se vuelve la siguiente.'],
+    hoy:{ d:'Tus tareas del día en el orden en que las vas a hacer, una a la vez.', p:[
+      ['play', 'Enfoque', 'La tarjeta de arriba es la primera tarea del orden. Toca «Empezar» y el reloj corre ahí mismo. Al completarla, la siguiente toma su lugar.'],
+      ['list', 'Planeadas', 'El resto del día, numerado desde el 2. Primero van las tareas sin hora y después las que tienen hora, de la más temprana a la más tarde.'],
+      ['grip', 'Cambiar el orden', 'Arrastra desde los seis puntos de la derecha las tareas sin hora o las que comparten la misma hora. Las que tienen hora se mueven cambiando su hora.'],
+      ['plus', 'Agregar', 'Trae a Hoy tareas de Próximas o de Algún día. No se duplican: cada tarea vive en un solo lugar.'],
       ['clock', 'Horarios en vivo', 'Las tareas con hora te avisan «en 20 min», «ahora» o «atrasada».'],
-      ['star', 'Prioridades', 'Elige y ordena todas las tareas que necesites para hoy. Si agregas más después, súbelas al orden del día con «Subir».'],
-      ['moon', 'Planear', 'Por la noche elige tus prioridades de mañana. Lo que no termines aparece en «Pendientes anteriores» para que decidas: mantenerlo hoy, elegir otro día o devolverlo a próximas.'],
-      ['refresh', 'Seguimientos', 'Las tareas en espera con fecha de seguimiento aparecen aquí ese día, sin dejar de estar en espera.'],
-      ['timer', 'Enfoque', 'El botón «Enfoque» (o la tecla F) abre el reloj en grande, con tarea o en enfoque libre. Sal con la flecha de arriba.']] },
-    tablero:{ d:'Tus tareas en cuatro columnas, con filtros por área, proyecto, prioridad y rutinas.', p:[
-      ['bulb', 'Algún día', 'Ideas o pendientes sin prisa ni fecha definida.'],
-      ['list', 'Próximas', 'Lo que está pendiente y no está en Hoy: atrasadas, en espera, sin día o con un día futuro.'],
+      ['flag', 'Atrasadas', 'Lo que no terminaste un día anterior. Decide con un toque: Hoy, Mañana o Algún día.'],
+      ['check', 'Completadas', 'Toca el círculo de cualquier tarea para completarla. Siempre puedes deshacerlo desde el aviso.'],
+      ['timer', 'Pantalla completa', 'El botón «Enfoque» (o la tecla F) abre el reloj en grande, con tarea o en enfoque libre. Sal con la flecha de arriba.']] },
+    tablero:{ d:'Tus tareas en cuatro columnas, con filtros por asunto, proyecto, estado y rutinas.', p:[
+      ['bulb', 'Algún día', 'Tareas sin prisa ni fecha definida.'],
+      ['list', 'Próximas', 'Lo que no está en Hoy: atrasadas, sin día, para mañana o con un día futuro.'],
       ['timer', 'Hoy', 'Lo que está en Hoy. La que estás trabajando ahora aparece primero, con su reloj.'],
       ['check', 'Hecho', 'Lo que completaste en los últimos 7 días.'],
       ['arrowR', 'Mover tareas', 'Usa el botón de cada tarjeta, o mantenla presionada y arrástrala a otra columna.']] },
-    rutinas:{ d:'Crea y administra tus tareas recurrentes de Trabajo, Personal o cualquier área.', p:[
+    rutinas:{ d:'Crea y administra tus tareas recurrentes de Trabajo, Personal o cualquier asunto.', p:[
       ['repeat', 'Frecuencias', 'Diarias, de lunes a viernes, ciertos días de la semana o un día fijo del mes.'],
       ['cal', 'Automáticas', 'Al completar una rutina, Foco programa sola la siguiente fecha y la muestra en Acción y Tablero.'],
       ['skip', 'Saltar una vez', 'Si un día no toca hacerla, usa «Saltar» para pasarla a su siguiente fecha sin eliminarla.']] },
     enfoque:{ d:'El modo ampliado del reloj: una sola tarea, sin interrupciones. ', p:[
       ['tomato', 'Pomodoro', `${a.pomo} minutos de enfoque y ${a.corto} de descanso. Cada ${a.cada}, un descanso largo de ${a.largo}. Ajusta los tiempos en Ajustes.`],
       ['clock', 'Bloque de tiempo', 'Tú eliges la duración. Útil para tareas largas o trabajo profundo.'],
-      ['bulb', 'Captura sin salir', 'Si se te ocurre algo, anótalo abajo: se va a tu Bandeja y el reloj sigue.'],
+      ['bulb', 'Captura sin salir', 'Si se te ocurre algo, anótalo abajo: se va a Por organizar y el reloj sigue.'],
       ['check', 'Terminar la tarea', 'Toca el círculo junto a la tarea. Foco te propone la siguiente de tu lista.']] },
     progreso:{ d:'Lo que terminaste en el periodo elegido. Toca enfoque o plan del día para ver el detalle.', p:[
-      ['star', 'Plan del día', 'Se mide contra el primer orden del día que fijaste. Las tareas que agregas después y lo que terminas fuera del plan se muestran aparte. Si un día no tiene plan registrado, no se inventa un porcentaje.'],
+      ['star', 'Plan del día', 'Se mide contra las tareas que tenías en Hoy al empezar el día. Las tareas que agregas después y lo que terminas fuera del plan se muestran aparte. Si un día no tiene plan registrado, no se inventa un porcentaje.'],
       ['flame', 'Días seguidos', 'Cuenta los días seguidos con al menos una tarea hecha o 5 minutos de enfoque.'],
       ['list', 'Historial', 'Busca cualquier tarea terminada, incluso por el texto de sus notas.']] }
   })[k];
 }
 const ONB = [
-  { ic:'inbox', paso:'Bandeja', t:'Anota todo aquí', d:'Guarda pendientes e ideas. Después toca Organizar para decidir qué va hoy, mañana o más adelante.' },
+  { ic:'inbox', paso:'Bandeja', t:'Anota todo aquí', d:'Guarda tareas e ideas. Después toca Organizar para decidir qué va hoy, mañana o más adelante.' },
   { ic:'kanban', paso:'Plan', t:'Ve todas tus tareas', d:'El Tablero las muestra por estado y en Rutinas creas las que se repiten.' },
-  { ic:'sun', paso:'Acción', t:'Haz una a la vez', d:'Toca Empezar y corre el reloj de la tarea que sigue. En Progreso ves lo que terminaste.' }
+  { ic:'sun', paso:'Acción', t:'Haz una a la vez', d:'Tu tarea en Enfoque es la primera del día. Toca Empezar y corre el reloj. En Progreso ves lo que terminaste.' }
 ];
 function abrirOnb() { ui.onb = 0; $('#onb').classList.add('on'); document.documentElement.classList.add('lock'); pintarOnb(); }
 function pintarOnb() {
@@ -4299,7 +4283,7 @@ function abrirSheet(ctx) {
   sh.classList.toggle('top', !!ctx.top); $('#sheetBg').classList.toggle('top', !!ctx.top);
   sh.classList.toggle('compact', ['areaSel', 'verbo'].includes(ctx.k));
   sh.style.setProperty('--dy', '0px');
-  sh.setAttribute('aria-label', { detalle:'Detalle de la tarea', backlog:'Detalle del backlog', plan:'Planear', ajustes:'Ajustes', captura:'Capturar', picker:'Elegir tarea', filtro:'Filtrar', buscar:'Buscar', menu:'Opciones', proyectos:'Proyectos', lote:'Asignar a varios', sync:'Sincronización', ayuda:'Ayuda', verbo:'Elegir verbo', areaSel:'Elegir área', dividir:'Dividir en pasos', widgets:'Widgets', programar:'Programar', revision:'Revisión de pendientes', mente:'Aclarar pensamiento', mnIA:'Inteligencia artificial' }[ctx.k] || '');
+  sh.setAttribute('aria-label', { detalle:'Detalle de la tarea', backlog:'Detalle del backlog', plan:'Agregar tareas', ajustes:'Ajustes', captura:'Capturar', picker:'Elegir tarea', filtro:'Filtrar', buscar:'Buscar', menu:'Opciones', proyectos:'Proyectos', lote:'Reasignar asunto', sync:'Sincronización', ayuda:'Ayuda', verbo:'Elegir verbo', areaSel:'Asunto', dividir:'Dividir en pasos', widgets:'Widgets', programar:'Programar', revision:'Revisión de tareas', mente:'Aclarar pensamiento', mnIA:'Inteligencia artificial' }[ctx.k] || '');
   $('#sheetBg').classList.add('on'); sh.classList.add('on');
   document.documentElement.classList.add('lock');
   if (ctx.k === 'captura') setTimeout(() => $('#capSheetIn')?.focus(), 320);
@@ -4359,13 +4343,13 @@ function refrescarSheet(inicio) {
 function htmlBacklogDetalle(b) {
   return cab('<h2>Idea</h2>') + `
     <div class="f-sec"><label class="f-l" for="blTxtIn">Idea</label><textarea class="in" id="blTxtIn" rows="2" maxlength="${MAX_TITULO}" data-in="blTexto" data-id="${b.id}" placeholder="Escribe la idea…">${esc(b.texto)}</textarea></div>
-    <div class="f-sec"><label class="f-l" for="blDetIn">Detalles o contexto (opcional)</label><textarea class="in bl-sheet-det" id="blDetIn" rows="4" maxlength="3000" data-in="blDetalle" data-id="${b.id}" placeholder="Agrega detalles, enlaces o contexto para cuando decidas convertirla en pendiente…">${esc(b.detalle || '')}</textarea></div>
-    <div class="f-sec"><span class="f-l">Área (opcional)</span><div class="chips">${areas().map(a => `<button type="button" class="chip area ${b.area === a.id ? 'on' : ''}" style="--a:${a.c}" data-a="blArea" data-id="${b.id}" data-v="${a.id}"><i class="dot"></i>${esc(a.n)}</button>`).join('')}<button type="button" class="chip ${!b.area ? 'on' : ''}" data-a="blArea" data-id="${b.id}" data-v="">Sin área</button></div></div>
+    <div class="f-sec"><label class="f-l" for="blDetIn">Detalles o contexto (opcional)</label><textarea class="in bl-sheet-det" id="blDetIn" rows="4" maxlength="3000" data-in="blDetalle" data-id="${b.id}" placeholder="Agrega detalles, enlaces o contexto para cuando decidas convertirla en tarea…">${esc(b.detalle || '')}</textarea></div>
+    <div class="f-sec"><span class="f-l">Asunto (opcional)</span><div class="chips" role="radiogroup" aria-label="Asunto">${htmlChipsAsunto(b.area, 'blArea', `data-id="${b.id}"`)}</div></div>
     <p class="hint">Guardada ${haceCuanto(b.creado).toLowerCase()}.</p>
-    <div class="sh-foot"><button class="btn danger" data-a="blQuitarSheet" data-id="${b.id}">Eliminar</button><button class="btn pri" data-a="blConvertirSheet" data-id="${b.id}">Convertir en pendiente</button></div>`;
+    <div class="sh-foot"><button class="btn danger" data-a="blQuitarSheet" data-id="${b.id}">Eliminar</button><button class="btn pri" data-a="blConvertirSheet" data-id="${b.id}">Convertir en tarea</button></div>`;
 }
 function htmlVerbo() {
-  return cab('<h2>Elige un verbo</h2>') + `<p class="hint u-m04">Empieza el pendiente con la acción. Los que más usas aparecen primero.</p>
+  return cab('<h2>Elige un verbo</h2>') + `<p class="hint u-m04">Empieza la tarea con la acción. Los que más usas aparecen primero.</p>
     <input class="in" id="verboQ" type="search" placeholder="Buscar o escribir uno nuevo" autocomplete="off" autocapitalize="sentences" enterkeyhint="done" aria-label="Buscar verbo">
     <div id="verboLista"></div><div class="sh-end"></div>`;
 }
@@ -4387,23 +4371,22 @@ function paletaHtml(sel, act, id = '') {
   return `<div class="pal" role="radiogroup" aria-label="Color">${PALETA.map(c => `<button class="${c.toLowerCase() === (sel || '').toLowerCase() ? 'on' : ''}" style="--c:${c}" data-a="${act}" data-v="${c}" ${id ? `data-id="${id}"` : ''} role="radio" aria-checked="${c === sel}" aria-label="Color ${c}"></button>`).join('')}</div>`;
 }
 function htmlAreaNueva(an) {
-  return `<div class="ar-new"><label class="f-l" for="areaNuevaN">Nombre de la nueva área</label>
+  return `<div class="ar-new"><label class="f-l" for="areaNuevaN">Nombre del nuevo asunto</label>
     <input class="in ${an.err ? 'bad' : ''}" id="areaNuevaN" maxlength="30" placeholder="Ej. Casa, Salud, Curso de producción" value="${esc(an.n)}" enterkeyhint="done" autocomplete="off">
     ${an.err ? `<div class="err">${esc(an.err)}</div>` : ''}
     <span class="f-l u-m12">Color</span>${paletaHtml(an.c, 'areaNuevaC')}
     <div class="row"><button class="btn" data-a="areaNuevaNo">Cancelar</button><button class="btn pri" data-a="areaNuevaOk">Agregar</button></div></div>`;
 }
 function htmlAreaSel() {
-  const c = ui.sheet, sel = c.dest === 'proc' ? ((proc && proc.d.area) || '') : ui.capArea, an = ui.areaNueva;
-  const oblig = c.dest === 'cap' || c.dest === 'capSheet';
+  const c = ui.sheet, sel = c.dest === 'proc' ? ((proc && proc.qa) || '') : (ui.capAreaManual || ui.capArea ? ui.capArea : null), an = ui.areaNueva;
   const fila = (id, n, col) => `<button class="tr opt" data-a="areaElegir" data-v="${id}" aria-pressed="${sel === id}"><i class="dot" style="--a:${col}"></i><span class="tb"><span class="tt">${esc(n)}</span></span><span class="ib-s u-ac">${sel === id ? ic('check') : ''}</span></button>`;
-  return cab('<h2>Área</h2>') + `<div class="group">${areas().map(a => fila(a.id, a.n, a.c)).join('')}${oblig ? '' : fila('', 'Sin área', 'var(--sf3)')}</div>
-    <div class="group u-mt4">${an ? htmlAreaNueva(an) : `<button class="tr opt" data-a="areaAdd" ${areas().length >= 12 ? 'disabled' : ''}><span class="tb"><span class="tt u-ac">${areas().length >= 12 ? 'Llegaste al máximo de 12 áreas' : '+ Nueva área'}</span></span></button>`}</div>
+  return cab('<h2>Asunto</h2>') + `<p class="hint u-m04">Agrupa tareas de un mismo tema. Es opcional.</p><div class="group">${asuntosAbiertos().map(a => fila(a.id, a.n, a.c)).join('')}${fila('', 'Sin asunto', 'var(--sf3)')}</div>
+    <div class="group u-mt4">${an ? htmlAreaNueva(an) : `<button class="tr opt" data-a="areaAdd" ${areas().length >= MAX_ASUNTOS ? 'disabled' : ''}><span class="tb"><span class="tt u-ac">${areas().length >= MAX_ASUNTOS ? `Llegaste al máximo de ${MAX_ASUNTOS} asuntos` : '+ Nuevo asunto'}</span></span></button>`}</div>
     <div class="sh-end"></div>`;
 }
 function htmlDividir() {
   const c = ui.sheet, n = lineasDe(c.texto || '').length;
-  return cab('<h2>Dividir en pasos</h2>') + `<p class="hint u-m04">Una acción por línea, cada una con su verbo. Conservan el área y la prioridad.</p>
+  return cab('<h2>Dividir en pasos</h2>') + `<p class="hint u-m04">Una acción por línea, cada una con su verbo. Conservan el asunto y el destino.</p>
     <textarea class="in" id="divIn" rows="4" maxlength="1200" aria-label="Acciones, una por línea">${esc(c.texto || '')}</textarea>
     ${c.err ? `<div class="err">${esc(c.err)}</div>` : ''}
     <div class="sh-foot"><button class="btn" data-a="cerrarSheet">Cancelar</button><button class="btn pri" data-a="dividirOk" id="divOk">Crear ${n > 1 ? n : ''}</button></div>`;
@@ -4441,7 +4424,7 @@ function abrirSelector(k, dest) {
   const ctx = { k, dest };
   if (dest === 'capSheet') { ctx.draft = $('#capSheetIn')?.value || ''; ctx.estado = ui.sheet && ui.sheet.estado; ctx.volver = { k:'captura', draft:ctx.draft, estado:ctx.estado }; }
   if (dest === 'dt') { guardarDetalleTexto(); ctx.id = ui.sheet.id; ctx.volver = { k:'detalle', id:ctx.id }; }
-  if (dest === 'proc') { guardarTituloProc(); leerCamposProc(); ctx.top = true; }
+  if (dest === 'proc') { guardarTituloProc(); ctx.top = true; }
   abrirSheet(ctx);
 }
 let flashT;
@@ -4482,15 +4465,14 @@ function htmlSync() {
 function htmlCaptura() {
   const est = (ui.sheet && ui.sheet.estado) || 'bandeja';
   const d = CAP_DEST[est] || CAP_DEST.bandeja;
-  return cab(`<h2>${d.h}</h2>`) + htmlCapForm('capSheet', est) + (est === 'bandeja' ? `
-    <button class="mn-ir" data-a="irMente"><span class="tb">Vaciar la mente</span>${ic('chevR', 'chev-r')}</button>` : '') + `
+  return cab(`<h2>${d.h}</h2>`) + htmlCapForm('capSheet', est) + (est === 'bandeja' ? htmlIrMente('capIrMente', 'data-a="irMente"') : '') + `
     <div class="sh-end"></div>`;
 }
 function htmlPicker() {
   const t = T();
   const fila = x => `<button class="tr opt" style="--a:${colorA(x.area)}" data-a="pick" data-id="${x.id}" aria-pressed="${x.id === t.tareaId}"><span class="tb"><span class="tt">${esc(x.titulo)}</span><span class="mt">${metaCorta(x, 2)}</span></span>${x.id === t.tareaId ? `<span class="ib-s u-ac">${ic('check')}</span>` : ''}</button>`;
-  const enHoy = [...tareasEn('proceso'), ...tareasEn('hoy').sort(byOrden)];
-  const prox = tareasEn('prox').sort(ordenPrioridad).slice(0, 25);
+  const enHoy = trabajoDeHoy().orden;
+  const prox = tareasEn('prox').sort(byOrden).slice(0, 25);
   return cab('<h2>¿En qué vas a trabajar?</h2>') + `
     ${enHoy.length ? `<div class="sec-t u-mt1">De tu lista de hoy</div><div class="group">${enHoy.map(fila).join('')}</div>` : ''}
     ${prox.length ? `<div class="sec-t">Próximas</div><div class="group">${prox.map(fila).join('')}</div>` : ''}
@@ -4499,40 +4481,37 @@ function htmlPicker() {
     <div class="sh-end"></div>`;
 }
 function htmlFiltro() {
-  const f = ui.f, base = activas().filter(t => ['algun', 'prox', 'hoy', 'proceso', 'espera'].includes(t.estado));
+  const f = ui.f, base = activas().filter(t => ['algun', 'prox', 'hoy', 'proceso'].includes(t.estado));
   const n = base.filter(t => pasaFiltro(t)).length;
   const grupo = (k, titulo, ops) => `<div class="f-sec"><span class="f-l">${titulo}</span><div class="chips" role="radiogroup" aria-label="${titulo}">${ops.map(([v, nm, c]) => `<button class="chip ${f[k] === v ? 'on' : ''}" data-a="filtroSet" data-k="${k}" data-v="${esc(v)}" role="radio" aria-checked="${f[k] === v}">${c ? `<i class="dot" style="--a:${c}"></i>` : ''}${esc(nm)}</button>`).join('')}</div></div>`;
   const proys = proyectosGuardados();
   return cab('<h2>Filtrar</h2>') + `<p class="hint u-m02">Se aplica al Tablero. Acción y Bandeja no cambian.</p>
-    ${grupo('area', 'Área', [['todas', 'Todas'], ...areas().map(a => [a.id, a.n, a.c]), ['sin', 'Sin área', 'var(--mut2)']])}
+    ${grupo('area', 'Asunto', [['todas', 'Todos'], ...areas().filter(a => !a.cerrado || f.area === a.id).map(a => [a.id, a.n, a.c]), ['sin', 'Sin asunto', 'var(--mut2)']])}
     ${grupo('proyecto', 'Proyecto', [['', 'Todos'], ...proys.map(p => [p, p]), ['-', 'Sin proyecto']])}
     ${ui.view === 'tablero' ? '' : grupo('estado', 'Estado', [['', 'Todos'], ...Object.entries(EST_F)])}
-    ${grupo('prio', 'Prioridad', [['', 'Todas'], ...Object.entries(PRIO_F)])}
     ${grupo('rec', 'Rutinas', [['', 'Todas'], ...Object.entries(REC_F)])}
     <div class="sh-foot"><button class="btn" data-a="limpiarFiltros">Limpiar filtros</button><button class="btn pri" data-a="cerrarSheet">Ver ${n} ${n === 1 ? 'tarea' : 'tareas'}</button></div>`;
 }
-/* Búsqueda global: título, proyecto, área y notas; incluye completadas sin ocultarlas. */
-// Asignar a varios pendientes a la vez: área, proyecto, día o destino. Se puede deshacer.
+/* Búsqueda global: título, proyecto, asunto y notas; incluye completadas sin ocultarlas. */
+// Reasignar asunto a varias tareas a la vez (o dejarlas sin asunto). Se puede deshacer.
 function htmlLote() {
   const n = ui.bSel ? ui.bSel.size : 0, L = ui.lote || (ui.lote = {});
-  return cab(`<h2>Asignar a ${n} ${n === 1 ? 'pendiente' : 'pendientes'}</h2>`) + `
-    <div class="f-sec"><span class="f-l">Área</span><div class="chips">${areas().map(a => `<button class="chip area ${L.area === a.id ? 'on' : ''}" style="--a:${a.c}" data-a="loteSet" data-k="area" data-v="${a.id}"><i class="dot"></i>${esc(a.n)}</button>`).join('')}<button class="chip ${L.area === '' ? 'on' : ''}" data-a="loteSet" data-k="area" data-v="">Sin área</button></div></div>
-    <div class="f-sec"><label class="f-l" for="loteProy">Proyecto</label><input class="in" id="loteProy" maxlength="60" value="${esc(L.proyecto || '')}" placeholder="Elige o escribe un proyecto" autocomplete="off" data-in="loteProy"><div class="proy-dd" id="loteProyDd">${htmlProyMenu(L.proyecto || '', '', 'loteProySel', 'loteProyAdd')}</div></div>
-    <div class="f-sec"><span class="f-l">Destino</span><div class="chips">${[['', 'Sin cambios'], ['prox', 'Próximas acciones'], ['hoy', 'Hoy'], ['manana', 'Mañana'], ['algun', 'Algún día']].map(([v, nm]) => `<button class="chip ${(L.dest || '') === v ? 'on' : ''}" data-a="loteSet" data-k="dest" data-v="${v}">${nm}</button>`).join('')}</div>
-      <label class="f-l u-mt3" for="loteFecha">O un día planeado</label><input type="date" class="in" id="loteFecha" data-in="loteFecha" value="${L.fecha || ''}" min="${hoy()}"></div>
-    <div class="sh-foot"><button class="btn" data-a="cerrarSheet">Cancelar</button><button class="btn pri" data-a="loteAplicar">Aplicar a ${n}</button></div>`;
+  const fila = (id, nm, col) => `<button class="tr opt" data-a="loteSet" data-v="${id}" aria-pressed="${L.area === id}"><i class="dot" style="--a:${col}"></i><span class="tb"><span class="tt">${esc(nm)}</span></span><span class="ib-s u-ac">${L.area === id ? ic('check') : ''}</span></button>`;
+  return cab(`<h2>Reasignar asunto</h2>`) + `<p class="hint u-m04">${n} ${n === 1 ? 'tarea seleccionada' : 'tareas seleccionadas'}. Solo cambia su asunto; siguen en Por organizar.</p>
+    <div class="group">${asuntosAbiertos().map(a => fila(a.id, a.n, a.c)).join('')}${fila('', 'Sin asunto', 'var(--sf3)')}</div>
+    <div class="sh-foot"><button class="btn" data-a="cerrarSheet">Cancelar</button><button class="btn pri" data-a="loteAplicar" ${L.area === undefined ? 'disabled' : ''}>Aplicar a ${n}</button></div>`;
 }
-// Elegir otra tarea para trabajar ahora: las planeadas de hoy y las atrasadas.
+// Elegir otra tarea para Enfoque: las planeadas de hoy y las atrasadas.
 function htmlCambiar() {
   const modoTrab = !!pref.v('modoTrabajo');
   const fil = arr => modoTrab ? arr.filter(esAreaTrabajo) : arr;
-  const { proceso, cola, otras } = trabajoDeHoy();
-  const actual = T().tareaId && byId(T().tareaId) ? T().tareaId : (fil(proceso)[0] || fil(cola)[0] || fil(otras)[0] || {}).id;
-  const plan = fil([...new Set([...proceso, ...cola, ...otras])]).filter(x => x.id !== actual);
+  const { orden } = trabajoDeHoy();
+  const actual = T().tareaId && byId(T().tareaId) ? T().tareaId : (fil(orden)[0] || {}).id;
+  const plan = fil(orden).filter(x => x.id !== actual);
   const ant = fil(pendientesAnteriores()).filter(x => x.id !== actual && !plan.includes(x));
   const fila = x => `<button class="tr opt" data-a="cambiarA" data-id="${x.id}" style="--a:${colorA(x.area)}"><i class="dot"></i><span class="tb"><span class="tt">${esc(x.titulo)}</span><span class="mt">${metaCorta(x, 2, { area:true })}</span></span>${ic('play', 'fill')}</button>`;
-  return cab('<h2>Cambiar de tarea</h2>') + `<p class="hint u-m04">Elige en qué vas a trabajar ahora.</p>`
-    + (plan.length ? `<div class="sec-t">Planeados <span class="n">${plan.length}</span></div><div class="group">${plan.map(fila).join('')}</div>` : '')
+  return cab('<h2>Cambiar de tarea</h2>') + `<p class="hint u-m04">Elige en qué vas a trabajar ahora. Pasará a Enfoque.</p>`
+    + (plan.length ? `<div class="sec-t">Planeadas <span class="n">${plan.length}</span></div><div class="group">${plan.map(fila).join('')}</div>` : '')
     + (ant.length ? `<div class="sec-t">Atrasadas <span class="n">${ant.length}</span></div><div class="group">${ant.map(fila).join('')}</div>` : '')
     + (!plan.length && !ant.length ? '<div class="empty">No hay otras tareas para hoy.</div>' : '') + '<div class="sh-end"></div>';
 }
@@ -4552,12 +4531,12 @@ function htmlBuscar() {
 }
 function htmlResultados() {
   const qt = ui.buscarQ.trim(), q = norm(qt);
-  if (!q) return `<p class="hint">Busca entre todas tus tareas e ideas del backlog, por título, proyecto, área o texto.</p>`;
+  if (!q) return `<p class="hint">Busca entre todas tus tareas e ideas, por título, proyecto, asunto o texto.</p>`;
   const notas = t => (t.notas || []).map(n => n.x);
-  const ts = vivas().filter(t => norm([t.titulo, t.proyecto, area(t.area)?.n || '', t.espera || '', ...notas(t)].join(' ')).includes(q));
+  const ts = vivas().filter(t => norm([t.titulo, t.proyecto, area(t.area)?.n || '', ...notas(t)].join(' ')).includes(q));
   const bls = blVivos().filter(b => norm([b.texto, b.detalle || '', area(b.area)?.n || '', BL_IDEA.n].join(' ')).includes(q));
   if (!ts.length && !bls.length) return `<div class="empty u-mt4">Sin coincidencias para «${esc(qt)}».</div>`;
-  const act = ts.filter(t => t.estado !== 'hecho').sort(ordenPrioridad);
+  const act = ts.filter(t => t.estado !== 'hecho').sort(byOrden);
   const hechas = ts.filter(t => t.estado === 'hecho').sort((a, b) => (b.hecho || '').localeCompare(a.hecho || ''));
   const fila = t => {
     const nota = norm(t.titulo).includes(q) ? '' : notas(t).find(x => norm(x).includes(q));
@@ -4578,21 +4557,22 @@ function htmlResultados() {
 }
 // Detalle: jerarquía clara de arriba abajo (título con check/estrella, cuándo, organización, detalles opcionales y pie fijo con Enfocar).
 function htmlDetalle(t) {
-  const q = cuad(t), op = ui.dtOpen, A = area(t.area), hecha = t.estado === 'hecho';
+  const op = ui.dtOpen, A = area(t.area), hecha = t.estado === 'hecho';
   const [rk, rv] = (t.rec || '').split(':');
   const diasSem = rk === 'semanal' ? (rv || '').split(',').filter(Boolean).map(Number) : [];
   const fila = (k, icono, tono, label, valor, cuerpo, vacio = false) => `<div class="dr ${op === k ? 'open' : ''} ${vacio ? 'vacio' : ''}"><button class="dr-h" data-a="dtFila" data-v="${k}" aria-expanded="${op === k}"><span class="dr-i ${tono}">${ic(icono)}</span><span class="dr-l">${label}</span><span class="dr-v">${valor}</span>${ic('chevD', 'chev')}</button>${op === k ? `<div class="dr-b">${cuerpo}</div>` : ''}</div>`;
-  const estVis = [['hoy', 'Hoy'], ['manana', 'Mañana'], ['prox', 'Próximas'], ['espera', 'En espera'], ['algun', 'Algún día']];
-  const estCur = (t.estado === 'hoy' || t.estado === 'proceso') ? 'hoy'
+  const estVis = [['hoy', 'Hoy'], ['manana', 'Mañana'], ['prox', 'Próximas'], ['algun', 'Algún día']];
+  const atrasada = !hecha && t.fecha && t.fecha < hoy() && ['prox', 'hoy', 'proceso'].includes(t.estado);
+  const estCur = atrasada ? ''
+    : (t.estado === 'hoy' || t.estado === 'proceso') ? 'hoy'
     : (t.estado === 'prox' && t.fecha === manana()) ? 'manana'
     : t.estado === 'prox' ? 'prox'
-    : t.estado === 'espera' ? 'espera'
     : t.estado === 'algun' ? 'algun' : '';
   const fechaTxt = t.fecha ? `${fechaCorta(t.fecha)}${t.fecha === hoy() || t.fecha === manana() ? ' · ' + DIAS3[parseYmd(t.fecha).getDay()] : ''}` : 'Sin fecha';
   const horaVal = t.hora ? `${pad(Math.floor(hm2min(t.hora) / 60))}:${pad(hm2min(t.hora) % 60)}` : '';
   const F = {
-    area: fila('area', 'layers', 'teal', 'Área', A ? `<i class="dot" style="--a:${A.c}"></i>${esc(A.n)}` : 'Elegir área',
-      `<div class="chips">${areas().map(a => `<button class="chip area ${t.area === a.id ? 'on' : ''}" style="--a:${a.c}" data-a="dtArea" data-v="${a.id}"><i class="dot"></i>${esc(a.n)}</button>`).join('')}</div>`, !A),
+    area: fila('area', 'layers', 'teal', 'Asunto', A ? `<i class="dot" style="--a:${A.c}"></i>${esc(A.n)}${A.cerrado ? ' · cerrado' : ''}` : 'Sin asunto',
+      `<div class="chips" role="radiogroup" aria-label="Asunto">${htmlChipsAsunto(t.area, 'dtArea')}</div>`, !A),
     fecha: fila('fecha', 'cal', 'hot', 'Día planeado', fechaTxt,
       `<div class="chips">${[['hoy', 'Hoy'], ['manana', 'Mañana'], ['lunes', 'Próximo lunes'], ['semana', 'En una semana'], ['', 'Sin fecha']].map(([v, n]) => `<button class="chip ${(v === 'hoy' && t.fecha === hoy()) || (v === 'manana' && t.fecha === manana()) || (v === '' && !t.fecha) ? 'on' : ''}" data-a="dtCuando" data-v="${v}">${n}</button>`).join('')}</div>
        <label class="f-l u-mt3" for="dtFechaIn">Otra fecha</label><input type="date" class="in" id="dtFechaIn" data-in="dtFecha" value="${t.fecha}" ${!hecha ? `min="${hoy()}"` : ''}>`, !t.fecha),
@@ -4613,13 +4593,6 @@ function htmlDetalle(t) {
     dur: fila('dur', 'timer', 'vio', 'Duración', t.dur ? `${t.dur} min` : 'Sin estimar',
       `<div class="chips">${[5, 15, 25, 50, 90].map(m => `<button class="chip ${t.dur === m ? 'on' : ''}" data-a="dtDur" data-v="${m}">${m} min</button>`).join('')}<button class="chip ${!t.dur ? 'on' : ''}" data-a="dtDur" data-v="0">Sin estimar</button></div>`, !t.dur)
   };
-  const esperaFilas = t.estado === 'espera' ? [
-    fila('esp', 'hourglass', 'warn', 'Esperando a', t.espera ? esc(t.espera) : 'Sin indicar',
-      `<input class="in" data-in="dtEspera" maxlength="120" value="${esc(t.espera)}" placeholder="¿De quién o de qué?" aria-label="Esperando a">`, !t.espera),
-    fila('seg', 'refresh', 'warn', 'Seguimiento', t.seg ? (t.seg === hoy() ? 'Hoy' : fechaCorta(t.seg)) : 'Sin fecha',
-      `<div class="chips">${[['1', 'Mañana'], ['3', 'En 3 días'], ['7', 'En una semana'], ['', 'Sin seguimiento']].map(([v, n]) => `<button class="chip ${(v === '' && !t.seg) || (v && t.seg === addDays(hoy(), +v)) ? 'on' : ''}" data-a="dtSegCuando" data-v="${v}">${n}</button>`).join('')}</div>
-       <input type="date" class="in u-mt3" data-in="dtSeg" value="${t.seg || ''}" min="${hoy()}" aria-label="Fecha de seguimiento">`, !t.seg)
-  ] : [];
   const opSpec = [
     ['proy', 'Proyecto', !!t.proyecto],
     ['dur', 'Duración', !!t.dur],
@@ -4632,13 +4605,11 @@ function htmlDetalle(t) {
   return cab(`<h2>Tarea</h2>`, `<span class="saved ${Date.now() - ui.savedAt < 1300 ? 'on' : ''}" id="savedTag">${ic('check')}Guardado</span><button class="ib dt-del" data-a="dtBorrar" aria-label="Eliminar tarea" title="Eliminar tarea">${ic('trash')}</button>`) + `
     <div class="dt-card">
       <textarea class="dt-title ${hecha ? 'hecha' : ''}" data-in="dtTitulo" rows="1" maxlength="${MAX_TITULO}" aria-label="Título de la tarea">${esc(t.titulo)}</textarea>
-      <button class="dt-star ${q ? 'on' : ''}" data-a="dtPrio" role="switch" aria-checked="${!!q}" aria-label="${q ? 'Quitar prioridad' : 'Marcar como prioritaria'}">${ic('star', q ? 'fill' : '')}</button>
-      <button class="dt-ck ${hecha ? 'on' : ''}" data-a="dtToggleHecha" role="checkbox" aria-checked="${hecha}" aria-label="${hecha ? 'Marcar como pendiente' : 'Marcar como hecha'}">${ic('check')}</button>
+      <button class="dt-ck ${hecha ? 'on' : ''}" data-a="dtToggleHecha" role="checkbox" aria-checked="${hecha}" aria-label="${hecha ? 'Reabrir la tarea' : 'Marcar como hecha'}">${ic('check')}</button>
     </div>
     <div id="dtClar">${hecha ? '' : htmlClaridad(t.titulo, 'dt')}</div>
-    <div class="dt-sec-l">Cuándo</div>
+    <div class="dt-sec-l">Cuándo${t.estado === 'bandeja' ? ' · por organizar' : atrasada ? ' · atrasada' : ''}</div>
     <div class="dt-est" role="radiogroup" aria-label="Cuándo">${estVis.map(([k, lbl]) => `<button class="chip ${estCur === k ? 'on' : ''}" data-a="dtEstado" data-v="${k}" role="radio" aria-checked="${estCur === k}">${lbl}</button>`).join('')}</div>
-    ${esperaFilas.length ? `<div class="group dt-grp u-mt3">${esperaFilas.join('')}</div>` : ''}
     <div class="dt-sec-l">Datos</div>
     <div class="group dt-grp">${F.area}${F.fecha}${F.hora}${extrasVis.join('')}</div>
     ${reprogramaciones(t) ? `<p class="hint dt-rep">Reprogramada ${reprogramaciones(t)} ${reprogramaciones(t) === 1 ? 'vez' : 'veces'}${t.reprog.o ? ` · día original: ${fechaCorta(t.reprog.o).toLowerCase()}` : ''}</p>` : ''}
@@ -4649,8 +4620,8 @@ function htmlDetalle(t) {
     </div>`;
 }
 // Compatibilidad de campos opcionales abiertos por código.
-const DT_MAS = ['proy', 'lim', 'notas', 'rec', 'dur', 'estado', 'esp', 'seg'];
-const dtMasAbierto = t => !!ui.dtMas || DT_MAS.includes(ui.dtOpen) || (t.estado === 'espera' && !t.espera);
+const DT_MAS = ['proy', 'lim', 'notas', 'rec', 'dur', 'estado'];
+const dtMasAbierto = () => !!ui.dtMas || DT_MAS.includes(ui.dtOpen);
 function guardarDetalleTexto() {
   const c = ui.sheet; if (!c || c.k !== 'detalle') return;
   const t = byId(c.id); if (!t) return;
@@ -4674,6 +4645,8 @@ function htmlAjustes() {
   const info = estadoSyncInfo(), tema = pref.v('tema') || 'auto', an = ui.areaNueva;
   const paleta = (sel, act, id = '') => `<div class="pal" role="radiogroup" aria-label="Color">${PALETA.map(c => `<button class="${c.toLowerCase() === (sel || '').toLowerCase() ? 'on' : ''}" style="--c:${c}" data-a="${act}" data-v="${c}" ${id ? `data-id="${id}"` : ''} role="radio" aria-checked="${c === sel}" aria-label="Color ${c}"></button>`).join('')}</div>`;
   const activasDe = id => vivas().filter(t => t.area === id && t.estado !== 'hecho').length;
+  const filaAsunto = x => { const n = activasDe(x.id); return `<div class="ar-r ${x.cerrado ? 'cerrado' : ''}"><button class="sw-c" style="--a:${x.c}" data-a="areaColor" data-id="${x.id}" title="Cambiar color" aria-label="Cambiar color de ${esc(x.n)}" aria-expanded="${ui.areaColor === x.id}"></button><input type="text" value="${esc(x.n)}" maxlength="30" data-in="areaN" data-id="${x.id}" aria-label="Nombre del asunto"><span class="cnt">${n ? `${n} ${n === 1 ? 'tarea' : 'tareas'}` : 'Sin tareas'}</span><button class="lnk2 ar-cerrar" data-a="areaCerrar" data-id="${x.id}" aria-label="${x.cerrado ? 'Reabrir' : 'Cerrar'} asunto ${esc(x.n)}">${x.cerrado ? 'Reabrir' : 'Cerrar'}</button><button class="ib" data-a="areaDel" data-id="${x.id}" aria-label="Eliminar asunto ${esc(x.n)}">${ic('trash')}</button></div>${ui.areaColor === x.id ? paleta(x.c, 'areaColorSel', x.id) : ''}`; };
+  const abiertos = a.areas.filter(x => !x.cerrado), cerrados = a.areas.filter(x => x.cerrado);
   return cab('<h2>Ajustes</h2>') + `
     <div class="f-sec"><span class="f-l">Apariencia</span>
       <div class="seg" role="radiogroup" aria-label="Tema">${[['auto', 'Automático'], ['light', 'Claro'], ['dark', 'Oscuro']].map(([k, n]) => `<button class="${tema === k ? 'on' : ''}" data-a="tema" data-v="${k}" role="radio" aria-checked="${tema === k}">${n}</button>`).join('')}</div>
@@ -4682,15 +4655,15 @@ function htmlAjustes() {
       <span class="f-l u-mt4">Al abrir Foco</span>
       <div class="seg" role="radiogroup" aria-label="Pantalla inicial">${[['hoy', 'Mostrar Acción'], ['ultima', 'Última vista']].map(([k, n]) => `<button class="${(pref.v('inicio') || 'hoy') === k ? 'on' : ''}" data-a="inicio" data-v="${k}" role="radio" aria-checked="${(pref.v('inicio') || 'hoy') === k}">${n}</button>`).join('')}</div>
       <div class="group u-mt4"><div class="set-r"><span class="sl">Modo calma<small>Sin animaciones ni vibración</small></span><button class="sw ${pref.v('calma') ? 'on' : ''}" data-a="calma" role="switch" aria-checked="${!!pref.v('calma')}" aria-label="Modo calma"></button></div></div></div>
-    <div class="f-sec" id="secAreas"><span class="f-l">Áreas</span><div class="group">
-      ${a.areas.map(x => { const n = activasDe(x.id); return `<div class="ar-r"><button class="sw-c" style="--a:${x.c}" data-a="areaColor" data-id="${x.id}" title="Cambiar color" aria-label="Cambiar color de ${esc(x.n)}" aria-expanded="${ui.areaColor === x.id}"></button><input type="text" value="${esc(x.n)}" maxlength="30" data-in="areaN" data-id="${x.id}" aria-label="Nombre del área"><span class="cnt">${n ? `${n} ${n === 1 ? 'tarea' : 'tareas'}` : ''}</span><button class="ib" data-a="areaDel" data-id="${x.id}" aria-label="Eliminar área ${esc(x.n)}">${ic('trash')}</button></div>${ui.areaColor === x.id ? paleta(x.c, 'areaColorSel', x.id) : ''}`; }).join('')}
-      ${an ? `<div class="ar-new"><label class="f-l" for="areaNuevaN">Nombre de la nueva área</label>
-          <input class="in ${an.err ? 'bad' : ''}" id="areaNuevaN" maxlength="30" placeholder="Ej. Casa, Salud, Curso de producción" value="${esc(an.n)}" enterkeyhint="done" autocomplete="off">
+    <div class="f-sec" id="secAreas"><span class="f-l">Asuntos</span><p class="hint u-m02">Agrupan tareas de un mismo tema. Un asunto sigue abierto aunque termines sus tareas, hasta que tú lo cierres.</p><div class="group">
+      ${abiertos.map(filaAsunto).join('')}
+      ${an ? `<div class="ar-new"><label class="f-l" for="areaNuevaN">Nombre del nuevo asunto</label>
+          <input class="in ${an.err ? 'bad' : ''}" id="areaNuevaN" maxlength="30" placeholder="Ej. Mudanza, Salud, Curso de producción" value="${esc(an.n)}" enterkeyhint="done" autocomplete="off">
           ${an.err ? `<div class="err">${esc(an.err)}</div>` : ''}
           <span class="f-l u-m12">Color</span>${paleta(an.c, 'areaNuevaC')}
           <div class="row"><button class="btn" data-a="areaNuevaNo">Cancelar</button><button class="btn pri" data-a="areaNuevaOk">Agregar</button></div></div>`
-        : `<div class="ar-r"><button class="btn full u-lnk-ac" data-a="areaAdd" ${a.areas.length >= 12 ? 'disabled' : ''}>${ic('plus')}${a.areas.length >= 12 ? 'Llegaste al máximo de 12 áreas' : 'Agregar área'}</button></div>`}
-      </div></div>
+        : `<div class="ar-r"><button class="btn full u-lnk-ac" data-a="areaAdd" ${a.areas.length >= MAX_ASUNTOS ? 'disabled' : ''}>${ic('plus')}${a.areas.length >= MAX_ASUNTOS ? `Llegaste al máximo de ${MAX_ASUNTOS} asuntos` : 'Agregar asunto'}</button></div>`}
+      </div>${cerrados.length ? `<details class="sec-d u-mt3" data-k="asCerrados" ${abierto('asCerrados') ? 'open' : ''}><summary class="sec-t">Asuntos cerrados <span class="n">${cerrados.length}</span><span class="sp"></span>${ic('chevD', 'chev')}</summary><div class="group">${cerrados.map(filaAsunto).join('')}</div></details>` : ''}</div>
     <div class="f-sec"><span class="f-l">Conexión con Google Sheets</span>
       <div class="panel">
         <label class="f-l" for="cfgUrl">URL de la aplicación web</label>
@@ -4759,17 +4732,19 @@ function aplicarTema(t) {
 
 /* ================= Acciones (toques) ================= */
 const dtT = () => byId(ui.sheet && ui.sheet.id);
-function leerCamposProc() {
-  if (!proc) return;
-  const e = $('#pEsperaIn');
-  if (e) proc.d.espera = e.value;
-}
-function hacerPrimera(id) {
-  const t = byId(id); if (!t) return;
-  if (!enMarcha()) tareasEn('proceso').forEach(o => { if (o.id !== id) { o.estado = 'hoy'; upsertT(o); } });
-  [t, ...tareasEn('hoy').sort(byOrden).filter(x => x.id !== id)].forEach((x, i) => { if (+x.orden !== i) { x.orden = i; upsertT(x); } });
-  reordenarPlanHoy([id]);
-  renderVista(); toast('Ahora es tu siguiente tarea');
+const AVISO_HORA = 'Las tareas con hora siguen su horario. Para moverla, cambia su hora.';
+// Pone una tarea en la primera posición (Enfoque) de Hoy o de Mañana. Con «forzar» (Cambiar tarea), si su hora
+// no la deja ser la primera, se marca En curso: lo que estás haciendo siempre va primero.
+function hacerPrimera(id, para = 'hoy', forzar = false) {
+  const t = byId(id); if (!t) return false;
+  if (para === 'hoy' && !enMarcha()) tareasEn('proceso').forEach(o => { if (o.id !== id) { o.estado = 'hoy'; upsertT(o); } });
+  [t, ...tareasDelDia(para).filter(x => x.id !== id)].forEach((x, i) => { if (+x.orden !== i) { x.orden = i; upsertT(x); } });
+  let primera = tareasDelDia(para)[0];
+  if (primera && primera.id !== id && forzar && para === 'hoy' && !(enMarcha() && T().tareaId && T().tareaId !== id)) { setEstado(t, 'proceso'); primera = tareasDelDia(para)[0]; }
+  registrarOrdenDia(para); renderVista();
+  if (primera && primera.id !== id) { toast(t.hora ? AVISO_HORA : 'La tarea en curso sigue en Enfoque mientras corre el reloj.'); return false; }
+  if (!forzar) toast(`En Enfoque: «${t.titulo}»`);
+  return true;
 }
 function dtRefrescar() { refrescarSheet(); renderVista(); }
 const ACT = {
@@ -4833,18 +4808,31 @@ const ACT = {
     const ta = $('#mnIn'); if (!ta) return;
     const txt = ta.value.trim();
     if (!txt) { sacudir($('#mnBox'), 'Escribe primero lo que traes en la cabeza'); ta.focus(); return; }
+    ui.mnLimpio = 0;
     const segs = mnSegmentar(txt), vistos = new Set(mnAbiertos().map(m => norm(m.texto))), creados = [], vol = uid();
     if (!segs.length) { sacudir($('#mnBox'), 'Escribe un poco más para poder ordenarlo'); ta.focus(); return; }
-    segs.forEach(s => { const m = mnNuevo(s, vol), k = norm(m.texto); if (vistos.has(k)) return; vistos.add(k); S.mente.push(m); mnGuardar(m); creados.push(m); });
-    ta.blur(); // cierra la composición del teclado antes de vaciar, para que no reinserte el texto
-    const vaciar = () => { const t = $('#mnIn'); if (t && t.value.trim() === txt) t.value = ''; if (S.menteBor.trim() === txt) S.menteBor = ''; if (t) mnAltura(t); guardarYa(); pintarMnPrev(); };
-    ta.value = ''; S.menteBor = ''; mnAltura(ta); guardarYa();
-    setTimeout(vaciar, 150); setTimeout(vaciar, 600);
+    try { segs.forEach(s => { const m = mnNuevo(s, vol), k = norm(m.texto); if (vistos.has(k)) return; vistos.add(k); creados.push(m); }); }
+    catch (e) { console.error(e); toast('No se pudo ordenar. Tu texto sigue aquí', null, null, 'info'); return; }
+    creados.forEach(m => { S.mente.push(m); mnGuardar(m); });
+    // Solo con todo guardado se vacía el campo. Si el dispositivo no pudo guardar, el texto se queda para no perderlo.
+    S.menteBor = '';
+    if (!guardarYa()) {
+      creados.forEach(m => { const i = S.mente.indexOf(m); if (i >= 0) S.mente.splice(i, 1); });
+      S.menteBor = txt; save(); toast('No se pudo guardar. Tu texto sigue aquí', null, null, 'cloudErr'); return;
+    }
+    // Al tocar «Ordenar» el teclado puede reenviar el texto (autocorrección o dictado) justo después de vaciarlo:
+    // durante un instante se ignora esa reescritura y el campo queda limpio para una nueva captura.
+    ui.mnLimpio = Date.now();
+    ta.blur();
+    const vaciar = () => { const t = $('#mnIn'); if (t && Date.now() - ui.mnLimpio < 1500) { t.value = ''; mnAltura(t); } if (S.menteBor && Date.now() - ui.mnLimpio < 1500) { S.menteBor = ''; guardarYa(); } pintarMnPrev(); };
+    ta.value = ''; mnAltura(ta);
+    setTimeout(vaciar, 120); setTimeout(vaciar, 450); setTimeout(vaciar, 1000);
     if (!creados.length) { pintarMnPrev(); toast('Eso ya lo tenías anotado'); return; }
     pintarMnPrev(); pintarMnZona(creados.map(m => m.id)); encabezado();
     if (!desk()) { ta.blur(); const z = $('#mnZona'); if (z) setTimeout(() => window.scrollTo({ top:z.getBoundingClientRect().top + scrollY - 88, behavior:calma() ? 'auto' : 'smooth' }), 60); }
     toast(`${creados.length} ${creados.length === 1 ? 'pensamiento ordenado' : 'pensamientos ordenados'}`, 'Deshacer', () => {
       creados.forEach(m => { m.borrado = true; mnGuardar(m); });
+      ui.mnLimpio = 0;
       const t = $('#mnIn'); S.menteBor = txt; if (t) { t.value = txt; mnAltura(t); } save(); pintarMnPrev(); mnRefrescar();
     });
     if (S.ia.on && S.ia.key) mnAfinar(creados);
@@ -4866,7 +4854,7 @@ const ACT = {
     const rs = mnAbiertos().filter(m => m.tipo === 'pendiente' && mnSiguiente(m)).map(m => mnCrearTarea(m, m.pasos.findIndex(mnLibre))).filter(Boolean);
     if (!rs.length) return;
     mnRefrescar();
-    toast(`${rs.length} ${rs.length === 1 ? 'pendiente pasó' : 'pendientes pasaron'} a tus tareas`, 'Deshacer', () => mnDeshacerTareas(rs), 'check');
+    toast(`${rs.length} ${rs.length === 1 ? 'tarea pasó' : 'tareas pasaron'} a Por organizar`, 'Deshacer', () => mnDeshacerTareas(rs), 'check');
   },
   mnAreaSel:el => { const m = mnById(el.dataset.id); if (!m) return; m.area = m.area === el.dataset.v ? '' : el.dataset.v; mnGuardar(m); mnRefrescar(); },
   mnPasoAdd:() => {
@@ -4928,7 +4916,7 @@ const ACT = {
   blAbrir:el => abrirSheet({ k:'backlog', id:el.dataset.id, volver:ui.sheet && ui.sheet.k === 'buscar' ? { k:'buscar' } : null }),
   blArea:el => {
     const b = blById(el.dataset.id); if (!b) return;
-    b.area = el.dataset.v || ''; blGuardar(b); refrescarSheet();
+    b.area = el.dataset.v === b.area ? '' : (el.dataset.v || ''); blGuardar(b); refrescarSheet();
     if (ui.view === 'bandeja' && ui.bModo !== 'mente') pintarBandejaLista();
   },
   blConvertir:(el, e) => { if (e) e.stopPropagation(); convertirBacklog(blById(el.dataset.id), false); },
@@ -4958,8 +4946,7 @@ const ACT = {
       }
       return;
     }
-    if (!capAreaOk('#capIn', 'cap')) return;
-    const c = await capturarDe('#capIn', 'bandeja', ui.capAreaManual && ui.capArea ? { area:ui.capArea } : {});
+    const c = await capturarDe('#capIn', 'bandeja', capExtraAsunto());
     if (c.length) capAreaReset();
     pintarCapForm('cap');
     if (c.length) { pintarBandejaLista(c.map(t => t.id)); encabezado(); pintarTabs(); pulsarTab('bandeja'); toast(c.length > 1 ? `${c.length} en Bandeja` : `En Bandeja: «${c[0].titulo}»`, null, null, 'check'); }
@@ -4982,8 +4969,7 @@ const ACT = {
       }
       return;
     }
-    if (!capAreaOk('#capSheetIn', 'capSheet')) return;
-    const extra = Object.assign(est !== 'bandeja' ? ctxCaptura() : {}, ui.capAreaManual && ui.capArea ? { area:ui.capArea } : {}, est === 'hoy' ? { fecha:hoy() } : {});
+    const extra = Object.assign(est !== 'bandeja' ? ctxCaptura() : {}, capExtraAsunto(), est === 'hoy' ? { fecha:hoy(), orden:sigOrden('hoy') } : {});
     const c = await capturarDe('#capSheetIn', est, extra);
     if (c.length) {
       capAreaReset(); cerrarSheet(false, true);
@@ -5002,7 +4988,7 @@ const ACT = {
   quitar:el => {
     const t = byId(el.dataset.id), card = el.closest('.tr'); if (!t) return;
     if (card) card.classList.add('out');
-    setTimeout(() => { t.borrado = true; upsertT(t); renderVista(); toast('Pendiente eliminado', 'Deshacer', () => { t.borrado = false; upsertT(t); renderVista(); }); }, 220);
+    setTimeout(() => { t.borrado = true; upsertT(t); renderVista(); toast('Tarea eliminada', 'Deshacer', () => { t.borrado = false; upsertT(t); renderVista(); }); }, 220);
   },
   ck:el => {
     const t = byId(el.dataset.id); if (!t || t.estado === 'hecho') return;
@@ -5031,33 +5017,31 @@ const ACT = {
       if (min) toast(`${min} min guardados en «${prev ? prev.titulo : 'Enfoque libre'}»`);
     }
     cerrarSheet(true);
-    // La tarea elegida pasa a ser «Ahora»; si venía de Atrasadas, se planea para hoy.
+    // La tarea elegida pasa a Enfoque; si venía de Atrasadas, se planea para hoy.
     if (!['hoy', 'proceso'].includes(x.estado) || (x.fecha && x.fecha < hoy())) { x.estado = 'hoy'; x.fecha = hoy(); upsertT(x); }
     tareasEn('proceso').forEach(o => { if (o.id !== id) { o.estado = 'hoy'; upsertT(o); } });
-    [x, ...tareasEn('hoy').sort(byOrden).filter(o => o.id !== id)].forEach((o, i) => { if (+o.orden !== i) { o.orden = i; upsertT(o); } });
-    reordenarPlanHoy([id]);
+    hacerPrimera(id, 'hoy', true);
     t.tareaId = id; save(); pushTimer();
     if (corr && enCurso) await iniciar(); else renderVista();
-    toast(`Ahora: «${x.titulo}»`);
+    toast(`En Enfoque: «${x.titulo}»`);
   },
   proyectos:() => abrirSheet({ k:'proyectos' }),
   spAbrir:el => abrirSheet(ui.sheet && ui.sheet.k === 'proyectos' ? { k:'detalle', id:el.dataset.id, volver:{ k:'proyectos' } } : { k:'detalle', id:el.dataset.id }),
   spReabrir:el => {
     const t = byId(el.dataset.id); if (!t || t.estado !== 'hecho') return;
     setEstado(t, 'prox'); spRefrescar();
-    toast('De vuelta en pendientes', 'Deshacer', () => { t.estado = 'hecho'; t.hecho = nowISO(); upsertT(t); spRefrescar(); });
+    toast('Reabierta en Próximas', 'Deshacer', () => { t.estado = 'hecho'; t.hecho = nowISO(); upsertT(t); spRefrescar(); });
   },
   spVer:el => {
-    ui.f = { area:'todas', proyecto:el.dataset.p, estado:'', prio:'', rec:'' };
+    ui.f = { area:'todas', proyecto:el.dataset.p, estado:'', rec:'' };
     if (ui.sheet) cerrarSheet(true, true);
     if (ui.view === 'tablero') { renderVista(); window.scrollTo(0, 0); } else ir('tablero');
   },
   hoyTodas:() => { ui.hoyTodas = !ui.hoyTodas; renderVista(); },
   arranque:async () => {
-    const { proceso, cola, otras } = trabajoDeHoy();
     // Lo más corto primero: empezar cuesta menos con algo pequeño.
-    const cands = [...new Set([...proceso, ...cola, ...otras])].sort((a, b) => (+a.dur || 30) - (+b.dur || 30));
-    if (!cands.length) { toast('No hay tareas para hoy. Elige tus prioridades.'); return; }
+    const cands = trabajoDeHoy().orden.slice().sort((a, b) => (+a.dur || 30) - (+b.dur || 30));
+    if (!cands.length) { toast('No hay tareas para hoy. Agrega las que quieras hacer.'); return; }
     for (let i = 0; ; i++) {
       const x = cands[i % cands.length];
       const r = await dialogo({ titulo:'Empieza con 5 minutos', texto:`«${x.titulo}». Solo 5 minutos: si te late, sigues; si no, paras sin problema.`, ok:'Empezar 5 min', alt:cands.length > 1 ? 'Otra tarea' : '', cancelar:'Ahora no' });
@@ -5076,7 +5060,7 @@ const ACT = {
   filtroSet:el => { ui.f[el.dataset.k] = el.dataset.v; refrescarSheet(); renderVista(); },
   ocultarRec:() => { ui.f.rec = ui.f.rec === 'no' ? '' : 'no'; renderVista(); },
   quitarFiltro:el => { const k = el.dataset.k; ui.f[k] = k === 'area' ? 'todas' : ''; renderVista(); },
-  limpiarFiltros:() => { ui.f = { area:'todas', proyecto:'', estado:'', prio:'', rec:'' }; if (ui.sheet && ui.sheet.k === 'filtro') refrescarSheet(); renderVista(); },
+  limpiarFiltros:() => { ui.f = { area:'todas', proyecto:'', estado:'', rec:'' }; if (ui.sheet && ui.sheet.k === 'filtro') refrescarSheet(); renderVista(); },
   bSelModo:() => { ui.bSel = ui.bSel ? null : new Set(); pintarBandejaLista(); },
   bSelTog:el => { const id = el.dataset.id; ui.bSel.has(id) ? ui.bSel.delete(id) : ui.bSel.add(id); pintarBandejaLista(); },
   bSelTodos:() => { const ids = ui.bIds || []; const todos = ids.every(id => ui.bSel.has(id)); ids.forEach(id => todos ? ui.bSel.delete(id) : ui.bSel.add(id)); pintarBandejaLista(); },
@@ -5086,28 +5070,18 @@ const ACT = {
     if (!ts.length) return;
     ts.forEach(t => { t.borrado = true; upsertT(t); });
     ui.bSel = null; render();
-    toast(`${ts.length} ${ts.length === 1 ? 'pendiente eliminado' : 'pendientes eliminados'}`, 'Deshacer', () => { ts.forEach(t => { t.borrado = false; upsertT(t); }); render(); });
+    toast(`${ts.length} ${ts.length === 1 ? 'tarea eliminada' : 'tareas eliminadas'}`, 'Deshacer', () => { ts.forEach(t => { t.borrado = false; upsertT(t); }); render(); });
   },
-  loteSet:el => { const L = ui.lote || (ui.lote = {}); L[el.dataset.k] = L[el.dataset.k] === el.dataset.v ? undefined : el.dataset.v; if (el.dataset.k === 'dest' && el.dataset.v) L.fecha = ''; refrescarSheet(); },
-  loteProySel:el => { const L = ui.lote || (ui.lote = {}); L.proyecto = el.dataset.v || ''; refrescarSheet(); },
-  loteProyAdd:el => { const L = ui.lote || (ui.lote = {}); const n = registrarProyecto(el.dataset.v); if (!n) return; L.proyecto = n; refrescarSheet(); },
+  loteSet:el => { const L = ui.lote || (ui.lote = {}); L.area = el.dataset.v; refrescarSheet(); },
+  // Reasignar asunto: solo cambia (o quita) el asunto de las tareas elegidas. Su destino no cambia.
   loteAplicar:() => {
     const L = ui.lote || {}, ts = [...(ui.bSel || [])].map(byId).filter(Boolean);
-    const proy = (L.proyecto || '').trim().slice(0, 60);
-    if (L.area === undefined && !proy && !L.dest && !L.fecha) { toast('Elige qué asignar'); return; }
-    if (proy) registrarProyecto(proy);
-    const antes = ts.map(t => [t, { area:t.area, proyecto:t.proyecto, estado:t.estado, fecha:t.fecha }]);
-    ts.forEach(t => {
-      if (L.area !== undefined) t.area = L.area;
-      if (proy) t.proyecto = proy;
-      const f = L.fecha || (L.dest === 'hoy' ? hoy() : L.dest === 'manana' ? manana() : '');
-      if (f) { t.fecha = f; t.estado = f === hoy() ? 'hoy' : 'prox'; }
-      else if (L.dest === 'prox' || L.dest === 'algun') { t.estado = L.dest; }
-      upsertT(t);
-    });
+    if (L.area === undefined) { toast('Elige un asunto o «Sin asunto»'); return; }
+    const antes = ts.map(t => [t, t.area]);
+    ts.forEach(t => { if (t.area !== L.area) { t.area = L.area; upsertT(t); } });
     ui.bSel = null; ui.lote = null; cerrarSheet(true); render();
-    if (L.dest === 'hoy') pulsarTab('hoy'); else if (L.dest || L.fecha) pulsarTab('planifica');
-    toast(`${ts.length} ${ts.length === 1 ? 'pendiente actualizado' : 'pendientes actualizados'}`, 'Deshacer', () => { antes.forEach(([t, o]) => { Object.assign(t, o); upsertT(t); }); render(); });
+    const a = area(L.area);
+    toast(`${ts.length} ${ts.length === 1 ? 'tarea' : 'tareas'} ${a ? `en «${a.n}»` : 'sin asunto'}`, 'Deshacer', () => { antes.forEach(([t, v]) => { t.area = v; upsertT(t); }); render(); });
   },
   abrirRes:el => abrirSheet({ k:'detalle', id:el.dataset.id, volver:{ k:'buscar' } }),
   colGo:el => { const b = $('#board'), c = $(`.col[data-col="${el.dataset.v}"]`); if (!b || !c) return; ui.col = el.dataset.v; $$('#coltabs button').forEach(x => x.classList.toggle('on', x === el)); b.scrollTo({ left:c.offsetLeft - 16, behavior:'smooth' }); },
@@ -5118,7 +5092,6 @@ const ACT = {
     if (dest === 'hoy') pulsarTab('hoy');
     toast(`Movida a ${COLN[dest]}`, 'Deshacer', () => { t.estado = prev; t.fecha = pf; upsertT(t); renderVista(); }, null, dest === 'hoy' && ui.view !== 'hoy' ? 'Ver' : null, dest === 'hoy' && ui.view !== 'hoy' ? () => ir('hoy') : null);
   },
-  activar:el => { const t = byId(el.dataset.id); setEstado(t, 'prox'); renderVista(); toast('Movida a Próximas'); },
   bModo:el => { const m = el.dataset.v === 'mente' ? 'mente' : 'capturar'; if (ui.bModo === m) return; ui.bModo = m; encabezado(); renderBandeja(); },
   pPer:el => { ui.pPer = el.dataset.v; ui.pDia = ''; renderVista(); },
   pDia:el => { ui.pDia = ui.pDia === el.dataset.v ? '' : el.dataset.v; renderVista(); },
@@ -5128,34 +5101,14 @@ const ACT = {
   histMas:() => { ui.histN += 60; pintarHistorial(); },
   // Organizar bandeja (decisiones en 1 toque)
   cerrarProc:() => cerrarProc(),
-  procPlan:() => { cerrarProc(); abrirPlan(); },
-  pQa:el => { proc.qa = el.dataset.v; document.querySelectorAll('#procQa .chip').forEach(b => { const on = b.dataset.v === proc.qa; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); }); },
-  pPrio:() => { proc.prio = !proc.prio; repintarCuerpoProc(); },
-  // «Lo hago ahora»: abre un temporizador de 5 minutos sobre este pendiente.
-  pYa:() => {
-    guardarTituloProc(); if (!procArea()) return;
-    const t = tActualProc(), tm = T();
-    upsertT(t); regProc(t, 'ya');
-    if (enMarcha()) cerrarTramo();
-    if (!tm.modoPrev) tm.modoPrev = tm.modo;
-    tm.modo = 'bloque'; tm.tareaId = t.id; tm.fase = 'foco'; tm.total = tm.restante = 300; tm.inicio = '';
-    save(); cerrarProc(); iniciar(); ir('enfoque'); toast('5 minutos. Solo empieza.');
-  },
-  pHoy:() => { guardarTituloProc(); if (!procArea()) return; const t = tActualProc(); t.estado = 'hoy'; t.fecha = hoy(); t.orden = 50 + tareasEn('hoy').length; upsertT(t); regProc(t, 'hoy'); pulsarTab('hoy'); volarProc('right'); },
+  procPlan:() => { const p = new Date().getHours() >= 17 ? 'manana' : 'hoy'; cerrarProc(); ui.accDia = p; ir('hoy'); render(); },
+  pQa:el => { proc.qa = el.dataset.v === proc.qa ? '' : el.dataset.v; const z = $('#procQa'); if (z) z.innerHTML = htmlChipsAsunto(proc.qa, 'pQa'); },
+  // Organizar: al elegir destino, la tarea sale de Por organizar y aparece en esa lista.
+  pHoy:() => { guardarTituloProc(); if (!procArea()) return; const t = tActualProc(); t.orden = sigOrden('hoy'); t.estado = 'hoy'; t.fecha = hoy(); upsertT(t); regProc(t, 'hoy'); pulsarTab('hoy'); volarProc('right'); },
   pProx:() => { guardarTituloProc(); if (!procArea()) return; const t = tActualProc(); t.estado = 'prox'; t.fecha = ''; t.hora = ''; upsertT(t); regProc(t, 'prox'); pulsarTab('planifica'); volarProc('right'); },
-  pManana:() => { guardarTituloProc(); if (!procArea()) return; const t = tActualProc(); t.estado = 'prox'; t.fecha = manana(); upsertT(t); regProc(t, 'prox'); pulsarTab('planifica'); volarProc('right'); },
-  pEspera:() => { guardarTituloProc(); if (!procArea()) return; const t = tActualProc(); proc.paso = 'espera'; proc.d = { espera:t.espera || '', seg:t.seg || '' }; renderProc(); setTimeout(() => $('#pEsperaIn')?.focus(), 350); },
-  pAlgun:() => { guardarTituloProc(); if (!procArea()) return; const t = tActualProc(); regProc(t, 'algun'); setEstado(t, 'algun'); pulsarTab('planifica'); volarProc('right'); },
-  pBorrar:() => { const t = tActualProc(); regProc(t, 'borrado'); t.borrado = true; upsertT(t); volarProc('left'); },
-  pAtras:() => { proc.paso = 'que'; renderProc(); },
-  pSeg:el => { leerCamposProc(); proc.d.seg = el.dataset.v; repintarCuerpoProc(); },
-  pGuardarEsp:() => {
-    guardarTituloProc(); leerCamposProc();
-    const t = tActualProc(), d = proc.d;
-    if (!(d.espera || '').trim()) { d.errEsp = true; repintarCuerpoProc(); sacudir($('#pEsperaIn')); $('#pEsperaIn').focus(); return; }
-    Object.assign(t, { estado:'espera', espera:d.espera.trim().slice(0, 120), seg:d.seg || '', fecha:'' });
-    upsertT(t); regProc(t, 'espera'); pulsarTab('planifica'); volarProc('right');
-  },
+  pManana:() => { guardarTituloProc(); if (!procArea()) return; const t = tActualProc(); t.orden = sigOrden('manana'); t.estado = 'prox'; t.fecha = manana(); upsertT(t); regProc(t, 'manana'); pulsarTab('hoy'); volarProc('right'); },
+  pAlgun:() => { guardarTituloProc(); if (!procArea()) return; const t = tActualProc(); regProc(t, 'algun'); setEstado(t, 'algun'); upsertT(t); pulsarTab('planifica'); volarProc('right'); },
+  pBorrar:() => { const t = tActualProc(); if (!t) return; regProc(t, 'borrado'); t.borrado = true; upsertT(t); volarProc('left'); toast('Tarea eliminada', 'Deshacer', () => { t.borrado = false; upsertT(t); if (proc) { proc.ids.splice(proc.i, 0, t.id); renderProc(); } else renderVista(); }); },
   // Planear
   modoTrabajo:() => {
     const on = !pref.v('modoTrabajo');
@@ -5177,7 +5130,6 @@ const ACT = {
   rutCrear:() => {
     const R = rutEstado(), tit = limpiarTitulo(R.titulo || '');
     if (!tit) { sacudir($('#rutIn'), 'Escribe el nombre de la rutina'); $('#rutIn')?.focus(); return; }
-    if (!R.area) { sacudir($('#rutForm'), 'Elige un área para la rutina'); return; }
     if (activas().some(x => x.rec && norm(x.titulo) === norm(tit))) {
       sacudir($('#rutIn'), 'Ya existe una rutina activa con ese nombre');
       return;
@@ -5207,47 +5159,27 @@ const ACT = {
     else plan.sel.push(id);
     refrescarSheet();
   },
-  hacerPrio:el => {
-    const t = byId(el.dataset.id), rec = planDe(hoy()); if (!t) return;
-    if (!rec) { abrirPlan('hoy'); if (!plan.sel.includes(t.id)) plan.sel.push(t.id); refrescarSheet(); return; }
-    if (rec.prio.includes(t.id)) return;
-    const antes = rec.prio.slice();
-    t.orden = rec.prio.length; upsertT(t);
-    guardarPlanDia(hoy(), [...rec.prio, t.id]); renderVista();
-    toast(`«${t.titulo}» subió al lugar ${antes.length + 1}`, 'Deshacer', () => { guardarPlanDia(hoy(), antes); renderVista(); });
-  },
-  pendHoy:el => decidirPendiente(el.dataset.id, 'hoy'),
-  bHoy:el => {
-    const t = byId(el.dataset.id); if (!t) return;
-    const prev = [t.estado, t.fecha];
-    setEstado(t, 'hoy'); regProc(t, 'hoy'); renderVista(); pintarTabs(); pulsarTab('hoy');
-    toast(`En Hoy: «${t.titulo}»`, 'Deshacer', () => { [t.estado, t.fecha] = prev; upsertT(t); renderVista(); pintarTabs(); }, 'sun', 'Ver', () => ir('hoy'));
+  pendDest:el => decidirPendiente(el.dataset.id, el.dataset.v),
+  // Organización rápida desde Por organizar: Hoy o Algún día en un toque.
+  bDest:(el, e) => {
+    if (e) e.stopPropagation();
+    const t = byId(el.dataset.id), dest = el.dataset.v; if (!t || t.estado !== 'bandeja') return;
+    const prev = [t.estado, t.fecha, t.hora, t.orden];
+    if (dest === 'hoy') { t.orden = sigOrden('hoy'); setEstado(t, 'hoy'); } else setEstado(t, 'algun');
+    regProc(t, dest); renderVista(); pintarTabs(); pulsarTab(dest === 'hoy' ? 'hoy' : 'planifica');
+    const deshacer = () => { [t.estado, t.fecha, t.hora, t.orden] = prev; upsertT(t); renderVista(); pintarTabs(); };
+    if (dest === 'hoy') toast(`En Hoy: «${t.titulo}»`, 'Deshacer', deshacer, 'sun', 'Ver', () => ir('hoy'));
+    else toast(`En Algún día: «${t.titulo}»`, 'Deshacer', deshacer, 'bulb');
   },
   bHecho:el => {
     const t = byId(el.dataset.id); if (!t) return;
     completar(t, el); regProc(t, 'hecho'); renderVista(); pintarTabs(); pulsarTab('progreso');
   },
   connCerrar:() => { pref.set('connOff', 1); pintarBandejaLista(); },
-  pendProx:el => decidirPendiente(el.dataset.id, 'prox'),
-  pendOtro:el => abrirSheet({ k:'detalle', id:el.dataset.id, open:'fecha' }),
-  pendTodasHoy:() => { const modoTrab = !!pref.v('modoTrabajo'); const ids = pendientesAnteriores().filter(t => !modoTrab || esAreaTrabajo(t)).map(t => t.id); if (!ids.length) return; const prev = ids.map(id => { const t = byId(id); return [t, t.estado, t.fecha]; });
-    ids.forEach(id => { const t = byId(id); t.estado = 'hoy'; t.fecha = hoy(); upsertT(t); }); renderVista();
-    toast(`${ids.length} ${ids.length === 1 ? 'tarea se queda' : 'tareas se quedan'} hoy`, 'Deshacer', () => { prev.forEach(([t, e, f]) => { t.estado = e; t.fecha = f; upsertT(t); }); renderVista(); }); },
-  segRetomar:el => { const t = byId(el.dataset.id); if (!t) return; const prev = [t.estado, t.fecha, t.seg]; t.seg = ''; setEstado(t, 'hoy'); renderVista();
-    toast(`«${t.titulo}» pasó a Hoy`, 'Deshacer', () => { [t.estado, t.fecha, t.seg] = prev; upsertT(t); renderVista(); }); },
-  segOtro:el => abrirSheet({ k:'detalle', id:el.dataset.id, open:'seg' }),
+  pendTodasHoy:() => { const modoTrab = !!pref.v('modoTrabajo'); const ids = pendientesAnteriores().filter(t => !modoTrab || esAreaTrabajo(t)).map(t => t.id); if (!ids.length) return; const prev = ids.map(id => { const t = byId(id); return [t, t.estado, t.fecha, t.orden]; });
+    let o = sigOrden('hoy'); ids.forEach(id => { const t = byId(id); t.orden = o++; if (t.estado !== 'proceso') t.estado = 'hoy'; t.fecha = hoy(); upsertT(t); }); registrarOrdenDia('hoy'); renderVista();
+    toast(`${ids.length} ${ids.length === 1 ? 'tarea pasó' : 'tareas pasaron'} a Hoy`, 'Deshacer', () => { prev.forEach(([t, e, f, or]) => { t.estado = e; t.fecha = f; t.orden = or; upsertT(t); }); renderVista(); }); },
   dtLimQuitar:() => { const t = dtT(); if (!t) return; t.limite = ''; upsertT(t); ui.dtOpen = ''; dtRefrescar(); },
-  dtSegCuando:el => { const t = dtT(); if (!t) return; const n = el.dataset.v; t.seg = n === '' ? '' : addDays(hoy(), +n); upsertT(t); ui.dtOpen = ''; dtRefrescar(); },
-  plPara:el => {
-    const p = el.dataset.v; if (p === plan.para) return;
-    const por = plan.selPor, reg = plan.regresar;
-    por[plan.para] = plan.sel.slice();
-    abrirPlan(p);
-    plan.selPor = por; plan.regresar = reg;
-    if (por[p]) plan.sel = por[p].filter(id => byId(id));
-    refrescarSheet();
-  },
-  plReg:() => { plan.regresar = !plan.regresar; refrescarSheet(); },
   plGuardar:() => guardarPlan(),
   // Detalle de la tarea
   dtMas:() => { const t = dtT(); if (!t) return; if (dtMasAbierto(t)) { ui.dtMas = false; if (DT_MAS.includes(ui.dtOpen)) ui.dtOpen = ''; } else ui.dtMas = true; refrescarSheet(); },
@@ -5261,7 +5193,8 @@ const ACT = {
     if (!t) return;
     if (est === 'manana') {
       if (t.estado === 'hecho') setEstado(t, 'prox');
-      t.estado = 'prox'; t.fecha = manana(); upsertT(t);
+      if (!(t.estado === 'prox' && t.fecha === manana())) t.orden = sigOrden('manana');
+      t.estado = 'prox'; t.fecha = manana(); upsertT(t); registrarOrdenDia('manana');
     } else if (est === 'prox') {
       t.fecha = ''; t.hora = '';
       if (t.estado === 'prox') upsertT(t); else setEstado(t, 'prox');
@@ -5269,22 +5202,21 @@ const ACT = {
       t.fecha = ''; t.hora = '';
       if (t.estado === 'algun') upsertT(t); else setEstado(t, 'algun');
     } else if (est === 'hoy') {
-      if (t.estado === 'proceso' || t.estado === 'hoy') { t.fecha = hoy(); upsertT(t); }
-      else setEstado(t, 'hoy');
+      if ((t.estado === 'proceso' || t.estado === 'hoy') && t.fecha === hoy()) { upsertT(t); }
+      else { t.orden = sigOrden('hoy'); if (t.estado === 'proceso' || t.estado === 'hoy') { t.fecha = hoy(); upsertT(t); } else setEstado(t, 'hoy'); }
+      registrarOrdenDia('hoy');
     } else if (est === 'hecho') completar(t, el);
     else setEstado(t, est);
-    ui.dtOpen = est === 'espera' && !t.espera ? 'esp' : '';
+    ui.dtOpen = '';
     dtRefrescar();
-    if (ui.dtOpen === 'esp') setTimeout(() => $('[data-in="dtEspera"]')?.focus(), 80);
   },
-  dtArea:el => { const t = dtT(); t.area = el.dataset.v; upsertT(t); ui.dtOpen = ''; dtRefrescar(); },
+  dtArea:el => { const t = dtT(); if (!t) return; t.area = el.dataset.v === t.area ? '' : el.dataset.v; upsertT(t); ui.dtOpen = ''; dtRefrescar(); },
   dtProySel:el => { const t = dtT(); if (!t) return; t.proyecto = el.dataset.v || ''; upsertT(t); ui.dtOpen = ''; dtRefrescar(); },
   dtProyAdd:el => { const t = dtT(); if (!t) return; const n = registrarProyecto(el.dataset.v); if (!n) return; t.proyecto = n; upsertT(t); ui.dtOpen = ''; dtRefrescar(); },
-  dtPrio:() => { const t = dtT(); t.importante = !esPrioritaria(t); t.urgente = false; upsertT(t); ui.dtOpen = ''; dtRefrescar(); },
   dtDur:el => { const t = dtT(); t.dur = +el.dataset.v; upsertT(t); ui.dtOpen = ''; dtRefrescar(); },
   dtCuando:el => {
     const t = dtT(), v = el.dataset.v;
-    if (v === 'hoy') { if (['prox', 'bandeja', 'espera', 'algun'].includes(t.estado)) setEstado(t, 'hoy'); else { t.fecha = hoy(); upsertT(t); } }
+    if (v === 'hoy') { if (['prox', 'bandeja', 'espera', 'algun'].includes(t.estado)) { t.orden = sigOrden('hoy'); setEstado(t, 'hoy'); } else { t.fecha = hoy(); upsertT(t); } }
     else if (v) { t.fecha = v === 'manana' ? manana() : v === 'lunes' ? proxLunes() : addDays(hoy(), 7); if (['hoy', 'proceso', 'bandeja', 'algun'].includes(t.estado)) t.estado = 'prox'; upsertT(t); }
     else { t.fecha = ''; if (t.estado === 'hoy') t.estado = 'prox'; upsertT(t); }
     ui.dtOpen = ''; dtRefrescar();
@@ -5376,7 +5308,7 @@ const ACT = {
     const t = T(), x = byId(t.tareaId); if (!x || x.estado === 'hecho') return;
     ui.enfLock = Date.now();
     completar(x, el);
-    const sig = [...tareasEn('proceso'), ...tareasEn('hoy').sort(byOrden)].find(s => s.id !== x.id);
+    const sig = trabajoDeHoy().orden.find(s => s.id !== x.id);
     if (sig && !t.tareaId) { t.tareaId = sig.id; setTimeout(() => toast(`Siguiente: ${sig.titulo}`), 1600); }
     save(); pushTimer(); renderEnfoque(); pintarMini();
   },
@@ -5412,17 +5344,25 @@ const ACT = {
   cfgSonido:() => { S.ajustes.sonido = !S.ajustes.sonido; guardarAjustes(); refrescarSheet(); if (S.ajustes.sonido) sonido('descanso'); },
   areaDel:async el => {
     const id = el.dataset.id, a = area(id); if (!a) return;
-    const n = vivas().filter(t => t.area === id && t.estado !== 'hecho').length;
-    if (areas().length <= 1) { toast('Necesitas al menos un área'); return; }
-    const r = await dialogo({ titulo:`Eliminar área «${a.n}»`, texto:n ? `${n} ${n === 1 ? 'tarea quedará' : 'tareas quedarán'} sin área. No se borran.` : 'No hay tareas activas en esta área.', ok:'Eliminar área', peligro:true });
+    const n = vivas().filter(t => t.area === id).length;
+    const r = await dialogo({ titulo:`Eliminar asunto «${a.n}»`, texto:n ? `${n} ${n === 1 ? 'tarea quedará' : 'tareas quedarán'} sin asunto. Las tareas no se borran.${a.cerrado ? '' : ' Si solo terminaste con él, puedes cerrarlo en lugar de eliminarlo.'}` : 'Este asunto no tiene tareas.', ok:'Eliminar asunto', peligro:true });
     if (r !== 1) return;
     vivas().forEach(t => { if (t.area === id) { t.area = ''; upsertT(t); } });
+    (S.backlog || []).forEach(b => { if (b.area === id && !b.borrado) { b.area = ''; blGuardar(b); } });
     if (ui.f.area === id) ui.f.area = 'todas';
     if (ui.capArea === id) ui.capArea = '';
     S.ajustes.areas = S.ajustes.areas.filter(x => x.id !== id); guardarAjustes(); refrescarSheet();
   },
+  // Cerrar un asunto lo quita de las opciones para elegir; sus tareas lo conservan. Se puede reabrir.
+  areaCerrar:el => {
+    const a = area(el.dataset.id); if (!a) return;
+    a.cerrado = a.cerrado ? undefined : 1; if (!a.cerrado) delete a.cerrado;
+    if (a.cerrado && ui.capArea === a.id) { ui.capArea = ''; ui.capAreaManual = false; }
+    guardarAjustes(); refrescarSheet(); renderVista();
+    toast(a.cerrado ? `Asunto «${a.n}» cerrado. Sus tareas lo conservan` : `Asunto «${a.n}» abierto de nuevo`);
+  },
   areaAdd:() => {
-    if (areas().length >= 12) { toast('Máximo 12 áreas. Elimina una para agregar otra.'); return; }
+    if (areas().length >= MAX_ASUNTOS) { toast(`Máximo ${MAX_ASUNTOS} asuntos. Elimina uno para agregar otro.`); return; }
     const usados = areas().map(a => a.c.toLowerCase());
     ui.areaNueva = { n:'', c:PALETA.find(p => !usados.includes(p.toLowerCase())) || PALETA[0], err:'' }; ui.areaColor = '';
     refrescarSheet(); setTimeout(() => { const i = $('#areaNuevaN'); if (i) { i.focus(); i.scrollIntoView({ block:'center', behavior:'smooth' }); } }, 80);
@@ -5444,8 +5384,8 @@ const ACT = {
   verboQuitar:el => { S.ajustes.verbos = (S.ajustes.verbos || []).filter(v => v !== el.dataset.v); guardarAjustes(); pintarVerbos(); toast(`«${el.dataset.v}» quitado de tus verbos`); },
   areaElegir:el => {
     const id = el.dataset.v, c = ui.sheet;
-    if (c.dest === 'proc') { proc.d.area = id; cerrarSheet(true, true); repintarCuerpoProc(); }
-    else { ui.capArea = id; ui.capAreaManual = !!id; if (c.dest === 'capSheet') abrirSheet({ k:'captura', draft:c.draft, estado:c.estado }); else { cerrarSheet(true, true); pintarCapForm('cap'); } }
+    if (c.dest === 'proc') { proc.qa = id; cerrarSheet(true, true); repintarCuerpoProc(); }
+    else { ui.capArea = id; ui.capAreaManual = true; if (c.dest === 'capSheet') abrirSheet({ k:'captura', draft:c.draft, estado:c.estado }); else { cerrarSheet(true, true); pintarCapForm('cap'); } }
   },
   clarVerbo:el => { const d = el.dataset.dest; ponerTexto(d, aplicarVerbo(textoDe(d), el.dataset.v)); },
   clarUsar:el => ponerTexto(el.dataset.dest, el.dataset.v),
@@ -5462,27 +5402,27 @@ const ACT = {
     c.ocupado = true;
     t.titulo = lns[0]; upsertT(t);
     const est = t.estado === 'proceso' ? 'hoy' : t.estado;
-    const nuevas = lns.slice(1).map((x, i) => nuevaTarea(x, { estado:est, area:t.area, urgente:t.urgente, importante:t.importante, fecha:t.fecha, proyecto:t.proyecto, orden:(+t.orden || 0) + (i + 1) / 10 }));
+    const nuevas = lns.slice(1).map((x, i) => nuevaTarea(x, { estado:est, area:t.area, fecha:t.fecha, proyecto:t.proyecto, orden:(+t.orden || 0) + (i + 1) / 10 }));
     if (c.dest === 'proc' && proc) { proc.ids.splice(proc.i + 1, 0, ...nuevas.map(x => x.id)); cerrarSheet(true, true); renderProc(); }
     else { cerrarSheet(true, true); abrirSheet({ k:'detalle', id:t.id }); renderVista(); }
-    toast(`Listo: ${lns.length} pendientes`, null, null, 'check');
+    toast(`Listo: ${lns.length} tareas`, null, null, 'check');
   },
   calma:() => { pref.set('calma', pref.v('calma') ? 0 : 1); aplicarCalma(); refrescarSheet(); },
   areaNuevaOk:() => {
     const an = ui.areaNueva, n = $('#areaNuevaN').value.trim().replace(/\s+/g, ' ');
     an.n = n;
-    if (!n) an.err = 'Escribe un nombre para el área.';
-    else if (areas().some(a => norm(a.n) === norm(n))) an.err = `Ya tienes un área llamada «${n}».`;
-    else if (areas().length >= 12) an.err = 'Llegaste al máximo de 12 áreas.';
+    if (!n) an.err = 'Escribe un nombre para el asunto.';
+    else if (areas().some(a => norm(a.n) === norm(n))) an.err = `Ya tienes un asunto llamado «${n}».`;
+    else if (areas().length >= MAX_ASUNTOS) an.err = `Llegaste al máximo de ${MAX_ASUNTOS} asuntos.`;
     else an.err = '';
     if (an.err) { refrescarSheet(); sacudir($('#areaNuevaN')); $('#areaNuevaN').focus(); return; }
-    let id = norm(n).replace(/[^a-z0-9]+/g, '').slice(0, 12) || 'area';
+    let id = norm(n).replace(/[^a-z0-9]+/g, '').slice(0, 12) || 'asunto';
     while (area(id)) id = id + Math.floor(Math.random() * 10);
     S.ajustes.areas.push({ id, n, c:an.c }); guardarAjustes();
     ui.areaNueva = null;
-    if (ui.sheet && ui.sheet.k === 'areaSel') { ACT.areaElegir({ dataset:{ v:id } }); toast(`Área «${n}» creada`, null, null, 'check'); return; }
+    if (ui.sheet && ui.sheet.k === 'areaSel') { ACT.areaElegir({ dataset:{ v:id } }); toast(`Asunto «${n}» creado`, null, null, 'check'); return; }
     refrescarSheet(); render(); refrescarSheet();
-    toast(`Área «${n}» lista`);
+    toast(`Asunto «${n}» listo`);
   },
   areaColor:el => { ui.areaColor = ui.areaColor === el.dataset.id ? '' : el.dataset.id; refrescarSheet(); },
   areaColorSel:el => { const a = area(el.dataset.id); if (!a) return; a.c = el.dataset.v; ui.areaColor = ''; guardarAjustes(); refrescarSheet(); render(); refrescarSheet(); },
@@ -5515,13 +5455,11 @@ const IN = {
   dtTitulo:el => { autoAlto(el); const v = el.value; dtCampo('tt', el, (t, id) => { if (!v.trim()) return; t.titulo = limpiarTitulo(v); upsertT(t); renderVista(); const c = dtVisible(id) && $('#dtClar'); if (c) c.innerHTML = htmlClaridad(v, 'dt'); }); },
   dtLimite:el => { const t = dtT(); if (!t) return; t.limite = el.value || ''; upsertT(t); renderVista(); const v = $('.dr.open .dr-v'); if (v) v.textContent = t.limite ? fechaCorta(t.limite) : 'Opcional'; },
   dtDiaMesIn:el => { const t = dtT(); if (!t) return; const d = clamp(+el.value || 1, 1, 31); t.rec = 'mensual:' + d; if (!t.fecha || !coincideRec(t.rec, t.fecha)) { t.fecha = primeraFechaRec(t.rec, hoy()); if (['bandeja', 'algun', 'hoy', 'prox'].includes(t.estado)) t.estado = t.fecha === hoy() ? 'hoy' : 'prox'; } upsertT(t); renderVista(); const v = $('.dr.open .dr-v'); if (v) v.textContent = recTexto(t.rec); },
-  dtSeg:el => { const t = dtT(); if (!t || !el.value) return; if (el.value < hoy()) { el.value = t.seg; sacudir(el, 'Elige una fecha de hoy en adelante'); return; } t.seg = el.value; upsertT(t); ui.dtOpen = ''; dtRefrescar(); },
   dtProyecto:el => {
     const v = el.value, t0 = dtT();
     const dd = $('#dtProyDd'); if (dd) dd.innerHTML = htmlProyMenu(t0 ? t0.proyecto : '', v, 'dtProySel', 'dtProyAdd');
     dtCampo('pr', el, t => { const pv = v.trim().slice(0, 60); t.proyecto = pv; upsertT(t); renderVista(); const hdr = $('.dr.open .dr-v'); if (hdr) hdr.innerHTML = pv ? esc(pv) : '<span class="mut2">Ninguno</span>'; });
   },
-  dtEspera:el => { const v = el.value; dtCampo('es', el, t => { t.espera = v.trim().slice(0, 120); upsertT(t); renderVista(); }); },
   dtFecha:el => {
     const t = dtT(); if (!t || !el.value) return;
     if (el.value < hoy() && t.estado !== 'hecho') { el.value = t.fecha; sacudir(el, 'Elige una fecha de hoy en adelante'); return; }
@@ -5534,7 +5472,7 @@ const IN = {
     const t = dtT(); if (!t) return;
     t.hora = el.value ? min2hm(hm2min(el.value)) : '';
     if (t.hora && !t.dur) t.dur = 25;
-    if (t.hora && !t.fecha && ['prox', 'bandeja'].includes(t.estado)) { t.estado = 'hoy'; t.fecha = hoy(); toast('Se agregó a Hoy'); }
+    if (t.hora && !t.fecha && ['prox', 'bandeja', 'algun'].includes(t.estado)) { t.estado = 'hoy'; t.fecha = hoy(); toast('Se agregó a Hoy'); }
     upsertT(t); renderVista();
     const v = $('.dr.open .dr-v'); if (v) v.textContent = t.hora || 'Sin hora';
   },
@@ -5547,19 +5485,21 @@ const IN = {
     autoAlto(el); const v = el.value, id = el.dataset.id; guardando();
     deb('dt:bld:' + id, () => { const b = blById(id); if (!b) return; b.detalle = v.trim().slice(0, 3000); blGuardar(b); if (ui.view === 'bandeja' && ui.bModo !== 'mente') pintarBandejaLista(); });
   },
-  loteProy:el => { const L = ui.lote || (ui.lote = {}); L.proyecto = el.value; const dd = $('#loteProyDd'); if (dd) dd.innerHTML = htmlProyMenu(L.proyecto, el.value, 'loteProySel', 'loteProyAdd'); },
-  loteFecha:el => { const L = ui.lote || (ui.lote = {}); L.fecha = el.value; if (el.value) L.dest = ''; },
   histQ:el => { ui.histQ = el.value; ui.histN = 40; pintarHistorial(); },
   cfgHora:el => { if (!el.value) return; const k = el.dataset.k, v = min2hm(hm2min(el.value)), a = S.ajustes;
     if ((k === 'jIni' && hm2min(v) >= hm2min(a.jFin)) || (k === 'jFin' && hm2min(v) <= hm2min(a.jIni))) { sacudir(el, 'El inicio debe ser antes del fin'); return; }
     a[k] = v; guardarAjustes(); save(); },
   areaN:el => deb('an' + el.dataset.id, () => {
     const a = area(el.dataset.id), n = el.value.trim(); if (!a || !n) return;
-    if (areas().some(x => x.id !== a.id && norm(x.n) === norm(n))) { toast('Ya tienes un área con ese nombre'); return; }
+    if (areas().some(x => x.id !== a.id && norm(x.n) === norm(n))) { toast('Ya tienes un asunto con ese nombre'); return; }
     a.n = n; guardarAjustes();
   }, 600),
   areaC:() => {},
-  mnIn:el => { mnAltura(el); S.menteBor = el.value; save(); deb('mnPrev', pintarMnPrev, 250); },
+  mnIn:el => {
+    // Justo después de «Ordenar», una reescritura del teclado no debe devolver el texto ya procesado.
+    if (Date.now() - (ui.mnLimpio || 0) < 1500) { el.value = ''; mnAltura(el); return; }
+    mnAltura(el); S.menteBor = el.value; save(); deb('mnPrev', pintarMnPrev, 250);
+  },
   mnTexto:el => {
     autoAlto(el); const v = el.value, id = el.dataset.id; guardando();
     deb('dt:mn:' + id, () => { const m = mnById(id); if (!m || !v.trim()) return; m.texto = v.trim().slice(0, 1000); mnReplanear(m); mnGuardar(m); pintarMnZona(); const z = ui.sheet && ui.sheet.id === id && $('#mnPasos'); if (z) z.innerHTML = mnFilasPasos(m); });
@@ -5578,7 +5518,6 @@ document.addEventListener('input', e => {
   if (el.id === 'procTt') deb('pclar', () => { const c = $('#procClar'); if (c) c.innerHTML = htmlClaridad(el.value, 'proc'); }, 350);
   if (el.id === 'verboQ') { ui.sheet.err = ''; pintarVerbos(); }
   if (el.id === 'divIn' && ui.sheet) { ui.sheet.texto = el.value; const n = lineasDe(el.value).length, b = $('#divOk'); if (b) b.innerHTML = `${ic('layers')}Crear ${n > 1 ? n : ''}`; }
-  if (el.id === 'pEsperaIn' && proc && proc.d.errEsp && el.value.trim()) { proc.d.errEsp = false; el.classList.remove('bad'); const n = el.nextElementSibling; if (n && n.classList.contains('err')) n.remove(); }
   if (el.id === 'areaNuevaN' && ui.areaNueva) { ui.areaNueva.n = el.value; if (ui.areaNueva.err) { ui.areaNueva.err = ''; el.classList.remove('bad'); const n = el.nextElementSibling; if (n && n.classList.contains('err')) n.remove(); } }
   if (el.id === 'cfgUrl' || el.id === 'cfgClave') { ui.cfgDraft = { url:$('#cfgUrl').value, clave:$('#cfgClave').value }; el.classList.remove('bad'); }
 });
@@ -5615,11 +5554,9 @@ document.addEventListener('keydown', e => {
   else if (el.id === 'capSheetIn') { e.preventDefault(); ACT.capSheetAdd(); }
   else if (el.id === 'bitIn') { e.preventDefault(); ACT.bitAdd(); }
   else if (el.id === 'enfCap') { e.preventDefault(); ACT.enfCapAdd(); }
-  else if (el.id === 'pEsperaIn') { e.preventDefault(); ACT.pGuardarEsp(); }
   else if (el.id === 'cfgClave') { e.preventDefault(); ACT.cfgGuardar(); }
   else if (el.id === 'areaNuevaN') { e.preventDefault(); ACT.areaNuevaOk(); }
   else if (el.id === 'dtProyIn') { e.preventDefault(); const n = registrarProyecto(el.value); const t = dtT(); if (t) { t.proyecto = n; upsertT(t); ui.dtOpen = ''; dtRefrescar(); } }
-  else if (el.id === 'loteProy') { e.preventDefault(); const n = registrarProyecto(el.value); if (n) { (ui.lote || (ui.lote = {})).proyecto = n; refrescarSheet(); } }
   else if (el.id === 'rutIn') { e.preventDefault(); ACT.rutCrear(); }
   else if (el.id === 'verboQ') {
     e.preventDefault();
@@ -5630,7 +5567,7 @@ document.addEventListener('keydown', e => {
   else if (el.classList.contains('sp-in')) {
     e.preventDefault();
     const v = el.value.trim(), p = el.dataset.p; if (!v) { sacudir(el); return; }
-    // Hereda el área más usada del proyecto.
+    // Hereda el asunto más usado del proyecto.
     const cnt = {}; vivas().forEach(t => { if (t.proyecto === p && t.area) cnt[t.area] = (cnt[t.area] || 0) + 1; });
     const ar = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a])[0] || '';
     const enHoja = !!el.closest('#sheet');
@@ -5705,7 +5642,7 @@ function colocar(st) {
   const list = el.closest('[data-list]') || (el.closest('details[data-k="hechas"]') && $('details[data-k="hechas"] [data-list="hecho"]'));
   $$('.hero.over').forEach(h => h.classList.remove('over')); st.top = false;
   if (!list) return;
-  if (list.dataset.list === 'hoytop') { if (!st.enBoard && st.origen === 'hoy') { st.top = true; list.classList.add('over'); } return; }
+  if (list.dataset.top) { if (!st.enBoard && st.origen === list.dataset.top) { st.top = list.dataset.top; list.classList.add('over'); } return; }
   if (!st.enBoard && list.dataset.list !== st.origen) {
     // En Hoy se puede pasar de una sección a otra (menos hacia Atrasadas).
     const H = ['hoy', 'atrasada', 'hecho'];
@@ -5763,7 +5700,7 @@ function dFin() {
   D.justDragged = true; setTimeout(() => D.justDragged = false, 400);
   document.body.classList.remove('dragging');
   $$('.col.over,.hero.over,.dz.over').forEach(c => c.classList.remove('over'));
-  if (st.top) { st.g.remove(); st.item.classList.remove('ph'); D.st = null; haptico('drop'); hacerPrimera(st.item.dataset.id); return; }
+  if (st.top) { st.g.remove(); st.item.classList.remove('ph'); D.st = null; haptico('drop'); hacerPrimera(st.item.dataset.id, st.top); return; }
   const r = st.item.getBoundingClientRect();
   const x0 = st.gx != null ? st.gx : parseFloat(st.g.style.left) || r.left;
   const y0 = st.gy != null ? st.gy : parseFloat(st.g.style.top) || r.top;
@@ -5786,41 +5723,46 @@ function dFin() {
 function soltar(id, destino, ids, el, list) {
   const t = byId(id); if (!t) return;
   if (destino === 'atrasada') { renderVista(); return; }
-  if (destino === 'manana') {
-    const f = manana(), rec = planDe(f), viv = x => { const o = byId(x); return o && !o.borrado; };
-    const resto = rec ? rec.prio.filter(x => viv(x) && !ids.includes(x)) : [];
-    guardarPlanDia(f, [...ids, ...resto]); renderVista(); return;
-  }
   const enBoard = !!(el && el.closest && el.closest('.board'));
+  /* Planeadas de Hoy o Mañana: el orden manual cuenta entre tareas sin hora y entre las que comparten hora.
+     Las tareas con hora siguen su horario: para moverlas hay que cambiar la hora. */
+  if (!enBoard && (destino === 'hoy' || destino === 'manana')) {
+    let deshacer = null;
+    if (destino === 'hoy' && (t.estado === 'hecho' || (t.fecha && t.fecha < hoy()) || !['hoy', 'proceso'].includes(t.estado))) {
+      const prev = [t.estado, t.fecha, t.hora, t.hecho, t.orden];
+      t.estado = 'hoy'; t.fecha = hoy(); t.hecho = ''; upsertT(t);
+      deshacer = () => { [t.estado, t.fecha, t.hora, t.hecho, t.orden] = prev; upsertT(t); renderVista(); };
+    }
+    const hero = list && list.dataset.hero, seq = [...new Set([hero, ...ids].filter(Boolean))];
+    seq.forEach((x, i) => { const o = byId(x); if (o && +o.orden !== i) { o.orden = i; upsertT(o); } });
+    registrarOrdenDia(destino);
+    const pos = seq.indexOf(id), real = tareasDelDia(destino).findIndex(x => x.id === id);
+    renderVista();
+    if (deshacer) toast(`«${t.titulo}» pasó a Planeadas`, 'Deshacer', deshacer);
+    else if (t.hora && real >= 0 && real !== pos) toast(AVISO_HORA);
+    return;
+  }
   // Tablero: «En curso» es lo que está en Hoy; la que ya corre sigue corriendo.
   if (enBoard && destino === 'proceso') destino = t.estado === 'proceso' ? 'proceso' : 'hoy';
-  // Desde Atrasadas (con fecha pasada) o Completadas hacia Planeados: pasa a hoy con opción de deshacer.
+  // Tablero: hacia la columna Hoy, con opción de deshacer.
   if (destino === 'hoy' && (t.estado === 'hecho' || (t.fecha && t.fecha < hoy()) || t.estado !== 'hoy')) {
     const prev = [t.estado, t.fecha, t.hora, t.hecho];
     t.estado = 'hoy'; t.fecha = hoy(); t.hecho = ''; upsertT(t);
-    const base = +(list && list.dataset.base) || 0;
-    ids.forEach((x, i) => { const o = byId(x); if (o && +o.orden !== base + i) { o.orden = base + i; upsertT(o); } });
-    if (!enBoard) reordenarPlanHoy(list && list.dataset.hero ? [list.dataset.hero, ...ids] : ids);
+    ids.forEach((x, i) => { const o = byId(x); if (o && +o.orden !== i) { o.orden = i; upsertT(o); } });
     renderVista();
-    toast(`«${t.titulo}» pasó a ${enBoard ? 'Hoy' : 'Planeados'}`, 'Deshacer', () => { [t.estado, t.fecha, t.hora, t.hecho] = prev; upsertT(t); renderVista(); });
+    toast(`«${t.titulo}» pasó a Hoy`, 'Deshacer', () => { [t.estado, t.fecha, t.hora, t.hecho] = prev; upsertT(t); renderVista(); });
     return;
   }
   if (destino !== t.estado) {
     if (destino === 'hecho') completar(t, el);
     else {
       const otra = destino === 'proceso' ? tareasEn('proceso').find(o => o.id !== id) : null;
-      if (destino === 'espera' && !t.espera) setTimeout(() => toast('Anota de quién esperas', 'Anotar', () => abrirSheet({ k:'detalle', id, open:'esp' })), 300);
       setEstado(t, destino);
       if (destino === 'proceso' && !T().corriendo) { T().tareaId = t.id; save(); pushTimer(); }
       if (otra) toast(`«${otra.titulo}» regresó a Hoy. Una tarea a la vez.`);
     }
   }
-  if (destino !== 'hecho') {
-    const base = +(list && list.dataset.base) || 0;
-    if (list && list.dataset.hero) { const h = byId(list.dataset.hero); if (h && +h.orden !== 0) { h.orden = 0; upsertT(h); } }
-    ids.forEach((x, i) => { const o = byId(x); if (o && +o.orden !== base + i) { o.orden = base + i; upsertT(o); } });
-    if (destino === 'hoy' && !enBoard) reordenarPlanHoy(list && list.dataset.hero ? [list.dataset.hero, ...ids] : ids);
-  }
+  if (destino !== 'hecho') ids.forEach((x, i) => { const o = byId(x); if (o && +o.orden !== i) { o.orden = i; upsertT(o); } });
   renderVista();
 }
 document.addEventListener('touchstart', e => { if (e.touches.length === 1) dInicio(e, e.touches[0]); }, { passive:true });
@@ -5945,6 +5887,7 @@ function arrancar() {
   const pendM = new Set(S.cola.map(o => o.fila.clave));
   S.mente = S.mente.filter(m => !(m.borrado && !pendM.has('mente:' + m.id) && Date.now() - new Date(m.actualizado) > 30 * 864e5));
   S.backlog = (S.backlog || []).filter(b => !(b.borrado && !pendM.has('backlog:' + b.id) && Date.now() - new Date(b.actualizado) > 30 * 864e5));
+  migrarEspera();
   rollover();
   const q = new URLSearchParams(location.search);
   // Pantalla inicial: Hoy por defecto, o la última vista si así lo eligió. Sin tareas, la Bandeja para capturar la primera.

@@ -10,9 +10,9 @@
 
    Tamaños y «Parameter» del widget (opcional):
      · Pequeño  → ahora      Lo que va ahora y cuánto le queda.
-     · Mediano  → hoy        Ahora + avance del día + lo que sigue + «+».
+     · Mediano  → hoy        Enfoque + avance del día + lo que sigue + «+».
      · Grande   → agenda     Línea del día, racha, vista previa de mañana.
-     · Cualquier tamaño → pendientes  Lo que no tiene plan y qué atender.
+     · Cualquier tamaño → pendientes  Tareas sin plan y qué atender.
      · Cualquier tamaño → progreso    Anillo de nivel, racha y calendario de calor.
        (Alias aceptados: racha, calor, nivel.)
      · Cualquier tamaño → captura     Registro rápido (Bandeja, Hoy,
@@ -259,7 +259,7 @@ function sinPlanRespaldo(ts, ar, hoyS, cfg) {
   const tipo = t => t.estado === 'bandeja' ? 'bandeja' : t.estado === 'algun' ? 'algun' : t.estado === 'espera' ? (!t.seg || t.seg <= hoyS ? 'espera' : null)
     : ['prox', 'hoy', 'proceso'].includes(t.estado) && t.fecha && t.fecha < hoyS ? 'atrasada' : t.estado === 'prox' && !t.fecha ? 'prox' : null;
   const xs = ts.map(t => { const k = tipo(t); if (!k) return null; const d = dias(t.actualizado || t.creado), o = d >= (k === 'algun' ? 60 : 14);
-    const pr = isTrue(t.urgente) && isTrue(t.importante) ? 30 : isTrue(t.importante) ? 20 : isTrue(t.urgente) ? 10 : 0;
+    const pr = 0; // Foco ya no usa prioridades
     const lim = t.limite && t.limite <= ymd(masDias(new Date(), 7));
     return { t, k, o, d, u:lim || k === 'atrasada' ? 1 : 0, sc:Math.min(d, 60) / 2 + pr + (lim ? 50 : 0) + (k === 'atrasada' ? 25 : k === 'espera' ? 20 : k === 'bandeja' ? 8 : k === 'algun' ? -40 : 0),
       m:lim ? `Vence ${t.limite.slice(5).split('-').reverse().join('/')}` : k === 'atrasada' ? `Era para el ${t.fecha.slice(8)}` : k === 'espera' ? 'Toca dar seguimiento' : k === 'bandeja' ? 'Sin organizar' : o ? `${d} días sin moverse` : 'Sin día' }; })
@@ -293,7 +293,7 @@ function calcular(snap, now = new Date()) {
     ahora = { k:'pausa', id:tm.tareaId || '', etiqueta:'En pausa', titulo:tm.tarea || 'Enfoque libre', restante:tm.restante, total:tm.total, c:C.foco, sym:'pause.circle.fill' };
   } else if (delDia && snap.lista && snap.lista.length) {
     const x = snap.lista[0];
-    ahora = { k:'tarea', id:x.id, rec:x.rec, etiqueta:x.run ? 'En curso' : 'Ahora', titulo:x.t, c:hex(x.c), dur:x.d, h:x.h, sym:'sun.max.fill' };
+    ahora = { k:'tarea', id:x.id, rec:x.rec, etiqueta:x.run ? 'En curso' : 'Enfoque', titulo:x.t, c:hex(x.c), dur:x.d, h:x.h, sym:'sun.max.fill' };
   } else ahora = { k:'libre', id:'', etiqueta:'Hoy', titulo:delDia && snap.hoy && snap.hoy.total ? 'Lista terminada' : 'Nada en curso', c:C.ac, sym:'checkmark.circle.fill' };
   const prog = ahora.fin ? Math.min(1, Math.max(0, (ms - ahora.ini) / (ahora.fin - ahora.ini))) : ahora.k === 'pausa' ? 1 - ahora.restante / ahora.total : 0;
   const pend = bloques.filter(b => !b.ok && b.e > nm && !(ahora.k === 'bloque' && b === actual));
@@ -646,7 +646,7 @@ function wLinea(w, d) {
 }
 
 /* ---------- Widget «Pendientes»: lo que no tiene plan ---------- */
-const TIPOS = { atrasada:['Atrasadas', '#C4493E'], espera:['Espera', '#C08A4E'], prox:['Sin día', '#3E5C52'], bandeja:['Bandeja', '#9DB5AB'] };
+const TIPOS = { atrasada:['Atrasadas', '#C4493E'], espera:['Por organizar', '#C08A4E'], prox:['Sin día', '#3E5C52'], bandeja:['Por organizar', '#9DB5AB'] };
 const diasRev = sp => sp && sp.rev ? Math.max(0, Math.round((inicioDia(new Date()) - inicioDia(new Date(sp.rev))) / 864e5)) : null;
 const txtRev = sp => { const d = diasRev(sp); return d == null ? 'Sin revisión todavía' : d === 0 ? 'Revisaste hoy' : `Revisión hace ${d} ${d === 1 ? 'día' : 'días'}`; };
 const revVencida = sp => { const d = diasRev(sp); return sp && sp.total > 0 && (d == null || d >= 7); };
@@ -656,7 +656,7 @@ function resumenPend(st, sp, grande) {
   st.addSpacer(2);
   const n = st.addStack(); n.bottomAlignContent(); n.spacing = 5;
   texto(n, String(sp.total), Font.boldRoundedSystemFont(grande ? 42 : 36), C.ink);
-  texto(n, sp.total === 1 ? 'pendiente' : 'pendientes', Font.mediumSystemFont(11.5), C.mut);
+  texto(n, sp.total === 1 ? 'tarea' : 'tareas', Font.mediumSystemFont(11.5), C.mut);
   st.addSpacer();
   if (sp.olvidadas) texto(st, `${sp.olvidadas} ${sp.olvidadas === 1 ? 'olvidado' : 'olvidados'} · +${sp.umbral || 14}d`, Font.semiboldSystemFont(11), C.warn);
   texto(st, txtRev(sp), Font.mediumSystemFont(10.5), revVencida(sp) ? C.warn : C.mut);
@@ -681,7 +681,7 @@ function itemPend(st, x, conMotivo = true) {
 }
 function wPendientes(w, sp, fam) {
   const an = anchos();
-  if (!sp) { texto(w, 'Pendientes', Font.boldSystemFont(15), C.ink); w.addSpacer(6); texto(w, 'Abre Foco una vez para enviar tus pendientes al widget.', Font.mediumSystemFont(12), C.mut, 4); return; }
+  if (!sp) { texto(w, 'Tareas sin plan', Font.boldSystemFont(15), C.ink); w.addSpacer(6); texto(w, 'Abre Foco una vez para enviar tus tareas al widget.', Font.mediumSystemFont(12), C.mut, 4); return; }
   if (fam === 'small') { w.url = urlAccion({ accion:'captura', destino:'bandeja' }); resumenPend(w, sp, false); return; }
   if (fam === 'medium') {
     const col = (an.mediano - 12) / 2, f = w.addStack(); f.spacing = 12;
@@ -704,7 +704,7 @@ function wPendientes(w, sp, fam) {
     return;
   }
   const W = an.mediano, cab = w.addStack(); cab.centerAlignContent(); cab.spacing = 6;
-  texto(cab, 'Pendientes', Font.boldSystemFont(17), C.ink);
+  texto(cab, 'Tareas sin plan', Font.boldSystemFont(17), C.ink);
   texto(cab, `${sp.total} sin plan`, Font.mediumSystemFont(13), C.mut); cab.addSpacer();
   if (sp.olvidadas) pill(cab, `${sp.olvidadas} olvid.`, C.warnS, C.warn);
   btnMas(cab, 'bandeja');
@@ -720,7 +720,7 @@ function wPendientes(w, sp, fam) {
 function accPendientes(w, sp, fam) {
   const n = sp ? sp.total : 0, o = sp ? sp.olvidadas : 0;
   w.url = urlAccion({ accion:'captura', destino:'bandeja' });
-  if (fam === 'accessoryInline') { const s = SFSymbol.named('square.stack.3d.up'); if (s) w.addImage(s.image); w.addText(sp ? `${n} sin plan${o ? ` · ${o} olvidados` : ''}` : 'Pendientes: abre Foco'); return; }
+  if (fam === 'accessoryInline') { const s = SFSymbol.named('square.stack.3d.up'); if (s) w.addImage(s.image); w.addText(sp ? `${n} sin plan${o ? ` · ${o} olvidados` : ''}` : 'Tareas: abre Foco'); return; }
   if (fam === 'accessoryCircular') {
     w.addAccessoryWidgetBackground = true; w.backgroundImage = anillo(n ? o / n : 0);
     w.addSpacer(); const r = w.addStack(); r.addSpacer(); const c = r.addStack(); c.layoutVertically(); c.centerAlignContent();
@@ -882,20 +882,19 @@ async function elegirDetalles(base) {
   const cache = leerCache(), areas = (cache && cache.snap && cache.snap.areas) || [];
   let area = base.area || '', areaNom = '', areaCol = '#7D7973';
   if (areas.length) {
-    const a = new Alert(); a.title = 'Área (opcional)'; a.message = base.titulo;
-    a.addAction('Sin área');
+    const a = new Alert(); a.title = 'Asunto (opcional)'; a.message = base.titulo;
+    a.addAction('Sin asunto');
     areas.forEach(ar => a.addAction(ar.n));
     a.addCancelAction('Cancelar');
     const i = await a.presentSheet();
     if (i === -1) return null;
     if (i > 0) { area = areas[i - 1].id; areaNom = areas[i - 1].n; areaCol = areas[i - 1].c; }
   }
-  const d = new Alert(); d.title = 'Cuándo y prioridad'; d.message = base.titulo;
+  const d = new Alert(); d.title = 'Cuándo'; d.message = base.titulo;
   d.addTextField('Hora opcional (ej. 14:30)', base.hora || '');
   d.addTextField('Duración en min (ej. 30)', base.dur ? String(base.dur) : '');
   d.addAction('Guardar en Bandeja');
   d.addAction('Guardar para Hoy');
-  d.addAction('Guardar para Hoy · Urgente');
   d.addAction('Guardar para Mañana');
   d.addCancelAction('Cancelar');
   const j = await d.presentAlert();
@@ -905,9 +904,9 @@ async function elegirDetalles(base) {
   const hora = mh ? `${pad(+mh[1])}:${mh[2]}` : base.hora;
   const dur = dRaw > 0 ? dRaw : base.dur;
   const hoyS = ymd(new Date()), manS = ymd(masDias(new Date(), 1));
-  const estado = j === 0 && !hora ? 'bandeja' : j === 3 ? 'prox' : 'hoy';
-  const fecha = j === 3 ? manS : (estado === 'hoy' || hora ? hoyS : '');
-  return { ...base, area, areaNom, areaCol, hora, dur, estado, fecha, urgente:base.urgente || j === 2 };
+  const estado = j === 0 && !hora ? 'bandeja' : j === 2 ? 'prox' : 'hoy';
+  const fecha = j === 2 ? manS : (estado === 'hoy' || hora ? hoyS : '');
+  return { ...base, area, areaNom, areaCol, hora, dur, estado, fecha };
 }
 async function guardarCaptura(datos, destino, silencioso) {
   if (destino === 'mente') {
@@ -945,16 +944,16 @@ async function capturarRapido(destino = '', textoInicial = '', silencioso = fals
   const a = new Alert();
   a.title = titulos[destino] || 'Registro rápido';
   a.message = destino === 'mente'
-    ? 'Escribe la idea o pendiente tal cual salga.'
+    ? 'Escribe la idea o tarea tal cual salga.'
     : 'Tip: puedes incluir hora (15:30), duración (30m), «hoy», «mañana» o «!» para urgente.';
   a.addTextField(destino === 'mente' ? '¿Qué traes en la cabeza?' : '¿Qué quieres registrar?', '');
   if (destino === 'hora') a.addTextField('Hora y duración (ej. 14:30 30m)', '');
   let ops;
-  if (destino === 'bandeja') ops = [['Guardar en Bandeja', 'bandeja'], ['Guardar para Hoy', 'hoy'], ['Con área / hora…', 'detalles']];
-  else if (destino === 'hoy') ops = [['Guardar para Hoy', 'hoy'], ['Guardar en Bandeja', 'bandeja'], ['Con área / hora…', 'detalles']];
-  else if (destino === 'hora') ops = [['Agendar', 'hora'], ['Con área / detalles…', 'detalles']];
+  if (destino === 'bandeja') ops = [['Guardar en Bandeja', 'bandeja'], ['Guardar para Hoy', 'hoy'], ['Con asunto / hora…', 'detalles']];
+  else if (destino === 'hoy') ops = [['Guardar para Hoy', 'hoy'], ['Guardar en Bandeja', 'bandeja'], ['Con asunto / hora…', 'detalles']];
+  else if (destino === 'hora') ops = [['Agendar', 'hora'], ['Con asunto / detalles…', 'detalles']];
   else if (destino === 'mente') ops = [['Guardar en Mente', 'mente'], ['Guardar en Bandeja', 'bandeja']];
-  else ops = [['Guardar en Bandeja', 'bandeja'], ['Guardar para Hoy', 'hoy'], ['Con área / hora…', 'detalles'], ['Guardar en Mente', 'mente']];
+  else ops = [['Guardar en Bandeja', 'bandeja'], ['Guardar para Hoy', 'hoy'], ['Con asunto / hora…', 'detalles'], ['Guardar en Mente', 'mente']];
   ops.forEach(o => a.addAction(o[0]));
   a.addCancelAction('Cancelar');
   const idx = await a.presentAlert();
@@ -1030,7 +1029,7 @@ function planAvisos(snap, cfg) {
   // Revisión semanal: si pasaron 7 días (o nunca la hiciste), un recordatorio a las 9:30.
   if (cfg.rev && revVencida(snap.sinPlan)) {
     const sp = snap.sinPlan, d = new Date(); d.setHours(9, 30, 0, 0); if (d.getTime() < ahora + 60000) d.setDate(d.getDate() + 1);
-    out.push({ id:`foco-rev-${ymd(d)}`, ms:d.getTime(), t:'Revisión de pendientes', b:`${sp.total} sin planificar${sp.olvidadas ? `, ${sp.olvidadas} olvidados` : ''}. Dale un siguiente paso a cada uno en Planifica › Pendientes.` });
+    out.push({ id:`foco-rev-${ymd(d)}`, ms:d.getTime(), t:'Revisión de tareas', b:`${sp.total} sin planificar${sp.olvidadas ? `, ${sp.olvidadas} olvidados` : ''}. Organízalas en Bandeja › Por organizar.` });
   }
   // Planear el siguiente día: a la hora elegida en Foco, solo si ese día aún no tiene plan.
   const pa = snap.planAviso;

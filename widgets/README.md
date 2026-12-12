@@ -15,7 +15,7 @@ Foco (app web) ◀──al cambiar algo y al salir──▶ Hoja de Google (Tare
                                 └─▶ programa avisos locales en el iPhone
 ```
 
-- **Resumen ya calculado.** Foco guarda en la hoja un resumen con lo que va «Ahora», el reloj de enfoque (con el descanso que sigue ya previsto), la racha, los minutos de enfoque, las áreas y los bloques con hora de hoy y mañana. El widget no adivina: usa la misma lógica que la pantalla Hoy.
+- **Resumen ya calculado.** Foco guarda en la hoja un resumen con lo que va en «Enfoque», el reloj de enfoque (con el descanso que sigue ya previsto), la racha, los minutos de enfoque, los asuntos y los bloques con hora de hoy y mañana. El widget no adivina: usa la misma lógica que la pantalla Hoy.
 - **Bidireccional y sin conexión.** Lo que registras desde el widget de **Captura** (o cuando marcas una tarea como hecha desde un widget) se envía directo a tu hoja de Google. Si no tienes señal, se guarda en una cola local en Scriptable y se sincroniza solo la próxima vez que haya conexión.
 - **Correcto entre actualizaciones.** iOS decide cuándo redibuja un widget (normalmente cada 5–15 min). Por eso:
   - la cuenta regresiva la avanza iOS cada segundo, sin redibujar;
@@ -36,9 +36,9 @@ Foco (app web) ◀──al cambiar algo y al salir──▶ Hoja de Google (Tare
 | Dónde | Tamaño | Qué muestra |
 |---|---|---|
 | Inicio | Pequeño · `ahora` | Actividad en curso (teñida en terracota durante un enfoque activo), cuenta regresiva, barra de avance, hora de término y resumen del día. |
-| Inicio | Mediano · `hoy` | Tarjeta «Ahora» + avance «hechas/total» con segmentos + botón rápido **+** + las 3 siguientes (tocables) + racha y bandeja. |
-| Inicio | Grande · `agenda` | Línea del día con racha o minutos de enfoque, botón **+**, tarjeta «Ahora», actividades con hora/duración/rutina y vista previa de **Mañana** cuando terminas el día. |
-| Bloqueo | Rectangular | Etiqueta (Pomodoro / Ahora · 10:00–10:30), título y cuenta regresiva con la hora de término. |
+| Inicio | Mediano · `hoy` | Tarjeta «Enfoque» + avance «hechas/total» con segmentos + botón rápido **+** + las 3 siguientes (tocables) + racha y bandeja. |
+| Inicio | Grande · `agenda` | Línea del día con racha o minutos de enfoque, botón **+**, tarjeta «Enfoque», actividades con hora/duración/rutina y vista previa de **Mañana** cuando terminas el día. |
+| Bloqueo | Rectangular | Etiqueta (Pomodoro / Ahora · 10:00–10:30 / Enfoque), título y cuenta regresiva con la hora de término. |
 | Bloqueo | Circular | Anillo de avance con la cuenta regresiva al centro; sin actividad, «hechas / total» del día. |
 | Bloqueo | En línea | «Título · hasta 10:25» o «Sigue 11:30 · Título». |
 
@@ -70,26 +70,26 @@ También acepta `rapido`, `registro`, `inbox` o `add`. Pensado para capturar tar
 **Atajos de Apple / Siri / Botón de acción:**
 Puedes crear un Atajo que ejecute el script **Foco** en Scriptable pasando un texto (por ejemplo, dictado por voz) en *Texts / Input*: lo guarda automáticamente en tu hoja y devuelve la confirmación.
 
-### Widget «Pendientes» (Parameter: `pendientes`)
-Para que nada sin fecha se quede olvidado. Usa la misma regla que la vista **Planifica › Pendientes** de Foco.
+### Widget «Tareas sin plan» (Parameter: `pendientes`)
+Para que nada sin fecha se quede olvidado. Muestra las tareas que siguen sin plan en Foco.
 
 | Tamaño | Qué muestra |
 |---|---|
 | Pequeño | Cuántos pendientes no tienen plan, cuántos están olvidados (más de 14 días sin moverse) y hace cuánto fue tu última revisión. |
 | Mediano | Tarjeta resumen + botón **+** + los 3 que más atención piden (tocables para pasar a Hoy o completar). |
-| Grande | Reparto por tipo (atrasadas, espera, sin día, bandeja), botón **+** y los 5 primeros tocables con su motivo. |
+| Grande | Reparto por tipo (atrasadas, sin día, por organizar), botón **+** y los 5 primeros tocables con su motivo. |
 | Bloqueo rectangular | «Sin plan · 8 · 3 olvidados» y el primero que atender. |
 | Bloqueo circular | El número sin plan; el anillo marca qué parte está olvidada. |
 | Bloqueo en línea | «8 sin plan · 3 olvidados». |
 
-**Qué cuenta como «sin plan»:** lo que sigue en la Bandeja, próximas acciones sin día, tareas cuyo día ya pasó, y en espera sin fecha de seguimiento o con el seguimiento vencido. Algún día va aparte y solo se señala si lleva 60 días sin revisarse.
+**Qué cuenta como «sin plan»:** lo que sigue en Por organizar, tareas de Próximas sin día y tareas cuyo día ya pasó (Atrasadas). Algún día va aparte y solo se señala si lleva 60 días sin revisarse.
 
 **Recordatorio de revisión:** si pasan 7 días sin revisión (o nunca la has hecho), Scriptable te avisa a las 9:30. Se apaga en Scriptable › Foco › Avisos…
 
 ### Acciones rápidas al tocar una tarea
 En `ahora`, `hoy`, `agenda`, `pendientes` y `captura` (grande), tocar una tarea abre una hoja rápida en Scriptable para:
-- **Marcar como hecha** (conservando todas sus notas, área y metadatos);
-- **Pasar a Hoy** (cuando viene de Bandeja o Pendientes);
+- **Marcar como hecha** (conservando todas sus notas, asunto y metadatos);
+- **Pasar a Hoy** (cuando viene de Bandeja o Tareas sin plan);
 - **Capturar algo rápido**.
 
 ### Qué cuenta como «Ahora» (en este orden)
