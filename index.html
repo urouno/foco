@@ -7,9 +7,11 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Foco">
+<link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/plus-jakarta-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
 <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#141615" media="(prefers-color-scheme: dark)">
-<script>/* Aplica el tema elegido antes de pintar, sin parpadeo */try{var t=(JSON.parse(localStorage.getItem("foco.pref"))||{}).tema;var d=t==="dark"||(t!=="light"&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.dataset.theme=d?"dark":"light";document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.content=d?"#141615":"#FFFFFF"})}catch(e){}</script>
+<meta name="theme-color" content="#0B0C0C" media="(prefers-color-scheme: dark)">
+<script>/* Aplica el tema elegido antes de pintar, sin parpadeo */try{var t=(JSON.parse(localStorage.getItem("foco.pref"))||{}).tema;var d=t==="dark"||(t!=="light"&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.dataset.theme=d?"dark":"light";document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.content=d?"#0B0C0C":"#FFFFFF"})}catch(e){}</script>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-512.png">
@@ -47,7 +49,7 @@
 }
 :root[data-theme="dark"]{
   color-scheme:dark;
-  --bg:#141615; --sf:#1B1E1D; --sf2:#242827; --sf3:#343A38;
+  --bg:#0B0C0C; --sf:#1B1E1D; --sf2:#242827; --sf3:#343A38;
   --ink:#E8EBEA; --mut:#A5ACA9; --mut2:#919996; --ln:#2A2F2D; --ln2:#454D4A;
   --ac:#7CC0A4; --ac-s:#1F332B; --ac-t:#8FCDB3; --on-ac:#0B1C15;
   --ok:#8FCDB3; --ok-f:#5FA88B; --ok-s:#1F332B; --on-ok:#0B1C15;
@@ -1320,201 +1322,261 @@ div.mn-ia{animation:pulse 1.6s infinite}
 .lnk2 svg.i{width:var(--ic-s);height:var(--ic-s)}
 
 /* ===================================================================
-   Capa «Relieve»: profundidad discreta sin adornos.
-   Un lienzo con tono cálido, superficies blancas que se apoyan en él con
-   sombras cortas en dos capas, listas agrupadas en tarjetas y controles
-   con un relieve mínimo que se hunde al tocarlos. Va al final para
-   ajustar las capas anteriores sin reescribirlas.
+   Capa «Bento»: lienzo blanco, tarjetas compartimentadas con filo de 1 px
+   y micro-elevación, controles en píldora y navegación flotante.
+   Tipografía: Plus Jakarta Sans en títulos e Inter en el resto (locales,
+   funcionan sin conexión). Va al final y ajusta las capas anteriores.
    =================================================================== */
+@font-face{font-family:"Inter";font-style:normal;font-weight:400 700;font-display:swap;src:url(fonts/inter-latin.woff2) format("woff2")}
+@font-face{font-family:"Plus Jakarta Sans";font-style:normal;font-weight:500 800;font-display:swap;src:url(fonts/plus-jakarta-sans-latin.woff2) format("woff2")}
 :root{
-  --bg:#F3F2EE; --sf:#FFFFFF; --sf2:#ECEBE6; --sf3:#DEDDD7;
-  --ln:#E7E5E0; --ln2:#D2D0C9;
-  --r-s:8px; --r:12px; --r-l:16px;
-  --hair:rgba(40,36,28,.07);
-  --sh-1:0 0 0 1px var(--hair),0 1px 2px rgba(40,36,28,.05),0 2px 6px -2px rgba(40,36,28,.06);
-  --sh-1h:0 0 0 1px var(--hair),0 2px 4px rgba(40,36,28,.06),0 10px 22px -8px rgba(40,36,28,.14);
-  --sh-hero:0 0 0 1px var(--hair),0 1px 2px rgba(40,36,28,.06),0 16px 36px -16px rgba(40,36,28,.22);
-  --sh-ctl:0 0 0 1px rgba(40,36,28,.09),0 1px 1px rgba(40,36,28,.05);
-  --sh-in:inset 0 1px 2px rgba(40,36,28,.07);
-  --sh-2:0 1px 3px rgba(40,36,28,.08),0 18px 44px -10px rgba(40,36,28,.28);
-  --hi:inset 0 1px 0 rgba(255,255,255,.16);
-  --glass:rgba(243,242,238,.82);
+  --ff:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,system-ui,sans-serif;
+  --ff-d:"Plus Jakarta Sans","Inter",-apple-system,BlinkMacSystemFont,system-ui,sans-serif;
+  --bg:#FFFFFF; --card:#F5F5F4; --card-2:#FAFAF9; --sf:#FFFFFF; --sf2:#F1F1EF; --sf3:#E7E6E3;
+  --ink:#0C0C0D; --mut:#52525B; --mut2:#71717A; --ln:#E7E5E4; --ln2:#D6D3D1;
+  --ac:#1B4D3E; --ac-d:#143A2F; --ac-s:#E8F3EE; --ac-t:#1B4D3E; --on-ac:#FFFFFF;
+  --ok:#1B4D3E; --ok-s:#E8F3EE; --focus:#1B4D3E; --focus-s:rgba(27,77,62,.16);
+  --hot-b:#FDE4E1; --hot-bt:#B3261E;
+  --r-s:10px; --r:14px; --r-l:20px; --r-c:16px;
+  --sh-card:0 1px 2px rgba(9,9,11,.04),0 3px 10px -6px rgba(9,9,11,.08);
+  --sh-card-h:0 2px 4px rgba(9,9,11,.05),0 10px 24px -12px rgba(9,9,11,.16);
+  --sh-hero:0 1px 2px rgba(9,9,11,.05),0 16px 32px -18px rgba(9,9,11,.22);
+  --sh-ctl:0 1px 2px rgba(9,9,11,.06);
+  --sh-pri:inset 0 1px 0 rgba(255,255,255,.12),0 1px 2px rgba(20,58,47,.28),0 6px 14px -6px rgba(20,58,47,.45);
+  --sh-float:0 2px 6px rgba(9,9,11,.06),0 14px 32px -12px rgba(9,9,11,.22);
+  --sh-2:0 2px 8px rgba(9,9,11,.08),0 24px 48px -16px rgba(9,9,11,.3);
+  --glass:rgba(255,255,255,.88);
+  --gut:20px;
 }
 :root[data-theme="dark"]{
-  --bg:#0E100F; --sf:#181B1A; --sf2:#202423; --sf3:#2C3130;
-  --ln:#252A28; --ln2:#3A413E;
-  --hair:rgba(255,255,255,.06);
-  --sh-1:0 0 0 1px var(--hair),inset 0 1px 0 rgba(255,255,255,.025),0 1px 2px rgba(0,0,0,.4);
-  --sh-1h:0 0 0 1px rgba(255,255,255,.09),inset 0 1px 0 rgba(255,255,255,.03),0 8px 20px -6px rgba(0,0,0,.55);
-  --sh-hero:0 0 0 1px rgba(255,255,255,.07),inset 0 1px 0 rgba(255,255,255,.04),0 18px 40px -14px rgba(0,0,0,.7);
-  --sh-ctl:0 0 0 1px rgba(255,255,255,.08),0 1px 1px rgba(0,0,0,.3);
-  --sh-in:inset 0 1px 2px rgba(0,0,0,.35);
-  --sh-2:0 0 0 1px rgba(255,255,255,.06),0 22px 50px -12px rgba(0,0,0,.75);
-  --hi:inset 0 1px 0 rgba(255,255,255,.22);
-  --glass:rgba(14,16,15,.78);
+  --bg:#0B0C0C; --card:#151717; --card-2:#1A1C1C; --sf:#1E2121; --sf2:#242727; --sf3:#2F3333;
+  --ink:#EDEEEE; --mut:#A1A7A5; --mut2:#808885; --ln:#262A29; --ln2:#373C3B;
+  --ac:#7CC0A4; --ac-d:#6AAE92; --ac-s:#18302A; --ac-t:#8FCDB3; --on-ac:#06130E;
+  --ok:#8FCDB3; --ok-s:#18302A; --focus:#8FCDB3; --focus-s:rgba(143,205,179,.22);
+  --hot-b:#3A1D1B; --hot-bt:#F0988F;
+  --sh-card:inset 0 1px 0 rgba(255,255,255,.025),0 1px 2px rgba(0,0,0,.45);
+  --sh-card-h:inset 0 1px 0 rgba(255,255,255,.035),0 10px 24px -10px rgba(0,0,0,.7);
+  --sh-hero:inset 0 1px 0 rgba(255,255,255,.04),0 18px 36px -16px rgba(0,0,0,.8);
+  --sh-ctl:0 1px 2px rgba(0,0,0,.4);
+  --sh-pri:inset 0 1px 0 rgba(255,255,255,.25),0 1px 2px rgba(0,0,0,.5),0 6px 16px -6px rgba(124,192,164,.35);
+  --sh-float:0 0 0 1px rgba(255,255,255,.04),0 16px 36px -10px rgba(0,0,0,.8);
+  --sh-2:0 0 0 1px rgba(255,255,255,.05),0 24px 50px -12px rgba(0,0,0,.85);
+  --glass:rgba(21,23,23,.86);
 }
+body{font-family:var(--ff);letter-spacing:-.006em;font-feature-settings:"cv11","ss03"}
+#hTitle,main .sec-t,.hero-t,.proc-tt,.sh-row h2,.zero h3,.pm-n b,.dlg-box h3,.onb-art h2,.rut-form h3,.col-h b,.col-h h3,.pdist-h b,#tabs .brand{font-family:var(--ff-d)}
+#hTitle{font-size:28px;font-weight:700;letter-spacing:-.018em}
+#hSub{font-size:13.5px;color:var(--mut)}
+.sh-row h2{font-size:21px;font-weight:700;letter-spacing:-.01em}
 
-/* Encabezado y barra inferior: vidrio sobre el lienzo, el contenido pasa por debajo */
-#hdr{background:var(--glass);-webkit-backdrop-filter:saturate(1.6) blur(18px);backdrop-filter:saturate(1.6) blur(18px)}
-#tabs{background:var(--glass);-webkit-backdrop-filter:saturate(1.6) blur(18px);backdrop-filter:saturate(1.6) blur(18px);border-top:0;box-shadow:0 -1px 0 var(--hair)}
-@media (max-width:1023px){
-  #tabs .tcap .tp{background:linear-gradient(180deg,color-mix(in srgb,var(--ac) 86%,#fff),var(--ac) 60%);box-shadow:var(--hi),0 1px 2px color-mix(in srgb,var(--ac) 40%,transparent),0 6px 14px -6px color-mix(in srgb,var(--ac) 70%,transparent);transition:transform var(--t-fast) var(--ease),box-shadow var(--t-fast)}
-  #tabs .tcap:active .tp{transform:translateY(1px) scale(.97);box-shadow:var(--hi),0 1px 1px color-mix(in srgb,var(--ac) 40%,transparent)}
-  #tabs > button.on:not(.tcap) .tp{background:color-mix(in srgb,var(--ac) 10%,transparent)}
-}
-#tabs .bdg{border-radius:9px;box-shadow:0 0 0 2px var(--bg)}
-
-/* Superficies: sin línea de borde; un filo de 1 px y sombra corta las separa del lienzo */
-.panel,.kc,.bit-i,.capf,.cap,.proc-card,.clar,.prox,.dlg-box{border:0;box-shadow:var(--sh-1)}
-.panel.conn.slim{background:transparent;box-shadow:inset 0 0 0 1px var(--ln2)}
-#sheet .panel{box-shadow:var(--sh-1)}
-
-/* Listas: cada grupo es una tarjeta, con separadores que empiezan donde empieza el texto */
-.group{margin-inline:0;background:var(--sf);border-radius:var(--r);box-shadow:var(--sh-1)}
-#sheet .group{box-shadow:var(--sh-1)}
-.mn-c .group,.dt-grp .group{background:transparent;box-shadow:none;margin-inline:-12px}
-.group > .tr:first-child{border-radius:var(--r) var(--r) 0 0}
-.group > .tr:last-child{border-radius:0 0 var(--r) var(--r)}
-.group > .tr:only-child{border-radius:var(--r)}
-.group .hr{padding:12px 14px}
-.group .hr:last-child{border-bottom:0}
-.group .empty{padding:14px 16px;font-size:var(--fs-s)}
-details.sec-d > .group{margin-bottom:4px}
-.sec-t + .group,.sec-t + .lote-bar + .group{margin-top:2px}
-
-/* Tarjeta de Enfoque: la única que se eleva de verdad, con un leve tinte del acento arriba */
-.hero{border:0;border-radius:var(--r-l);padding:20px 18px 16px;background:linear-gradient(180deg,color-mix(in srgb,var(--ac) 7%,var(--sf)) 0,var(--sf) 88px);box-shadow:var(--sh-hero)}
-.hero .hero-l{letter-spacing:.01em}
-.hero-t{font-size:22px;line-height:1.25;letter-spacing:-.02em}
-.hero.over{outline:0;box-shadow:0 0 0 2px var(--ac),var(--sh-hero)}
-
-/* Botones: los secundarios son piezas blancas con relieve; el principal tiene luz arriba */
-.btn{background:var(--sf);border-color:transparent;box-shadow:var(--sh-ctl);transition:background var(--t-fast),box-shadow var(--t-fast),transform var(--t-fast) var(--ease)}
-.btn:not(:disabled):active{transform:translateY(1px);box-shadow:0 0 0 1px var(--hair)}
-.btn.pri,.btn.foco{border-color:transparent;background:linear-gradient(180deg,color-mix(in srgb,var(--ac) 88%,#fff),var(--ac) 70%);box-shadow:var(--hi),0 1px 2px color-mix(in srgb,var(--ac) 35%,transparent),0 6px 14px -8px color-mix(in srgb,var(--ac) 80%,transparent)}
-.btn.pri:not(:disabled):active,.btn.foco:not(:disabled):active{filter:none;box-shadow:var(--hi),0 1px 1px color-mix(in srgb,var(--ac) 35%,transparent)}
-.btn.pri:disabled{box-shadow:none;background:var(--ac)}
-.btn.pri.incompleto{background:var(--sf2);box-shadow:none}
-.btn.dangerf{border-color:transparent;background:linear-gradient(180deg,color-mix(in srgb,var(--hot-f) 88%,#fff),var(--hot-f) 70%);box-shadow:var(--hi),0 1px 2px color-mix(in srgb,var(--hot-f) 35%,transparent)}
-.btn.ghost{background:transparent;box-shadow:inset 0 0 0 1px var(--ln2)}
-.u-lnk-ac.btn,.btn.u-lnk-ac{background:transparent;box-shadow:none}
-.cap-send{background:linear-gradient(180deg,color-mix(in srgb,var(--ac) 88%,#fff),var(--ac) 70%);box-shadow:var(--hi),0 4px 10px -6px color-mix(in srgb,var(--ac) 80%,transparent)}
-.qcap .cap-send{background:none;box-shadow:none}
-
-/* Controles pequeños: misma pieza con relieve mínimo */
-.b-act,.qk,.chip,.areasel,.qk-up,.dt-add-chip,.ar-cerrar{background:var(--sf);border-color:transparent;box-shadow:var(--sh-ctl);transition:background var(--t-fast),box-shadow var(--t-fast),transform var(--t-fast) var(--ease)}
-.b-act:active,.qk:active,.chip:active,.areasel:active,.qk-up:active,.dt-add-chip:active{transform:translateY(1px);box-shadow:0 0 0 1px var(--hair)}
-.chip.on,.dt-add-chip.on{background:var(--ac-s);box-shadow:inset 0 0 0 1.5px var(--ac)}
-.qk.pri{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ac) 45%,transparent),0 1px 1px rgba(0,0,0,.04)}
-.b-act.del,.b-act.del:active{background:transparent;box-shadow:none}
-.b-act.sq{box-shadow:var(--sh-ctl)}
-
-/* Opciones de Organizar: teclas grandes */
-.act,.two{border:0;background:var(--sf);box-shadow:var(--sh-1);transition:box-shadow var(--t-fast),transform var(--t-fast) var(--ease)}
-.act:active,.two:active{transform:translateY(1px) scale(.99);box-shadow:0 0 0 1px var(--hair)}
-.act > svg.i,.act svg.i:first-child{color:var(--ac-t)}
-
-/* Círculo de completar: hueco con un poco de profundidad; lleno, con luz */
-.ck,.dt-ck{border-color:color-mix(in srgb,var(--mut2) 70%,transparent);background:var(--sf);box-shadow:var(--sh-in)}
-.done .ck,.ck.on,.dt-ck.on{background:linear-gradient(180deg,color-mix(in srgb,var(--ac) 82%,#fff),var(--ac));box-shadow:var(--hi)}
-
-/* Campos: hundidos en el lienzo; al escribir suben a blanco */
-.in{background:var(--sf2);box-shadow:var(--sh-in)}
-.in:focus{background:var(--sf);border-color:var(--ac);box-shadow:0 0 0 3px var(--focus-s)}
-.capf:focus-within,.cap:focus-within{box-shadow:0 0 0 1.5px var(--ac),0 8px 20px -10px color-mix(in srgb,var(--ac) 45%,transparent)}
-.qcap{border-color:transparent;background:var(--sf);box-shadow:var(--sh-ctl)}
-
-/* Segmentos (Hoy / Mañana, Tarea / Idea): la marca activa es una barra redondeada */
-.seg button.on{border-bottom-color:transparent;box-shadow:inset 0 -2.5px 0 var(--ac)}
-
-/* Tablero: columnas hundidas, tarjetas apoyadas encima */
-.col{background:color-mix(in srgb,var(--sf2) 75%,var(--bg));box-shadow:var(--sh-in)}
-.kc{transition:box-shadow var(--t-fast),transform var(--t-slow) var(--ease),opacity var(--t-slow)}
-
-/* Progreso: indicadores como tarjetas */
-.ptiles{background:var(--sf);border-radius:var(--r);box-shadow:var(--sh-1);padding:2px 14px}
-.ptile:last-child{border-bottom:0}
-
-/* Hojas, avisos y arrastre */
-#sheet{border-radius:20px 20px 0 0;box-shadow:0 -1px 0 var(--hair),0 -18px 50px -12px rgba(40,36,28,.3)}
-#sheetBg,#dlg{background:rgba(24,21,16,.3)}
-.dlg-box{border-radius:var(--r-l);box-shadow:var(--sh-2)}
-#toast{border-radius:14px}
-.drag-ghost{box-shadow:0 0 0 1px var(--hair),0 22px 44px -12px rgba(40,36,28,.38);transform-origin:center;border-radius:var(--r);background:var(--sf)}
-.drag-ghost.tr{transform:rotate(-1deg)}
-.ph{opacity:.4;outline:0;background:var(--sf2);box-shadow:inset 0 0 0 1.5px var(--ln2);border-radius:var(--r-s)}
-
-/* Puntero fino: la tarjeta que vas a tocar se levanta un poco */
-@media (hover:hover){
-  .btn:not(:disabled):not(.pri):not(.foco):not(.dangerf):hover{background:var(--sf);box-shadow:var(--sh-1h)}
-  .btn.pri:not(:disabled):not(.incompleto):hover,.btn.foco:not(:disabled):hover{background:linear-gradient(180deg,color-mix(in srgb,var(--ac) 80%,#fff),var(--ac) 70%)}
-  .b-act:not(.del):hover,.qk:hover,.chip:not(:disabled):not(.on):hover,.areasel:hover,.qk-up:hover{background:var(--sf);box-shadow:var(--sh-1h)}
-  .act:hover,.two:hover,.kc:hover,.prox:hover{box-shadow:var(--sh-1h);background:var(--sf)}
-  .group .tr:not(.sin-abrir):hover{background:color-mix(in srgb,var(--sf2) 55%,var(--sf))}
-  .hero:hover{box-shadow:0 0 0 1px color-mix(in srgb,var(--ac) 30%,transparent),0 2px 4px rgba(40,36,28,.06),0 20px 40px -16px rgba(40,36,28,.26)}
-}
-:root[data-theme="dark"] #sheet{box-shadow:0 -1px 0 rgba(255,255,255,.06),0 -18px 50px -12px rgba(0,0,0,.8)}
-:root[data-theme="dark"] .hero{background:linear-gradient(180deg,color-mix(in srgb,var(--ac) 9%,var(--sf)) 0,var(--sf) 88px)}
-.tr.b-item .b-del{min-width:32px;width:32px;margin-left:-8px;margin-right:-2px}
-.fbtn{border-color:transparent;background:var(--sf);box-shadow:var(--sh-ctl)}
-.fbtn.on{background:var(--ac-s);box-shadow:inset 0 0 0 1.5px var(--ac)}
-.pmain.vacio > .btn{margin-top:16px}
-#proc .proc-card + .f-sec,#proc .proc-card + .clar{margin-top:16px}
-.proc-row .proc-del{min-width:32px;width:32px;margin-left:-6px}
-:root{--grad-ac:linear-gradient(180deg,color-mix(in srgb,var(--ac) 88%,#fff),var(--ac) 70%)}
-:root[data-theme="dark"]{--grad-ac:linear-gradient(180deg,var(--ac),color-mix(in srgb,var(--ac) 82%,#000))}
-.btn.pri,.btn.foco,.cap-send,.done .ck,.ck.on,.dt-ck.on{background:var(--grad-ac)}
-@media (hover:hover){.btn.pri:not(:disabled):not(.incompleto):hover,.btn.foco:not(:disabled):hover{background:var(--grad-ac);filter:brightness(1.05)}}
-.btn.pri:disabled{background:var(--ac)}
-.btn.pri.incompleto{background:var(--sf2)}
-@media (max-width:1023px){#tabs .tcap .tp{background:var(--grad-ac)}}
-@media (min-width:1024px){
-  #tabs{-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--bg);box-shadow:1px 0 0 var(--hair)}
-  #tabs .tcap{background:var(--grad-ac);box-shadow:var(--hi),0 1px 2px color-mix(in srgb,var(--ac) 35%,transparent),0 6px 14px -8px color-mix(in srgb,var(--ac) 80%,transparent)}
-}
-:root[data-theme="dark"] .col{background:color-mix(in srgb,var(--bg) 55%,var(--sf))}
-:root[data-theme="dark"] .kc{background:var(--sf2)}
-@media (prefers-reduced-transparency:reduce){#hdr,#tabs{background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none}}
-
-/* ===== Respiro: márgenes laterales y separación entre botones ===== */
-:root{--gut:20px}
+/* ----- Encabezado ----- */
+#hdr{background:var(--glass);-webkit-backdrop-filter:saturate(1.5) blur(14px);backdrop-filter:saturate(1.5) blur(14px)}
 @media (max-width:1023px){
   main{padding-left:var(--gut);padding-right:var(--gut)}
   #hdr{padding-left:var(--gut);padding-right:12px}
   #proc{padding-left:var(--gut);padding-right:var(--gut)}
+}
+
+/* ----- Navegación inferior flotante en píldora ----- */
+@media (max-width:1023px){
+  :root{--tabs:84px}
+  #tabs{left:14px;right:14px;bottom:calc(10px + var(--bot));padding:6px;gap:2px;border-radius:999px;border:1px solid var(--ln);background:var(--glass);-webkit-backdrop-filter:saturate(1.6) blur(16px);backdrop-filter:saturate(1.6) blur(16px);box-shadow:var(--sh-float)}
+  #tabs > button{min-height:58px;border-radius:999px;gap:3px;font-size:11.5px;font-weight:500;color:var(--mut);transition:background var(--t-slow) var(--ease),color var(--t-fast)}
+  #tabs .tp,#tabs .tcap .tp{width:auto;height:26px;background:none;box-shadow:none;border-radius:0;color:inherit}
+  #tabs > button.on{background:var(--ac);color:var(--on-ac);font-weight:600;box-shadow:var(--sh-pri)}
+  #tabs > button.on .tp svg.i{stroke-width:2.2}
+  #tabs > button.on:not(.tcap) .tp{background:none}
+  #tabs .tcap{color:var(--ink)}
+  #tabs .tcap .tp{width:26px;height:26px;border-radius:50%;box-shadow:inset 0 0 0 1.75px currentColor;display:grid;place-items:center}
+  #tabs .tcap .tp svg.i{width:16px;height:16px;stroke-width:2.4}
+  #tabs .tcap .tl{position:static;width:auto;height:auto;overflow:visible;clip:auto}
+  #tabs .tcap:active .tp{transform:scale(.92)}
+  #tabs .bdg{top:4px;left:calc(50% + 6px);min-width:18px;height:18px;line-height:18px;border-radius:9px;font-size:11px;background:var(--ac);color:var(--on-ac);box-shadow:0 0 0 2px var(--bg)}
+  #tabs > button.on .bdg{background:var(--on-ac);color:var(--ac);box-shadow:0 0 0 2px var(--ac)}
+  #tabs .tdot{top:8px}
+  #mini{left:14px;right:14px;bottom:calc(var(--tabs) + var(--bot) + 4px);border:1px solid var(--ln);border-radius:var(--r-c);background:var(--glass);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);box-shadow:var(--sh-float);overflow:hidden}
+}
+@media (min-width:1024px){
+  #tabs{background:var(--card-2);border-right:1px solid var(--ln)}
+  #tabs > button{border-radius:12px}
+  #tabs > button.on{background:var(--ac-s);color:var(--ac-t);font-weight:600}
+  #tabs > button.on .tp{color:var(--ac-t)}
+  #tabs .tcap{background:var(--ac);color:var(--on-ac);border-radius:14px;box-shadow:var(--sh-pri)}
+  #tabs .tcap:hover{background:var(--ac-d)}
+}
+
+/* ----- Segmentos en píldora ----- */
+.seg{display:inline-flex;align-items:center;gap:2px;padding:4px;border:1px solid var(--ln);border-radius:999px;background:var(--card);max-width:100%}
+.seg button{min-height:36px;padding:0 16px;margin:0;border:0;border-radius:999px;font-size:15px;font-weight:500;color:var(--mut);transition:background var(--t-fast),color var(--t-fast),box-shadow var(--t-fast)}
+.seg button.on{background:var(--sf);color:var(--ink);font-weight:600;box-shadow:0 0 0 1px var(--ln),0 1px 3px rgba(9,9,11,.08)}
+.seg.acc-seg button.on,.seg.cap-tipo button.on{background:var(--ac);color:var(--on-ac);box-shadow:var(--sh-pri)}
+.seg.subnav{display:flex;width:100%}
+.seg.subnav button{flex:1;justify-content:center}
+.seg.mini button{min-height:30px;padding:0 12px;font-size:13px}
+.seg button::after{display:none}
+.hoy-top{border-bottom:0;margin-bottom:18px}
+.hoy-modo{min-height:46px;padding:0 6px 0 16px;border:1px solid var(--ln);border-radius:999px;background:var(--card);font-size:14px}
+.cap-tipo{margin:0 0 12px}
+
+/* ----- Encabezados de sección con contador en burbuja ----- */
+main .sec-t{font-size:17px;font-weight:700;letter-spacing:-.003em;margin-top:30px;margin-bottom:10px}
+.sec-t .n{display:inline-grid;place-items:center;min-width:24px;height:22px;padding:0 7px;border-radius:999px;background:var(--sf2);color:var(--mut);font:600 12.5px/1 var(--ff);letter-spacing:0}
+.sec-t .n.n-hot{background:var(--hot-b);color:var(--hot-bt)}
+.lnk2{font-weight:600;color:var(--ac-t)}
+
+/* ----- Tarjetas (bento) ----- */
+.panel,.capf,.cap,.proc-card,.clar,.prox,.ptiles,.mn-cap{background:var(--card);border:1px solid var(--ln);border-radius:var(--r-c);box-shadow:var(--sh-card)}
+.panel{padding:18px}
+.panel.conn.slim{background:var(--card-2);box-shadow:none;border-style:dashed}
+.panel.zero{background:var(--card-2)}
+.ptiles{padding:2px 18px}
+
+/* Enfoque: la tarjeta protagonista */
+.hero{background:var(--card);border:1px solid var(--ln);border-radius:var(--r-l);padding:20px 20px 18px;box-shadow:var(--sh-hero)}
+.hero-l{display:inline-flex;align-items:center;gap:7px;padding:5px 11px;border-radius:999px;background:var(--ac-s);color:var(--ac-t);font:600 12.5px/1.1 var(--ff);letter-spacing:.005em}
+.hero-l::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;flex:none}
+.hero-t{margin-top:14px;font-size:23px;font-weight:700;line-height:1.25;letter-spacing:-.012em}
+.hero .mt{margin-top:10px}
+.hero-b{gap:12px;margin-top:20px}
+.hero-b .btn{min-height:52px;border-radius:var(--r)}
+.hero-m{margin-top:16px;padding-top:14px;border-top:1px solid var(--ln);font-size:13.5px}
+.hero.over{outline:0;box-shadow:0 0 0 2px var(--ac),var(--sh-hero)}
+@media (hover:hover){.hero:hover{border-color:var(--ln2)}}
+
+/* ----- Listas: cada tarea es una tarjeta ----- */
+main .group{display:flex;flex-direction:column;gap:10px;margin-inline:0;background:none;border-radius:0;box-shadow:none;overflow:visible}
+main .group > .tr,main .group > .rut-item{background:var(--card);border:1px solid var(--ln);border-radius:var(--r-c);box-shadow:var(--sh-card);padding:14px 16px;min-height:64px;transition:border-color var(--t-fast),box-shadow var(--t-fast),transform var(--t-fast) var(--ease),opacity var(--t-slow)}
+main .group > .tr + .tr::after,main .group > .rut-item + .rut-item::after{display:none}
+main .group > .tr:active{transform:scale(.993);background:var(--card)}
+main .group > .empty{padding:18px;border:1px dashed var(--ln2);border-radius:var(--r-c);color:var(--mut);font-size:14px}
+main .group:has(> .hr){display:block;background:var(--card);border:1px solid var(--ln);border-radius:var(--r-c);box-shadow:var(--sh-card);padding:0 16px}
+main .group > .hr:last-child{border-bottom:0}
+.mn-c .group{display:block;gap:0}
+.mn-c .group > .tr{background:none;border:0;box-shadow:none;border-radius:0;padding:10px 0;min-height:0}
+.tr.done,.tr.hecha{opacity:.85}
+.tr.hecha .tt,.tr.done .tt{color:var(--mut2)}
+@media (hover:hover){main .group > .tr:not(.sin-abrir):hover,main .group > .rut-item:hover{background:var(--card);border-color:var(--ln2);box-shadow:var(--sh-card-h)}}
+.tr.b-item{gap:8px}
+.tr.b-item .b-del{min-width:30px;width:30px;margin-left:-8px}
+.tr.dec{padding-top:16px;padding-bottom:16px}
+.dec-b{gap:10px;margin-top:14px}
+.orden-n{color:var(--mut2);font-weight:600}
+
+/* Asunto como etiqueta compacta, teñida con su color */
+.tag:has(> .dot){padding:3px 9px;border-radius:7px;background:color-mix(in srgb,var(--a,var(--mut2)) 13%,var(--sf2));color:var(--ink);font-weight:500;font-size:12.5px}
+.tag:has(> .dot) > .dot{display:none}
+:root[data-theme="dark"] .tag:has(> .dot){background:color-mix(in srgb,var(--a,var(--mut2)) 22%,var(--sf2))}
+
+/* Hojas: listas agrupadas en una sola tarjeta */
+#sheet .group{background:var(--card);border:1px solid var(--ln);border-radius:var(--r-c);box-shadow:none;margin-inline:0}
+#sheet .group > .tr{padding-left:16px;padding-right:16px}
+#sheet .group > .tr + .tr::after{left:16px;right:16px;border-color:var(--ln)}
+#sheet .panel{box-shadow:none}
+
+/* ----- Casilla de completar: cuadro redondeado ----- */
+.ck,.dt-ck{width:22px;height:22px;border-radius:7px;border:1.5px solid var(--ln2);background:var(--sf);box-shadow:inset 0 1px 1px rgba(9,9,11,.04)}
+.done .ck,.ck.on,.dt-ck.on{background:var(--ac);border-color:var(--ac);box-shadow:inset 0 1px 0 rgba(255,255,255,.15)}
+@media (hover:hover){.tr .ck:hover,.hero .ck:hover,.kc .ck:hover{border-color:var(--ac)}}
+
+/* ----- Botones ----- */
+.btn{min-height:48px;padding:0 18px;border-radius:var(--r);background:var(--sf);border:1px solid var(--ln2);box-shadow:var(--sh-ctl);font-weight:600;transition:background var(--t-fast),box-shadow var(--t-fast),transform var(--t-fast) var(--ease),border-color var(--t-fast)}
+.btn:not(:disabled):active{transform:translateY(1px);box-shadow:none}
+.btn.sm{min-height:38px;padding:0 16px;border-radius:999px;font-size:14px}
+.btn.pri,.btn.foco{background:var(--ac);border-color:var(--ac);color:var(--on-ac);box-shadow:var(--sh-pri)}
+.btn.pri:not(:disabled):active,.btn.foco:not(:disabled):active{background:var(--ac-d);filter:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+.btn.pri.incompleto{background:var(--sf2);border-color:var(--sf2);color:var(--mut);box-shadow:none}
+.btn.dangerf{box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 1px 2px rgba(0,0,0,.2)}
+.btn.ghost{background:transparent;box-shadow:none}
+.btn:disabled{box-shadow:none}
+.btn.u-lnk-ac{background:transparent;border-color:transparent;box-shadow:none}
+.cap-send{border-radius:var(--r);background:var(--ac);box-shadow:var(--sh-pri)}
+.qcap .cap-send{background:none;box-shadow:none}
+@media (hover:hover){
+  .btn:not(:disabled):not(.pri):not(.foco):not(.dangerf):not(.ghost):hover{background:var(--sf);border-color:var(--mut2)}
+  .btn.pri:not(:disabled):not(.incompleto):hover,.btn.foco:not(:disabled):hover{background:var(--ac-d)}
+}
+
+/* ----- Controles pequeños en píldora ----- */
+.b-act,.qk,.chip,.fbtn,.qk-up,.ar-cerrar{min-height:36px;padding:0 14px;border-radius:999px;background:var(--sf);border:1px solid var(--ln2);box-shadow:var(--sh-ctl);font-weight:500;transition:background var(--t-fast),border-color var(--t-fast),transform var(--t-fast) var(--ease)}
+.b-act:active,.qk:active,.chip:active,.fbtn:active,.qk-up:active{transform:scale(.97)}
+.chip.on,.fbtn.on{background:var(--ac);border-color:var(--ac);color:var(--on-ac);box-shadow:var(--sh-pri)}
+.chip.on .dot{box-shadow:0 0 0 1.5px var(--on-ac)}
+.qk.pri{border-color:var(--ac);color:var(--ac-t);font-weight:600}
+.b-act.del,.b-act.del:active{background:transparent;border-color:transparent;box-shadow:none}
+.areasel,.dt-add-chip{border-radius:12px;background:var(--sf);border:1px solid var(--ln2);box-shadow:var(--sh-ctl)}
+.dt-add-chip.on{background:var(--ac-s);border-color:var(--ac);color:var(--ac-t)}
+.chips,#proc .areapick{gap:8px}
+.b-acts{gap:8px}
+@media (hover:hover){
+  .b-act:not(.del):hover,.qk:hover,.chip:not(:disabled):not(.on):hover,.fbtn:not(.on):hover,.areasel:hover,.qk-up:hover{background:var(--sf);border-color:var(--mut2)}
+}
+
+/* ----- Campos ----- */
+.in{background:var(--card-2);border:1px solid var(--ln);border-radius:12px}
+.in:focus{background:var(--sf);border-color:var(--ac);box-shadow:0 0 0 3px var(--focus-s)}
+.capf{padding:16px}
+.capf-in{min-height:78px!important;background:var(--sf);border:1px solid var(--ln);border-radius:var(--r);padding:12px 14px;margin:0 0 12px;min-height:52px;transition:border-color var(--t-fast),box-shadow var(--t-fast)}
+.capf-in:focus{border-color:var(--ac);box-shadow:0 0 0 3px var(--focus-s)}
+.capf:focus-within{box-shadow:var(--sh-card)}
+.capf-bot{gap:12px}
+.qcap{border:1px solid var(--ln2);border-radius:999px;background:var(--sf)}
+.mn-cap{padding:16px}
+.mn-in{background:var(--sf);border:1px solid var(--ln);border-radius:var(--r);padding:14px 16px}
+.mn-in:focus{border-color:var(--ac);box-shadow:0 0 0 3px var(--focus-s)}
+
+/* «Vacía tu mente»: acceso como tarjeta */
+.mn-acceso{margin-top:28px}
+.mn-acceso-sub{margin:0 4px 8px;font-size:13.5px}
+.mn-acceso .mn-ir{margin-top:0;min-height:58px;padding:0 16px;background:var(--card);border:1px solid var(--ln);border-radius:var(--r-c);box-shadow:var(--sh-card);transition:border-color var(--t-fast),box-shadow var(--t-fast)}
+@media (hover:hover){.mn-acceso .mn-ir:hover{border-color:var(--ln2);box-shadow:var(--sh-card-h)}}
+
+/* ----- Organizar ----- */
+#proc{background:var(--bg)}
+#proc .proc-card{margin-bottom:22px;padding:16px 18px;border-radius:var(--r-l);box-shadow:var(--sh-hero)}
+#proc .proc-card + .f-sec,#proc .proc-card + .clar{margin-top:18px}
+.proc-row .proc-del{min-width:32px;width:32px;margin-left:-6px}
+.act,.two{background:var(--card);border:1px solid var(--ln);border-radius:var(--r-c);box-shadow:var(--sh-card);transition:border-color var(--t-fast),box-shadow var(--t-fast),transform var(--t-fast) var(--ease)}
+.act:active,.two:active{transform:scale(.98)}
+.act svg.i{color:var(--ac-t)}
+#proc .acts,#proc .acts.acts-4{gap:12px}
+#proc .act{padding:16px 8px}
+@media (hover:hover){.act:hover,.two:hover{border-color:var(--ln2);box-shadow:var(--sh-card-h)}}
+
+/* ----- Tablero ----- */
+.coltabs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;border-bottom:0;margin-top:14px;padding:2px 0 4px}
+.coltabs::-webkit-scrollbar{display:none}
+.coltabs button{flex:none;min-height:38px;margin:0;padding:0 14px;gap:7px;border:1px solid var(--ln2);border-radius:999px;background:var(--sf);font-size:14px;color:var(--ink);box-shadow:var(--sh-ctl)}
+.coltabs button.on{background:var(--ac);border-color:var(--ac);color:var(--on-ac);box-shadow:var(--sh-pri)}
+.coltabs b{display:inline-grid;place-items:center;min-width:22px;height:20px;padding:0 6px;border-radius:999px;background:var(--sf2);color:var(--mut);font-size:12px;font-weight:600}
+.coltabs button.on b{background:color-mix(in srgb,var(--on-ac) 18%,transparent);color:var(--on-ac)}
+.col{background:var(--card);border:1px solid var(--ln);border-radius:var(--r-l);box-shadow:none}
+.kc{background:var(--sf);border:1px solid var(--ln);border-radius:14px;box-shadow:var(--sh-card);padding:13px 14px}
+@media (hover:hover){.kc:hover{border-color:var(--ln2);box-shadow:var(--sh-card-h)}}
+.col .qadd{margin:8px 10px 12px}
+
+/* ----- Progreso ----- */
+.pmain.vacio > .btn{margin-top:16px}
+.ptiles .ptile:last-of-type{border-bottom:0}
+.hm-c{border-radius:4px}
+
+/* ----- Hojas, avisos y arrastre ----- */
+#sheet{background:var(--sf);border-radius:24px 24px 0 0;box-shadow:0 -1px 0 var(--ln),0 -20px 48px -16px rgba(9,9,11,.28)}
+.sh-top,.sh-foot{background:var(--sf)}
+@media (max-width:1023px){
   #sheetBody{padding:0 var(--gut)}
   .sh-top{margin:0 calc(-1 * var(--gut)) 8px;padding:0 12px 4px var(--gut)}
   .sh-foot{margin:20px calc(-1 * var(--gut)) 0;padding:14px var(--gut) calc(14px + var(--bot));gap:12px}
-  #toast{max-width:calc(100% - 2 * var(--gut))}
 }
-/* Dentro de las tarjetas: más aire a los lados */
-.group > .tr,.group .tr{padding-left:16px;padding-right:16px}
-.tr + .tr::after{left:16px;right:16px}
-.group .hr{padding-left:16px;padding-right:16px}
-.group .empty{padding:16px}
-.hero{padding:22px 20px 18px}
-.panel{padding:18px}
-.capf{padding:16px 18px 14px}
-.proc-card,#proc .proc-card{padding:16px 18px}
-.kc{padding:12px 14px}
-.col .qadd{margin:8px 10px 10px}
-.ptiles{padding:2px 18px}
-/* Separación entre botones */
-.hero-b{gap:12px;margin-top:18px}
-.b-acts{gap:8px}
-.tr.b-item{gap:10px}
-.acts,#proc .acts,#proc .acts.acts-4{gap:12px}
-.chips,#proc .areapick{gap:10px}
-.u-wrap{gap:10px}
-.lote-bar{gap:10px}
-.dt-add-grid{gap:10px}
-.dt-est{gap:8px}
-.capf-bot{gap:12px}
-.sec-t > .btn + .lnk2,.sec-t > .lnk2 + .btn{margin-left:8px}
-.sec-t .lnk2 + .btn.sm{margin-left:8px}
-.filtros,.fbar,.tb-bar{gap:10px}
-.dec-b{gap:10px;margin-top:12px}
-.tr.dec{padding-top:14px;padding-bottom:14px}
+.sh-top .grab::before{width:40px;background:var(--sf3)}
+#sheetBg,#dlg{background:rgba(9,9,11,.36)}
+.dlg-box{border:1px solid var(--ln);border-radius:var(--r-l);box-shadow:var(--sh-2)}
+#toast{border-radius:var(--r);background:#18181B;color:#FAFAFA;box-shadow:var(--sh-2)}
+:root[data-theme="dark"] #toast{background:#EDEEEE;color:#0B0C0C}
+.drag-ghost{background:var(--sf);border:1px solid var(--ln2);border-radius:var(--r-c);box-shadow:0 22px 44px -14px rgba(9,9,11,.35)}
+.ph{opacity:1;outline:0;background:var(--card-2);border:1.5px dashed var(--ln2)!important;box-shadow:none!important}
+.ph > *{opacity:0}
+@media (prefers-reduced-transparency:reduce){#hdr,#tabs,#mini{background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none}}
+
 </style>
 </head>
 <body>
@@ -3785,7 +3847,7 @@ function renderHoy() {
 
   // ----- Atrasadas (días anteriores sin completar) y Completadas (solo las de hoy) -----
   const filaDec = (x, botones) => `<div class="tr dec ${area(x.area) ? 'ca' : ''}" style="--a:${colorA(x.area)}" data-a="abrir" data-id="${x.id}" data-drag role="button" tabindex="0"><div class="tb"><div class="tt">${esc(x.titulo)}</div><div class="mt">${metaCorta(x, 2, { area:true })}</div><div class="dec-b">${botones}</div></div><button class="ck" data-a="ck" data-id="${x.id}" aria-label="Marcar como hecha: ${esc(x.titulo)}">${ic('check')}</button></div>`;
-  if (ant.length) zB += `<div class="sec-t">Atrasadas <span class="n">${ant.length}</span><span class="sp"></span><button class="lnk2" data-a="pendTodasHoy">Mover todas a hoy</button></div>
+  if (ant.length) zB += `<div class="sec-t">Atrasadas <span class="n n-hot">${ant.length}</span><span class="sp"></span><button class="lnk2" data-a="pendTodasHoy">Mover todas a hoy</button></div>
     <div class="group" data-list="atrasada">${ant.map(x => filaDec(x, `<button class="qk pri" data-a="pendDest" data-v="hoy" data-id="${x.id}">Hoy</button><button class="qk" data-a="pendDest" data-v="manana" data-id="${x.id}">Mañana</button><button class="qk" data-a="pendDest" data-v="algun" data-id="${x.id}">Algún día</button>`)).join('')}</div>`;
   if (zonas) zB += `<details class="sec-d" data-k="hechas" ${abierto('hechas') ? 'open' : ''}><summary class="sec-t">Completadas <span class="n">${hechas.length}</span><span class="sp"></span>${ic('chevD', 'chev')}</summary><div class="group" data-list="hecho">${hechas.map(x => filaHecha(x, true)).join('')}${hechas.length ? '' : '<div class="empty">Arrastra aquí una tarea para completarla.</div>'}</div></details>`;
   const barraModo = `<div class="hoy-modo ${modoTrab ? 'on' : ''}"><span>Solo trabajo${modoTrab && ocultas ? ` <small>${ocultas} ${ocultas === 1 ? 'oculta' : 'ocultas'}</small>` : ''}</span><button class="sw ${modoTrab ? 'on' : ''}" data-a="modoTrabajo" role="switch" aria-checked="${modoTrab}" aria-label="Mostrar solo tareas de Trabajo"></button></div>`;
@@ -4924,7 +4986,7 @@ function aplicarTema(t) {
   pref.set('tema', t);
   const oscuro = t === 'dark' || (t === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
   r.dataset.theme = oscuro ? 'dark' : 'light';
-  $$('meta[name="theme-color"]').forEach(m => { m.content = oscuro ? '#141615' : '#FFFFFF'; });
+  $$('meta[name="theme-color"]').forEach(m => { m.content = oscuro ? '#0B0C0C' : '#FFFFFF'; });
 }
 
 /* ================= Acciones (toques) ================= */
