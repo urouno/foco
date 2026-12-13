@@ -1318,6 +1318,203 @@ div.mn-ia{animation:pulse 1.6s infinite}
 .ar-r.cerrado input[type=text]{color:var(--mut)}
 .ar-cerrar{flex:none;min-height:32px;padding:0 10px;border:1px solid var(--ln2);border-radius:var(--r-s);font-size:var(--fs-s);color:var(--mut)}
 .lnk2 svg.i{width:var(--ic-s);height:var(--ic-s)}
+
+/* ===================================================================
+   Capa «Relieve»: profundidad discreta sin adornos.
+   Un lienzo con tono cálido, superficies blancas que se apoyan en él con
+   sombras cortas en dos capas, listas agrupadas en tarjetas y controles
+   con un relieve mínimo que se hunde al tocarlos. Va al final para
+   ajustar las capas anteriores sin reescribirlas.
+   =================================================================== */
+:root{
+  --bg:#F3F2EE; --sf:#FFFFFF; --sf2:#ECEBE6; --sf3:#DEDDD7;
+  --ln:#E7E5E0; --ln2:#D2D0C9;
+  --r-s:8px; --r:12px; --r-l:16px;
+  --hair:rgba(40,36,28,.07);
+  --sh-1:0 0 0 1px var(--hair),0 1px 2px rgba(40,36,28,.05),0 2px 6px -2px rgba(40,36,28,.06);
+  --sh-1h:0 0 0 1px var(--hair),0 2px 4px rgba(40,36,28,.06),0 10px 22px -8px rgba(40,36,28,.14);
+  --sh-hero:0 0 0 1px var(--hair),0 1px 2px rgba(40,36,28,.06),0 16px 36px -16px rgba(40,36,28,.22);
+  --sh-ctl:0 0 0 1px rgba(40,36,28,.09),0 1px 1px rgba(40,36,28,.05);
+  --sh-in:inset 0 1px 2px rgba(40,36,28,.07);
+  --sh-2:0 1px 3px rgba(40,36,28,.08),0 18px 44px -10px rgba(40,36,28,.28);
+  --hi:inset 0 1px 0 rgba(255,255,255,.16);
+  --glass:rgba(243,242,238,.82);
+}
+:root[data-theme="dark"]{
+  --bg:#0E100F; --sf:#181B1A; --sf2:#202423; --sf3:#2C3130;
+  --ln:#252A28; --ln2:#3A413E;
+  --hair:rgba(255,255,255,.06);
+  --sh-1:0 0 0 1px var(--hair),inset 0 1px 0 rgba(255,255,255,.025),0 1px 2px rgba(0,0,0,.4);
+  --sh-1h:0 0 0 1px rgba(255,255,255,.09),inset 0 1px 0 rgba(255,255,255,.03),0 8px 20px -6px rgba(0,0,0,.55);
+  --sh-hero:0 0 0 1px rgba(255,255,255,.07),inset 0 1px 0 rgba(255,255,255,.04),0 18px 40px -14px rgba(0,0,0,.7);
+  --sh-ctl:0 0 0 1px rgba(255,255,255,.08),0 1px 1px rgba(0,0,0,.3);
+  --sh-in:inset 0 1px 2px rgba(0,0,0,.35);
+  --sh-2:0 0 0 1px rgba(255,255,255,.06),0 22px 50px -12px rgba(0,0,0,.75);
+  --hi:inset 0 1px 0 rgba(255,255,255,.22);
+  --glass:rgba(14,16,15,.78);
+}
+
+/* Encabezado y barra inferior: vidrio sobre el lienzo, el contenido pasa por debajo */
+#hdr{background:var(--glass);-webkit-backdrop-filter:saturate(1.6) blur(18px);backdrop-filter:saturate(1.6) blur(18px)}
+#tabs{background:var(--glass);-webkit-backdrop-filter:saturate(1.6) blur(18px);backdrop-filter:saturate(1.6) blur(18px);border-top:0;box-shadow:0 -1px 0 var(--hair)}
+@media (max-width:1023px){
+  #tabs .tcap .tp{background:linear-gradient(180deg,color-mix(in srgb,var(--ac) 86%,#fff),var(--ac) 60%);box-shadow:var(--hi),0 1px 2px color-mix(in srgb,var(--ac) 40%,transparent),0 6px 14px -6px color-mix(in srgb,var(--ac) 70%,transparent);transition:transform var(--t-fast) var(--ease),box-shadow var(--t-fast)}
+  #tabs .tcap:active .tp{transform:translateY(1px) scale(.97);box-shadow:var(--hi),0 1px 1px color-mix(in srgb,var(--ac) 40%,transparent)}
+  #tabs > button.on:not(.tcap) .tp{background:color-mix(in srgb,var(--ac) 10%,transparent)}
+}
+#tabs .bdg{border-radius:9px;box-shadow:0 0 0 2px var(--bg)}
+
+/* Superficies: sin línea de borde; un filo de 1 px y sombra corta las separa del lienzo */
+.panel,.kc,.bit-i,.capf,.cap,.proc-card,.clar,.prox,.dlg-box{border:0;box-shadow:var(--sh-1)}
+.panel.conn.slim{background:transparent;box-shadow:inset 0 0 0 1px var(--ln2)}
+#sheet .panel{box-shadow:var(--sh-1)}
+
+/* Listas: cada grupo es una tarjeta, con separadores que empiezan donde empieza el texto */
+.group{margin-inline:0;background:var(--sf);border-radius:var(--r);box-shadow:var(--sh-1)}
+#sheet .group{box-shadow:var(--sh-1)}
+.mn-c .group,.dt-grp .group{background:transparent;box-shadow:none;margin-inline:-12px}
+.group > .tr:first-child{border-radius:var(--r) var(--r) 0 0}
+.group > .tr:last-child{border-radius:0 0 var(--r) var(--r)}
+.group > .tr:only-child{border-radius:var(--r)}
+.group .hr{padding:12px 14px}
+.group .hr:last-child{border-bottom:0}
+.group .empty{padding:14px 16px;font-size:var(--fs-s)}
+details.sec-d > .group{margin-bottom:4px}
+.sec-t + .group,.sec-t + .lote-bar + .group{margin-top:2px}
+
+/* Tarjeta de Enfoque: la única que se eleva de verdad, con un leve tinte del acento arriba */
+.hero{border:0;border-radius:var(--r-l);padding:20px 18px 16px;background:linear-gradient(180deg,color-mix(in srgb,var(--ac) 7%,var(--sf)) 0,var(--sf) 88px);box-shadow:var(--sh-hero)}
+.hero .hero-l{letter-spacing:.01em}
+.hero-t{font-size:22px;line-height:1.25;letter-spacing:-.02em}
+.hero.over{outline:0;box-shadow:0 0 0 2px var(--ac),var(--sh-hero)}
+
+/* Botones: los secundarios son piezas blancas con relieve; el principal tiene luz arriba */
+.btn{background:var(--sf);border-color:transparent;box-shadow:var(--sh-ctl);transition:background var(--t-fast),box-shadow var(--t-fast),transform var(--t-fast) var(--ease)}
+.btn:not(:disabled):active{transform:translateY(1px);box-shadow:0 0 0 1px var(--hair)}
+.btn.pri,.btn.foco{border-color:transparent;background:linear-gradient(180deg,color-mix(in srgb,var(--ac) 88%,#fff),var(--ac) 70%);box-shadow:var(--hi),0 1px 2px color-mix(in srgb,var(--ac) 35%,transparent),0 6px 14px -8px color-mix(in srgb,var(--ac) 80%,transparent)}
+.btn.pri:not(:disabled):active,.btn.foco:not(:disabled):active{filter:none;box-shadow:var(--hi),0 1px 1px color-mix(in srgb,var(--ac) 35%,transparent)}
+.btn.pri:disabled{box-shadow:none;background:var(--ac)}
+.btn.pri.incompleto{background:var(--sf2);box-shadow:none}
+.btn.dangerf{border-color:transparent;background:linear-gradient(180deg,color-mix(in srgb,var(--hot-f) 88%,#fff),var(--hot-f) 70%);box-shadow:var(--hi),0 1px 2px color-mix(in srgb,var(--hot-f) 35%,transparent)}
+.btn.ghost{background:transparent;box-shadow:inset 0 0 0 1px var(--ln2)}
+.u-lnk-ac.btn,.btn.u-lnk-ac{background:transparent;box-shadow:none}
+.cap-send{background:linear-gradient(180deg,color-mix(in srgb,var(--ac) 88%,#fff),var(--ac) 70%);box-shadow:var(--hi),0 4px 10px -6px color-mix(in srgb,var(--ac) 80%,transparent)}
+.qcap .cap-send{background:none;box-shadow:none}
+
+/* Controles pequeños: misma pieza con relieve mínimo */
+.b-act,.qk,.chip,.areasel,.qk-up,.dt-add-chip,.ar-cerrar{background:var(--sf);border-color:transparent;box-shadow:var(--sh-ctl);transition:background var(--t-fast),box-shadow var(--t-fast),transform var(--t-fast) var(--ease)}
+.b-act:active,.qk:active,.chip:active,.areasel:active,.qk-up:active,.dt-add-chip:active{transform:translateY(1px);box-shadow:0 0 0 1px var(--hair)}
+.chip.on,.dt-add-chip.on{background:var(--ac-s);box-shadow:inset 0 0 0 1.5px var(--ac)}
+.qk.pri{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ac) 45%,transparent),0 1px 1px rgba(0,0,0,.04)}
+.b-act.del,.b-act.del:active{background:transparent;box-shadow:none}
+.b-act.sq{box-shadow:var(--sh-ctl)}
+
+/* Opciones de Organizar: teclas grandes */
+.act,.two{border:0;background:var(--sf);box-shadow:var(--sh-1);transition:box-shadow var(--t-fast),transform var(--t-fast) var(--ease)}
+.act:active,.two:active{transform:translateY(1px) scale(.99);box-shadow:0 0 0 1px var(--hair)}
+.act > svg.i,.act svg.i:first-child{color:var(--ac-t)}
+
+/* Círculo de completar: hueco con un poco de profundidad; lleno, con luz */
+.ck,.dt-ck{border-color:color-mix(in srgb,var(--mut2) 70%,transparent);background:var(--sf);box-shadow:var(--sh-in)}
+.done .ck,.ck.on,.dt-ck.on{background:linear-gradient(180deg,color-mix(in srgb,var(--ac) 82%,#fff),var(--ac));box-shadow:var(--hi)}
+
+/* Campos: hundidos en el lienzo; al escribir suben a blanco */
+.in{background:var(--sf2);box-shadow:var(--sh-in)}
+.in:focus{background:var(--sf);border-color:var(--ac);box-shadow:0 0 0 3px var(--focus-s)}
+.capf:focus-within,.cap:focus-within{box-shadow:0 0 0 1.5px var(--ac),0 8px 20px -10px color-mix(in srgb,var(--ac) 45%,transparent)}
+.qcap{border-color:transparent;background:var(--sf);box-shadow:var(--sh-ctl)}
+
+/* Segmentos (Hoy / Mañana, Tarea / Idea): la marca activa es una barra redondeada */
+.seg button.on{border-bottom-color:transparent;box-shadow:inset 0 -2.5px 0 var(--ac)}
+
+/* Tablero: columnas hundidas, tarjetas apoyadas encima */
+.col{background:color-mix(in srgb,var(--sf2) 75%,var(--bg));box-shadow:var(--sh-in)}
+.kc{transition:box-shadow var(--t-fast),transform var(--t-slow) var(--ease),opacity var(--t-slow)}
+
+/* Progreso: indicadores como tarjetas */
+.ptiles{background:var(--sf);border-radius:var(--r);box-shadow:var(--sh-1);padding:2px 14px}
+.ptile:last-child{border-bottom:0}
+
+/* Hojas, avisos y arrastre */
+#sheet{border-radius:20px 20px 0 0;box-shadow:0 -1px 0 var(--hair),0 -18px 50px -12px rgba(40,36,28,.3)}
+#sheetBg,#dlg{background:rgba(24,21,16,.3)}
+.dlg-box{border-radius:var(--r-l);box-shadow:var(--sh-2)}
+#toast{border-radius:14px}
+.drag-ghost{box-shadow:0 0 0 1px var(--hair),0 22px 44px -12px rgba(40,36,28,.38);transform-origin:center;border-radius:var(--r);background:var(--sf)}
+.drag-ghost.tr{transform:rotate(-1deg)}
+.ph{opacity:.4;outline:0;background:var(--sf2);box-shadow:inset 0 0 0 1.5px var(--ln2);border-radius:var(--r-s)}
+
+/* Puntero fino: la tarjeta que vas a tocar se levanta un poco */
+@media (hover:hover){
+  .btn:not(:disabled):not(.pri):not(.foco):not(.dangerf):hover{background:var(--sf);box-shadow:var(--sh-1h)}
+  .btn.pri:not(:disabled):not(.incompleto):hover,.btn.foco:not(:disabled):hover{background:linear-gradient(180deg,color-mix(in srgb,var(--ac) 80%,#fff),var(--ac) 70%)}
+  .b-act:not(.del):hover,.qk:hover,.chip:not(:disabled):not(.on):hover,.areasel:hover,.qk-up:hover{background:var(--sf);box-shadow:var(--sh-1h)}
+  .act:hover,.two:hover,.kc:hover,.prox:hover{box-shadow:var(--sh-1h);background:var(--sf)}
+  .group .tr:not(.sin-abrir):hover{background:color-mix(in srgb,var(--sf2) 55%,var(--sf))}
+  .hero:hover{box-shadow:0 0 0 1px color-mix(in srgb,var(--ac) 30%,transparent),0 2px 4px rgba(40,36,28,.06),0 20px 40px -16px rgba(40,36,28,.26)}
+}
+:root[data-theme="dark"] #sheet{box-shadow:0 -1px 0 rgba(255,255,255,.06),0 -18px 50px -12px rgba(0,0,0,.8)}
+:root[data-theme="dark"] .hero{background:linear-gradient(180deg,color-mix(in srgb,var(--ac) 9%,var(--sf)) 0,var(--sf) 88px)}
+.tr.b-item .b-del{min-width:32px;width:32px;margin-left:-8px;margin-right:-2px}
+.fbtn{border-color:transparent;background:var(--sf);box-shadow:var(--sh-ctl)}
+.fbtn.on{background:var(--ac-s);box-shadow:inset 0 0 0 1.5px var(--ac)}
+.pmain.vacio > .btn{margin-top:16px}
+#proc .proc-card + .f-sec,#proc .proc-card + .clar{margin-top:16px}
+.proc-row .proc-del{min-width:32px;width:32px;margin-left:-6px}
+:root{--grad-ac:linear-gradient(180deg,color-mix(in srgb,var(--ac) 88%,#fff),var(--ac) 70%)}
+:root[data-theme="dark"]{--grad-ac:linear-gradient(180deg,var(--ac),color-mix(in srgb,var(--ac) 82%,#000))}
+.btn.pri,.btn.foco,.cap-send,.done .ck,.ck.on,.dt-ck.on{background:var(--grad-ac)}
+@media (hover:hover){.btn.pri:not(:disabled):not(.incompleto):hover,.btn.foco:not(:disabled):hover{background:var(--grad-ac);filter:brightness(1.05)}}
+.btn.pri:disabled{background:var(--ac)}
+.btn.pri.incompleto{background:var(--sf2)}
+@media (max-width:1023px){#tabs .tcap .tp{background:var(--grad-ac)}}
+@media (min-width:1024px){
+  #tabs{-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--bg);box-shadow:1px 0 0 var(--hair)}
+  #tabs .tcap{background:var(--grad-ac);box-shadow:var(--hi),0 1px 2px color-mix(in srgb,var(--ac) 35%,transparent),0 6px 14px -8px color-mix(in srgb,var(--ac) 80%,transparent)}
+}
+:root[data-theme="dark"] .col{background:color-mix(in srgb,var(--bg) 55%,var(--sf))}
+:root[data-theme="dark"] .kc{background:var(--sf2)}
+@media (prefers-reduced-transparency:reduce){#hdr,#tabs{background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none}}
+
+/* ===== Respiro: márgenes laterales y separación entre botones ===== */
+:root{--gut:20px}
+@media (max-width:1023px){
+  main{padding-left:var(--gut);padding-right:var(--gut)}
+  #hdr{padding-left:var(--gut);padding-right:12px}
+  #proc{padding-left:var(--gut);padding-right:var(--gut)}
+  #sheetBody{padding:0 var(--gut)}
+  .sh-top{margin:0 calc(-1 * var(--gut)) 8px;padding:0 12px 4px var(--gut)}
+  .sh-foot{margin:20px calc(-1 * var(--gut)) 0;padding:14px var(--gut) calc(14px + var(--bot));gap:12px}
+  #toast{max-width:calc(100% - 2 * var(--gut))}
+}
+/* Dentro de las tarjetas: más aire a los lados */
+.group > .tr,.group .tr{padding-left:16px;padding-right:16px}
+.tr + .tr::after{left:16px;right:16px}
+.group .hr{padding-left:16px;padding-right:16px}
+.group .empty{padding:16px}
+.hero{padding:22px 20px 18px}
+.panel{padding:18px}
+.capf{padding:16px 18px 14px}
+.proc-card,#proc .proc-card{padding:16px 18px}
+.kc{padding:12px 14px}
+.col .qadd{margin:8px 10px 10px}
+.ptiles{padding:2px 18px}
+/* Separación entre botones */
+.hero-b{gap:12px;margin-top:18px}
+.b-acts{gap:8px}
+.tr.b-item{gap:10px}
+.acts,#proc .acts,#proc .acts.acts-4{gap:12px}
+.chips,#proc .areapick{gap:10px}
+.u-wrap{gap:10px}
+.lote-bar{gap:10px}
+.dt-add-grid{gap:10px}
+.dt-est{gap:8px}
+.capf-bot{gap:12px}
+.sec-t > .btn + .lnk2,.sec-t > .lnk2 + .btn{margin-left:8px}
+.sec-t .lnk2 + .btn.sm{margin-left:8px}
+.filtros,.fbar,.tb-bar{gap:10px}
+.dec-b{gap:10px;margin-top:12px}
+.tr.dec{padding-top:14px;padding-bottom:14px}
 </style>
 </head>
 <body>
