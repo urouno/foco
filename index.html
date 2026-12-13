@@ -1475,6 +1475,46 @@ details.sec-d > .group{margin-bottom:4px}
 :root[data-theme="dark"] .col{background:color-mix(in srgb,var(--bg) 55%,var(--sf))}
 :root[data-theme="dark"] .kc{background:var(--sf2)}
 @media (prefers-reduced-transparency:reduce){#hdr,#tabs{background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none}}
+
+/* ===== Respiro: márgenes laterales y separación entre botones ===== */
+:root{--gut:20px}
+@media (max-width:1023px){
+  main{padding-left:var(--gut);padding-right:var(--gut)}
+  #hdr{padding-left:var(--gut);padding-right:12px}
+  #proc{padding-left:var(--gut);padding-right:var(--gut)}
+  #sheetBody{padding:0 var(--gut)}
+  .sh-top{margin:0 calc(-1 * var(--gut)) 8px;padding:0 12px 4px var(--gut)}
+  .sh-foot{margin:20px calc(-1 * var(--gut)) 0;padding:14px var(--gut) calc(14px + var(--bot));gap:12px}
+  #toast{max-width:calc(100% - 2 * var(--gut))}
+}
+/* Dentro de las tarjetas: más aire a los lados */
+.group > .tr,.group .tr{padding-left:16px;padding-right:16px}
+.tr + .tr::after{left:16px;right:16px}
+.group .hr{padding-left:16px;padding-right:16px}
+.group .empty{padding:16px}
+.hero{padding:22px 20px 18px}
+.panel{padding:18px}
+.capf{padding:16px 18px 14px}
+.proc-card,#proc .proc-card{padding:16px 18px}
+.kc{padding:12px 14px}
+.col .qadd{margin:8px 10px 10px}
+.ptiles{padding:2px 18px}
+/* Separación entre botones */
+.hero-b{gap:12px;margin-top:18px}
+.b-acts{gap:8px}
+.tr.b-item{gap:10px}
+.acts,#proc .acts,#proc .acts.acts-4{gap:12px}
+.chips,#proc .areapick{gap:10px}
+.u-wrap{gap:10px}
+.lote-bar{gap:10px}
+.dt-add-grid{gap:10px}
+.dt-est{gap:8px}
+.capf-bot{gap:12px}
+.sec-t > .btn + .lnk2,.sec-t > .lnk2 + .btn{margin-left:8px}
+.sec-t .lnk2 + .btn.sm{margin-left:8px}
+.filtros,.fbar,.tb-bar{gap:10px}
+.dec-b{gap:10px;margin-top:12px}
+.tr.dec{padding-top:14px;padding-bottom:14px}
 </style>
 </head>
 <body>
