@@ -507,16 +507,6 @@ body.dragging .board{scroll-snap-type:none}
 .tm-sub{font-size:var(--fs-s);min-height:19px;color:var(--mut)}
 .durs{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:8px}
 .durs .chip{min-height:36px;padding:0 12px;font-size:var(--fs-s)}
-.ctl{display:flex;align-items:center;justify-content:center;gap:32px;margin:12px 0 2px}
-.cbtn{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;color:var(--ink);background:transparent;border:1px solid var(--ln2)}
-.cbtn:active{transform:scale(.92)}
-.cbtn:disabled{opacity:var(--op-dis)}
-.cbtn.big{width:72px;height:72px;background:var(--ac);border-color:var(--ac);color:var(--on-ac)}
-.cbtn.big svg.i{width:var(--ic-l);height:var(--ic-l)}
-.ctl-l{display:flex;justify-content:center;gap:26px;font-size:var(--fs-s);color:var(--mut);margin-top:4px}
-.ctl-l span{width:60px;text-align:center}
-.ctl-l span:nth-child(2){width:72px}
-.ctl-l span.dis{opacity:var(--op-dis)}
 .tomrow{display:flex;align-items:center;justify-content:center;gap:4px;margin:12px 0 0;color:var(--mut);font-size:var(--fs-s);font-weight:500;flex-wrap:wrap}
 .qcap{display:flex;gap:8px;align-items:center;margin-top:16px;padding:2px 4px 2px 12px;border-radius:var(--r-s);border:1px solid var(--ln2)}
 .qcap:focus-within{border-color:var(--ac)}
@@ -953,7 +943,7 @@ div.mn-ia{animation:pulse 1.6s infinite}
    Los estilos propios de cada pieza están en su sección, arriba.
    =================================================================== */
 /* Etiquetas, contadores y datos pequeños: Inter, más legible bajo 13 px */
-.hero-l,.proc-q,.fase,.enf-l,.f-l,.f-sec > label,.pq,.est,kbd.mk,.chart .cd,.chart .cv,.sp-sec > summary,.sp-c,.coltabs b,.bdg,.fcnt,.ctl-l,#tabs > button{font-family:var(--ff)}
+.hero-l,.proc-q,.fase,.enf-l,.f-l,.f-sec > label,.pq,.est,kbd.mk,.chart .cd,.chart .cv,.sp-sec > summary,.sp-c,.coltabs b,.bdg,.fcnt,#tabs > button{font-family:var(--ff)}
 .tm,#mini .tmm,.kc-tm b{font-family:var(--ff);font-variant-numeric:tabular-nums}
 
 /* Títulos: peso 600 y tracking ajustado, sin gritar */
@@ -1038,8 +1028,6 @@ div.mn-ia{animation:pulse 1.6s infinite}
   .lnk2:hover,.arr:hover,.mas:hover{text-decoration:underline;text-underline-offset:3px}
   .chart .cb:hover{background:var(--sf2)}
   .chart .cb:hover .cbar:not(.nul){opacity:.85}
-  .cbtn:not(:disabled):hover{border-color:var(--ln2);background:var(--sf2)}
-  .cbtn.big:not(:disabled):hover{background:var(--ac);background:color-mix(in srgb,var(--ac) 88%,#000)}
 }
 
 /* ===== Mejoras visuales: foco terracota, reloj en Hoy, Progreso directo y capas suaves ===== */
@@ -1100,7 +1088,6 @@ div.mn-ia{animation:pulse 1.6s infinite}
 }
 @media (hover:hover){
   .btn.foco:not(:disabled):hover{background:var(--ac);background:color-mix(in srgb,var(--ac) 88%,#000)}
-  .enf.fase-foco .cbtn.big:not(:disabled):hover{background:var(--ac);background:color-mix(in srgb,var(--ac) 88%,#000)}
   .b-act:hover{background:var(--ac-s);border-color:transparent}
   .b-act.sq:hover{background:var(--ok-s);border-color:transparent}
 }
@@ -1333,7 +1320,7 @@ div.mn-ia{animation:pulse 1.6s infinite}
   --ff:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,system-ui,sans-serif;
   --ff-d:"Plus Jakarta Sans","Inter",-apple-system,BlinkMacSystemFont,system-ui,sans-serif;
   --bg:#FFFFFF; --card:#F5F5F4; --card-2:#FAFAF9; --sf:#FFFFFF; --sf2:#F1F1EF; --sf3:#E7E6E3;
-  --ink:#0C0C0D; --mut:#52525B; --mut2:#71717A; --ln:#E7E5E4; --ln2:#D6D3D1;
+  --ink:#0C0C0D; --mut:#52525B; --mut2:#68686F; --ln:#E7E5E4; --ln2:#D6D3D1; --ck:#8B8B90;
   --ac:#1B4D3E; --ac-d:#143A2F; --ac-s:#E8F3EE; --ac-t:#1B4D3E; --on-ac:#FFFFFF;
   --ok:#1B4D3E; --ok-s:#E8F3EE; --focus:#1B4D3E; --focus-s:rgba(27,77,62,.16);
   --hot-b:#FDE4E1; --hot-bt:#B3261E;
@@ -1345,13 +1332,13 @@ div.mn-ia{animation:pulse 1.6s infinite}
   --sh-pri:inset 0 1px 0 rgba(255,255,255,.12),0 1px 2px rgba(20,58,47,.28),0 6px 14px -6px rgba(20,58,47,.45);
   --sh-float:0 2px 6px rgba(9,9,11,.06),0 14px 32px -12px rgba(9,9,11,.22);
   --sh-2:0 2px 8px rgba(9,9,11,.08),0 24px 48px -16px rgba(9,9,11,.3);
-  --glass:rgba(255,255,255,.88);
+  --glass:rgba(255,255,255,.88); --hero:#F0F6F3; --hero-ln:#D3E3DB;
   --gut:20px;
 }
 :root[data-theme="dark"]{
   --bg:#0B0C0C; --card:#151717; --card-2:#1A1C1C; --sf:#1E2121; --sf2:#242727; --sf3:#2F3333;
-  --ink:#EDEEEE; --mut:#A1A7A5; --mut2:#808885; --ln:#262A29; --ln2:#373C3B;
-  --ac:#7CC0A4; --ac-d:#6AAE92; --ac-s:#18302A; --ac-t:#8FCDB3; --on-ac:#06130E;
+  --ink:#EDEEEE; --mut:#A9AFAD; --mut2:#8B9390; --ln:#262A29; --ln2:#3A403E; --ck:#6E7774;
+  --ac:#7CC0A4; --ac-d:#6AAE92; --ac-s:#1B352D; --ac-t:#8FCDB3; --on-ac:#06130E;
   --ok:#8FCDB3; --ok-s:#18302A; --focus:#8FCDB3; --focus-s:rgba(143,205,179,.22);
   --hot-b:#3A1D1B; --hot-bt:#F0988F;
   --sh-card:inset 0 1px 0 rgba(255,255,255,.025),0 1px 2px rgba(0,0,0,.45);
@@ -1361,7 +1348,7 @@ div.mn-ia{animation:pulse 1.6s infinite}
   --sh-pri:inset 0 1px 0 rgba(255,255,255,.25),0 1px 2px rgba(0,0,0,.5),0 6px 16px -6px rgba(124,192,164,.35);
   --sh-float:0 0 0 1px rgba(255,255,255,.04),0 16px 36px -10px rgba(0,0,0,.8);
   --sh-2:0 0 0 1px rgba(255,255,255,.05),0 24px 50px -12px rgba(0,0,0,.85);
-  --glass:rgba(21,23,23,.86);
+  --glass:rgba(11,12,12,.86); --glass-n:rgba(27,30,30,.9); --hero:#14211D; --hero-ln:#264138;
 }
 body{font-family:var(--ff);letter-spacing:-.006em;font-feature-settings:"cv11","ss03"}
 #hTitle,main .sec-t,.hero-t,.proc-tt,.sh-row h2,.zero h3,.pm-n b,.dlg-box h3,.onb-art h2,.rut-form h3,.col-h b,.col-h h3,.pdist-h b,#tabs .brand{font-family:var(--ff-d)}
@@ -1370,7 +1357,8 @@ body{font-family:var(--ff);letter-spacing:-.006em;font-feature-settings:"cv11","
 .sh-row h2{font-size:21px;font-weight:700;letter-spacing:-.01em}
 
 /* ----- Encabezado ----- */
-#hdr{background:var(--glass);-webkit-backdrop-filter:saturate(1.5) blur(14px);backdrop-filter:saturate(1.5) blur(14px)}
+#hdr{background:var(--glass);-webkit-backdrop-filter:saturate(1.5) blur(14px);backdrop-filter:saturate(1.5) blur(14px);border-bottom:1px solid transparent;transition:border-color var(--t-slow)}
+body.scrolled #hdr{border-bottom-color:var(--ln)}
 @media (max-width:1023px){
   main{padding-left:var(--gut);padding-right:var(--gut)}
   #hdr{padding-left:var(--gut);padding-right:12px}
@@ -1380,21 +1368,22 @@ body{font-family:var(--ff);letter-spacing:-.006em;font-feature-settings:"cv11","
 /* ----- Navegación inferior flotante en píldora ----- */
 @media (max-width:1023px){
   :root{--tabs:84px}
-  #tabs{left:14px;right:14px;bottom:calc(10px + var(--bot));padding:6px;gap:2px;border-radius:999px;border:1px solid var(--ln);background:var(--glass);-webkit-backdrop-filter:saturate(1.6) blur(16px);backdrop-filter:saturate(1.6) blur(16px);box-shadow:var(--sh-float)}
-  #tabs > button{min-height:58px;border-radius:999px;gap:3px;font-size:11.5px;font-weight:500;color:var(--mut);transition:background var(--t-slow) var(--ease),color var(--t-fast)}
+  #tabs{left:14px;right:14px;bottom:calc(10px + var(--bot));padding:6px;gap:2px;border-radius:999px;border:1px solid var(--ln);background:var(--glass-n,var(--glass));-webkit-backdrop-filter:saturate(1.6) blur(16px);backdrop-filter:saturate(1.6) blur(16px);box-shadow:var(--sh-float)}
+  #tabs > button{min-height:58px;border-radius:999px;gap:3px;font-size:12px;letter-spacing:-.015em;font-weight:500;color:var(--mut);transition:background var(--t-slow) var(--ease),color var(--t-fast)}
   #tabs .tp,#tabs .tcap .tp{width:auto;height:26px;background:none;box-shadow:none;border-radius:0;color:inherit}
-  #tabs > button.on{background:var(--ac);color:var(--on-ac);font-weight:600;box-shadow:var(--sh-pri)}
+  #tabs > button.on{background:var(--ac-s);color:var(--ac-t);font-weight:600}
   #tabs > button.on .tp svg.i{stroke-width:2.2}
   #tabs > button.on:not(.tcap) .tp{background:none}
   #tabs .tcap{color:var(--ink)}
-  #tabs .tcap .tp{width:26px;height:26px;border-radius:50%;box-shadow:inset 0 0 0 1.75px currentColor;display:grid;place-items:center}
-  #tabs .tcap .tp svg.i{width:16px;height:16px;stroke-width:2.4}
+  /* Capturar es la única acción de la barra: por eso es la única en verde sólido */
+  #tabs .tcap .tp{width:32px;height:32px;margin:-3px 0;border-radius:50%;background:var(--ac);color:var(--on-ac);box-shadow:var(--sh-pri);display:grid;place-items:center;transition:transform var(--t-fast) var(--ease)}
+  #tabs .tcap .tp svg.i{width:18px;height:18px;stroke-width:2.4}
   #tabs .tcap .tl{position:static;width:auto;height:auto;overflow:visible;clip:auto}
   #tabs .tcap:active .tp{transform:scale(.92)}
-  #tabs .bdg{top:4px;left:calc(50% + 6px);min-width:18px;height:18px;line-height:18px;border-radius:9px;font-size:11px;background:var(--ac);color:var(--on-ac);box-shadow:0 0 0 2px var(--bg)}
-  #tabs > button.on .bdg{background:var(--on-ac);color:var(--ac);box-shadow:0 0 0 2px var(--ac)}
+  #tabs .bdg{top:4px;left:calc(50% + 6px);min-width:18px;height:18px;line-height:18px;border-radius:9px;font-size:12px;background:var(--ac);color:var(--on-ac);box-shadow:0 0 0 2px var(--bg)}
+  #tabs > button.on .bdg{box-shadow:0 0 0 2px var(--ac-s)}
   #tabs .tdot{top:8px}
-  #mini{left:14px;right:14px;bottom:calc(var(--tabs) + var(--bot) + 4px);border:1px solid var(--ln);border-radius:var(--r-c);background:var(--glass);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);box-shadow:var(--sh-float);overflow:hidden}
+  #mini{left:14px;right:14px;bottom:calc(var(--tabs) + var(--bot) + 4px);border:1px solid var(--ln);border-radius:var(--r-c);background:var(--glass-n,var(--glass));-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);box-shadow:var(--sh-float);overflow:hidden}
 }
 @media (min-width:1024px){
   #tabs{background:var(--card-2);border-right:1px solid var(--ln)}
@@ -1409,13 +1398,25 @@ body{font-family:var(--ff);letter-spacing:-.006em;font-feature-settings:"cv11","
 .seg{display:inline-flex;align-items:center;gap:2px;padding:4px;border:1px solid var(--ln);border-radius:999px;background:var(--card);max-width:100%}
 .seg button{min-height:36px;padding:0 16px;margin:0;border:0;border-radius:999px;font-size:15px;font-weight:500;color:var(--mut);transition:background var(--t-fast),color var(--t-fast),box-shadow var(--t-fast)}
 .seg button.on{background:var(--sf);color:var(--ink);font-weight:600;box-shadow:0 0 0 1px var(--ln),0 1px 3px rgba(9,9,11,.08)}
-.seg.acc-seg button.on,.seg.cap-tipo button.on{background:var(--ac);color:var(--on-ac);box-shadow:var(--sh-pri)}
-.seg.subnav{display:flex;width:100%}
+@media (max-width:1023px){.seg.subnav{display:flex;width:100%}}
+@media (min-width:1024px){.seg.subnav{display:none}}
 .seg.subnav button{flex:1;justify-content:center}
 .seg.mini button{min-height:30px;padding:0 12px;font-size:13px}
 .seg button::after{display:none}
 .hoy-top{border-bottom:0;margin-bottom:18px}
-.hoy-modo{min-height:46px;padding:0 6px 0 16px;border:1px solid var(--ln);border-radius:999px;background:var(--card);font-size:14px}
+.hoy-modo{min-height:44px;font-size:14px}
+.hoy-modo small{font-size:12px;font-weight:500;color:inherit;opacity:.85}
+@media (max-width:399px){.hoy-top{gap:8px}.hoy-modo:has(small) > svg.i{display:none}}
+@media (max-width:359px){.hoy-modo > svg.i{display:none}}
+/* Avance del día: un tramo por tarea, para ver cuánto falta de un vistazo */
+.dia{margin:0 2px 16px}
+.dia-t{display:flex;align-items:baseline;justify-content:space-between;gap:12px;font-size:14px;color:var(--mut)}
+.dia-t b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+.dia-b{display:flex;gap:4px;height:6px;margin-top:9px}
+.dia-b i{flex:1;border-radius:3px;background:var(--sf3);transition:background var(--t-slow)}
+.dia-b i.on{background:var(--ac)}
+.dia-b.cont{gap:0;border-radius:3px;background:var(--sf3);overflow:hidden}
+.dia-b.cont i{flex:none}
 .cap-tipo{margin:0 0 12px}
 
 /* ----- Encabezados de sección con contador en burbuja ----- */
@@ -1432,20 +1433,25 @@ main .sec-t{font-size:17px;font-weight:700;letter-spacing:-.003em;margin-top:30p
 .ptiles{padding:2px 18px}
 
 /* Enfoque: la tarjeta protagonista */
-.hero{background:var(--card);border:1px solid var(--ln);border-radius:var(--r-l);padding:20px 20px 18px;box-shadow:var(--sh-hero)}
-.hero-l{display:inline-flex;align-items:center;gap:7px;padding:5px 11px;border-radius:999px;background:var(--ac-s);color:var(--ac-t);font:600 12.5px/1.1 var(--ff);letter-spacing:.005em}
-.hero-l::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;flex:none}
-.hero-t{margin-top:14px;font-size:23px;font-weight:700;line-height:1.25;letter-spacing:-.012em}
+.hero{background:var(--hero);border:1px solid var(--hero-ln);border-radius:var(--r-l);padding:18px 20px 16px;box-shadow:var(--sh-hero)}
+.hero-l{display:inline-flex;align-items:center;gap:7px;min-height:26px;color:var(--ac-t);font:600 14px/1.1 var(--ff)}
+.hero.corre .hero-l::before{animation:pulse 2s ease-in-out infinite}
+.hero-l::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;flex:none}
+.hero-t{margin-top:8px;text-wrap:balance;font-size:23px;font-weight:700;line-height:1.25;letter-spacing:-.012em}
 .hero .mt{margin-top:10px}
 .hero-b{gap:12px;margin-top:20px}
 .hero-b .btn{min-height:52px;border-radius:var(--r)}
-.hero-m{margin-top:16px;padding-top:14px;border-top:1px solid var(--ln);font-size:13.5px}
+.hero-m{margin-top:12px;font-size:13.5px;font-variant-numeric:tabular-nums}
 .hero.over{outline:0;box-shadow:0 0 0 2px var(--ac),var(--sh-hero)}
-@media (hover:hover){.hero:hover{border-color:var(--ln2)}}
+@media (hover:hover){.hero:hover{border-color:color-mix(in srgb,var(--ac) 45%,var(--hero-ln))}}
+.hero .ck{width:26px;height:26px;border-radius:8px;margin-top:0}
 
 /* ----- Listas: cada tarea es una tarjeta ----- */
 main .group{display:flex;flex-direction:column;gap:10px;margin-inline:0;background:none;border-radius:0;box-shadow:none;overflow:visible}
 main .group > .tr,main .group > .rut-item{background:var(--card);border:1px solid var(--ln);border-radius:var(--r-c);box-shadow:var(--sh-card);padding:14px 16px;min-height:64px;transition:border-color var(--t-fast),box-shadow var(--t-fast),transform var(--t-fast) var(--ease),opacity var(--t-slow)}
+main .group > .tr{gap:10px}
+main .group > .tr .grip{width:28px;margin:-6px -4px -6px -10px}
+main .group > .tr .tt{text-wrap:pretty}
 main .group > .tr + .tr::after,main .group > .rut-item + .rut-item::after{display:none}
 main .group > .tr:active{transform:scale(.993);background:var(--card)}
 main .group > .empty{padding:18px;border:1px dashed var(--ln2);border-radius:var(--r-c);color:var(--mut);font-size:14px}
@@ -1457,15 +1463,22 @@ main .group > .hr:last-child{border-bottom:0}
 .tr.hecha .tt,.tr.done .tt{color:var(--mut2)}
 @media (hover:hover){main .group > .tr:not(.sin-abrir):hover,main .group > .rut-item:hover{background:var(--card);border-color:var(--ln2);box-shadow:var(--sh-card-h)}}
 .tr.b-item{gap:8px}
-.tr.b-item .b-del{min-width:30px;width:30px;margin-left:-8px}
+.tr.b-item .b-del{min-width:36px;width:36px;margin:0 -8px 0 0;order:3}
+/* En el celular el título usa todo el ancho y los botones van debajo: nada queda cortado */
+@media (max-width:1023px){
+  main .group > .tr.b-item{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:12px 8px}
+  .tr.b-item .b-del,.tr.b-item.bl-item .b-acts .del{grid-column:2;grid-row:1;margin-top:-7px}
+  .tr.b-item .tb{grid-column:1;grid-row:1}
+  .tr.b-item .b-acts{grid-column:1 / -1;grid-row:2}
+  .tr.b-item.bl-item .b-acts{display:contents}
+  .tr.b-item.bl-item .b-acts .conv{grid-row:2;justify-self:start}
+}
 .tr.dec{padding-top:16px;padding-bottom:16px}
 .dec-b{gap:10px;margin-top:14px}
 .orden-n{color:var(--mut2);font-weight:600}
 
-/* Asunto como etiqueta compacta, teñida con su color */
-.tag:has(> .dot){padding:3px 9px;border-radius:7px;background:color-mix(in srgb,var(--a,var(--mut2)) 13%,var(--sf2));color:var(--ink);font-weight:500;font-size:12.5px}
-.tag:has(> .dot) > .dot{display:none}
-:root[data-theme="dark"] .tag:has(> .dot){background:color-mix(in srgb,var(--a,var(--mut2)) 22%,var(--sf2))}
+/* Asunto: un punto de su color y el nombre, sin caja */
+.tag:has(> .dot){gap:6px;color:var(--mut)}
 
 /* Hojas: listas agrupadas en una sola tarjeta */
 #sheet .group{background:var(--card);border:1px solid var(--ln);border-radius:var(--r-c);box-shadow:none;margin-inline:0}
@@ -1474,7 +1487,8 @@ main .group > .hr:last-child{border-bottom:0}
 #sheet .panel{box-shadow:none}
 
 /* ----- Casilla de completar: cuadro redondeado ----- */
-.ck,.dt-ck{width:22px;height:22px;border-radius:7px;border:1.5px solid var(--ln2);background:var(--sf);box-shadow:inset 0 1px 1px rgba(9,9,11,.04)}
+.ck.hint{margin:0}
+.ck,.dt-ck{width:24px;height:24px;border-radius:8px;border:1.5px solid var(--ck);background:var(--sf);box-shadow:inset 0 1px 1px rgba(9,9,11,.04)}
 .done .ck,.ck.on,.dt-ck.on{background:var(--ac);border-color:var(--ac);box-shadow:inset 0 1px 0 rgba(255,255,255,.15)}
 @media (hover:hover){.tr .ck:hover,.hero .ck:hover,.kc .ck:hover{border-color:var(--ac)}}
 
@@ -1485,6 +1499,7 @@ main .group > .hr:last-child{border-bottom:0}
 .btn.pri,.btn.foco{background:var(--ac);border-color:var(--ac);color:var(--on-ac);box-shadow:var(--sh-pri)}
 .btn.pri:not(:disabled):active,.btn.foco:not(:disabled):active{background:var(--ac-d);filter:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
 .btn.pri.incompleto{background:var(--sf2);border-color:var(--sf2);color:var(--mut);box-shadow:none}
+.btn.tint{background:var(--ac-s);border-color:transparent;color:var(--ac-t);box-shadow:none}
 .btn.dangerf{box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 1px 2px rgba(0,0,0,.2)}
 .btn.ghost{background:transparent;box-shadow:none}
 .btn:disabled{box-shadow:none}
@@ -1492,15 +1507,16 @@ main .group > .hr:last-child{border-bottom:0}
 .cap-send{border-radius:var(--r);background:var(--ac);box-shadow:var(--sh-pri)}
 .qcap .cap-send{background:none;box-shadow:none}
 @media (hover:hover){
-  .btn:not(:disabled):not(.pri):not(.foco):not(.dangerf):not(.ghost):hover{background:var(--sf);border-color:var(--mut2)}
+  .btn.tint:hover{border-color:color-mix(in srgb,var(--ac) 35%,transparent)}
+  .btn:not(:disabled):not(.tint):not(.pri):not(.foco):not(.dangerf):not(.ghost):hover{background:var(--sf);border-color:var(--mut2)}
   .btn.pri:not(:disabled):not(.incompleto):hover,.btn.foco:not(:disabled):hover{background:var(--ac-d)}
 }
 
 /* ----- Controles pequeños en píldora ----- */
 .b-act,.qk,.chip,.fbtn,.qk-up,.ar-cerrar{min-height:36px;padding:0 14px;border-radius:999px;background:var(--sf);border:1px solid var(--ln2);box-shadow:var(--sh-ctl);font-weight:500;transition:background var(--t-fast),border-color var(--t-fast),transform var(--t-fast) var(--ease)}
 .b-act:active,.qk:active,.chip:active,.fbtn:active,.qk-up:active{transform:scale(.97)}
-.chip.on,.fbtn.on{background:var(--ac);border-color:var(--ac);color:var(--on-ac);box-shadow:var(--sh-pri)}
-.chip.on .dot{box-shadow:0 0 0 1.5px var(--on-ac)}
+/* Elegido = verde claro con filo. El verde sólido queda solo para la acción principal. */
+.chip.on,.fbtn.on{background:var(--ac-s);border-color:var(--ac);color:var(--ac-t);font-weight:600;box-shadow:none}
 .qk.pri{border-color:var(--ac);color:var(--ac-t);font-weight:600}
 .b-act.del,.b-act.del:active{background:transparent;border-color:transparent;box-shadow:none}
 .areasel,.dt-add-chip{border-radius:12px;background:var(--sf);border:1px solid var(--ln2);box-shadow:var(--sh-ctl)}
@@ -1517,7 +1533,8 @@ main .group > .hr:last-child{border-bottom:0}
 .capf{padding:16px}
 .capf-in{min-height:78px!important;background:var(--sf);border:1px solid var(--ln);border-radius:var(--r);padding:12px 14px;margin:0 0 12px;min-height:52px;transition:border-color var(--t-fast),box-shadow var(--t-fast)}
 .capf-in:focus{border-color:var(--ac);box-shadow:0 0 0 3px var(--focus-s)}
-.capf:focus-within{box-shadow:var(--sh-card)}
+.capf:focus-within{border-color:var(--ln);box-shadow:var(--sh-card)}
+#sheet .capf{background:none;border:0;padding:0;box-shadow:none}
 .capf-bot{gap:12px}
 .qcap{border:1px solid var(--ln2);border-radius:999px;background:var(--sf)}
 .mn-cap{padding:16px}
@@ -1534,30 +1551,68 @@ main .group > .hr:last-child{border-bottom:0}
 #proc{background:var(--bg)}
 #proc .proc-card{margin-bottom:22px;padding:16px 18px;border-radius:var(--r-l);box-shadow:var(--sh-hero)}
 #proc .proc-card + .f-sec,#proc .proc-card + .clar{margin-top:18px}
-.proc-row .proc-del{min-width:32px;width:32px;margin-left:-6px}
+.proc-row .proc-del{order:2;min-width:36px;width:36px;margin:4px -10px 0 0}
 .act,.two{background:var(--card);border:1px solid var(--ln);border-radius:var(--r-c);box-shadow:var(--sh-card);transition:border-color var(--t-fast),box-shadow var(--t-fast),transform var(--t-fast) var(--ease)}
 .act:active,.two:active{transform:scale(.98)}
 .act svg.i{color:var(--ac-t)}
 #proc .acts,#proc .acts.acts-4{gap:12px}
-#proc .act{padding:16px 8px}
+#proc .act{padding:16px 8px;min-height:96px;justify-content:center}
 @media (hover:hover){.act:hover,.two:hover{border-color:var(--ln2);box-shadow:var(--sh-card-h)}}
 
 /* ----- Tablero ----- */
-.coltabs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;border-bottom:0;margin-top:14px;padding:2px 0 4px}
-.coltabs::-webkit-scrollbar{display:none}
-.coltabs button{flex:none;min-height:38px;margin:0;padding:0 14px;gap:7px;border:1px solid var(--ln2);border-radius:999px;background:var(--sf);font-size:14px;color:var(--ink);box-shadow:var(--sh-ctl)}
-.coltabs button.on{background:var(--ac);border-color:var(--ac);color:var(--on-ac);box-shadow:var(--sh-pri)}
-.coltabs b{display:inline-grid;place-items:center;min-width:22px;height:20px;padding:0 6px;border-radius:999px;background:var(--sf2);color:var(--mut);font-size:12px;font-weight:600}
-.coltabs button.on b{background:color-mix(in srgb,var(--on-ac) 18%,transparent);color:var(--on-ac)}
+@media (max-width:1023px){.coltabs{display:flex;gap:0;margin-top:12px;border-bottom:1px solid var(--ln)}}
+@media (min-width:1024px){.coltabs{display:none}}
+.coltabs button{flex:1 1 auto;min-height:44px;padding:0 4px;gap:5px;font-size:14px;letter-spacing:-.01em;color:var(--mut);transition:color var(--t-fast),border-color var(--t-fast)}
+.coltabs button.on{color:var(--ac-t);font-weight:600;border-bottom-color:var(--ac)}
+.coltabs b{font-size:12px;font-weight:600;color:inherit;opacity:.8}
 .col{background:var(--card);border:1px solid var(--ln);border-radius:var(--r-l);box-shadow:none}
 .kc{background:var(--sf);border:1px solid var(--ln);border-radius:14px;box-shadow:var(--sh-card);padding:13px 14px}
 @media (hover:hover){.kc:hover{border-color:var(--ln2);box-shadow:var(--sh-card-h)}}
 .col .qadd{margin:8px 10px 12px}
+/* Columna angosta: si los datos y el botón no caben juntos, el botón baja; nada se recorta */
+.kc-f{flex-wrap:wrap}
+.kc-f .mt{min-width:min-content}
+.kc-f .tag{overflow:visible}
+.kc-f .qk{margin-left:auto}
+@media (min-width:1024px){.kc-f .qk{padding:0 10px}}
 
 /* ----- Progreso ----- */
 .pmain.vacio > .btn{margin-top:16px}
 .ptiles .ptile:last-of-type{border-bottom:0}
 .hm-c{border-radius:4px}
+.chart .cbar{border-radius:7px;opacity:.38}
+.chart .cbar.hoy,.chart .cb.sel .cbar{opacity:1}
+.pdist-h b{white-space:nowrap}
+.pstack{border-radius:6px;overflow:hidden}
+
+/* ----- Rutinas: primero lo que ya tienes; el formulario se abre al pedirlo ----- */
+@media (max-width:1023px){.rut-grid:not(.abierto) .rut-form{display:none}}
+@media (min-width:1024px){.rut-nueva,.rut-cerrar{display:none!important}}
+.rut-form-h{display:flex;align-items:center;justify-content:space-between;margin:-6px -8px 6px 0}
+.rut-form-h h3{margin:0;font-size:17px;font-weight:700}
+@media (max-width:1023px){
+  main .group > .rut-item{flex-wrap:wrap;align-items:flex-start;gap:12px 10px}
+  .rut-item .tb{flex:1 1 calc(100% - 40px)}
+  .rut-item .ck{order:1}
+  .rut-acts{order:2;width:100%;justify-content:space-between;margin-right:-8px}
+}
+
+/* ----- Enfoque: el tiempo se ve, no solo se lee ----- */
+.ring-wrap{width:min(72vw,292px)}
+.ring-wrap .tk{stroke:var(--ln2);stroke-width:2;stroke-linecap:round}
+.ring-wrap .tk.m{stroke:var(--mut2)}
+.modes .seg{margin:0 auto}
+.modes .seg button{font-size:14px;padding:0 14px}
+.ctl-ini{display:flex;gap:10px;width:min(100%,320px);margin:22px auto 0}
+.ctl-ini .btn{min-height:56px;border-radius:999px}
+.ctl-ini .btn.pri{font-size:17px}
+.pomos{display:inline-flex;gap:5px;margin-right:6px}
+.pomos i{width:8px;height:8px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--ck)}
+.pomos i.on{background:var(--ac);box-shadow:none}
+
+/* ----- Fin del día ----- */
+.zero-ok{display:grid;place-items:center;width:52px;height:52px;margin-bottom:14px;border-radius:50%;background:var(--ac);color:var(--on-ac);animation:ckpop 420ms var(--ease)}
+.zero-ok svg.i{width:26px;height:26px;stroke-width:2.6}
 
 /* ----- Hojas, avisos y arrastre ----- */
 #sheet{background:var(--sf);border-radius:24px 24px 0 0;box-shadow:0 -1px 0 var(--ln),0 -20px 48px -16px rgba(9,9,11,.28)}
@@ -1575,6 +1630,45 @@ main .group > .hr:last-child{border-bottom:0}
 .drag-ghost{background:var(--sf);border:1px solid var(--ln2);border-radius:var(--r-c);box-shadow:0 22px 44px -14px rgba(9,9,11,.35)}
 .ph{opacity:1;outline:0;background:var(--card-2);border:1.5px dashed var(--ln2)!important;box-shadow:none!important}
 .ph > *{opacity:0}
+/* ----- Densidad: un poco más de información por pantalla -----
+   Los campos de texto siguen en 16 px (con menos, el iPhone hace zoom al escribir)
+   y las zonas táctiles siguen en 44 px. */
+main .tt,.kc-t,.hr .ht{font-size:15px}
+main .sec-t{font-size:16px;margin-top:20px;margin-bottom:6px}
+main .group{gap:7px}
+main .group > .tr,main .group > .rut-item{padding:9px 14px;min-height:54px}
+main .group > .tr .mt,.rut-item .mt{margin-top:2px}
+.tr.dec{padding-top:11px;padding-bottom:11px}
+.dec-b{margin-top:9px}
+main .group > .empty{padding:13px 16px}
+.hoy-top{margin-bottom:13px}
+.dia{margin-bottom:12px}
+.dia-b{margin-top:7px}
+.hero{padding:14px 16px 13px}
+.hero-t{margin-top:4px;font-size:21px}
+.hero .mt{margin-top:7px}
+.hero-b{margin-top:14px;gap:10px}
+.hero-b .btn{min-height:48px}
+.hero-m{margin-top:9px}
+.panel{padding:15px 16px}
+.capf,.mn-cap{padding:13px}
+.capf-in{min-height:64px!important;margin-bottom:10px}
+.kc{padding:10px 12px}
+.kc-f{margin-top:5px}
+.col .list{gap:7px}
+.hr{padding:9px 0}
+.mn-acceso{margin-top:20px}
+@media (max-width:1023px){
+  #hdr{padding-top:calc(var(--top) + 4px);padding-bottom:7px}
+  #hTitle{font-size:26px}
+  .subnav{margin-bottom:12px}
+  main .group > .tr.b-item{gap:8px}
+  main .group > .rut-item{gap:8px 10px}
+}
+@media (min-width:1024px){
+  .hoy-a .hero{padding:20px}
+  .hoy-a .hero-t{font-size:22px}
+}
 @media (prefers-reduced-transparency:reduce){#hdr,#tabs,#mini{background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none}}
 
 </style>
@@ -2976,6 +3070,8 @@ function pintarTabs() {
   sn.classList.toggle('hide', sv.length < 2);
   sn.innerHTML = sv.map(k => { const V = VISTAS.find(x => x.k === k); return `<button class="${ui.view === k ? 'on' : ''}" data-a="tab" data-v="${k}" role="tab" aria-selected="${ui.view === k}">${ic(V.ic)}<span>${V.n}</span></button>`; }).join('');
 }
+// Filo bajo el encabezado solo cuando hay contenido detrás.
+addEventListener('scroll', () => document.body.classList.toggle('scrolled', scrollY > 6), { passive:true });
 const RECUERDA_POS = ['tablero', 'rutinas', 'progreso'];
 function ir(v) {
   if (v === 'mente') { ui.bModo = 'mente'; v = 'bandeja'; }
@@ -3223,8 +3319,8 @@ const CAP_DEST = {
 };
 // La clave interna «pendiente» se conserva (preferencias guardadas); en pantalla es «Tarea».
 const CAP_TIPOS = {
-  pendiente: { n:'Tarea', ic:'inbox', ph:'Escribe lo que quieras convertir en acciones', btn:'Guardar', ar:'Anota una tarea' },
-  idea: { n:'Idea', ic:'bulb', ph:'Llena con notas sueltas', btn:'Guardar', ar:'Anota una idea' }
+  pendiente: { n:'Tarea', ic:'inbox', ph:'Ej. Llamar al banco', btn:'Guardar', ar:'Anota una tarea' },
+  idea: { n:'Idea', ic:'bulb', ph:'Ej. Video corto sobre refacciones', btn:'Guardar', ar:'Anota una idea' }
 };
 const capEsBacklog = pfx => {
   const est = pfx === 'cap' ? 'bandeja' : ((ui.sheet && ui.sheet.estado) || 'bandeja');
@@ -3291,7 +3387,7 @@ function pintarBandejaLista(nuevos = [], nuevosBl = []) {
   ui.bIds = items.map(t => t.id);
   let html = '';
   if (items.length) {
-    html += `<div class="sec-t">Por organizar <span class="n">${items.length}</span><span class="sp"></span>${items.length > 1 ? `<button class="lnk2" data-a="bSelModo">${ui.bSel ? 'Cancelar' : 'Seleccionar'}</button>` : ''}${ui.bSel ? '' : '<button class="btn sm" data-a="procesar">Organizar</button>'}</div>
+    html += `<div class="sec-t">Por organizar <span class="n">${items.length}</span><span class="sp"></span>${items.length > 1 ? `<button class="lnk2" data-a="bSelModo">${ui.bSel ? 'Cancelar' : 'Seleccionar'}</button>` : ''}</div>${ui.bSel ? '' : `<button class="btn tint full u-mb3" data-a="procesar">Organizar${items.length > 1 ? ' una por una' : ''}${ic('arrowR')}</button>`}
       ${ui.bSel ? `<div class="lote-bar"><button class="chip" data-a="bSelTodos">${items.every(t => ui.bSel.has(t.id)) ? 'Ninguno' : 'Todos'}</button><b>${ui.bSel.size} ${ui.bSel.size === 1 ? 'seleccionada' : 'seleccionadas'}</b><button class="btn sm danger" data-a="loteBorrar" ${ui.bSel.size ? '' : 'disabled'} aria-label="Eliminar seleccionadas" title="Eliminar seleccionadas">${ic('trash')}</button><button class="btn sm pri" data-a="loteAbrir" ${ui.bSel.size ? '' : 'disabled'}>Reasignar asunto</button></div>` : ''}
       <div class="group ${ui.bSel ? '' : 'bandeja-lista'}">${items.map(t => ui.bSel ? `<button class="tr pl ${ui.bSel.has(t.id) ? 'on' : ''}" style="--a:${t.area ? colorA(t.area) : 'transparent'}" data-a="bSelTog" data-id="${t.id}" aria-pressed="${ui.bSel.has(t.id)}"><span class="ck">${ui.bSel.has(t.id) ? ic('check') : ''}</span>
         <span class="tb"><span class="tt">${esc(t.titulo)}</span><span class="mt">${metaCorta(t, 2, { area:true })}</span></span></button>`
@@ -3811,7 +3907,7 @@ function renderHoy() {
     zA = modoTrab && ocultas
       ? `<div class="panel zero"><h3>Sin tareas de Trabajo</h3><p>Tienes ${ocultas} ${ocultas === 1 ? 'tarea oculta' : 'tareas ocultas'} de otros asuntos. Siguen guardadas en Hoy.</p><button class="btn u-mt4" data-a="modoTrabajo">Ver todas las tareas</button></div>`
       : total
-      ? `<div class="panel zero"><h3>Terminaste las tareas de hoy</h3><button class="btn pri u-mt4" data-a="accDia" data-v="manana">Ver plan de mañana</button></div>`
+      ? `<div class="panel zero"><span class="zero-ok">${ic('check')}</span><h3>Terminaste lo de hoy</h3><p>${hechas.length === 1 ? 'Una tarea hecha.' : `${hechas.length} tareas hechas.`}${ant.length ? '' : ' Lo demás puede esperar a mañana.'}</p><button class="btn pri u-mt4" data-a="accDia" data-v="manana">Ver plan de mañana</button></div>`
       : `<div class="panel zero"><h3>¿Qué harás hoy?</h3><p>${hay ? 'Agrega tareas de Próximas o Algún día y trabájalas una a la vez.' : 'Anota tus tareas en la Bandeja y después elige qué hacer hoy.'}</p><button class="btn pri u-mt4" data-a="${hay ? 'plan' : 'irBandeja'}" ${hay ? 'data-v="hoy"' : ''}>${hay ? 'Agregar tareas' : 'Ir a la Bandeja'}</button></div>`;
   } else {
     const enCurso = enf.estado === 'proceso';
@@ -3822,7 +3918,7 @@ function renderHoy() {
     const tiempo = run || desc ? (t.corriendo ? `Termina a las ${horaFin(r)}` : 'En pausa')
       : `${t.modo === 'pomo' ? `Pomodoro de ${durPlan} min` : `Bloque de ${durPlan} min`} · terminarías a las ${horaFin(durPlan * 60)}`;
     const bloqueInfo = t.modo === 'pomo' && !desc ? ` · Bloque ${(t.ciclo % S.ajustes.cada) + 1} de ${S.ajustes.cada}` : '';
-    zA = `<div class="hero ${enCurso || run ? 'is-run' : ''} ${desc ? 'is-desc' : ''} ${area(enf.area) ? 'ca' : ''}" style="--ha:${colorA(enf.area)}" data-id="${enf.id}" data-a="abrir" ${orden.length > 1 ? 'data-list="hoytop" data-top="hoy"' : ''} role="button" tabindex="0" aria-label="Enfoque: ${esc(enf.titulo)}. Abrir detalle">
+    zA = `<div class="hero ${enCurso || run ? 'is-run' : ''} ${run && t.corriendo ? 'corre' : ''} ${desc ? 'is-desc' : ''} ${area(enf.area) ? 'ca' : ''}" style="--ha:${colorA(enf.area)}" data-id="${enf.id}" data-a="abrir" ${orden.length > 1 ? 'data-list="hoytop" data-top="hoy"' : ''} role="button" tabindex="0" aria-label="Enfoque: ${esc(enf.titulo)}. Abrir detalle">
       <div class="hero-head"><div class="hero-main"><div class="hero-l">${desc ? 'Enfoque · en descanso' : run ? 'Enfoque · en marcha' : 'Enfoque'}</div>
       <div class="hero-t">${esc(enf.titulo)}</div></div>
       <button class="ck" data-a="ck" data-id="${enf.id}" aria-label="Marcar como hecha: ${esc(enf.titulo)}">${ic('check')}</button></div>
@@ -3850,8 +3946,12 @@ function renderHoy() {
   if (ant.length) zB += `<div class="sec-t">Atrasadas <span class="n n-hot">${ant.length}</span><span class="sp"></span><button class="lnk2" data-a="pendTodasHoy">Mover todas a hoy</button></div>
     <div class="group" data-list="atrasada">${ant.map(x => filaDec(x, `<button class="qk pri" data-a="pendDest" data-v="hoy" data-id="${x.id}">Hoy</button><button class="qk" data-a="pendDest" data-v="manana" data-id="${x.id}">Mañana</button><button class="qk" data-a="pendDest" data-v="algun" data-id="${x.id}">Algún día</button>`)).join('')}</div>`;
   if (zonas) zB += `<details class="sec-d" data-k="hechas" ${abierto('hechas') ? 'open' : ''}><summary class="sec-t">Completadas <span class="n">${hechas.length}</span><span class="sp"></span>${ic('chevD', 'chev')}</summary><div class="group" data-list="hecho">${hechas.map(x => filaHecha(x, true)).join('')}${hechas.length ? '' : '<div class="empty">Arrastra aquí una tarea para completarla.</div>'}</div></details>`;
-  const barraModo = `<div class="hoy-modo ${modoTrab ? 'on' : ''}"><span>Solo trabajo${modoTrab && ocultas ? ` <small>${ocultas} ${ocultas === 1 ? 'oculta' : 'ocultas'}</small>` : ''}</span><button class="sw ${modoTrab ? 'on' : ''}" data-a="modoTrabajo" role="switch" aria-checked="${modoTrab}" aria-label="Mostrar solo tareas de Trabajo"></button></div>`;
-  v.innerHTML = `<div class="hoy-top">${htmlAccSwitch()}${barraModo}</div><div class="hoy-g"><div class="hoy-a">${zA}</div><div class="hoy-b">${zB}</div></div>`;
+  const barraModo = `<button class="chip hoy-modo ${modoTrab ? 'on' : ''}" data-a="modoTrabajo" role="switch" aria-checked="${modoTrab}" aria-label="Mostrar solo tareas de Trabajo${modoTrab && ocultas ? `. ${ocultas} ${ocultas === 1 ? 'oculta' : 'ocultas'}` : ''}">${ic(modoTrab ? 'check' : 'briefcase')}Solo trabajo${modoTrab && ocultas ? `<small>+${ocultas}</small>` : ''}</button>`;
+  // Avance del día en una línea: hechas, tiempo que falta y un tramo por tarea.
+  const faltan = orden.reduce((n, x) => n + (+x.dur || 0), 0), sinDur = orden.some(x => !x.dur);
+  const avance = total > 1 ? `<div class="dia"><div class="dia-t"><span><b>${hechas.length} de ${total}</b> hechas</span>${faltan ? `<span>${sinDur ? 'Faltan al menos' : 'Faltan'} <b>${txtHM(faltan)}</b></span>` : ''}</div>
+    <div class="dia-b ${total > 12 ? 'cont' : ''}" aria-hidden="true">${total > 12 ? `<i class="on" style="width:${hechas.length / total * 100}%"></i>` : Array.from({ length:total }, (_, i) => `<i class="${i < hechas.length ? 'on' : ''}"></i>`).join('')}</div></div>` : '';
+  v.innerHTML = `<div class="hoy-top">${htmlAccSwitch()}${barraModo}</div><div class="hoy-g"><div class="hoy-a">${avance}${zA}</div><div class="hoy-b">${zB}</div></div>`;
 }
 // Disponible = horario de trabajo − pausas − margen para imprevistos.
 function capacidadMin() { const a = S.ajustes; return Math.max(0, Math.round((hm2min(a.jFin) - hm2min(a.jIni) - (+a.pausa || 0)) * (1 - (+a.margen || 0) / 100))); }
@@ -3960,7 +4060,7 @@ function ctxCaptura() {
 }
 function phCaptura() {
   const c = ctxCaptura(), d = [c.area && area(c.area).n, c.proyecto].filter(Boolean);
-  return '+ Nueva próxima acción' + (d.length ? ' · ' + d.join(' · ') : '');
+  return '+ Nueva tarea' + (d.length ? ' · ' + d.join(' · ') : '');
 }
 function tareasCol(k) {
   const ts = [...tareasEn('algun'), ...tareasEn('prox'), ...tareasEn('hoy'), ...tareasEn('proceso'), ...tareasEn('hecho')].filter(t => colDe(t) === k && pasaFiltro(t));
@@ -4040,7 +4140,7 @@ function renderRutinas() {
   const todas = activas().filter(t => !!t.rec).sort((a, b) => (a.area || '').localeCompare(b.area || '') || (a.hora || '99').localeCompare(b.hora || '99') || a.titulo.localeCompare(b.titulo, 'es'));
   const vis = R.filtro === 'todas' ? todas : todas.filter(t => t.area === R.filtro);
   const form = `<div class="panel rut-form" id="rutForm">
-    <h3>Nueva rutina</h3>
+    <div class="rut-form-h"><h3>Nueva rutina</h3>${todas.length ? `<button type="button" class="ib rut-cerrar" data-a="rutForm" aria-label="Cerrar formulario">${ic('x')}</button>` : ''}</div>
     <label class="f-l" for="rutIn">Nombre de la rutina</label>
     <input class="in" id="rutIn" maxlength="${MAX_TITULO}" value="${esc(R.titulo)}" placeholder="Ej. Revisar correo, Hacer ejercicio…" autocomplete="off" data-in="rutTitulo">
     <div class="f-sec u-mt3"><span class="f-l">Asunto (opcional)</span>
@@ -4076,16 +4176,17 @@ function renderRutinas() {
       <button class="ck" data-a="ck" data-id="${t.id}" aria-label="Marcar como hecha: ${esc(t.titulo)}">${ic('check')}</button>
     </div>`;
   };
-  const filtros = `<div class="rut-fbar"><button type="button" class="chip ${R.filtro === 'todas' ? 'on' : ''}" data-a="rutFiltro" data-v="todas">Todas (${todas.length})</button>${areas().map(a => {
+  // El filtro solo aparece cuando hay rutinas de más de un asunto.
+  const filtros = new Set(todas.map(t => t.area)).size < 2 && R.filtro === 'todas' ? '' : `<div class="rut-fbar"><button type="button" class="chip ${R.filtro === 'todas' ? 'on' : ''}" data-a="rutFiltro" data-v="todas">Todas (${todas.length})</button>${areas().map(a => {
     const n = todas.filter(t => t.area === a.id).length;
     return `<button type="button" class="chip area ${R.filtro === a.id ? 'on' : ''}" style="--a:${a.c}" data-a="rutFiltro" data-v="${a.id}"><i class="dot"></i>${esc(a.n)}${n ? ` (${n})` : ''}</button>`;
   }).join('')}</div>`;
   const lista = `<div>
-    <div class="sec-t u-mt0">Tus rutinas <span class="n">${vis.length}</span></div>
+    <div class="sec-t u-mt0">Tus rutinas <span class="n">${vis.length}</span><span class="sp"></span>${ui.rutAb || !todas.length ? '' : `<button class="lnk2 rut-nueva" data-a="rutForm">${ic('plus')}Nueva</button>`}</div>
     ${filtros}
     ${vis.length ? `<div class="group">${vis.map(fila).join('')}</div>` : `<div class="panel zero"><h3>${todas.length ? 'Sin rutinas en este asunto' : 'Aún no tienes rutinas'}</h3><p>${todas.length ? 'Cambia el filtro para ver las demás.' : 'Aparecerán en Acción el día que toquen.'}</p></div>`}
   </div>`;
-  v.innerHTML = `<div class="rut-grid">${form}${lista}</div>`;
+  v.innerHTML = `<div class="rut-grid ${ui.rutAb || !todas.length ? 'abierto' : ''}">${form}${lista}</div>`;
 }
 
 /* ================= Enfoque: Pomodoro y bloques ================= */
@@ -4245,26 +4346,24 @@ function renderEnfoque() {
     ? `<div class="panel done-card"><b>Bloque terminado${x ? ': ' + esc(x.titulo) : ''}</b><div class="btns">
         ${x && x.estado !== 'hecho' ? `<button class="btn pri" data-a="enfCompletar">Marcar tarea como hecha</button>` : ''}
         <button class="btn" data-a="otroBloque">Otro bloque</button><button class="btn" data-a="descansar">Descanso de ${a.corto} min</button></div></div>`
-    : `<div class="ctl">
-        <button class="cbtn" data-a="detener" aria-label="Terminar sesión" ${marcha ? '' : 'disabled'}>${ic('stop')}</button>
-        <button class="cbtn big" data-a="${t.corriendo ? 'pausar' : 'iniciar'}" aria-label="${t.corriendo ? 'Pausar' : marcha ? 'Reanudar' : 'Empezar'}">${t.corriendo ? ic('pause') : ic('play', 'fill')}</button>
-        <button class="cbtn" data-a="saltar" aria-label="Saltar descanso" ${descanso ? '' : 'disabled'}>${ic('skip')}</button></div>
-      <div class="ctl-l" aria-hidden="true"><span class="${marcha ? '' : 'dis'}">Terminar</span><span>${t.corriendo ? 'Pausar' : marcha ? 'Reanudar' : 'Empezar'}</span><span class="${descanso ? '' : 'dis'}">Saltar</span></div>`;
+    : `<div class="ctl-ini"><button class="btn pri grow" data-a="${t.corriendo ? 'pausar' : 'iniciar'}">${t.corriendo ? ic('pause') + 'Pausar' : ic('play', 'fill') + (marcha ? 'Reanudar' : 'Empezar')}</button>
+        ${marcha ? `<button class="btn" data-a="detener" aria-label="Terminar sesión">Terminar</button>` : ''}${descanso ? `<button class="btn" data-a="saltar" aria-label="Saltar descanso">Saltar</button>` : ''}</div>`;
   v.innerHTML = `<div class="enf fase-${t.fase} ${t.corriendo ? 'running' : ''}">
     <div class="panel enf-task" data-a="elegirTarea" role="button" tabindex="0" style="--a:${x ? colorA(x.area) : 'var(--mut2)'}" aria-label="${x ? 'Cambiar tarea: ' + esc(x.titulo) : 'Elegir tarea'}">
       <div class="tb"><div class="enf-l">${x ? (marcha && t.fase === 'foco' ? 'Trabajando en' : esc(area(x.area)?.n || 'Tarea elegida')) : 'Sin tarea'}</div>
         <div class="enf-tt">${x ? esc(x.titulo) : 'Elige en qué vas a trabajar'}</div></div>
       ${x && x.estado !== 'hecho' ? `<button class="ck" data-a="enfCompletar" aria-label="Marcar tarea como hecha">${ic('check')}</button>` : `<span class="ib-s">${ic('chevR')}</span>`}
     </div>
-    <div class="modes ${marcha ? 'hide' : ''}" role="radiogroup" aria-label="Modo">${[['pomo', `Pomodoro ${a.pomo} min`], ['bloque', 'Bloque de tiempo']].map(([k, n]) => `<button class="chip ${t.modo === k ? 'on' : ''}" data-a="modo" data-v="${k}" role="radio" aria-checked="${t.modo === k}" ${marcha && t.modo !== k ? 'disabled' : ''}>${n}</button>`).join('')}</div>
+    <div class="modes ${marcha ? 'hide' : ''}"><div class="seg" role="radiogroup" aria-label="Modo">${[['pomo', `Pomodoro ${a.pomo} min`], ['bloque', 'Bloque de tiempo']].map(([k, n]) => `<button class="${t.modo === k ? 'on' : ''}" data-a="modo" data-v="${k}" role="radio" aria-checked="${t.modo === k}" ${marcha && t.modo !== k ? 'disabled' : ''}>${n}</button>`).join('')}</div></div>
     <div class="ring-wrap" id="ringWrap"><svg viewBox="0 0 280 280" aria-hidden="true">
-      <circle cx="140" cy="140" r="${RING_R}" fill="none" stroke-width="8" style="stroke:var(--sf3)"/>
-      <circle id="ringPr" cx="140" cy="140" r="${RING_R}" fill="none" stroke-width="8" stroke-linecap="${frac > .985 || frac < .015 ? 'butt' : 'round'}" style="stroke:${t.fase === 'foco' ? 'var(--ac)' : 'var(--ok-f)'};transition:stroke-dashoffset .5s linear" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - frac)}"/></svg>
+      <circle cx="140" cy="140" r="${RING_R}" fill="none" stroke-width="10" style="stroke:var(--sf3)"/>
+      ${Array.from({ length:60 }, (_, i) => { const g = i * Math.PI / 30, m = i % 5 === 0, a0 = m ? 109 : 113; return `<line class="tk ${m ? 'm' : ''}" x1="${(140 + a0 * Math.cos(g)).toFixed(1)}" y1="${(140 + a0 * Math.sin(g)).toFixed(1)}" x2="${(140 + 116 * Math.cos(g)).toFixed(1)}" y2="${(140 + 116 * Math.sin(g)).toFixed(1)}"/>`; }).join('')}
+      <circle id="ringPr" cx="140" cy="140" r="${RING_R}" fill="none" stroke-width="10" stroke-linecap="${frac > .985 || frac < .015 ? 'butt' : 'round'}" style="stroke:${t.fase === 'foco' ? 'var(--ac)' : 'var(--ok-f)'};transition:stroke-dashoffset .5s linear" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - frac)}"/></svg>
       <div class="ring-in"><div class="fase">${FASES[t.fase]}${t.modo === 'pomo' && t.fase === 'foco' ? ` ${hechosCiclo + 1}/${a.cada}` : ''}</div>
         <div class="tm" id="tmTime" role="timer">${t.fase === 'listo' ? '00:00' : fmt(r)}</div><div class="tm-sub" id="tmSub"></div></div></div>
 
     ${durs}${controles}
-    <div class="tomrow ${marcha ? 'hide' : ''}" ><span>${ph} de ${meta} pomodoros hoy${fm ? ` · ${txtHM(fm)}` : ''}</span></div>
+    <div class="tomrow ${marcha ? 'hide' : ''}" >${meta <= 10 ? `<span class="pomos" aria-hidden="true">${Array.from({ length:meta }, (_, i) => `<i class="${i < ph ? 'on' : ''}"></i>`).join('')}</span>` : ''}<span>${ph} de ${meta} pomodoros hoy${fm ? ` · ${txtHM(fm)}` : ''}</span></div>
     <div class="parq"><label class="f-l" for="enfCap">Anotar en la Bandeja sin parar el reloj</label>
     <div class="qcap" id="enfCapBox"><input id="enfCap" maxlength="${MAX_TITULO}" placeholder="Ej. Llamar al banco al terminar" enterkeyhint="send" autocomplete="off" aria-label="Capturar idea sin perder el foco"><button class="cap-send" data-a="enfCapAdd" aria-label="Guardar en la bandeja">${ic('arrowUp')}</button></div>
     <div class="caps" id="enfCaps">${pintarCaps()}</div></div>
@@ -4368,7 +4467,7 @@ function renderProgreso() {
   const pDia = ui.pDia && R.dias.includes(ui.pDia) ? ui.pDia : '';
   const prom = R.dias.length > 1 ? hechas.length / R.dias.length : 0;
   const promTxt = prom >= 10 ? Math.round(prom) : Math.round(prom * 10) / 10;
-  const lblDia = (d, i) => per === 'mes' ? (i % 5 === 4 || d === hoy() ? parseYmd(d).getDate() : '') : DIAS1[parseYmd(d).getDay()];
+  const lblDia = (d, i) => per === 'mes' ? (i % 5 === 4 || d === hoy() ? parseYmd(d).getDate() : '') : cap1(DIAS3[parseYmd(d).getDay()].slice(0, 2));
   const tipDia = per === 'hoy' ? '' : pDia
     ? `<div class="chart-tip" aria-live="polite"><b>${cap1(fechaCorta(pDia))}</b><span>${tarDia[pDia] || 0} ${(tarDia[pDia] || 0) === 1 ? 'tarea' : 'tareas'}${minDia[pDia] ? ` · ${txtHM(minDia[pDia])} de enfoque` : ''}</span></div>`
     : '';
@@ -4418,7 +4517,7 @@ function renderProgreso() {
   </div></details>`;
   // Distribución visible con barra apilada horizontal y leyenda compacta
   const totalDist = filasA.reduce((acc, [, x]) => acc + (usaMin ? x.m : x.t), 0) || 1;
-  const distCard = filasA.length ? `<div class="pdist"><div class="pdist-h"><b>${usaMin ? 'En qué se fue el tiempo' : 'Tareas terminadas'}</b><div class="seg mini" role="tablist">${[['area', 'Asunto'], ['proyecto', 'Proyecto']].map(([k, n]) => `<button class="${dist === k ? 'on' : ''}" data-a="pDist" data-v="${k}" role="tab">${n}</button>`).join('')}</div></div>
+  const distCard = filasA.length ? `<div class="pdist"><div class="pdist-h"><b>${usaMin ? 'Tu tiempo' : 'Tareas terminadas'}</b><div class="seg mini" role="tablist">${[['area', 'Asunto'], ['proyecto', 'Proyecto']].map(([k, n]) => `<button class="${dist === k ? 'on' : ''}" data-a="pDist" data-v="${k}" role="tab">${n}</button>`).join('')}</div></div>
     <div class="pstack" role="img" aria-label="Distribución por ${dist === 'area' ? 'asunto' : 'proyecto'}">${filasA.map(([k, x]) => { const pct = ((usaMin ? x.m : x.t) / totalDist * 100); return pct > 0 ? `<i style="flex:${pct.toFixed(2)};--a:${colorG(k)}" title="${esc(nombreG(k))}: ${Math.round(pct)}%"></i>` : ''; }).join('')}</div>
     <div class="pleg">${filasA.filter(([, x]) => (usaMin ? x.m : x.t) > 0).slice(0, 6).map(([k, x]) => { const pct = Math.round((usaMin ? x.m : x.t) / totalDist * 100); return `<div class="pleg-i" style="--a:${colorG(k)}"><i class="dot"></i><span class="pn">${esc(nombreG(k))}</span><span class="pv">${usaMin ? hCorta(x.m) : x.t} · ${pct}%</span></div>`; }).join('')}</div></div>` : '';
   let detalle = '';
@@ -5373,8 +5472,9 @@ const ACT = {
     const on = !pref.v('modoTrabajo');
     pref.set('modoTrabajo', on ? 1 : 0);
     renderVista();
-    toast(on ? 'Modo trabajo activado · solo tareas de Trabajo' : 'Modo trabajo desactivado · mostrando todo');
+    toast(on ? 'Solo tareas de Trabajo' : 'Todas las tareas');
   },
+  rutForm:() => { ui.rutAb = !ui.rutAb; renderRutinas(); if (ui.rutAb) $('#rutIn')?.focus(); },
   rutArea:el => { rutEstado().area = el.dataset.v; renderRutinas(); },
   rutFreq:el => { rutEstado().freq = el.dataset.v; renderRutinas(); },
   rutDia:el => {
@@ -5400,10 +5500,10 @@ const ACT = {
     const hora = R.hora ? min2hm(hm2min(R.hora)) : '';
     const id = uid();
     const t = nuevaTarea(tit, { id, serie:id, estado:f === hoy() ? 'hoy' : 'prox', area:R.area, fecha:f, hora, dur:R.dur || 0, rec });
-    R.titulo = ''; R.hora = '';
+    R.titulo = ''; R.hora = ''; ui.rutAb = false;
     renderVista();
     toast(`Rutina creada: «${t.titulo}»`);
-    setTimeout(() => $('#rutIn')?.focus(), 50);
+    if (desk()) setTimeout(() => $('#rutIn')?.focus(), 50);
   },
   rutSaltar:el => { const t = byId(el.dataset.id); if (!t || !t.rec) return; saltarRec(t); renderVista(); },
   rutBorrar:el => {
