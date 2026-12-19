@@ -1630,44 +1630,136 @@ main .group > .hr:last-child{border-bottom:0}
 .drag-ghost{background:var(--sf);border:1px solid var(--ln2);border-radius:var(--r-c);box-shadow:0 22px 44px -14px rgba(9,9,11,.35)}
 .ph{opacity:1;outline:0;background:var(--card-2);border:1.5px dashed var(--ln2)!important;box-shadow:none!important}
 .ph > *{opacity:0}
-/* ----- Densidad: un poco más de información por pantalla -----
-   Los campos de texto siguen en 16 px (con menos, el iPhone hace zoom al escribir)
-   y las zonas táctiles siguen en 44 px. */
+/* ----- Densidad optimizada: más información por pantalla, menos scroll y menos píldoras -----
+   Los campos de texto siguen en 16 px (evita zoom en iOS) y las zonas táctiles se mantienen cómodas. */
 main .tt,.kc-t,.hr .ht{font-size:15px}
-main .sec-t{font-size:16px;margin-top:20px;margin-bottom:6px}
-main .group{gap:7px}
-main .group > .tr,main .group > .rut-item{padding:9px 14px;min-height:54px}
-main .group > .tr .mt,.rut-item .mt{margin-top:2px}
-.tr.dec{padding-top:11px;padding-bottom:11px}
-.dec-b{margin-top:9px}
-main .group > .empty{padding:13px 16px}
-.hoy-top{margin-bottom:13px}
-.dia{margin-bottom:12px}
-.dia-b{margin-top:7px}
-.hero{padding:14px 16px 13px}
-.hero-t{margin-top:4px;font-size:21px}
-.hero .mt{margin-top:7px}
-.hero-b{margin-top:14px;gap:10px}
-.hero-b .btn{min-height:48px}
-.hero-m{margin-top:9px}
-.panel{padding:15px 16px}
-.capf,.mn-cap{padding:13px}
-.capf-in{min-height:64px!important;margin-bottom:10px}
-.kc{padding:10px 12px}
-.kc-f{margin-top:5px}
-.col .list{gap:7px}
-.hr{padding:9px 0}
-.mn-acceso{margin-top:20px}
+main .sec-t{font-size:15px;margin-top:14px;margin-bottom:6px;min-height:28px}
+.sec-t .n{border-radius:6px;min-width:20px;height:20px;padding:0 6px;font-size:12px}
+
+/* Barra inferior fija al borde (móvil): sin cápsula flotante ni texto cortado por debajo */
 @media (max-width:1023px){
-  #hdr{padding-top:calc(var(--top) + 4px);padding-bottom:7px}
-  #hTitle{font-size:26px}
-  .subnav{margin-bottom:12px}
-  main .group > .tr.b-item{gap:8px}
-  main .group > .rut-item{gap:8px 10px}
+  :root{--tabs:56px;--gut:16px}
+  main{padding:4px var(--gut) calc(var(--tabs) + 20px + var(--bot))}
+  body.has-mini main{padding-bottom:calc(var(--tabs) + var(--mini) + 24px + var(--bot))}
+  #hdr{padding:calc(var(--top) + 2px) 10px 4px var(--gut)}
+  #hTitle{font-size:22px;line-height:1.15}
+  #hSub{font-size:12.5px;margin-top:1px}
+  #tabs{left:0;right:0;bottom:0;padding:3px 4px calc(3px + var(--bot));gap:0;border-radius:0;border:0;border-top:1px solid var(--ln);box-shadow:none;background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none}
+  #tabs > button{min-height:48px;border-radius:8px;gap:2px;font-size:11.5px}
+  #tabs > button.on{background:transparent;color:var(--ac-t)}
+  #tabs .tcap .tp{width:28px;height:28px;margin:-2px 0;border-radius:8px;box-shadow:none}
+  #tabs .tcap .tp svg.i{width:16px;height:16px}
+  #tabs .bdg{top:2px;left:calc(50% + 7px);min-width:16px;height:16px;line-height:16px;font-size:11px;border-radius:6px}
+  #mini{left:12px;right:12px;bottom:calc(var(--tabs) + var(--bot) + 6px);border-radius:10px}
+  .subnav{margin-bottom:8px}
 }
+
+/* Controles planos y compactos (sin píldoras infladas ni sombras decorativas) */
+.seg{padding:3px;border-radius:9px;gap:2px}
+.seg button{min-height:30px;padding:0 12px;border-radius:6px;font-size:13.5px}
+.seg.mini button{min-height:26px;padding:0 10px;font-size:12.5px}
+.btn{min-height:40px;padding:0 14px;border-radius:9px;box-shadow:none;font-size:14.5px}
+.btn.sm{min-height:32px;padding:0 12px;border-radius:7px;font-size:13.5px}
+.btn.pri,.btn.foco{box-shadow:none}
+.b-act,.qk,.chip,.fbtn,.qk-up,.ar-cerrar{min-height:30px;padding:0 10px;border-radius:7px;box-shadow:none;font-size:13px}
+.areasel,.dt-add-chip{min-height:30px;border-radius:7px;box-shadow:none;font-size:13px}
+.qcap{border-radius:9px}
+.ctl-ini .btn{min-height:48px;border-radius:10px}
+
+/* Listas continuas con divisores finos de 1 px (sin tarjetas individuales infladas) */
+main .group{display:block;gap:0;background:var(--card-2);border:1px solid var(--ln);border-radius:11px;overflow:hidden;box-shadow:none}
+main .group > .tr,main .group > .rut-item{background:transparent;border:0;border-radius:0;box-shadow:none;padding:8px 12px;min-height:46px}
+main .group > .tr + .tr::after,main .group > .rut-item + .rut-item::after{display:block;content:"";position:absolute;top:0;left:12px;right:12px;border-top:1px solid var(--ln)}
+main .group > .tr:active{transform:none;background:var(--sf2)}
+main .group > .empty{border:0;border-radius:0;padding:12px 14px;font-size:13.5px}
+main .group > .tr .mt,.rut-item .mt{margin-top:2px;font-size:12.5px}
+main .group > .tr .grip{width:22px;margin:-4px -2px -4px -6px}
+.ck,.dt-ck{width:22px;height:22px;border-radius:6px;box-shadow:none}
+.tr.dec{padding-top:9px;padding-bottom:9px}
+.dec-b{margin-top:7px;gap:6px}
+@media (hover:hover){main .group > .tr:not(.sin-abrir):hover,main .group > .rut-item:hover{background:var(--sf2);border-color:transparent;box-shadow:none}}
+
+/* Acción: cabecera, barra de avance y tarjeta de Enfoque compactas */
+.hoy-top{margin-bottom:8px;gap:8px}
+.hoy-modo{min-height:34px;font-size:13px}
+.dia{margin:0 0 10px}
+.dia-t{font-size:13px}
+.dia-b{height:5px;margin-top:5px}
+.hero{border-radius:12px;padding:11px 14px;box-shadow:none}
+.hero-l{min-height:18px;font-size:12.5px}
+.hero-t{margin-top:3px;font-size:18px;line-height:1.25}
+.hero .mt{margin-top:5px}
+.hero-b{margin-top:10px;gap:8px}
+.hero-b .btn{min-height:38px;border-radius:8px;font-size:14px}
+.hero-m{margin-top:7px;font-size:12.5px}
+.hero .ck{width:22px;height:22px;border-radius:6px}
+
+/* Bandeja: captura en 2 líneas compactas y filas densas */
+.panel,.capf,.cap,.proc-card,.clar,.prox,.ptiles,.mn-cap{border-radius:11px;box-shadow:none}
+.panel{padding:12px 14px}
+.capf,.mn-cap{padding:10px 12px}
+.capf-in{min-height:38px!important;padding:8px 10px;margin:0 0 8px;border-radius:8px}
+.capf-bot{gap:8px;align-items:center}
+.capf-tools{display:flex;align-items:center;gap:6px;min-width:0;flex-wrap:wrap}
+.cap-tipo{margin:0}
+.sec-acts{display:inline-flex;align-items:center;gap:12px}
+@media (max-width:1023px){
+  main .group > .tr.b-item{gap:6px 8px;padding:8px 12px}
+  .tr.b-item .b-acts{gap:6px}
+  main .group > .rut-item{gap:6px 8px;padding:9px 12px}
+}
+.mn-acceso{margin-top:12px}
+.mn-acceso-sub{margin:0 2px 5px;font-size:12.5px}
+.mn-acceso .mn-ir{min-height:42px;padding:0 12px;border-radius:10px;box-shadow:none}
+
+/* Plan / Tablero: menos chrome repetido y tarjetas compactas */
+.fbar{gap:6px;margin-bottom:0}
+@media (max-width:1023px){
+  .coltabs{margin-top:6px}
+  .coltabs button{min-height:36px;font-size:13.5px}
+  .board{margin:8px calc(-1 * var(--gut)) 0;padding:0 var(--gut);height:auto!important}
+  .col{border-radius:11px;padding-bottom:4px}
+  .col-h{display:none}
+  .col .list{padding:8px;gap:6px;flex:none;overflow:visible}
+  .col .qadd{margin:2px 8px 6px}
+}
+.kc{padding:8px 10px;border-radius:9px;box-shadow:none}
+.kc-f{margin-top:4px}
+.kc-f .qk{min-height:26px;padding:0 9px;font-size:12.5px}
+
+/* Progreso: tira de 3 métricas sin acordeones extra + gráfica compacta */
+.pkpis{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0}
+.pkpi{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:8px 10px;border:1px solid var(--ln);border-radius:10px;background:var(--card-2);text-align:left;transition:border-color var(--t-fast),background var(--t-fast)}
+.pkpi b{font-family:var(--ff-d);font-size:18px;line-height:1.15;color:var(--ink);font-variant-numeric:tabular-nums}
+.pkpi span{font-size:11.5px;color:var(--mut);line-height:1.2}
+.pkpi.on{background:var(--ac-s);border-color:var(--ac)}
+.pkpi.on b,.pkpi.on span{color:var(--ac-t)}
+.per-r{margin:6px 2px 4px;font-size:12.5px}
+.pmain{padding:10px 12px}
+.pmain .chart{height:84px;margin-top:8px}
+.pmain.vacio > .btn{margin-top:10px}
+.pdist{margin-top:12px}
+.pdist-h{margin-bottom:6px}
+.acc{margin-top:8px}
+.acc > summary{min-height:38px;padding:6px 0}
+.hr{padding:7px 0}
+
+/* Hoja de detalle de tarea: compacta y en una sola pantalla */
+@media (max-width:1023px){
+  .sh-top{margin:0 calc(-1 * var(--gut)) 4px;padding:0 10px 2px var(--gut)}
+  .sh-foot{margin:10px calc(-1 * var(--gut)) 0;padding:10px var(--gut) calc(10px + var(--bot));gap:6px}
+}
+.dt-card{padding:4px 0}
+.dt-title{font-size:18px;line-height:1.25}
+.dt-sec-l{margin:10px 2px 5px}
+.dt-grp .dr-h{min-height:38px;padding:5px 10px 5px 12px;gap:8px;font-size:14px}
+.dt-add-grid{display:flex;flex-wrap:wrap;gap:6px}
+.dt-add-chip{flex:1 1 auto;min-height:32px;padding:0 10px;font-size:13px}
+.dt-meta{font-size:12px}
+
 @media (min-width:1024px){
-  .hoy-a .hero{padding:20px}
-  .hoy-a .hero-t{font-size:22px}
+  .hoy-a .hero{padding:16px}
+  .hoy-a .hero-t{font-size:20px}
 }
 @media (prefers-reduced-transparency:reduce){#hdr,#tabs,#mini{background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none}}
 
@@ -3231,7 +3323,7 @@ function metaCorta(t, max = 2, op = {}) {
 // Fila de Planeadas (Hoy y Mañana): asa para ordenar, posición en el orden de ejecución, nombre y datos.
 function filaHoy(t, n, op = {}) {
   return `<div class="tr ${area(t.area) ? 'ca' : ''}" style="--a:${colorA(t.area)}" data-id="${t.id}" data-a="abrir" ${op.sinCk ? '' : 'data-swipe="1"'} ${n ? 'data-drag="grip"' : ''} role="button" tabindex="0" aria-label="${n ? `${n}. ` : ''}${esc(t.titulo)}. Abrir detalle">
-    ${n ? `<span class="grip" data-grip aria-hidden="true">${ic('grip', 'fill')}</span><span class="orden-n" aria-hidden="true">${n}</span>` : ''}
+    ${n ? `<span class="grip" data-grip aria-hidden="true">${ic('grip', 'fill')}</span>` : ''}
     <div class="tb"><div class="tt">${esc(t.titulo)}</div><div class="mt">${op.curso ? `<span class="pq cur">En curso</span>` : ''}${metaCorta(t, 2, { area:true })}</div></div>
     ${op.sinCk ? '' : `<button class="ck hint" data-a="ck" data-id="${t.id}" aria-label="Marcar como hecha: ${esc(t.titulo)}">${ic('check')}</button>`}
   </div>`;
@@ -3332,11 +3424,11 @@ function htmlCapForm(pfx, est = 'bandeja') {
   const esBandeja = est === 'bandeja';
   const tipo = esBandeja && ui.capTipo === 'idea' ? 'idea' : 'pendiente';
   const ct = CAP_TIPOS[tipo];
-  const selTipo = esBandeja ? `<div class="seg cap-tipo" id="${pfx}Tipo" role="tablist" aria-label="Tipo de captura">${Object.entries(CAP_TIPOS).map(([k, o]) => `<button type="button" class="t-${k} ${tipo === k ? 'on' : ''}" data-a="capTipo" data-v="${k}" data-dest="${pfx}" role="tab" aria-selected="${tipo === k}">${o.n}</button>`).join('')}</div>` : '';
+  const selTipo = esBandeja ? `<div class="seg mini cap-tipo" id="${pfx}Tipo" role="tablist" aria-label="Tipo de captura">${Object.entries(CAP_TIPOS).map(([k, o]) => `<button type="button" class="t-${k} ${tipo === k ? 'on' : ''}" data-a="capTipo" data-v="${k}" data-dest="${pfx}" role="tab" aria-selected="${tipo === k}">${o.n}</button>`).join('')}</div>` : '';
   return `<div class="panel capf" id="${pfx}Box" data-est="${est}">
-    ${selTipo}
     <textarea id="${pfx}In" class="capf-in" rows="1" maxlength="2000" placeholder="${esBandeja ? ct.ph : CAP_TIPOS.pendiente.ph}" enterkeyhint="send" autocomplete="off" autocapitalize="sentences" aria-label="${esBandeja ? ct.ar : CAP_TIPOS.pendiente.ar}"></textarea>
     <div class="capf-bot"><div class="capf-tools">
+      ${selTipo}
       <button type="button" class="areasel vacia" id="${pfx}Area" data-a="areaAbrir" data-dest="${pfx}" aria-label="Asunto (opcional)"></button>
     </div><button class="btn sm pri incompleto" id="${pfx}Btn" data-a="${pfx === 'cap' ? 'capAdd' : 'capSheetAdd'}" aria-label="${esBandeja ? ct.btn : d.btn}">${esBandeja ? ct.btn : d.btn}</button></div>
   </div><div class="capf-hint" id="${pfx}Hint" aria-live="polite"></div>`;
@@ -3387,7 +3479,7 @@ function pintarBandejaLista(nuevos = [], nuevosBl = []) {
   ui.bIds = items.map(t => t.id);
   let html = '';
   if (items.length) {
-    html += `<div class="sec-t">Por organizar <span class="n">${items.length}</span><span class="sp"></span>${items.length > 1 ? `<button class="lnk2" data-a="bSelModo">${ui.bSel ? 'Cancelar' : 'Seleccionar'}</button>` : ''}</div>${ui.bSel ? '' : `<button class="btn tint full u-mb3" data-a="procesar">Organizar${items.length > 1 ? ' una por una' : ''}${ic('arrowR')}</button>`}
+    html += `<div class="sec-t">Por organizar <span class="n">${items.length}</span><span class="sp"></span><span class="sec-acts">${ui.bSel ? '' : `<button class="lnk2" data-a="procesar">Organizar${ic('arrowR')}</button>`}${items.length > 1 ? `<button class="lnk2" data-a="bSelModo">${ui.bSel ? 'Cancelar' : 'Seleccionar'}</button>` : ''}</span></div>
       ${ui.bSel ? `<div class="lote-bar"><button class="chip" data-a="bSelTodos">${items.every(t => ui.bSel.has(t.id)) ? 'Ninguno' : 'Todos'}</button><b>${ui.bSel.size} ${ui.bSel.size === 1 ? 'seleccionada' : 'seleccionadas'}</b><button class="btn sm danger" data-a="loteBorrar" ${ui.bSel.size ? '' : 'disabled'} aria-label="Eliminar seleccionadas" title="Eliminar seleccionadas">${ic('trash')}</button><button class="btn sm pri" data-a="loteAbrir" ${ui.bSel.size ? '' : 'disabled'}>Reasignar asunto</button></div>` : ''}
       <div class="group ${ui.bSel ? '' : 'bandeja-lista'}">${items.map(t => ui.bSel ? `<button class="tr pl ${ui.bSel.has(t.id) ? 'on' : ''}" style="--a:${t.area ? colorA(t.area) : 'transparent'}" data-a="bSelTog" data-id="${t.id}" aria-pressed="${ui.bSel.has(t.id)}"><span class="ck">${ui.bSel.has(t.id) ? ic('check') : ''}</span>
         <span class="tb"><span class="tt">${esc(t.titulo)}</span><span class="mt">${metaCorta(t, 2, { area:true })}</span></span></button>`
@@ -3932,7 +4024,7 @@ function renderHoy() {
           ${desc ? `<button class="btn sq" data-a="saltar" aria-label="Saltar descanso">${ic('skip')}</button>` : `<button class="btn sq" data-a="miniCerrar" aria-label="Terminar sesión">${ic('stop')}</button>`}
           <button class="btn sq" data-a="ir" data-v="enfoque" aria-label="Enfoque en pantalla completa">${ic('expand')}</button>`
         : `<button class="btn pri grow" data-a="play" data-id="${enf.id}">${ic('play', 'fill')}Empezar</button><button class="btn" data-a="cambiarTarea" aria-label="Cambiar la tarea de Enfoque">Cambiar</button>`}</div>
-      <div class="hero-m">${run || desc ? `<span class="mut sm">${t.modo === 'pomo' ? `Sesión de ${S.ajustes.pomo} min` : `Bloque de ${t.bloqueMin} min`}</span><button class="lnk2" data-a="cambiarTarea">Cambiar tarea</button>` : `<span id="heroFin">${tiempo}</span>`}</div></div>`;
+      ${run || desc ? `<div class="hero-m"><span class="mut sm">${t.modo === 'pomo' ? `Sesión de ${S.ajustes.pomo} min` : `Bloque de ${t.bloqueMin} min`}</span><button class="lnk2" data-a="cambiarTarea">Cambiar tarea</button></div>` : ''}</div>`;
   }
 
   // ----- Planeadas: el resto del orden, numeradas desde 2 (la 1 es Enfoque) -----
@@ -4473,11 +4565,12 @@ function renderProgreso() {
     : '';
   const grafica = per === 'hoy' ? '' : `${tipDia}<div class="chart ${per === 'mes' ? 'mes' : ''}" role="group" aria-label="Tareas terminadas por día">${R.dias.map((d, i) => { const n = tarDia[d] || 0, m = minDia[d] || 0, sel = pDia === d; return `<button type="button" class="cb ${sel ? 'sel' : ''}" data-a="pDia" data-v="${d}" aria-pressed="${sel}" aria-label="${cap1(fechaCorta(d))}: ${n} ${n === 1 ? 'tarea' : 'tareas'}${m ? `, ${m} min de enfoque` : ''}" title="${cap1(fechaCorta(d))}: ${n} ${n === 1 ? 'tarea' : 'tareas'}${m ? ` · ${m} min de enfoque` : ''}"><span class="cv">${n && per !== 'mes' ? n : ''}</span><div class="cbar ${n ? '' : 'nul'} ${d === hoy() ? 'hoy' : ''}" style="height:${n ? Math.max(8, n / maxT * 100) : 4}%"></div><span class="cd ${d === hoy() ? 'hoy' : ''}">${lblDia(d, i)}</span></button>`; }).join('')}</div>`;
   const listaHechas = (n = 60) => hechas.length ? `<div class="group">${hechas.slice(0, n).map(t => `<button class="hr u-tl" style="--a:${colorA(t.area)}" data-a="abrir" data-id="${t.id}"><i class="dot"></i><span class="tb"><span class="ht u-blk">${esc(t.titulo)}</span>${area(t.area) || t.proyecto ? `<span class="hn">${[area(t.area)?.n, t.proyecto].filter(Boolean).map(esc).join(' · ')}</span>` : ''}</span><span class="hm">${per === 'hoy' ? horaDe(t.hecho) : fechaCorta(diaDeISO(t.hecho))}</span></button>`).join('')}</div>` : '';
-  const principal = hechas.length
-    ? `<div class="panel pmain"><div class="pm-n"><b>${hechas.length}</b><span>${hechas.length === 1 ? 'tarea terminada' : 'tareas terminadas'}</span>${per !== 'hoy' ? `<button class="lnk2" data-a="pDet" data-v="hechas" aria-expanded="${det === 'hechas'}">${det === 'hechas' ? 'Ocultar' : 'Ver cuáles'}</button>` : ''}</div>${grafica}${per === 'hoy' ? `<div class="u-mt3">${listaHechas(8)}</div>` : ''}</div>`
-    : `<div class="panel pmain vacio"><div class="pm-n"><b>0</b><span>tareas terminadas</span></div>${grafica}<button class="btn" data-a="tab" data-v="hoy">Ir a Acción</button></div>`;
-  const tile = (k, val, label) => `<button class="ptile" data-a="pDet" data-v="${k}" aria-expanded="${det === k}"><span class="ptile-l">${label}</span><span class="ptile-v">${val}</span>${ic('chevD', det === k ? 'chev up' : 'chev')}</button>`;
-  const prioVal = C.ini ? `${C.ok} de ${C.ini} · ${Math.round(C.ok / C.ini * 100)}%` : 'Sin plan';
+  const prioVal = C.ini ? `${Math.round(C.ok / C.ini * 100)}%` : '—';
+  const kpi = (k, val, label) => `<button type="button" class="pkpi ${det === k ? 'on' : ''}" data-a="pDet" data-v="${k}" aria-expanded="${det === k}"><b>${val}</b><span>${label}</span></button>`;
+  const kpis = `<div class="pkpis">${kpi('hechas', hechas.length, hechas.length === 1 ? 'Terminada' : 'Terminadas')}${kpi('enfoque', hCorta(minT), 'Enfoque')}${kpi('prio', prioVal, C.ini ? `Plan (${C.ok}/${C.ini})` : 'Plan')}</div>`;
+  const principal = per === 'hoy'
+    ? (hechas.length ? `<div class="panel pmain">${listaHechas(8)}</div>` : `<div class="panel pmain vacio"><p class="hint u-mt0">Aún no terminas tareas hoy.</p><button class="btn" data-a="tab" data-v="hoy">Ir a Acción</button></div>`)
+    : `<div class="panel pmain ${hechas.length ? '' : 'vacio'}">${grafica}${hechas.length ? '' : '<button class="btn" data-a="tab" data-v="hoy">Ir a Acción</button>'}</div>`;
   // Calendario de calor anual (52 semanas, L–D) 
   const hStr = hoy(), hD = parseYmd(hStr), offsetLun = (hD.getDay() + 6) % 7, lunHoy = addDays(hStr, -offsetLun);
   const semIni = addDays(lunHoy, -51 * 7);
@@ -4527,8 +4620,8 @@ function renderProgreso() {
   v.innerHTML = `<div class="prog-g"><div class="prog-izq">
     <div class="seg" role="tablist" aria-label="Periodo">${[['hoy', 'Hoy'], ['semana', 'Semana'], ['mes', 'Mes']].map(([k, n]) => `<button class="${per === k ? 'on' : ''}" data-a="pPer" data-v="${k}" role="tab" aria-selected="${per === k}">${n}</button>`).join('')}</div>
     <p class="hint per-r">${R.txt}${prom ? ` · ${promTxt} tareas por día` : ''}</p>
+    ${kpis}
     ${principal}
-    <div class="ptiles">${tile('enfoque', hCorta(minT), 'Tiempo de enfoque')}${tile('prio', prioVal, 'Plan del día cumplido')}</div>
     ${det ? `<div class="kdet">${detalle}</div>` : ''}
   </div><div class="prog-der">
     ${distCard}
