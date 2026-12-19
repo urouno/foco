@@ -2315,6 +2315,27 @@ main .group > .tr,main .group > .rut-item{padding-top:6px;padding-bottom:6px}
   .sec-t .btn.sm{padding:0 8px}
   .hoy-gam{display:none}
 }
+/* ----- Bandeja con aire: es donde se decide, así que respira más que las otras listas -----
+   El espacio separa; los contornos se quedan solo en la tarjeta y en «Hoy». */
+#v-bandeja .capf{padding:14px}
+#v-bandeja .capf-in{margin-bottom:12px;padding:10px 12px;min-height:44px!important}
+#v-bandeja .capf-hint:not(:empty){margin-top:10px}
+#bandejaZona .sec-t{margin:20px 0 10px}
+main .group.bandeja-lista{gap:12px}
+.tr.b-item .b-acts .b-act:not(.del){box-shadow:none}
+.tr.b-item .b-acts .b-act[data-v="algun"]{border-color:transparent}
+.tr.b-item .b-del,.tr.b-item .del{color:var(--mut2)}
+@media (max-width:1023px){
+  main .group.bandeja-lista > .tr.b-item{gap:4px 8px;padding:11px 14px 12px}
+  .tr.b-item .b-del,.tr.b-item.bl-item .b-acts .del{align-self:start;margin-top:-5px}
+  .tr.b-item .tt{line-height:1.35}
+  .tr.b-item .b-acts{gap:8px}
+  .panel.conn.slim{margin-top:20px;padding-left:14px}
+  #v-bandeja .mn-acceso{margin-top:20px}
+  #v-bandeja .mn-acceso .mn-ir{padding-top:16px}
+}
+@media (min-width:1024px){main .group.bandeja-lista > .tr.b-item{padding:10px 14px}}
+@media (max-width:359px){#v-bandeja .capf{padding:12px}}
 </style>
 </head>
 <body>

@@ -1,6 +1,6 @@
 // Foco: funciona sin conexión. Cambia la versión cuando subas cambios para forzar la actualización.
 const PREFIJO = 'foco-';
-const CACHE = PREFIJO + 'v69';
+const CACHE = PREFIJO + 'v70';
 const ARCHIVOS = ['./', './index.html', './fonts/inter-latin.woff2', './fonts/plus-jakarta-sans-latin.woff2', './manifest.json', './icon-180-v2.png', './icon-512-v2.png', './icon-maskable-512-v2.png'];
 const ESPERA_RED = 3500; // con red lenta, después de esto se usa la copia guardada
 
