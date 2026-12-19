@@ -1878,6 +1878,10 @@ main .tr .tt{letter-spacing:-.012em;line-height:1.3}
 .chart .cbar.nul{height:2px!important;border-radius:1px;opacity:.5}
 .pstack{height:6px;border-radius:3px}
 
+#proc .proc-card,.act,.two{background:var(--card);border:0;box-shadow:var(--sh-s);border-radius:var(--r-c)}
+#sheet .mn-acceso .mn-ir{background:var(--bg);box-shadow:none}
+.qcap{background:var(--card);border:0;box-shadow:var(--sh-s)}
+
 @media (min-width:1024px){
   .hoy-a .hero{padding:16px 16px 16px 18px}
   .hoy-a .hero-t{font-size:20px}
@@ -4183,7 +4187,7 @@ function renderHoy() {
 // Disponible = horario de trabajo − pausas − margen para imprevistos.
 function capacidadMin() { const a = S.ajustes; return Math.max(0, Math.round((hm2min(a.jFin) - hm2min(a.jIni) - (+a.pausa || 0)) * (1 - (+a.margen || 0) / 100))); }
 function intervalos(ts) { return ts.filter(t => t.hora).map(t => ({ t, s:hm2min(t.hora), e:Math.min(hm2min(t.hora) + Math.max(+t.dur || 30, 15), 1440) })).sort((a, b) => a.s - b.s); }
-const hCorta = m => !m ? '0 min' : m < 60 ? `${m} min` : `${Math.floor(m / 60)} h${m % 60 ? ' ' + pad(m % 60) : ''}`;
+const hCorta = m => !m ? '0m' : m < 60 ? `${m}m` : `${Math.floor(m / 60)}h${m % 60 ? ' ' + (m % 60) + 'm' : ''}`;
 // Momento de una tarea con hora respecto a ahora: 'pronto' (menos de 1 h), 'ahora' o 'tarde'.
 function franja(t) {
   if (!t.hora || t.estado === 'hecho' || t.fecha !== hoy()) return null;
