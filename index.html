@@ -1888,6 +1888,126 @@ main .tr .tt{letter-spacing:-.012em;line-height:1.3}
 }
 @media (prefers-reduced-transparency:reduce){#hdr,#tabs,#mini{background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none}}
 
+/* ----- Hábitos y Gamificación ----- */
+.u-ml2{margin-left:8px}
+.seg.full-seg{display:flex;width:100%}
+.seg.full-seg > button{flex:1;justify-content:center;gap:6px}
+.hoy-top-r{display:flex;align-items:center;gap:6px;margin-left:auto}
+.hoy-gam{background:var(--card);box-shadow:var(--sh-s);font-weight:600;gap:5px}
+.hoy-gam > svg.i{color:var(--ac);width:14px;height:14px}
+.hoy-gam small{display:inline-flex;align-items:center;gap:2px;margin-left:2px;padding-left:5px;border-left:1px solid var(--ln2);color:var(--warn-f);font-weight:700;font-size:11.5px}
+.hoy-gam small svg.i{width:12px;height:12px}
+@media (max-width:410px){.hoy-gam > svg.i{display:none}}
+
+/* Nivel y XP en barra lateral de escritorio (oculto en móvil) */
+#tabs .side-lvl{display:none}
+@media (min-width:1024px){
+  #tabs > button.side-lvl{display:flex;flex-direction:column;align-items:stretch;gap:6px;order:0;min-height:auto;margin:0 0 10px;padding:9px 11px;border-radius:var(--r);background:var(--sf2)}
+  #tabs > button.side-lvl:hover{background:var(--sf3)}
+  .side-lvl-r{display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%}
+  .side-lvl-n{font-size:12.5px;font-weight:700;color:var(--ink)}
+  .side-lvl-f{display:inline-flex;align-items:center;gap:2px;font-size:12px;font-weight:700;color:var(--warn-f)}
+  .side-lvl-f svg.i{width:13px;height:13px}
+  .side-lvl-b{height:5px;border-radius:99px;background:var(--ln2);overflow:hidden;width:100%}
+  .side-lvl-b > i{display:block;height:100%;border-radius:99px;background:var(--ac);transition:width var(--t-slow) var(--ease)}
+}
+
+/* Hábitos en Acción (Hoy) */
+.hab-cta{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 15px;margin-top:12px}
+.hab-cta b{font-size:14px}
+.hab-prog{height:5px;border-radius:99px;background:var(--sf2);overflow:hidden;margin:2px 0 8px}
+.hab-prog > i{display:block;height:100%;border-radius:99px;background:var(--ac);transition:width var(--t-slow) var(--ease)}
+.sec-t .n.n-ok{background:var(--ac-s);color:var(--ac-t);padding:1px 7px;border-radius:99px;font-size:11.5px;font-weight:700}
+.hab-tr.hecha .tt{text-decoration:line-through;color:var(--mut2)}
+.hab-tr.hecha .ck{background:var(--ac);border-color:var(--ac);color:var(--on-ac)}
+.hab-tr.hecha .ck svg.i{opacity:1;transform:scale(1)}
+.tag.hab-lim{color:var(--ac-t);font-weight:600}
+.tag.hab-str{color:var(--warn-f);font-weight:700}
+
+/* Plan › Hábitos: tarjetas con cuadrícula semanal L–D */
+.hab-wk-head{display:flex;align-items:center;justify-content:space-between;padding:0 12px 6px;font-size:11.5px;font-weight:600;color:var(--mut2)}
+.hab-wk-cols{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;width:min(100%,268px)}
+.hab-wk-cols i{font-style:normal;display:flex;flex-direction:column;align-items:center;line-height:1.15;color:var(--mut2)}
+.hab-wk-cols i small{font-size:10px;opacity:.75;font-variant-numeric:tabular-nums}
+.hab-wk-cols i.hoy{color:var(--ac-t);font-weight:700}
+@media (max-width:520px){.hab-wk-head > span{display:none}.hab-wk-cols{width:100%}}
+.hab-list{display:flex;flex-direction:column;gap:10px}
+.hab-card{background:var(--card);border-radius:var(--r-c);box-shadow:var(--sh-s);padding:12px 14px;position:relative;overflow:hidden}
+.hab-card::before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:3px;border-radius:0 3px 3px 0;background:var(--a,var(--ac))}
+.hab-card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;cursor:pointer;margin-bottom:10px}
+.hab-card-top .tt{font-weight:600;font-size:15px;color:var(--ink)}
+.hab-kpis{display:flex;align-items:center;gap:8px;flex-shrink:0;font-variant-numeric:tabular-nums}
+.hab-streak{display:inline-flex;align-items:center;gap:2px;font-size:12.5px;color:var(--mut2);padding:2px 7px;border-radius:99px;background:var(--sf2)}
+.hab-streak svg.i{width:13px;height:13px}
+.hab-streak.on{color:var(--warn-f);background:color-mix(in srgb,var(--warn-f) 14%,transparent);font-weight:700}
+.hab-pct{font-size:12.5px;font-weight:700;color:var(--ac-t)}
+.hab-wk{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-left:auto;width:min(100%,268px)}
+@media (max-width:520px){.hab-wk{width:100%}}
+.hab-d{height:34px;border-radius:8px;background:var(--sf2);color:var(--mut);font-size:12px;font-weight:600;display:grid;place-items:center;transition:background var(--t-fast),color var(--t-fast),transform var(--t-fast)}
+.hab-d svg.i{width:15px;height:15px;stroke-width:2.5}
+.hab-d.hoy:not(.on){box-shadow:inset 0 0 0 1.5px var(--ac);color:var(--ac-t);font-weight:700}
+.hab-d.off:not(.on){background:transparent;border:1px dashed var(--ln2);color:var(--mut2);opacity:.65}
+.hab-d.on{background:var(--ac);color:var(--on-ac);box-shadow:none;opacity:1}
+.hab-d.fut{opacity:.3;cursor:default}
+
+/* Progreso: Tarjeta de Gamificación, comparativa interanual, desglose y medallas */
+.gam-hero{padding:16px;background:var(--hero);box-shadow:var(--sh-s),inset 0 0 0 1px var(--hero-ln)}
+.gam-top{display:flex;align-items:center;gap:14px}
+.gam-ring{position:relative;width:58px;height:58px;flex-shrink:0;display:grid;place-items:center}
+.gam-ring svg{width:58px;height:58px;transform:rotate(-90deg)}
+.gam-ring circle{fill:none;stroke-width:5}
+.gam-ring .gr-bg{stroke:var(--ln2)}
+.gam-ring .gr-fg{stroke:var(--ac);stroke-linecap:round;transition:stroke-dashoffset var(--t-slow) var(--ease)}
+.gam-ring b{position:absolute;font-size:18px;font-weight:800;color:var(--ac-t);font-variant-numeric:tabular-nums}
+.gam-info{flex:1;min-width:0}
+.gam-tit{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:6px}
+.gam-tit b{font-size:17px;font-weight:700;letter-spacing:-.015em}
+.gam-xp{font-size:13px;font-weight:700;color:var(--ac-t);font-variant-numeric:tabular-nums}
+.gam-bar{height:7px;border-radius:99px;background:var(--ln2);overflow:hidden}
+.gam-bar > i{display:block;height:100%;border-radius:99px;background:var(--ac);transition:width var(--t-slow) var(--ease)}
+.gam-sub{margin-top:5px;font-size:12px;color:var(--mut)}
+.gam-pills{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.gam-pill{display:flex;align-items:center;gap:9px;padding:9px 11px;border-radius:10px;background:var(--card);box-shadow:var(--sh-s)}
+.gam-pill > svg.i{width:19px;height:19px;color:var(--mut);flex-shrink:0}
+.gam-pill.on > svg.i{color:var(--warn-f)}
+.gam-pill div{display:flex;flex-direction:column;min-width:0}
+.gam-pill b{font-size:13.5px;font-weight:700;line-height:1.2;font-variant-numeric:tabular-nums}
+.gam-pill span{font-size:11px;color:var(--mut2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.hab-hoy-res{font-size:13.5px;color:var(--mut)}
+.hab-hoy-res b{color:var(--ink)}
+.hab-yoy{margin-top:14px;padding-top:12px;border-top:1px solid var(--ln);display:flex;flex-direction:column;gap:8px}
+.hab-yoy-r{display:grid;grid-template-columns:42px 1fr 42px 54px;align-items:center;gap:8px;font-size:12.5px;font-variant-numeric:tabular-nums}
+.hab-yoy-r > span{font-weight:600;color:var(--mut)}
+.hab-yoy-b{height:7px;border-radius:99px;background:var(--sf2);overflow:hidden}
+.hab-yoy-b > i{display:block;height:100%;border-radius:99px;background:var(--ac)}
+.hab-yoy-r > b{text-align:right;color:var(--ink)}
+.hab-yoy-r > small{text-align:right;color:var(--mut2);font-size:11.5px}
+
+.hab-stat-r{align-items:center}
+.hab-mini-bar{height:4px;border-radius:99px;background:var(--sf2);overflow:hidden;margin-top:7px;max-width:240px}
+.hab-mini-bar > i{display:block;height:100%;border-radius:99px;background:var(--ac)}
+.hab-pct-big{font-size:15px;font-weight:700;color:var(--ac-t);font-variant-numeric:tabular-nums;margin-left:8px}
+
+.gam-badges{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media (max-width:440px){.gam-badges{grid-template-columns:1fr}}
+.gam-bdg{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:10px;background:var(--card);box-shadow:var(--sh-s);opacity:.48;filter:grayscale(.7)}
+.gam-bdg.on{opacity:1;filter:none;box-shadow:var(--sh-s),inset 0 0 0 1px var(--hero-ln)}
+.gam-bdg-i{width:34px;height:34px;border-radius:9px;background:var(--sf2);color:var(--mut);display:grid;place-items:center;flex-shrink:0}
+.gam-bdg.on .gam-bdg-i{background:var(--ac-s);color:var(--ac-t)}
+.gam-bdg .tb b{display:block;font-size:13px;font-weight:700;line-height:1.2}
+.gam-bdg .tb span{display:block;font-size:11.5px;color:var(--mut);line-height:1.25;margin-top:2px}
+
+/* Detalle individual de Hábito: calendario de 28 días y gráfica de 12 meses */
+.hab-cal-dow,.hab-cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.hab-cal-dow{margin-bottom:5px;text-align:center;font-size:11px;font-weight:600;color:var(--mut2)}
+.hab-cal-c{height:36px;border-radius:8px;background:var(--sf2);color:var(--ink);font-size:12.5px;font-weight:600;font-variant-numeric:tabular-nums;display:grid;place-items:center}
+.hab-cal-c.off:not(.on){background:transparent;border:1px dashed var(--ln2);color:var(--mut2)}
+.hab-cal-c.hoy:not(.on){box-shadow:inset 0 0 0 1.5px var(--ac);color:var(--ac-t);font-weight:700}
+.hab-cal-c.on{background:var(--ac);color:var(--on-ac)}
+.hab-cal-c.fut{opacity:.3;cursor:default}
+.chart.hab-12m{height:112px;padding-top:6px}
+
 </style>
 </head>
 <body>
@@ -2027,12 +2147,15 @@ const IC = {
   circleDot:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/>',
   book:'<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/>',
   pencil:'<path d="M17 3a2.83 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>',
-  arrowL:'<path d="M19 12H5M12 19l-7-7 7-7"/>'
+  arrowL:'<path d="M19 12H5M12 19l-7-7 7-7"/>',
+  shield:'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
+  ban:'<circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/>'
 };
 const ic = (n, cls = '') => `<svg class="i ${cls}" viewBox="0 0 24 24" aria-hidden="true">${IC[n] || ''}</svg>`;
 
 /* ================= Estado y almacenamiento local ================= */
 const LS = 'foco.v1';
+const DIAS_TAREAS_HECHAS = 5;
 // «espera» ya no es un destino: solo se conserva el nombre para leer datos antiguos mientras se migran.
 const ESTADOS = { bandeja:'Por organizar', prox:'Próximas', hoy:'Hoy', proceso:'En curso', espera:'Por organizar', algun:'Algún día', hecho:'Completada' };
 const EST_CLS = { bandeja:'', prox:'', hoy:'ac', proceso:'ac', espera:'', algun:'', hecho:'ok' };
@@ -2056,7 +2179,7 @@ const suavizarAreas = aj => {
     aj.asuntosIni = 1;
     if (!aj.areas.some(a => a.id === 'trabajo')) aj.areas.unshift({ id:'trabajo', n:'Trabajo', c:'#6E8599' });
     if (!aj.areas.some(a => a.id === 'personal')) aj.areas.push({ id:'personal', n:'Personal', c:'#B57F86' });
-    if (!aj.hobbies) { aj.hobbies = 1; if (!aj.areas.some(a => a.id === 'hobbies')) aj.areas.push({ id:'hobbies', n:'Hobbies', c:'#B8935A' }); }
+    if (!aj.hobbies) { aj.hobbies = 1; if (!aj.areas.some(a => a.id === 'hobbies')) aj.areas.push({ id:'hobbies', c:'#B8935A', n:'Hobbies' }); }
   }
   return aj;
 };
@@ -2082,7 +2205,7 @@ function cargar() {
   catch (e) { datosDanados = LS + '.danado-' + Date.now(); try { localStorage.setItem(datosDanados, raw); } catch (e2) {} return null; }
 }
 let S = cargar() || {};
-const ESQUEMA = 3;
+const ESQUEMA = 4;
 // Migración repetible: solo completa lo que falta. Antes de la primera, guarda un respaldo recuperable.
 function migrar() {
   if ((S.esquema || 1) < ESQUEMA && (S.tareas || []).length) {
@@ -2098,10 +2221,35 @@ function migrar() {
     if (t.reprog.u === undefined) { t.reprog.u = planStr(t); if (t.fecha && !t.reprog.o) t.reprog.d = 1; }
   });
   if (!S.planes || typeof S.planes !== 'object') S.planes = {};
+  if (!Array.isArray(S.habitos)) S.habitos = [];
+  S.habitos.forEach(h => {
+    if (!h.reg || typeof h.reg !== 'object') h.reg = {};
+    if (!h.tipo) h.tipo = 'accion';
+    if (!h.rec) h.rec = 'diaria';
+    if (!h.desde) h.desde = diaDeISO(h.creado) || hoy();
+  });
+  // Convierte rutinas diarias/semanales previas a hábitos si aún no tienen equivalente (esquema < 4)
+  if ((S.esquema || 1) < 4) {
+    (S.tareas || []).forEach(t => {
+      if (t.borrado || t.estado === 'hecho' || !t.rec) return;
+      const k = t.rec.split(':')[0];
+      if (!['diaria', 'laboral', 'semanal'].includes(k)) return;
+      if (S.habitos.some(h => !h.borrado && norm(h.titulo) === norm(t.titulo))) return;
+      const hid = 'h_' + (t.serie || t.id);
+      const reg = {};
+      (S.tareas || []).forEach(x => {
+        if (!x.borrado && x.estado === 'hecho' && x.hecho && ((x.serie && x.serie === (t.serie || t.id)) || norm(x.titulo) === norm(t.titulo))) {
+          reg[diaDeISO(x.hecho)] = 1;
+        }
+      });
+      S.habitos.push({ id:hid, titulo:t.titulo, tipo:'accion', area:t.area || '', rec:t.rec, hora:t.hora || '', regla:'', desde:diaDeISO(t.creado) || hoy(), reg, orden:t.orden || Date.now() % 1e9, creado:t.creado || nowISO(), actualizado:nowISO(), borrado:false });
+      t.borrado = true;
+    });
+  }
   (S.backlog || []).forEach(b => { if (b && b.tipo !== 'idea') b.tipo = 'idea'; });
   S.esquema = ESQUEMA;
 }
-S = Object.assign({ tareas:[], sesiones:[], ajustes:defAjustes(), cola:[], timer:null, conn:{ url:'', clave:'' }, ultSync:'', lvlVisto:0, insVistas:null, diaRoll:'', procRec:[], mente:[], menteBor:'', backlog:[] }, S);
+S = Object.assign({ tareas:[], habitos:[], sesiones:[], ajustes:defAjustes(), cola:[], timer:null, conn:{ url:'', clave:'' }, ultSync:'', lvlVisto:1, insVistas:null, diaRoll:'', procRec:[], mente:[], menteBor:'', backlog:[] }, S);
 // La clave de IA vive solo aquí: no entra en la cola de sincronización ni en el archivo de respaldo.
 S.ia = Object.assign({ on:false, key:'', modelo:'', preo:false }, S.ia);
 S.ajustes = suavizarAreas(Object.assign(defAjustes(), S.ajustes));
@@ -2133,8 +2281,8 @@ const pref = {
 };
 
 const D = { st:null, justDragged:false };
-const ui = { view:'hoy', scroll:{}, f:{ area:'todas', proyecto:'', estado:'', rec:'' }, buscarQ:'', volverDe:'hoy', ult:{}, dia:'', bModo:'capturar', capTipo:'pendiente', hoyVista:'lista', filtro:'todas', col:'prox', histQ:'', histN:40, sheet:null,
-  capArea:'', enfCaps:[], dtOpen:'', savedAt:0, syncErr:'', cfgMsg:null, cfgDraft:null, areaNueva:null, areaColor:'', onb:0 };
+const ui = { view:'hoy', scroll:{}, f:{ area:'todas', proyecto:'', estado:'', rec:'' }, volverDe:'hoy', ult:{}, dia:'', bModo:'capturar', capTipo:'pendiente', hoyVista:'lista', filtro:'todas', col:'prox', sheet:null,
+  capArea:'', enfCaps:[], dtOpen:'', savedAt:0, syncErr:'', cfgMsg:null, cfgDraft:null, areaNueva:null, areaColor:'', onb:0, hPer:'semana', hAnio:new Date().getFullYear(), hSel:'todos' };
 const abierto = k => !!pref.v('ab-' + k);
 
 /* ================= Consultas ================= */
@@ -2389,6 +2537,7 @@ function datosWidget() {
   const hD = parseYmd(hoyS), semIni = addDays(hoyS, -((hD.getDay() + 6) % 7) - 13 * 7);
   const tCal = {}, mCal = {};
   vivas().forEach(t => { if (t.estado === 'hecho' && t.hecho) { const d = diaDeISO(t.hecho); if (d >= semIni && d <= hoyS) tCal[d] = (tCal[d] || 0) + 1; } });
+  Object.entries(st.habDia || {}).forEach(([d, n]) => { if (d >= semIni && d <= hoyS) tCal[d] = (tCal[d] || 0) + n; });
   S.sesiones.forEach(s => { if (esFoco(s) && s.fin) { const d = diaDeISO(s.fin); if (d >= semIni && d <= hoyS) mCal[d] = (mCal[d] || 0) + (+s.min || 0); } });
   let cal = '', diasAct = 0;
   for (let i = 0; i < 98; i++) {
@@ -2492,6 +2641,12 @@ function programarAvisosYa() {
       }
       if (c.fin) en(fin, () => { const t = byId(b.id); if (t && t.estado !== 'hecho' && !aLaVista()) mostrarAviso(`Terminó el tiempo de «${b.t}»`, '¿La marcas como hecha o le das más tiempo?', 'foco-t-' + b.id); });
     });
+    if (c.inicio) {
+      habDeDia(d).filter(h => h.hora && !habCumplido(h, d)).forEach(h => {
+        const ini = base + hm2min(h.hora) * 60000;
+        en(ini, () => { if (!habCumplido(h, d) && !aLaVista()) mostrarAviso(`Hábito: ${h.titulo}`, h.regla || `${h.hora} · +15 XP al cumplir`, 'foco-h-' + h.id); });
+      });
+    }
   });
 }
 // ¿El día siguiente a d ya tiene plan o tareas asignadas?
@@ -2585,6 +2740,18 @@ function fusionar(j) {
     if (l && (a.actualizado || '') <= (l.actualizado || '')) return;
     try { const o = JSON.parse(a.valor); if (o) o.tipo = 'idea'; if (l) Object.assign(l, o); else if (!o.borrado) S.backlog.push(o); else return; cambio = true; } catch (e) {}
   });
+  (j.ajustes || []).filter(a => String(a.clave).startsWith('habito:') && !pendM.has(a.clave)).forEach(a => {
+    const l = S.habitos.find(h => h.id === a.clave.slice(7));
+    if (l && (a.actualizado || '') <= (l.actualizado || '')) return;
+    try {
+      const o = JSON.parse(a.valor);
+      if (o && (!o.reg || typeof o.reg !== 'object')) o.reg = {};
+      if (l) Object.assign(l, o);
+      else if (o && !o.borrado) S.habitos.push(o);
+      else return;
+      cambio = true;
+    } catch (e) {}
+  });
   const cfg = (j.ajustes || []).find(a => a.clave === 'config');
   const pendA = S.cola.some(o => o.hoja === 'Ajustes' && o.fila.clave === 'config');
   if (cfg && !pendA && cfg.actualizado > S.ajustes.actualizado) {
@@ -2610,9 +2777,10 @@ function pintarSync() {
   b.setAttribute('aria-label', `Sincronización: ${e.t}`); b.title = e.t;
 }
 
-/* ================= Estadísticas (los puntos y el nivel solo los usa el widget de Scriptable) ================= */
+/* ================= Gamificación y Estadísticas ================= */
 const NIVELES = ['Novato','Aprendiz','Constante','Enfocado','Productivo','Imparable','Estratega','Maestro','Leyenda','Mítico'];
 const xpTarea = () => 10;
+const xpHabito = () => 15;
 function xpSesion(s) {
   const m = +s.min || 0;
   if (s.tipo === 'pomodoro') return isTrue(s.completa) ? 25 : Math.floor(m / 2);
@@ -2627,9 +2795,30 @@ const nombreNivel = l => NIVELES[Math.min(l - 1, NIVELES.length - 1)] + (l > NIV
 const esFoco = s => s.tipo === 'pomodoro' || s.tipo === 'bloque';
 function stats() {
   const hechas = vivas().filter(t => t.estado === 'hecho');
-  let xp = 0, pomos = 0, focoMin = 0, bandeja0 = 0, madrugador = false;
-  const activos = new Set(), pomosDia = {}, tareasDia = {};
-  hechas.forEach(t => { xp += xpTarea(t); const d = diaDeISO(t.hecho); activos.add(d); tareasDia[d] = (tareasDia[d] || 0) + 1; });
+  const habs = habVivos();
+  let xp = 0, pomos = 0, focoMin = 0, bandeja0 = 0, madrugador = false, habTotalOk = 0, diasPerfectos = 0, mejorRachaHab = 0;
+  const activos = new Set(), pomosDia = {}, tareasDia = {}, habDia = {};
+  hechas.forEach(t => { xp += xpTarea(t); const d = diaDeISO(t.hecho); if (d) { activos.add(d); tareasDia[d] = (tareasDia[d] || 0) + 1; } });
+  habs.forEach(h => {
+    const sh = statsHabito(h);
+    if (sh.rachaMax > mejorRachaHab) mejorRachaHab = sh.rachaMax;
+    Object.keys(h.reg || {}).forEach(d => {
+      if (h.reg[d] === 1) {
+        habTotalOk++;
+        xp += xpHabito();
+        activos.add(d);
+        habDia[d] = (habDia[d] || 0) + 1;
+      }
+    });
+  });
+  // Bono de +25 XP por día perfecto de hábitos (cuando había >= 2 hábitos programados y se cumplieron todos)
+  Object.keys(habDia).forEach(d => {
+    const prog = habs.filter(h => habToca(h, d));
+    if (prog.length >= 2 && prog.every(h => habCumplido(h, d))) {
+      diasPerfectos++;
+      xp += 25;
+    }
+  });
   S.sesiones.forEach(s => {
     xp += xpSesion(s);
     if (esFoco(s)) {
@@ -2643,11 +2832,28 @@ function stats() {
     if (s.tipo === 'bandeja0') bandeja0++;
   });
   let racha = 0, d = hoy();
+  const escudosGanados = Math.floor(habTotalOk / 14);
   if (!activos.has(d)) d = addDays(d, -1);
-  while (activos.has(d)) { racha++; d = addDays(d, -1); }
-  const dias = [...activos].sort(); let rachaMax = 0, cur = 0, prev = '';
+  let escudosUsados = 0;
+  while (true) {
+    if (activos.has(d)) { racha++; d = addDays(d, -1); }
+    else if (racha > 0 && escudosUsados < escudosGanados && activos.has(addDays(d, -1))) { escudosUsados++; d = addDays(d, -1); }
+    else break;
+  }
+  const dias = [...activos].sort(); let rachaMax = racha, cur = 0, prev = '';
   dias.forEach(x => { cur = prev && addDays(prev, 1) === x ? cur + 1 : 1; rachaMax = Math.max(rachaMax, cur); prev = x; });
-  return { xp, pomos, focoMin, tareas:hechas.length, racha, rachaMax, bandeja0, madrugador, pomosDia, tareasDia, activos,
+  const escudos = Math.max(0, escudosGanados - escudosUsados);
+  const logros = [
+    { id:'hab1', ic:'repeat', n:'Primer paso', d:'Cumple tu primer hábito', ok:habTotalOk >= 1 },
+    { id:'r7', ic:'flame', n:'Semana firme', d:'7 días seguidos de constancia', ok:rachaMax >= 7 || mejorRachaHab >= 7 },
+    { id:'r30', ic:'trophy', n:'Hábito forjado', d:'30 días seguidos en un hábito o racha', ok:rachaMax >= 30 || mejorRachaHab >= 30 },
+    { id:'perf', ic:'star', n:'Día impecable', d:'Cumple todos tus hábitos del día (2+)', ok:diasPerfectos >= 1 },
+    { id:'foco5', ic:'tomato', n:'Enfoque profundo', d:'Completa 10 pomodoros', ok:pomos >= 10 },
+    { id:'b0', ic:'inbox', n:'Mente despejada', d:'Deja la Bandeja en cero', ok:bandeja0 >= 1 },
+    { id:'r100', ic:'award', n:'Inquebrantable', d:'100 hábitos cumplidos en total', ok:habTotalOk >= 100 },
+    { id:'mad', ic:'sunrise', n:'Madrugador', d:'Un pomodoro antes de las 9:00 am', ok:madrugador }
+  ];
+  return { xp, pomos, focoMin, tareas:hechas.length, habTotalOk, diasPerfectos, mejorRachaHab, escudos, racha, rachaMax, bandeja0, madrugador, pomosDia, tareasDia, habDia, activos, logros,
     maxTareasDia:Math.max(0, ...Object.values(tareasDia)), maxPomosDia:Math.max(0, ...Object.values(pomosDia)) };
 }
 /* ================= Acciones sobre tareas ================= */
@@ -2724,6 +2930,7 @@ function setEstado(t, est) {
 function completar(t, origen) {
   if (!t || t.estado === 'hecho') return;
   haptico('tap');
+  const prevLvl = nivelDe(stats().xp);
   const prev = t.estado;
   if (t.rec && !t.serie) t.serie = t.id;
   t.estado = 'hecho'; t.hecho = nowISO(); upsertT(t);
@@ -2746,7 +2953,11 @@ function completar(t, origen) {
     if (tm.fase === 'listo') { tm.fase = 'foco'; tm.total = tm.restante = segFase('foco'); }
     tm.tareaId = ''; save(); pushTimer();
   }
-  toast(`Hecha${clon ? ' · se repite ' + fechaCorta(clon.fecha).toLowerCase() : ''}`, 'Deshacer', () => {
+  const newLvl = nivelDe(stats().xp);
+  if (newLvl > prevLvl) {
+    S.lvlVisto = newLvl; save(); haptico('nivel'); sonido('nivel');
+  }
+  toast(`${newLvl > prevLvl ? `¡Nivel ${newLvl} (${nombreNivel(newLvl)})! · ` : ''}Hecha (+10 XP)${clon ? ' · se repite ' + fechaCorta(clon.fecha).toLowerCase() : ''}`, 'Deshacer', () => {
     t.estado = prev; t.hecho = ''; upsertT(t);
     if (clon) { clon.borrado = true; upsertT(clon); }
     // Deshacer devuelve la tarea al reloj, pero sin arrancarlo.
@@ -2756,16 +2967,134 @@ function completar(t, origen) {
 }
 function registrarEvento(tipo) {
   if (tipo === 'plan' && S.sesiones.some(s => s.tipo === 'plan' && diaDeISO(s.fin) === hoy())) return;
+  const prevLvl = nivelDe(stats().xp);
   const s = { id:uid(), tipo, tareaId:'', tareaTitulo:'', area:'', inicio:nowISO(), fin:nowISO(), min:'0', completa:'sí' };
   S.sesiones.push(s); encolar('Sesiones', s);
+  const newLvl = nivelDe(stats().xp);
+  if (newLvl > prevLvl) celebrarNivel(newLvl);
 }
 function regProc(t, d) { S.procRec = [{ id:t.id, d, t:nowISO() }, ...(S.procRec || [])].slice(0, 20); save(); }
-// Cambio de día: limpia duplicados por serie, avanza rutinas vencidas automáticamente a su próxima fecha,
-// promueve a Hoy lo programado para hoy, y deja las tareas únicas atrasadas en «Atrasadas».
+/* ================= Hábitos: seguimiento diario, semanal, mensual y anual ================= */
+const habVivos = () => (S.habitos || []).filter(h => !h.borrado).sort((a, b) => (+a.orden || 0) - (+b.orden || 0) || (a.hora || '99').localeCompare(b.hora || '99') || a.titulo.localeCompare(b.titulo, 'es'));
+const habById = id => (S.habitos || []).find(h => h.id === id);
+const habToca = (h, d) => !!h && !h.borrado && d >= (h.desde || diaDeISO(h.creado) || d) && coincideRec(h.rec || 'diaria', d);
+const habDeDia = d => habVivos().filter(h => habToca(h, d));
+const habCumplido = (h, d = hoy()) => !!(h && h.reg && h.reg[d] === 1);
+function habGuardar(h) {
+  h.actualizado = nowISO();
+  encolar('Ajustes', { clave:'habito:' + h.id, valor:JSON.stringify(h), actualizado:h.actualizado });
+  save();
+}
+function nuevoHabito(titulo, extra = {}) {
+  const h = {
+    id:'h_' + uid(),
+    titulo:limpiarTitulo(titulo).slice(0, MAX_TITULO),
+    tipo:'accion', // 'accion' (hacer rutina/hábito) o 'limite' (control/evitar/regla)
+    area:'',
+    rec:'diaria',
+    hora:'',
+    regla:'',
+    desde:hoy(),
+    reg:{}, // { 'YYYY-MM-DD': 1 }
+    orden:Date.now() % 1e9,
+    creado:nowISO(),
+    actualizado:'',
+    borrado:false,
+    ...extra
+  };
+  S.habitos.push(h);
+  habGuardar(h);
+  return h;
+}
+// Racha actual y mejor racha de un hábito (solo evalúa los días que le tocaba según su programación;
+// cada 14 días cumplidos otorga 1 escudo automático en rachas para no castigar 1 tropiezo aislado en todo un mes).
+function statsHabito(h, hasta = hoy()) {
+  if (!h) return { racha:0, rachaMax:0, totalOk:0, totalProg:0, pct:0, escudos:0 };
+  const ini = h.desde || diaDeISO(h.creado) || hasta;
+  let totalOk = 0, totalProg = 0, rachaMax = 0, cur = 0;
+  const diasProg = [];
+  for (let d = ini; d <= hasta; d = addDays(d, 1)) {
+    if (!coincideRec(h.rec || 'diaria', d)) continue;
+    diasProg.push(d);
+    totalProg++;
+    if (h.reg && h.reg[d] === 1) {
+      totalOk++;
+      cur++;
+      if (cur > rachaMax) rachaMax = cur;
+    } else if (d < hasta) {
+      cur = 0;
+    }
+  }
+  // Racha actual hacia atrás desde hoy (si hoy aún no está marcado, cuenta desde el último día programado anterior)
+  let racha = 0;
+  for (let i = diasProg.length - 1; i >= 0; i--) {
+    const d = diasProg[i];
+    if (h.reg && h.reg[d] === 1) racha++;
+    else if (d === hasta) continue;
+    else break;
+  }
+  const pct = totalProg ? Math.round(totalOk / totalProg * 100) : 0;
+  return { racha, rachaMax:Math.max(rachaMax, racha), totalOk, totalProg, pct };
+}
+function toggleHabito(id, d = hoy()) {
+  const h = habById(id);
+  if (!h || h.borrado || d > hoy()) return;
+  if (!h.reg) h.reg = {};
+  if (d < (h.desde || hoy())) h.desde = d;
+  const prevLvl = nivelDe(stats().xp);
+  const on = h.reg[d] !== 1;
+  if (on) h.reg[d] = 1; else delete h.reg[d];
+  habGuardar(h);
+  if (on) {
+    haptico('tap');
+    sonidoCheck();
+    const sh = statsHabito(h);
+    const delDia = habDeDia(d);
+    const todosOk = d === hoy() && delDia.length > 1 && delDia.every(x => habCumplido(x, d));
+    const newLvl = nivelDe(stats().xp);
+    if (newLvl > prevLvl) celebrarNivel(newLvl);
+    else if (todosOk) { sonido('nivel'); toast(`¡Día perfecto de hábitos! (${delDia.length}/${delDia.length}) · +25 XP extra`, null, null, 'trophy'); }
+    else if (sh.racha > 1 && [3, 7, 14, 21, 30, 60, 100, 365].includes(sh.racha)) {
+      sonido('foco');
+      toast(`¡${sh.racha} días seguidos con «${h.titulo}»!`, null, null, 'flame');
+    }
+    pulsarTab('progreso');
+  }
+  renderVista();
+  if (ui.sheet && ui.sheet.k === 'habito' && ui.sheet.id === id) refrescarSheet();
+}
+function celebrarNivel(lvl) {
+  S.lvlVisto = lvl;
+  save();
+  haptico('nivel');
+  sonido('nivel');
+  toast(`¡Subiste a Nivel ${lvl}: ${nombreNivel(lvl)}!`, 'Ver Progreso', () => ir('progreso'), 'trophy');
+}
+
+// Purga automática: las tareas son desechables una vez terminadas; solo se conservan las de los últimos 5 días.
+function purgarTareasViejas() {
+  const corte = addDays(hoy(), -DIAS_TAREAS_HECHAS);
+  let borradas = 0;
+  (S.tareas || []).forEach(t => {
+    if (!t.borrado && t.estado === 'hecho') {
+      const d = diaDeISO(t.hecho || t.actualizado || t.creado);
+      if (!d || d < corte) {
+        t.borrado = true;
+        upsertT(t);
+        borradas++;
+      }
+    }
+  });
+  return borradas;
+}
+
+// Cambio de día: limpia duplicados por serie, purga tareas completadas de más de 5 días,
+// avanza tareas recurrentes vencidas a su próxima fecha y promueve a Hoy lo programado para hoy.
 function rollover() {
   const h = hoy(), reloj = S.timer && S.timer.tareaId;
   porAuto = true;
   dedupSeries();
+  purgarTareasViejas();
   vivas().forEach(t => {
     if (t.rec && t.estado !== 'hecho' && !['bandeja', 'algun'].includes(t.estado) && t.id !== reloj) {
       if (!t.fecha || t.fecha < h) {
@@ -3167,12 +3496,12 @@ const VISTAS = [
     return '';
   } },
   { k:'tablero', n:'Tablero', ic:'kanban', sub:() => '' },
-  { k:'rutinas', n:'Rutinas', ic:'repeat', sub:() => '' },
-  { k:'hoy', n:'Acción', ic:'sun', sub:() => { const d = ui.accDia === 'manana' ? parseYmd(manana()) : new Date(); return `${ui.accDia === 'manana' ? 'Mañana · ' : ''}${DIAS3[d.getDay()]} ${d.getDate()} ${MESES[d.getMonth()].slice(0, 3)}`; } },
+  { k:'rutinas', n:'Hábitos', ic:'repeat', sub:() => { const hs = habDeDia(hoy()), ok = hs.filter(h => habCumplido(h, hoy())).length; return hs.length ? `${ok} de ${hs.length} cumplidos hoy` : ''; } },
+  { k:'hoy', n:'Acción', ic:'sun', sub:() => { const d = ui.accDia === 'manana' ? parseYmd(manana()) : new Date(), st = stats(), r = ui.accDia !== 'manana' && st.racha > 0 ? ` · Racha ${st.racha}d` : ''; return `${ui.accDia === 'manana' ? 'Mañana · ' : ''}${DIAS3[d.getDay()]} ${d.getDate()} ${MESES[d.getMonth()].slice(0, 3)}${r}`; } },
   { k:'enfoque', n:'Enfoque', ic:'timer', sub:() => '' },
-  { k:'progreso', n:'Progreso', ic:'chart', sub:() => { const n = stats().racha; return n > 1 ? `${n} días seguidos con actividad` : ''; } }
+  { k:'progreso', n:'Progreso', ic:'chart', sub:() => { const st = stats(), lvl = nivelDe(st.xp); return `Nivel ${lvl} · ${nombreNivel(lvl)}${st.racha > 1 ? ` · ${st.racha} días seguidos` : ''}`; } }
 ];
-// Cuatro secciones: Bandeja (incluye Ideas y Vacía tu mente), Acción (con Enfoque como modo ampliado), Plan (Tablero y Rutinas) y Progreso.
+// Cuatro secciones: Bandeja (incluye Ideas y Vacía tu mente), Acción (con Enfoque y Hábitos del día), Plan (Tablero y Hábitos) y Progreso.
 // «ocultas» son vistas del grupo que no aparecen como subpestaña.
 const GRUPOS = [
   { k:'bandeja', n:'Bandeja', ic:'inbox', vs:['bandeja'] },
@@ -3215,7 +3544,7 @@ function htmlProyMenu(actual, q, actSel, actAdd) {
   if (!h) h = `<div class="empty u-empty-sm">Escribe un nombre para crear tu primer proyecto.</div>`;
   return h;
 }
-// Proyectos: todas las tareas de cada proyecto (pendientes y hechas) en menús desplegables.
+// Proyectos: todas las tareas de cada proyecto (pendientes y hechas recientes) en menús desplegables.
 // En escritorio viven en el panel izquierdo; en teléfono, en una hoja que se abre desde «Más opciones».
 const ordProy = (a, b) => (a.estado === 'proceso' ? 0 : 1) - (b.estado === 'proceso' ? 0 : 1) || (a.fecha || '9').localeCompare(b.fecha || '9') || (a.hora || '99').localeCompare(b.hora || '99') || byOrden(a, b);
 function listaProyectos() {
@@ -3244,7 +3573,7 @@ function htmlProyectos() {
         <div class="sp-av"><span class="sp-bar"><i style="width:${pct}%"></i></span><span>${p.hechas.length} de ${tot} ${tot === 1 ? 'hecha' : 'hechas'}</span><button data-a="spVer" data-p="${esc(p.n)}">Ver en Tablero</button></div>
         ${p.pend.sort(ordProy).map(t => fila(t)).join('')}
         <input class="sp-in" data-p="${esc(p.n)}" maxlength="${MAX_TITULO}" placeholder="+ Agregar tarea" enterkeyhint="done" autocomplete="off" aria-label="Agregar tarea a ${esc(p.n)}">
-        ${hechas.length ? `<details class="sp-h" data-k="${esc(k)}-h" ${abierto(k + '-h') ? 'open' : ''}><summary>${ic('chevR', 'chev')}Completadas<span>${hechas.length}</span></summary>${hechas.slice(0, 30).map(t => fila(t, true)).join('')}${hechas.length > 30 ? `<p class="sp-mas">Las ${hechas.length - 30} anteriores están en Progreso.</p>` : ''}</details>` : ''}
+        ${hechas.length ? `<details class="sp-h" data-k="${esc(k)}-h" ${abierto(k + '-h') ? 'open' : ''}><summary>${ic('chevR', 'chev')}Completadas (últimos 5d)<span>${hechas.length}</span></summary>${hechas.slice(0, 30).map(t => fila(t, true)).join('')}</details>` : ''}
       </div></details>`;
   }).join('');
 }
@@ -3253,8 +3582,8 @@ function spRefrescar() { renderVista(); if (ui.sheet && ui.sheet.k === 'proyecto
 let tabsHtml = '';
 function pintarTabs() {
   const nb = tareasEn('bandeja').length, run = S.timer && S.timer.corriendo, g0 = grupoDe(ui.view), dk = desk();
-  const nMente = mnAbiertos().length;
-  const cuenta = { mente:nMente };
+  const nMente = mnAbiertos().length, nHabPend = habDeDia(hoy()).filter(h => !habCumplido(h, hoy())).length;
+  const cuenta = { mente:nMente, rutinas:nHabPend };
   const mitad = Math.ceil(GRUPOS.length / 2);
   const grupos = GRUPOS.map((g, i) => {
     const sv = subVistas(g), propia = sv.find(k => VISTAS.find(x => x.k === k).n === g.n);
@@ -3265,11 +3594,15 @@ function pintarTabs() {
     return `<button class="tnav ${i < mitad ? 'tnav-i' : 'tnav-d'} ${on ? 'on' : ''} ${enG ? 'eng' : ''}" data-a="tab" data-v="${v}" data-g="${g.k}" ${on ? 'aria-current="page"' : ''} aria-label="${g.n}${g.k === 'bandeja' && nb ? `, ${nb} por organizar` : ''}"><span class="tp">${ic(g.ic)}</span><span class="tl">${g.n}</span>${g.k === 'bandeja' && nb ? `<i class="bdg">${nb > 99 ? '99+' : nb}</i>` : ''}${g.k === 'hoy' && run && ui.view !== 'enfoque' ? '<i class="tdot"></i>' : ''}<kbd>${i + 1}</kbd></button>`
       + (hijas.length ? `<div class="sub">${hijas.map(k => { const V = VISTAS.find(x => x.k === k), sel = ui.view === k; return `<button class="${sel ? 'on' : ''}" data-a="tab" data-v="${k}" ${sel ? 'aria-current="page"' : ''}>${ic(V.ic)}<span class="tl">${V.n}</span>${cuenta[k] ? `<i class="cnt">${cuenta[k] > 99 ? '99+' : cuenta[k]}</i>` : ''}</button>`; }).join('')}</div>` : '');
   }).join('');
-  const html = `<div class="brand"><img src="icon-180.png" alt="" width="28" height="28">Foco</div>` + grupos
+  const st = stats(), lvl = nivelDe(st.xp), [lA, lB] = rangoNivel(lvl), lPct = Math.round((st.xp - lA) / Math.max(1, lB - lA) * 100);
+  const sideGam = dk ? `<button class="side-lvl" data-a="tab" data-v="progreso" aria-label="Nivel ${lvl}: ${nombreNivel(lvl)}, ${st.xp} XP">
+    <div class="side-lvl-r"><span class="side-lvl-n">Niv. ${lvl} · ${esc(nombreNivel(lvl))}</span>${st.racha ? `<span class="side-lvl-f">${ic('flame')}${st.racha}d</span>` : ''}</div>
+    <div class="side-lvl-b"><i style="width:${lPct}%"></i></div>
+  </button>` : '';
+  const html = `<div class="brand"><img src="icon-180.png" alt="" width="28" height="28">Foco</div>` + sideGam + grupos
     + `<button class="tcap" data-a="capFab" aria-label="Capturar tarea o idea"><span class="tp">${ic('plus')}</span><span class="tl">Capturar</span><kbd>N</kbd></button>`
-    + `<button class="tbus" data-a="buscar" aria-label="Buscar tareas"><span class="tp">${ic('search')}</span><span class="tl">Buscar</span><kbd>/</kbd></button>`
     + (dk ? `<div class="side-p"><details class="sp-sec" data-k="sp" ${pref.v('ab-sp') === 0 ? '' : 'open'}><summary>Proyectos${ic('chevD', 'chev')}</summary><div class="sp-l">${htmlProyectos()}</div></details></div>` : '')
-    + `<div class="side-f"><button data-a="ajustes">${ic('gear')}Ajustes</button><details><summary>${ic('info')}Atajos de teclado</summary><span><kbd>N</kbd>Capturar</span><span><kbd>1</kbd>–<kbd>4</kbd>Cambiar de sección</span><span><kbd>M</kbd>Vacía tu mente</span><span><kbd>/</kbd>Buscar</span><span><kbd>F</kbd>Enfoque</span><span><kbd>Espacio</kbd>Pausar o seguir</span><span><kbd>Esc</kbd>Cerrar</span></details></div>`;
+    + `<div class="side-f"><button data-a="ajustes">${ic('gear')}Ajustes</button><details><summary>${ic('info')}Atajos de teclado</summary><span><kbd>N</kbd>Capturar</span><span><kbd>1</kbd>–<kbd>4</kbd>Cambiar de sección</span><span><kbd>H</kbd>Hábitos</span><span><kbd>M</kbd>Vacía tu mente</span><span><kbd>F</kbd>Enfoque</span><span><kbd>Espacio</kbd>Pausar o seguir</span><span><kbd>Esc</kbd>Cerrar</span></details></div>`;
   // Solo se repinta si algo cambió: el panel conserva su desplazamiento y lo que se esté escribiendo.
   if (html !== tabsHtml) {
     const nav = $('#tabs'), sp0 = $('.side-p', nav), y = sp0 ? sp0.scrollTop : 0, a = document.activeElement;
@@ -3726,20 +4059,13 @@ function mnCard(m, nuevos, conTipo) {
     <button class="mn-del" data-a="mnBorrarCard" data-id="${m.id}" title="Eliminar" aria-label="Eliminar pensamiento">${ic('trash')}</button>
     <div class="mn-t">${esc(m.texto)}</div>${tags ? `<div class="mn-m">${tags}</div>` : ''}${pie}</div>`;
 }
-function mnFilaCerrada(m) {
-  const T = MN_TIPOS[m.tipo], t = (m.pasos.map(p => p.t && byId(p.t)).filter(x => x && !x.borrado))[0];
-  const lbl = m.estado === 'accion' ? (t ? `En tareas · ${ESTADOS[t.estado]}` : 'En tareas') : m.estado === 'soltado' ? 'La soltaste' : m.estado === 'retomar' ? `Vuelve ${fechaCorta(m.retomar).toLowerCase()}` : 'Guardada';
-  return `<div class="hr" data-a="mnAbrir" data-id="${m.id}" role="button" tabindex="0"><i class="dot" style="--a:${T.c}"></i><div class="tb"><div class="ht">${esc(m.texto)}</div><div class="hn">${lbl}</div></div></div>`;
-}
 function pintarMnZona(nuevos = []) {
   const z = $('#mnZona'), v = $('#v-bandeja'); if (!z || !v) return;
-  const ab = mnAbiertos(), cerr = mnVivos().filter(m => !mnEstaAbierto(m)).sort((a, b) => (b.actualizado || '').localeCompare(a.actualizado || ''));
-  v.classList.toggle('con', ab.length + cerr.length > 0);
+  const ab = mnAbiertos();
+  v.classList.toggle('con', ab.length > 0);
   let h = '';
-  if (!ab.length && !cerr.length) {
+  if (!ab.length) {
     h = `<p class="hint">Al tocar Ordenar, Foco separa tareas, problemas, preocupaciones, dudas e ideas.</p>`;
-  } else if (!ab.length) {
-    h = `<div class="zero"><h3>Nada por aclarar</h3></div>`;
   } else {
     const cuenta = {}; ab.forEach(m => { cuenta[m.tipo] = (cuenta[m.tipo] || 0) + 1; });
     const ver = ui.mnVer || pref.v('mnVer') || 'tipo', lead = ab.length >= 3 ? mnEmpezar(ab) : null;
@@ -3760,7 +4086,6 @@ function pintarMnZona(nuevos = []) {
       });
     }
   }
-  if (cerr.length) h += acc('mnCerr', 'Resueltos', cerr.length, cerr.slice(0, 60).map(mnFilaCerrada).join(''));
   z.innerHTML = h;
 }
 function mnFilasPasos(m, sinBoton) {
@@ -4095,25 +4420,62 @@ function htmlAccSwitch() {
 const hayParaAgregar = () => { const c = candidatosPlan(); return c.prox.length + c.algun.length > 0; };
 // Encabezado de «Planeadas» con el botón Agregar (Hoy y Mañana).
 const htmlCabPlaneadas = (n, para) => `<div class="sec-t">Planeadas <span class="n">${n}</span><span class="sp"></span><button class="lnk2" data-a="plan" data-v="${para}">${ic('plus')}Agregar</button></div>`;
-/* Mañana: la misma estructura que Hoy, solo con Enfoque y Planeadas (sin Atrasadas ni Completadas). */
+function htmlHabitosHoy(modoTrab) {
+  const d = hoy();
+  const todos = habDeDia(d).filter(h => !modoTrab || esAreaTrabajo(h));
+  if (!todos.length) {
+    if (habVivos().length) return '';
+    return `<div class="panel hab-cta">
+      <div class="tb"><b>Hábitos diarios</b><p class="hint u-mt1">Construye constancia día a día (ej. dormir temprano, limpieza facial, solo 1 café).</p></div>
+      <button class="btn sm pri" data-a="irHabitos">${ic('plus')}Crear hábito</button>
+    </div>`;
+  }
+  const ok = todos.filter(h => habCumplido(h, d)).length;
+  const pct = Math.round(ok / todos.length * 100);
+  const filas = todos.map(h => {
+    const done = habCumplido(h, d), sh = statsHabito(h, d), ar = area(h.area);
+    const esLim = h.tipo === 'limite';
+    return `<div class="tr hab-tr ${done ? 'hecha' : ''}" style="--a:${colorA(h.area)}" data-a="habAbrir" data-id="${h.id}" role="button" tabindex="0" aria-label="Hábito: ${esc(h.titulo)}. Abrir seguimiento">
+      <div class="tb">
+        <div class="tt">${esc(h.titulo)}</div>
+        <div class="mt">
+          <span class="tag ${esLim ? 'hab-lim' : ''}">${ic(esLim ? 'shield' : 'repeat')}${esLim ? 'Control' : 'Rutina'}</span>
+          ${h.hora ? `<span class="tag">${ic('clock')}${h.hora}</span>` : ''}
+          ${h.regla ? `<span class="tag">${esc(h.regla)}</span>` : ''}
+          ${ar ? `<span class="tag"><i class="dot" style="--a:${ar.c}"></i>${esc(ar.n)}</span>` : ''}
+          ${sh.racha > 0 ? `<span class="tag hab-str">${ic('flame')}${sh.racha}d</span>` : ''}
+        </div>
+      </div>
+      <button class="ck ${done ? 'on' : 'hint'}" data-a="habCk" data-id="${h.id}" data-d="${d}" aria-label="${done ? 'Desmarcar' : 'Cumplir'} hábito: ${esc(h.titulo)}">${ic('check')}</button>
+    </div>`;
+  }).join('');
+  return `<div class="sec-t">Hábitos de hoy <span class="n ${ok === todos.length ? 'n-ok' : ''}">${ok}/${todos.length}</span><span class="sp"></span><button class="lnk2" data-a="irHabitos">Ver semana${ic('arrowR')}</button></div>
+    <div class="hab-prog" aria-hidden="true"><i style="width:${pct}%"></i></div>
+    <div class="group">${filas}</div>`;
+}
+/* Mañana: la misma estructura que Hoy, con Enfoque, Planeadas y Hábitos programados para mañana. */
 function renderAccionManana(v) {
   const d = manana(), ts = tareasDelDia('manana');
   const virt = proyeccionesDia(d).filter(x => !ts.some(t => t.id === x.id));
+  const habsM = habDeDia(d);
   const est = ts.reduce((a, t) => a + (+t.dur || 0), 0);
   const filaV = t => `<div class="tr ${area(t.area) ? 'ca' : ''}" style="--a:${colorA(t.area)}" role="listitem"><div class="tb"><div class="tt">${esc(t.titulo)}</div><div class="mt">${recBadge(t, true)}${t.hora ? `<span class="tag">${ic('clock')}${t.hora}</span>` : ''}</div></div></div>`;
+  const filaHM = h => `<div class="tr ${area(h.area) ? 'ca' : ''}" style="--a:${colorA(h.area)}" data-a="habAbrir" data-id="${h.id}" role="button" tabindex="0"><div class="tb"><div class="tt">${esc(h.titulo)}</div><div class="mt"><span class="tag">${ic(h.tipo === 'limite' ? 'shield' : 'repeat')}${h.tipo === 'limite' ? 'Control' : 'Rutina'}</span>${h.hora ? `<span class="tag">${ic('clock')}${h.hora}</span>` : ''}${h.regla ? `<span class="tag">${esc(h.regla)}</span>` : ''}</div></div></div>`;
   const enf = ts[0], resto = ts.slice(1);
+  const bloqueHabs = habsM.length ? `<div class="sec-t">Hábitos de mañana <span class="n">${habsM.length}</span></div><div class="group">${habsM.map(filaHM).join('')}</div>` : '';
+  const bloqueVirt = virt.length ? `<div class="sec-t">Recurrentes de mañana <span class="n">${virt.length}</span></div><div class="group">${virt.map(filaV).join('')}</div>` : '';
   let cuerpo;
   if (!enf) {
     const hay = hayParaAgregar();
     cuerpo = `<div class="hoy-a"><div class="panel zero"><h3>Mañana no tiene tareas</h3><p>${hay ? 'Agrega tareas de Próximas o Algún día.' : 'Anota tareas en la Bandeja y organízalas para mañana.'}</p><button class="btn pri u-mt4" data-a="${hay ? 'plan' : 'irBandeja'}" ${hay ? 'data-v="manana"' : ''}>${hay ? 'Agregar tareas' : 'Ir a la Bandeja'}</button></div></div>
-      ${virt.length ? `<div class="hoy-b"><div class="sec-t">Rutinas de mañana <span class="n">${virt.length}</span></div><div class="group">${virt.map(filaV).join('')}</div></div>` : ''}`;
+      ${(habsM.length || virt.length) ? `<div class="hoy-b">${bloqueHabs}${bloqueVirt}</div>` : ''}`;
   } else {
     const hero = `<div class="hero hero-man ${area(enf.area) ? 'ca' : ''}" style="--ha:${colorA(enf.area)}" data-id="${enf.id}" data-a="abrir" ${resto.length ? 'data-list="mantop" data-top="manana"' : ''} role="button" tabindex="0" aria-label="Enfoque de mañana: ${esc(enf.titulo)}. Abrir detalle">
       <div class="hero-head"><div class="hero-main"><div class="hero-l">Enfoque</div><div class="hero-t">${esc(enf.titulo)}</div></div></div>
       <div class="mt">${metaCorta(enf, 3, { area:true })}</div></div>`;
     cuerpo = `<div class="hoy-a">${hero}</div><div class="hoy-b">${htmlCabPlaneadas(resto.length, 'manana')}
        <div class="group" data-list="manana" data-hero="${enf.id}" id="mananaList">${resto.map((t, i) => filaHoy(t, i + 2, { sinCk:true })).join('')}${resto.length ? '' : '<div class="empty">Nada más planeado para mañana.</div>'}</div>
-       ${virt.length ? `<div class="sec-t">Rutinas de mañana <span class="n">${virt.length}</span></div><div class="group">${virt.map(filaV).join('')}</div>` : ''}
+       ${bloqueHabs}${bloqueVirt}
        ${est ? `<p class="hint">Estimado: ${txtHM(est)}${ts.some(t => !t.dur) ? ' · hay tareas sin estimar' : ''}</p>` : ''}</div>`;
   }
   v.innerHTML = `<div class="hoy-top">${htmlAccSwitch()}</div><div class="hoy-g hoy-man">${cuerpo}</div>`;
@@ -4138,7 +4500,7 @@ function renderHoy() {
     zA = modoTrab && ocultas
       ? `<div class="panel zero"><h3>Sin tareas de Trabajo</h3><p>Tienes ${ocultas} ${ocultas === 1 ? 'tarea oculta' : 'tareas ocultas'} de otros asuntos. Siguen guardadas en Hoy.</p><button class="btn u-mt4" data-a="modoTrabajo">Ver todas las tareas</button></div>`
       : total
-      ? `<div class="panel zero"><span class="zero-ok">${ic('check')}</span><h3>Terminaste lo de hoy</h3><p>${hechas.length === 1 ? 'Una tarea hecha.' : `${hechas.length} tareas hechas.`}${ant.length ? '' : ' Lo demás puede esperar a mañana.'}</p><button class="btn pri u-mt4" data-a="accDia" data-v="manana">Ver plan de mañana</button></div>`
+      ? `<div class="panel zero"><span class="zero-ok">${ic('check')}</span><h3>Terminaste tus tareas de hoy</h3><p>${hechas.length === 1 ? 'Una tarea hecha.' : `${hechas.length} tareas hechas.`}${ant.length ? '' : ' Las tareas hechas se descartan solas a los 5 días.'}</p><button class="btn pri u-mt4" data-a="accDia" data-v="manana">Ver plan de mañana</button></div>`
       : `<div class="panel zero"><h3>¿Qué harás hoy?</h3><p>${hay ? 'Agrega tareas de Próximas o Algún día y trabájalas una a la vez.' : 'Anota tus tareas en la Bandeja y después elige qué hacer hoy.'}</p><button class="btn pri u-mt4" data-a="${hay ? 'plan' : 'irBandeja'}" ${hay ? 'data-v="hoy"' : ''}>${hay ? 'Agregar tareas' : 'Ir a la Bandeja'}</button></div>`;
   } else {
     const enCurso = enf.estado === 'proceso';
@@ -4166,6 +4528,9 @@ function renderHoy() {
       ${run || desc ? `<div class="hero-m"><span class="mut sm">${t.modo === 'pomo' ? `Sesión de ${S.ajustes.pomo} min` : `Bloque de ${t.bloqueMin} min`}</span><button class="lnk2" data-a="cambiarTarea">Cambiar tarea</button></div>` : ''}</div>`;
   }
 
+  // ----- Hábitos de hoy (constancia diaria) -----
+  zB += htmlHabitosHoy(modoTrab);
+
   // ----- Planeadas: el resto del orden, numeradas desde 2 (la 1 es Enfoque) -----
   const resto = orden.slice(1);
   const zonas = !!(enf || ant.length || hechas.length);
@@ -4176,13 +4541,15 @@ function renderHoy() {
   const filaDec = (x, botones) => `<div class="tr dec ${area(x.area) ? 'ca' : ''}" style="--a:${colorA(x.area)}" data-a="abrir" data-id="${x.id}" data-drag role="button" tabindex="0"><div class="tb"><div class="tt">${esc(x.titulo)}</div><div class="mt">${metaCorta(x, 2, { area:true })}</div><div class="dec-b">${botones}</div></div><button class="ck" data-a="ck" data-id="${x.id}" aria-label="Marcar como hecha: ${esc(x.titulo)}">${ic('check')}</button></div>`;
   if (ant.length) zB += `<div class="sec-t">Atrasadas <span class="n n-hot">${ant.length}</span><span class="sp"></span><button class="lnk2" data-a="pendTodasHoy">Mover todas a hoy</button></div>
     <div class="group" data-list="atrasada">${ant.map(x => filaDec(x, `<button class="qk pri" data-a="pendDest" data-v="hoy" data-id="${x.id}">Hoy</button><button class="qk" data-a="pendDest" data-v="manana" data-id="${x.id}">Mañana</button><button class="qk" data-a="pendDest" data-v="algun" data-id="${x.id}">Algún día</button>`)).join('')}</div>`;
-  if (zonas) zB += `<details class="sec-d" data-k="hechas" ${abierto('hechas') ? 'open' : ''}><summary class="sec-t">Completadas <span class="n">${hechas.length}</span><span class="sp"></span>${ic('chevD', 'chev')}</summary><div class="group" data-list="hecho">${hechas.map(x => filaHecha(x, true)).join('')}${hechas.length ? '' : '<div class="empty">Arrastra aquí una tarea para completarla.</div>'}</div></details>`;
+  if (zonas) zB += `<details class="sec-d" data-k="hechas" ${abierto('hechas') ? 'open' : ''}><summary class="sec-t">Completadas hoy <span class="n">${hechas.length}</span><span class="sp"></span>${ic('chevD', 'chev')}</summary><div class="group" data-list="hecho">${hechas.map(x => filaHecha(x, true)).join('')}${hechas.length ? '' : '<div class="empty">Arrastra aquí una tarea para completarla.</div>'}</div></details>`;
+  const st = stats(), lvl = nivelDe(st.xp);
+  const chipGam = `<button class="chip hoy-gam" data-a="tab" data-v="progreso" aria-label="Nivel ${lvl}: ${nombreNivel(lvl)}, ${st.xp} XP">${ic('trophy')}Niv. ${lvl}${st.racha ? `<small>${ic('flame')}${st.racha}d</small>` : ''}</button>`;
   const barraModo = `<button class="chip hoy-modo ${modoTrab ? 'on' : ''}" data-a="modoTrabajo" role="switch" aria-checked="${modoTrab}" aria-label="Mostrar solo tareas de Trabajo${modoTrab && ocultas ? `. ${ocultas} ${ocultas === 1 ? 'oculta' : 'ocultas'}` : ''}">${ic(modoTrab ? 'check' : 'briefcase')}Solo trabajo${modoTrab && ocultas ? `<small>+${ocultas}</small>` : ''}</button>`;
   // Avance del día en una línea: hechas, tiempo que falta y un tramo por tarea.
   const faltan = orden.reduce((n, x) => n + (+x.dur || 0), 0), sinDur = orden.some(x => !x.dur);
-  const avance = total > 1 ? `<div class="dia"><div class="dia-t"><span><b>${hechas.length} de ${total}</b> hechas</span>${faltan ? `<span>${sinDur ? 'Faltan al menos' : 'Faltan'} <b>${txtHM(faltan)}</b></span>` : ''}</div>
+  const avance = total > 1 ? `<div class="dia"><div class="dia-t"><span><b>${hechas.length} de ${total}</b> tareas hechas</span>${faltan ? `<span>${sinDur ? 'Faltan al menos' : 'Faltan'} <b>${txtHM(faltan)}</b></span>` : ''}</div>
     <div class="dia-b ${total > 12 ? 'cont' : ''}" aria-hidden="true">${total > 12 ? `<i class="on" style="width:${hechas.length / total * 100}%"></i>` : Array.from({ length:total }, (_, i) => `<i class="${i < hechas.length ? 'on' : ''}"></i>`).join('')}</div></div>` : '';
-  v.innerHTML = `<div class="hoy-top">${htmlAccSwitch()}${barraModo}</div><div class="hoy-g"><div class="hoy-a">${avance}${zA}</div><div class="hoy-b">${zB}</div></div>`;
+  v.innerHTML = `<div class="hoy-top">${htmlAccSwitch()}<div class="hoy-top-r">${chipGam}${barraModo}</div></div><div class="hoy-g"><div class="hoy-a">${avance}${zA}</div><div class="hoy-b">${zB}</div></div>`;
 }
 // Disponible = horario de trabajo − pausas − margen para imprevistos.
 function capacidadMin() { const a = S.ajustes; return Math.max(0, Math.round((hm2min(a.jFin) - hm2min(a.jIni) - (+a.pausa || 0)) * (1 - (+a.margen || 0) / 100))); }
@@ -4241,10 +4608,10 @@ const COLS = [
   { k:'algun', n:'Algún día', c:'var(--ac)', d:'' },
   { k:'prox', n:'Próximas', c:'var(--ac)', d:'' },
   { k:'proceso', n:'Hoy', c:'var(--ac)', d:'' },
-  { k:'hecho', n:'Hecho', c:'var(--ac)', d:'Últimos 7 días' }
+  { k:'hecho', n:'Hecho', c:'var(--ac)', d:'Últimos 5 días' }
 ];
 const COLN = { algun:'Algún día', prox:'Próximas', hoy:'Hoy', proceso:'Hoy', hecho:'Hecho' };
-// Cuatro columnas alineadas con el resto de la app: Algún día, Próximas, Hoy y Hecho.
+// Cuatro columnas alineadas con el resto de la app: Algún día, Próximas, Hoy y Hecho (desechables tras 5 días).
 const atrasadaHoy = t => t.estado === 'hoy' && t.fecha && t.fecha < hoy();
 function colDe(t) {
   if (t.estado === 'hecho') return 'hecho';
@@ -4256,7 +4623,7 @@ function colDe(t) {
 }
 /* Filtros de Plan (Tablero). Acción y Bandeja no se filtran. */
 const EST_F = { prox:'Próximas', proceso:'Hoy' };
-const REC_F = { si:'Solo rutinas', no:'Sin recurrentes' };
+const REC_F = { si:'Solo recurrentes', no:'Sin recurrentes' };
 function pasaFiltro(t, op = {}) {
   const f = ui.f;
   if (f.area !== 'todas' && !(f.area === 'sin' ? !area(t.area) : t.area === f.area)) return false;
@@ -4295,7 +4662,7 @@ function phCaptura() {
 }
 function tareasCol(k) {
   const ts = [...tareasEn('algun'), ...tareasEn('prox'), ...tareasEn('hoy'), ...tareasEn('proceso'), ...tareasEn('hecho')].filter(t => colDe(t) === k && pasaFiltro(t));
-  if (k === 'hecho') { const s0 = addDays(hoy(), -7); return ts.filter(t => diaDeISO(t.hecho) >= s0).sort((a, b) => b.hecho.localeCompare(a.hecho)).slice(0, 40); }
+  if (k === 'hecho') { const s0 = addDays(hoy(), -DIAS_TAREAS_HECHAS); return ts.filter(t => diaDeISO(t.hecho) >= s0).sort((a, b) => b.hecho.localeCompare(a.hecho)).slice(0, 40); }
   if (k === 'algun') return ts.sort((a, b) => b.creado.localeCompare(a.creado));
   if (k === 'proceso') return ordenarDia(ts);
   // Próximas: primero todas las que tienen fecha (ordenadas cronológicamente), sin fecha hasta abajo.
@@ -4338,7 +4705,7 @@ function renderTablero() {
   html += `<div class="coltabs" id="coltabs" role="tablist" aria-label="Columnas">${datos.map(({ c, ts }) => `<button class="${ui.col === c.k ? 'on' : ''}" data-a="colGo" data-v="${c.k}" role="tab"><span>${c.n}</span><b class="${c.lim && ts.length >= c.lim ? 'full' : ''}">${ts.length}${c.lim ? '/' + c.lim : ''}</b></button>`).join('')}</div>`;
   html += `<div class="board" id="board">${datos.map(({ c, ts }) => `<section class="col" style="--c:${c.c}" data-col="${c.k}" aria-label="${c.n}">
       <div class="col-h"><div>${c.n}<span class="cnt">${ts.length}</span>${c.k !== 'hecho' ? `<button class="col-add" data-a="colAdd" data-v="${c.k}" title="Agregar tarea en ${c.n}" aria-label="Agregar tarea en ${c.n}">${ic('plus')}</button>` : ''}</div>${c.d ? `<small>${c.d}</small>` : ''}</div>
-      <div class="list" data-list="${c.k}">${ts.map(t => cardK(t, c.k)).join('')}<div class="empty">${{ algun:'Sin tareas', prox:'Sin tareas', proceso:'Sin tareas para hoy', hecho:'Nada terminado esta semana' }[c.k]}</div></div>
+      <div class="list" data-list="${c.k}">${ts.map(t => cardK(t, c.k)).join('')}<div class="empty">${{ algun:'Sin tareas', prox:'Sin tareas', proceso:'Sin tareas para hoy', hecho:'Nada terminado en los últimos 5 días' }[c.k]}</div></div>
       ${c.k === 'prox' ? `<div class="qadd"><input id="qaddIn" maxlength="${MAX_TITULO}" placeholder="${esc(phCaptura())}" enterkeyhint="done" autocomplete="off" aria-label="${esc(phCaptura().slice(2))}"></div>` : ''}
     </section>`).join('')}</div>`;
   v.innerHTML = html;
@@ -4361,63 +4728,96 @@ function ajustarBoard() {
   b.style.height = Math.max(340, innerHeight - top - (desk() ? 32 : ($('#tabs')?.offsetHeight || 64) + 10) - extra) + 'px';
 }
 
-/* ================= Vista: Rutinas (Planifica) ================= */
+/* ================= Vista: Hábitos (Plan › Hábitos) ================= */
+const HAB_EJEMPLOS = [
+  { t:'Dormir temprano', tipo:'limite', regla:'Antes de las 11:00 pm', hora:'22:30' },
+  { t:'Redes sociales después de la 1 pm', tipo:'limite', regla:'Sin redes por la mañana', hora:'13:00' },
+  { t:'Tomar solo 1 taza de café', tipo:'limite', regla:'Máximo 1 al día', hora:'' },
+  { t:'Limpieza facial', tipo:'accion', regla:'Mañana y noche', hora:'21:30' },
+  { t:'Leer 20 minutos', tipo:'accion', regla:'', hora:'' }
+];
 function rutEstado() {
-  if (!ui.rut) ui.rut = { titulo:'', area:(areas().find(a => a.id === 'trabajo') || areas()[0] || {}).id || '', freq:'diaria', dias:[1, 3, 5], diaMes:1, hora:'', dur:0, filtro:'todas' };
+  if (!ui.rut) ui.rut = { titulo:'', tipo:'accion', area:(areas().find(a => a.id === 'personal') || areas()[0] || {}).id || '', freq:'diaria', dias:[1, 2, 3, 4, 5], hora:'', regla:'', filtro:'todas' };
   return ui.rut;
+}
+// Semana actual L–D para marcar y revisar los 7 días de cada hábito de un vistazo
+function diasSemanaActual() {
+  const h = hoy(), hD = parseYmd(h), off = (hD.getDay() + 6) % 7, lun = addDays(h, -off);
+  return Array.from({ length:7 }, (_, i) => addDays(lun, i));
 }
 function renderRutinas() {
   const v = $('#v-rutinas'), R = rutEstado();
-  const todas = activas().filter(t => !!t.rec).sort((a, b) => (a.area || '').localeCompare(b.area || '') || (a.hora || '99').localeCompare(b.hora || '99') || a.titulo.localeCompare(b.titulo, 'es'));
-  const vis = R.filtro === 'todas' ? todas : todas.filter(t => t.area === R.filtro);
+  const todos = habVivos();
+  const vis = R.filtro === 'todas' ? todos : todos.filter(h => h.area === R.filtro);
+  const sem = diasSemanaActual(), hoyS = hoy();
+  const dNombres = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
   const form = `<div class="panel rut-form" id="rutForm">
-    <div class="rut-form-h"><h3>Nueva rutina</h3>${todas.length ? `<button type="button" class="ib rut-cerrar" data-a="rutForm" aria-label="Cerrar formulario">${ic('x')}</button>` : ''}</div>
-    <label class="f-l" for="rutIn">Nombre de la rutina</label>
-    <input class="in" id="rutIn" maxlength="${MAX_TITULO}" value="${esc(R.titulo)}" placeholder="Ej. Revisar correo, Hacer ejercicio…" autocomplete="off" data-in="rutTitulo">
-    <div class="f-sec u-mt3"><span class="f-l">Asunto (opcional)</span>
-      <div class="chips">${areas().map(a => `<button type="button" class="chip area ${R.area === a.id ? 'on' : ''}" style="--a:${a.c}" data-a="rutArea" data-v="${a.id}"><i class="dot"></i>${esc(a.n)}</button>`).join('')}</div>
+    <div class="rut-form-h"><h3>Nuevo hábito</h3>${todos.length ? `<button type="button" class="ib rut-cerrar" data-a="rutForm" aria-label="Cerrar formulario">${ic('x')}</button>` : ''}</div>
+    <div class="f-sec"><span class="f-l">Tipo de hábito</span>
+      <div class="seg full-seg" role="radiogroup" aria-label="Tipo de hábito">
+        <button type="button" class="${R.tipo !== 'limite' ? 'on' : ''}" data-a="habTipo" data-v="accion" role="radio" aria-checked="${R.tipo !== 'limite'}">${ic('repeat')}Rutina / Hacer</button>
+        <button type="button" class="${R.tipo === 'limite' ? 'on' : ''}" data-a="habTipo" data-v="limite" role="radio" aria-checked="${R.tipo === 'limite'}">${ic('shield')}Control / Límite</button>
+      </div>
+    </div>
+    <label class="f-l" for="rutIn">Nombre del hábito</label>
+    <input class="in" id="rutIn" maxlength="${MAX_TITULO}" value="${esc(R.titulo)}" placeholder="${R.tipo === 'limite' ? 'Ej. Redes después de la 1 pm, Solo 1 café…' : 'Ej. Limpieza facial, Dormir temprano…'}" autocomplete="off" data-in="rutTitulo">
+    <div class="f-sec u-mt3"><label class="f-l" for="rutRegla">Regla o meta breve (opcional)</label>
+      <input class="in" id="rutRegla" maxlength="80" value="${esc(R.regla || '')}" placeholder="${R.tipo === 'limite' ? 'Ej. Máximo 1 taza, Apagar pantallas 10:30 pm' : 'Ej. 15 minutos, Antes de dormir'}" autocomplete="off" data-in="rutRegla">
     </div>
     <div class="f-sec u-mt3"><span class="f-l">Frecuencia</span>
-      <div class="chips">${[['diaria', 'Todos los días'], ['laboral', 'Lunes a viernes'], ['semanal', 'Ciertos días'], ['mensual', 'Cada mes']].map(([k, n]) => `<button type="button" class="chip ${R.freq === k ? 'on' : ''}" data-a="rutFreq" data-v="${k}">${n}</button>`).join('')}</div>
+      <div class="chips">${[['diaria', 'Todos los días'], ['laboral', 'Lunes a viernes'], ['semanal', 'Ciertos días']].map(([k, n]) => `<button type="button" class="chip ${R.freq === k ? 'on' : ''}" data-a="rutFreq" data-v="${k}">${n}</button>`).join('')}</div>
       ${R.freq === 'semanal' ? `<div class="days" role="group" aria-label="Días de la semana">${DIAS1.map((d, i) => `<button type="button" class="${R.dias.includes(i) ? 'on' : ''}" data-a="rutDia" data-v="${i}" aria-label="${DIAS[i]}" aria-pressed="${R.dias.includes(i)}">${d}</button>`).join('')}</div>` : ''}
-      ${R.freq === 'mensual' ? `<div class="rec-mes u-mt3"><button type="button" class="chip ${R.diaMes === 1 ? 'on' : ''}" data-a="rutDiaMes" data-v="1">Día 1</button><button type="button" class="chip ${R.diaMes === 15 ? 'on' : ''}" data-a="rutDiaMes" data-v="15">Día 15</button><button type="button" class="chip ${R.diaMes >= 31 ? 'on' : ''}" data-a="rutDiaMes" data-v="31">Último día</button><input type="number" class="in" min="1" max="31" value="${clamp(+R.diaMes || 1, 1, 31)}" data-in="rutDiaMesIn" aria-label="Día del mes"></div>` : ''}
     </div>
     <div class="rut-row">
-      <div><label class="f-l" for="rutHora">Hora (opcional)</label><input type="time" class="in" id="rutHora" data-in="rutHora" value="${R.hora}" step="900"></div>
-      <div><label class="f-l">Duración</label><div class="chips u-g2">${[0, 15, 25, 45].map(m => `<button type="button" class="chip ${R.dur === m ? 'on' : ''} u-btn-xs" data-a="rutDur" data-v="${m}">${m ? m + ' min' : 'Ninguna'}</button>`).join('')}</div></div>
+      <div><label class="f-l" for="rutHora">Hora / recordatorio (opcional)</label><input type="time" class="in" id="rutHora" data-in="rutHora" value="${R.hora}" step="900"></div>
+      <div><span class="f-l">Asunto (opcional)</span>
+        <div class="chips">${htmlChipsAsunto(R.area, 'rutArea')}</div>
+      </div>
     </div>
-    <button type="button" class="btn pri full u-mt4" data-a="rutCrear">Crear rutina</button>
+    <button type="button" class="btn pri full u-mt4" data-a="rutCrear">Guardar hábito (+15 XP al cumplir)</button>
+    ${!todos.length ? `<div class="f-sec u-mt4"><span class="f-l">Ideas rápidas (toca para usar)</span><div class="chips">${HAB_EJEMPLOS.map((e, idx) => `<button type="button" class="chip" data-a="habEj" data-v="${idx}">${ic(e.tipo === 'limite' ? 'shield' : 'repeat')}${esc(e.t)}</button>`).join('')}</div></div>` : ''}
   </div>`;
-  const fila = t => {
-    const proxTxt = t.fecha ? (t.fecha === hoy() ? 'Hoy' : t.fecha === manana() ? 'Mañana' : fechaCorta(t.fecha)) : 'Sin fecha';
-    return `<div class="rut-item ${area(t.area) ? 'ca' : ''}" style="--a:${colorA(t.area)}" data-a="abrir" data-id="${t.id}" role="button" tabindex="0">
-      <div class="tb">
-        <div class="tt">${esc(t.titulo)}</div>
-        <div class="mt">
-          ${recBadge(t)}
-          ${area(t.area) ? `<span class="tag"><i class="dot" style="--a:${colorA(t.area)}"></i>${esc(area(t.area).n)}</span>` : ''}
-          <span class="tag">${ic('cal')}Próxima: ${esc(proxTxt)}${t.hora ? ' · ' + t.hora : ''}</span>
-          ${t.dur ? `<span class="tag">${ic('timer')}${t.dur} min</span>` : ''}
+
+  const cabSem = `<div class="hab-wk-head" aria-hidden="true"><span>Semana actual</span><div class="hab-wk-cols">${sem.map((d, i) => `<i class="${d === hoyS ? 'hoy' : ''}">${dNombres[i]}<small>${parseYmd(d).getDate()}</small></i>`).join('')}</div></div>`;
+
+  const fila = h => {
+    const sh = statsHabito(h), ar = area(h.area), esLim = h.tipo === 'limite';
+    const celdas = sem.map((d, i) => {
+      const ok = habCumplido(h, d), fut = d > hoyS, toca = coincideRec(h.rec || 'diaria', d);
+      const cls = [ok ? 'on' : '', fut ? 'fut' : '', !toca ? 'off' : '', d === hoyS ? 'hoy' : ''].filter(Boolean).join(' ');
+      return `<button type="button" class="hab-d ${cls}" data-a="habCk" data-id="${h.id}" data-d="${d}" ${fut ? 'disabled' : ''} aria-label="${DIAS[parseYmd(d).getDay()]} ${parseYmd(d).getDate()}: ${ok ? 'Cumplido' : toca ? 'Sin marcar' : 'Día libre'}" title="${cap1(fechaCorta(d))}">${ok ? ic('check') : `<span>${dNombres[i]}</span>`}</button>`;
+    }).join('');
+    return `<div class="hab-card" style="--a:${colorA(h.area)}">
+      <div class="hab-card-top" data-a="habAbrir" data-id="${h.id}" role="button" tabindex="0" aria-label="Abrir análisis de ${esc(h.titulo)}">
+        <div class="tb">
+          <div class="tt">${esc(h.titulo)}</div>
+          <div class="mt">
+            <span class="tag ${esLim ? 'hab-lim' : ''}">${ic(esLim ? 'shield' : 'repeat')}${esLim ? 'Control' : 'Rutina'} · ${esc(recCorto(h.rec) || 'Diaria')}</span>
+            ${h.hora ? `<span class="tag">${ic('clock')}${h.hora}</span>` : ''}
+            ${h.regla ? `<span class="tag">${esc(h.regla)}</span>` : ''}
+            ${ar ? `<span class="tag"><i class="dot" style="--a:${ar.c}"></i>${esc(ar.n)}</span>` : ''}
+          </div>
+        </div>
+        <div class="hab-kpis">
+          <span class="hab-streak ${sh.racha > 0 ? 'on' : ''}" title="Racha actual">${ic('flame')}<b>${sh.racha}</b><small>d</small></span>
+          <span class="hab-pct" title="Cumplimiento histórico">${sh.pct}%</span>
         </div>
       </div>
-      <div class="rut-acts">
-        <button class="qk" data-a="rutSaltar" data-id="${t.id}" title="Saltar la próxima vez">Saltar</button>
-        <button class="b-act del" data-a="rutBorrar" data-id="${t.id}" title="Eliminar rutina" aria-label="Eliminar rutina: ${esc(t.titulo)}">${ic('trash')}</button>
-      </div>
-      <button class="ck" data-a="ck" data-id="${t.id}" aria-label="Marcar como hecha: ${esc(t.titulo)}">${ic('check')}</button>
+      <div class="hab-wk">${celdas}</div>
     </div>`;
   };
-  // El filtro solo aparece cuando hay rutinas de más de un asunto.
-  const filtros = new Set(todas.map(t => t.area)).size < 2 && R.filtro === 'todas' ? '' : `<div class="rut-fbar"><button type="button" class="chip ${R.filtro === 'todas' ? 'on' : ''}" data-a="rutFiltro" data-v="todas">Todas (${todas.length})</button>${areas().map(a => {
-    const n = todas.filter(t => t.area === a.id).length;
-    return `<button type="button" class="chip area ${R.filtro === a.id ? 'on' : ''}" style="--a:${a.c}" data-a="rutFiltro" data-v="${a.id}"><i class="dot"></i>${esc(a.n)}${n ? ` (${n})` : ''}</button>`;
+
+  const filtros = new Set(todos.map(h => h.area)).size < 2 && R.filtro === 'todas' ? '' : `<div class="rut-fbar"><button type="button" class="chip ${R.filtro === 'todas' ? 'on' : ''}" data-a="rutFiltro" data-v="todas">Todos (${todos.length})</button>${areas().map(a => {
+    const n = todos.filter(h => h.area === a.id).length;
+    return n ? `<button type="button" class="chip area ${R.filtro === a.id ? 'on' : ''}" style="--a:${a.c}" data-a="rutFiltro" data-v="${a.id}"><i class="dot"></i>${esc(a.n)} (${n})</button>` : '';
   }).join('')}</div>`;
+
   const lista = `<div>
-    <div class="sec-t u-mt0">Tus rutinas <span class="n">${vis.length}</span><span class="sp"></span>${ui.rutAb || !todas.length ? '' : `<button class="lnk2 rut-nueva" data-a="rutForm">${ic('plus')}Nueva</button>`}</div>
+    <div class="sec-t u-mt0">Tus hábitos <span class="n">${vis.length}</span><span class="sp"></span>${todos.length ? `<button class="lnk2" data-a="irAnalisisHab">Análisis anual${ic('arrowR')}</button>` : ''}${ui.rutAb || !todos.length ? '' : `<button class="lnk2 rut-nueva u-ml2" data-a="rutForm">${ic('plus')}Nuevo</button>`}</div>
     ${filtros}
-    ${vis.length ? `<div class="group">${vis.map(fila).join('')}</div>` : `<div class="panel zero"><h3>${todas.length ? 'Sin rutinas en este asunto' : 'Aún no tienes rutinas'}</h3><p>${todas.length ? 'Cambia el filtro para ver las demás.' : 'Aparecerán en Acción el día que toquen.'}</p></div>`}
+    ${vis.length ? `${cabSem}<div class="hab-list">${vis.map(fila).join('')}</div>` : `<div class="panel zero"><h3>${todos.length ? 'Sin hábitos en este asunto' : 'Construye tus hábitos diarios'}</h3><p>${todos.length ? 'Cambia el filtro para ver los demás.' : 'Registra rutinas o límites diarios (dormir temprano, solo 1 café, redes después de la 1 pm) y mide tu constancia día, semana, mes y año.'}</p></div>`}
   </div>`;
-  v.innerHTML = `<div class="rut-grid ${ui.rutAb || !todas.length ? 'abierto' : ''}">${form}${lista}</div>`;
+  v.innerHTML = `<div class="rut-grid ${ui.rutAb || !todos.length ? 'abierto' : ''}">${form}${lista}</div>`;
 }
 
 /* ================= Enfoque: Pomodoro y bloques ================= */
@@ -4480,11 +4880,14 @@ function detener() {
 }
 function saltarDescanso() { const t = T(); t.fase = 'foco'; t.corriendo = false; t.total = t.restante = segFase('foco'); t.inicio = ''; save(); pantallaActiva(false); pushTimer(); render(); }
 function registrarSesion(completa, min, finTs) {
+  const lvlAnt = nivelDe(stats().xp);
   const t = T(), x = byId(t.tareaId), fin = finTs || Date.now();
   const s = { id:uid(), tipo:t.modo === 'pomo' ? 'pomodoro' : 'bloque', tareaId:t.tareaId || '', tareaTitulo:x ? x.titulo : 'Enfoque libre', area:x ? x.area : '',
     inicio:t.inicio || new Date(fin - min * 60000).toISOString(), fin:new Date(fin).toISOString(), min:String(min), completa:completa ? 'sí' : '' };
   S.sesiones.push(s); encolar('Sesiones', s);
   if (x && completa) { x.pomos = (+x.pomos || 0) + 1; upsertT(x); }
+  const lvlNvo = nivelDe(stats().xp);
+  if (lvlNvo > lvlAnt) celebrarNivel(lvlNvo);
 }
 // Varias pestañas en este dispositivo comparten el mismo reloj: solo una cierra cada fase (marca por fin de fase).
 const FIN_LOCK = LS + '.finFase';
@@ -4518,7 +4921,7 @@ function adoptarDeOtraPestana() {
   if (!n || !Array.isArray(n.tareas)) return;
   clearTimeout(saveT);
   const conn = S.conn;
-  S = Object.assign({ tareas:[], sesiones:[], ajustes:defAjustes(), cola:[], timer:null, conn, ultSync:'', lvlVisto:0, insVistas:null, diaRoll:'', procRec:[] }, n);
+  S = Object.assign({ tareas:[], habitos:[], sesiones:[], mente:[], backlog:[], planes:{}, ia:{ on:false, key:'' }, ajustes:defAjustes(), cola:[], timer:null, conn, ultSync:'', lvlVisto:0, insVistas:null, diaRoll:'', procRec:[] }, n);
   S.ajustes = Object.assign(defAjustes(), S.ajustes);
   migrar();
   dedupSeries();
@@ -4644,80 +5047,168 @@ function pintarMini() {
   $('#miniBar').style.width = (100 * (1 - r / t.total)) + '%';
 }
 
-/* ================= Vista: Progreso ================= */
+/* ================= Vista: Progreso (Gamificación + Análisis de Hábitos Día/Semana/Mes/Año) ================= */
 function acc(k, titulo, valor, cuerpo) {
   return `<details class="acc" data-k="${k}" ${abierto(k) ? 'open' : ''}><summary>${titulo}<span class="v">${valor}</span>${ic('chevD', 'chev')}</summary><div class="acc-b">${cuerpo}</div></details>`;
 }
-// Periodos con fechas explícitas, todo en la zona horaria de este dispositivo.
+// Periodos de Progreso: Hoy, Semana (7d), Mes (30d) y Año (365d / año calendario)
 function rangoPer(k) {
-  const fin = hoy(), ini = k === 'hoy' ? fin : addDays(fin, k === 'mes' ? -29 : -6);
+  const fin = hoy();
+  if (k === 'anio') {
+    const y = ui.hAnio || parseYmd(fin).getFullYear();
+    const ini = `${y}-01-01`, finY = y === parseYmd(fin).getFullYear() ? fin : `${y}-12-31`;
+    const dias = [];
+    for (let d = ini; d <= finY; d = addDays(d, 1)) dias.push(d);
+    return { ini, fin:finY, dias, txt:`Año ${y} (${dias.length} días)`, anio:y };
+  }
+  const ini = k === 'hoy' ? fin : addDays(fin, k === 'mes' ? -29 : -6);
   const dias = []; for (let d = ini; d <= fin; d = addDays(d, 1)) dias.push(d);
   const a = parseYmd(ini), b = parseYmd(fin);
   const txt = ini === fin ? fechaLarga(fin) : `${a.getDate()} ${MESES[a.getMonth()].slice(0, 3)} – ${b.getDate()} ${MESES[b.getMonth()].slice(0, 3)}`;
   return { ini, fin, dias, txt };
 }
-// Cumplimiento solo desde registros reales del plan; los días sin registro se cuentan aparte, sin porcentajes inventados.
-function cumplimiento(dias) {
-  const out = { dias:[], ini:0, ok:0, altas:0, fuera:0, sinReg:0 };
+function analisisHabitos(habs, dias) {
+  let ok = 0, prog = 0;
+  const porDia = {}, porMes = {};
   dias.forEach(d => {
-    const r = planDe(d);
-    const hechasD = vivas().filter(t => t.estado === 'hecho' && diaDeISO(t.hecho) === d);
-    if (!r || !r.ini) { if (hechasD.length) out.sinReg++; return; }
-    const ini = r.ini.filter(id => byId(id));
-    const ok = ini.filter(id => { const t = byId(id); return t.estado === 'hecho' && diaDeISO(t.hecho) <= d; }).length;
-    const altas = (r.cambios || []).reduce((n, c) => n + (c.alta || []).length, 0);
-    const enPlan = new Set([...ini, ...(r.prio || [])]);
-    const fuera = hechasD.filter(t => !enPlan.has(t.id)).length;
-    out.dias.push({ d, ini:ini.length, ok, altas, fuera }); out.ini += ini.length; out.ok += ok; out.altas += altas; out.fuera += fuera;
+    let dOk = 0, dProg = 0;
+    const ym = d.slice(0, 7);
+    if (!porMes[ym]) porMes[ym] = { ok:0, prog:0 };
+    habs.forEach(h => {
+      if (!habToca(h, d)) return;
+      dProg++; prog++; porMes[ym].prog++;
+      if (habCumplido(h, d)) { dOk++; ok++; porMes[ym].ok++; }
+    });
+    porDia[d] = { ok:dOk, prog:dProg, pct:dProg ? Math.round(dOk / dProg * 100) : 0 };
   });
-  return out;
+  return { ok, prog, pct:prog ? Math.round(ok / prog * 100) : 0, porDia, porMes };
+}
+function aniosDisponiblesHab() {
+  const cur = new Date().getFullYear(), set = new Set([cur]);
+  habVivos().forEach(h => {
+    if (h.desde) set.add(+h.desde.slice(0, 4));
+    Object.keys(h.reg || {}).forEach(d => { if (d.length >= 4) set.add(+d.slice(0, 4)); });
+  });
+  return [...set].filter(y => y >= 2020 && y <= cur + 1).sort((a, b) => b - a);
 }
 function renderProgreso() {
   const v = $('#v-progreso'), per = ui.pPer || 'semana', R = rangoPer(per), st = stats();
+  const lvl = nivelDe(st.xp), [lvlA, lvlB] = rangoNivel(lvl), xpActual = st.xp - lvlA, xpMeta = Math.max(1, lvlB - lvlA), lvlPct = Math.min(100, Math.round(xpActual / xpMeta * 100));
+  const habs = habVivos();
+  const hFil = ui.hSel && ui.hSel !== 'todos' && habById(ui.hSel) && !habById(ui.hSel).borrado ? [habById(ui.hSel)] : habs;
+  const AH = analisisHabitos(hFil, R.dias);
+
+  // Enfoque y tareas recientes en el rango (las tareas de los últimos 5 días siguen visibles si aplica)
   const enR = d => d >= R.ini && d <= R.fin;
-  const hechas = vivas().filter(t => t.estado === 'hecho' && enR(diaDeISO(t.hecho))).sort((x, y) => y.hecho.localeCompare(x.hecho));
-  const ses = S.sesiones.filter(s => esFoco(s) && enR(diaDeISO(s.fin))).sort((x, y) => y.fin.localeCompare(x.fin));
+  const ses = S.sesiones.filter(s => esFoco(s) && enR(diaDeISO(s.fin)));
   const minT = ses.reduce((n, s) => n + (+s.min || 0), 0);
-  const C = cumplimiento(R.dias);
-  const minDia = {}, tarDia = {};
-  ses.forEach(s => { const d = diaDeISO(s.fin); minDia[d] = (minDia[d] || 0) + (+s.min || 0); });
-  hechas.forEach(t => { const d = diaDeISO(t.hecho); tarDia[d] = (tarDia[d] || 0) + 1; });
-  const maxM = Math.max(30, ...R.dias.map(d => minDia[d] || 0));
-  // Distribución por asunto o por proyecto
-  const dist = ui.pDist || 'area', grupos = {};
-  const clave = x => dist === 'area' ? (area(x.area) ? x.area : 'sin') : (x.proyecto || '-');
-  ses.forEach(s => { const t = byId(s.tareaId), k = dist === 'area' ? (area(s.area) ? s.area : 'sin') : (t && t.proyecto || '-'); (grupos[k] = grupos[k] || { m:0, t:0 }).m += +s.min || 0; });
-  hechas.forEach(t => { const k = clave(t); (grupos[k] = grupos[k] || { m:0, t:0 }).t++; });
-  const usaMin = Object.values(grupos).some(x => x.m > 0), maxA = Math.max(1, ...Object.values(grupos).map(x => usaMin ? x.m : x.t));
-  const filasA = Object.entries(grupos).sort((p, q) => usaMin ? q[1].m - p[1].m : q[1].t - p[1].t);
-  const nombreG = k => dist === 'area' ? (k === 'sin' ? 'Sin asunto' : area(k).n) : (k === '-' ? 'Sin proyecto' : k);
-  const colorG = k => dist === 'area' && k !== 'sin' ? colorA(k) : 'var(--mut2)';
-  // Un indicador principal (lo que terminaste) con su gráfica; lo demás, a un toque y sin porcentajes que desanimen.
-  const det = ui.pDet || '';
-  const maxT = Math.max(1, ...R.dias.map(d => tarDia[d] || 0));
-  const pDia = ui.pDia && R.dias.includes(ui.pDia) ? ui.pDia : '';
-  const prom = R.dias.length > 1 ? hechas.length / R.dias.length : 0;
-  const promTxt = prom >= 10 ? Math.round(prom) : Math.round(prom * 10) / 10;
-  const lblDia = (d, i) => per === 'mes' ? (i % 5 === 4 || d === hoy() ? parseYmd(d).getDate() : '') : cap1(DIAS3[parseYmd(d).getDay()].slice(0, 2));
-  const tipDia = per === 'hoy' ? '' : pDia
-    ? `<div class="chart-tip" aria-live="polite"><b>${cap1(fechaCorta(pDia))}</b><span>${tarDia[pDia] || 0} ${(tarDia[pDia] || 0) === 1 ? 'tarea' : 'tareas'}${minDia[pDia] ? ` · ${txtHM(minDia[pDia])} de enfoque` : ''}</span></div>`
+  const hechasRec = vivas().filter(t => t.estado === 'hecho' && enR(diaDeISO(t.hecho)));
+
+  // Tarjeta principal de Gamificación (Nivel, XP, Racha y Escudos)
+  const ringC = 2 * Math.PI * 24;
+  const gamCard = `<div class="panel gam-hero">
+    <div class="gam-top">
+      <div class="gam-ring">
+        <svg viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="24" class="gr-bg"/><circle cx="28" cy="28" r="24" class="gr-fg" stroke-dasharray="${ringC.toFixed(1)}" stroke-dashoffset="${(ringC * (1 - lvlPct / 100)).toFixed(1)}"/></svg>
+        <b>${lvl}</b>
+      </div>
+      <div class="gam-info">
+        <div class="gam-tit"><b>${esc(nombreNivel(lvl))}</b><span class="gam-xp">${st.xp} XP</span></div>
+        <div class="gam-bar" role="progressbar" aria-valuenow="${lvlPct}" aria-valuemax="100"><i style="width:${lvlPct}%"></i></div>
+        <div class="gam-sub">Faltan <b>${lvlB - st.xp} XP</b> para Nivel ${lvl + 1} (${esc(nombreNivel(lvl + 1))})</div>
+      </div>
+    </div>
+    <div class="gam-pills">
+      <div class="gam-pill ${st.racha > 0 ? 'on' : ''}">${ic('flame')}<div><b>${st.racha} ${st.racha === 1 ? 'día' : 'días'}</b><span>Racha actual (máx. ${st.rachaMax})</span></div></div>
+      <div class="gam-pill">${ic('shield')}<div><b>${st.escudos} ${st.escudos === 1 ? 'escudo' : 'escudos'}</b><span>1 cada 14 hábitos</span></div></div>
+    </div>
+  </div>`;
+
+  // Selector de periodo: Día · Semana · Mes · Año (+ selector de año si está en Año y hay varios años)
+  const anios = aniosDisponiblesHab();
+  const selAnio = per === 'anio' && anios.length > 1
+    ? `<div class="chips u-mt2">${anios.map(y => `<button type="button" class="chip ${(ui.hAnio || anios[0]) === y ? 'on' : ''}" data-a="pAnio" data-v="${y}">${y}</button>`).join('')}</div>`
     : '';
-  const grafica = per === 'hoy' ? '' : `${tipDia}<div class="chart ${per === 'mes' ? 'mes' : ''}" role="group" aria-label="Tareas terminadas por día">${R.dias.map((d, i) => { const n = tarDia[d] || 0, m = minDia[d] || 0, sel = pDia === d; return `<button type="button" class="cb ${sel ? 'sel' : ''}" data-a="pDia" data-v="${d}" aria-pressed="${sel}" aria-label="${cap1(fechaCorta(d))}: ${n} ${n === 1 ? 'tarea' : 'tareas'}${m ? `, ${m} min de enfoque` : ''}" title="${cap1(fechaCorta(d))}: ${n} ${n === 1 ? 'tarea' : 'tareas'}${m ? ` · ${m} min de enfoque` : ''}"><span class="cv">${n && per !== 'mes' ? n : ''}</span><div class="cbar ${n ? '' : 'nul'} ${d === hoy() ? 'hoy' : ''}" style="height:${n ? Math.max(8, n / maxT * 100) : 4}%"></div><span class="cd ${d === hoy() ? 'hoy' : ''}">${lblDia(d, i)}</span></button>`; }).join('')}</div>`;
-  const listaHechas = (n = 60) => hechas.length ? `<div class="group">${hechas.slice(0, n).map(t => `<button class="hr u-tl" style="--a:${colorA(t.area)}" data-a="abrir" data-id="${t.id}"><i class="dot"></i><span class="tb"><span class="ht u-blk">${esc(t.titulo)}</span>${area(t.area) || t.proyecto ? `<span class="hn">${[area(t.area)?.n, t.proyecto].filter(Boolean).map(esc).join(' · ')}</span>` : ''}</span><span class="hm">${per === 'hoy' ? horaDe(t.hecho) : fechaCorta(diaDeISO(t.hecho))}</span></button>`).join('')}</div>` : '';
-  const prioVal = C.ini ? `${Math.round(C.ok / C.ini * 100)}%` : '—';
+
+  // KPIs del periodo enfocados en Hábitos y Enfoque
+  const det = ui.pDet || '';
   const kpi = (k, val, label) => `<button type="button" class="pkpi ${det === k ? 'on' : ''}" data-a="pDet" data-v="${k}" aria-expanded="${det === k}"><b>${val}</b><span>${label}</span></button>`;
-  const kpis = `<div class="pkpis">${kpi('hechas', hechas.length, hechas.length === 1 ? 'Terminada' : 'Terminadas')}${kpi('enfoque', hCorta(minT), 'Enfoque')}${kpi('prio', prioVal, C.ini ? `Plan (${C.ok}/${C.ini})` : 'Plan')}</div>`;
-  const principal = per === 'hoy'
-    ? (hechas.length ? `<div class="panel pmain">${listaHechas(8)}</div>` : `<div class="panel pmain vacio"><p class="hint u-mt0">Aún no terminas tareas hoy.</p><button class="btn" data-a="tab" data-v="hoy">Ir a Acción</button></div>`)
-    : `<div class="panel pmain ${hechas.length ? '' : 'vacio'}">${grafica}${hechas.length ? '' : '<button class="btn" data-a="tab" data-v="hoy">Ir a Acción</button>'}</div>`;
-  // Calendario de calor anual (52 semanas, L–D) 
+  const kpis = `<div class="pkpis">
+    ${kpi('hab', AH.prog ? `${AH.pct}%` : '—', AH.prog ? `Hábitos (${AH.ok}/${AH.prog})` : 'Hábitos')}
+    ${kpi('enfoque', hCorta(minT), 'Enfoque')}
+    ${kpi('recientes', hechasRec.length, 'Tareas (≤5d)')}
+  </div>`;
+
+  // Gráfica de cumplimiento de hábitos según el periodo (Día: lista de hoy; Semana/Mes: barras diarias; Año: barras mes a mes Ene–Dic + comparativa interanual)
+  let graficaHab = '';
+  if (!habs.length) {
+    graficaHab = `<div class="panel pmain vacio"><p class="hint u-mt0">Aún no tienes hábitos configurados para medir tu constancia.</p><button class="btn pri" data-a="irHabitos">Crear mi primer hábito</button></div>`;
+  } else if (per === 'hoy') {
+    const hsHoy = hFil.filter(h => habToca(h, hoy()));
+    graficaHab = `<div class="panel pmain">${hsHoy.length ? `<div class="hab-hoy-res"><b>${AH.ok} de ${AH.prog}</b> hábitos cumplidos hoy (${AH.pct}%)</div><div class="group u-mt2">${hsHoy.map(h => {
+      const ok = habCumplido(h, hoy());
+      return `<div class="tr hab-tr ${ok ? 'hecha' : ''}" data-a="habAbrir" data-id="${h.id}" role="button" tabindex="0"><div class="tb"><div class="tt">${esc(h.titulo)}</div></div><button class="ck ${ok ? 'on' : ''}" data-a="habCk" data-id="${h.id}" data-d="${hoy()}" aria-label="Marcar hábito">${ic('check')}</button></div>`;
+    }).join('')}</div>` : '<p class="hint u-mt0">Ningún hábito programado para hoy.</p>'}</div>`;
+  } else if (per === 'anio') {
+    const y = R.anio || new Date().getFullYear();
+    const meses = Array.from({ length:12 }, (_, m) => `${y}-${pad(m + 1)}`);
+    const pMes = ui.pDia && ui.pDia.startsWith(String(y)) ? ui.pDia : '';
+    const tipM = pMes && AH.porMes[pMes]
+      ? `<div class="chart-tip" aria-live="polite"><b>${cap1(MESES[+pMes.slice(5) - 1])} ${y}</b><span>${AH.porMes[pMes].prog ? `${Math.round(AH.porMes[pMes].ok / AH.porMes[pMes].prog * 100)}% (${AH.porMes[pMes].ok}/${AH.porMes[pMes].prog})` : 'Sin programación'}</span></div>`
+      : '';
+    // Comparativa año tras año si hay registros en más de un año
+    const compAnios = anios.length > 1 ? `<div class="hab-yoy">${anios.map(ay => {
+      const rY = analisisHabitos(hFil, (() => { const ds = [], ini = `${ay}-01-01`, fin = ay === new Date().getFullYear() ? hoy() : `${ay}-12-31`; for (let d = ini; d <= fin; d = addDays(d, 1)) ds.push(d); return ds; })());
+      return `<div class="hab-yoy-r"><span>${ay}</span><div class="hab-yoy-b"><i style="width:${rY.pct}%"></i></div><b>${rY.prog ? rY.pct + '%' : '—'}</b><small>${rY.ok}/${rY.prog}</small></div>`;
+    }).join('')}</div>` : '';
+    graficaHab = `<div class="panel pmain">${tipM}<div class="chart" role="group" aria-label="Cumplimiento mensual en ${y}">${meses.map((ym, idx) => {
+      const mObj = AH.porMes[ym] || { ok:0, prog:0 }, pct = mObj.prog ? Math.round(mObj.ok / mObj.prog * 100) : 0, sel = pMes === ym;
+      return `<button type="button" class="cb ${sel ? 'sel' : ''}" data-a="pDia" data-v="${ym}" aria-pressed="${sel}" title="${cap1(MES3[idx])}: ${pct}% (${mObj.ok}/${mObj.prog})"><span class="cv">${mObj.prog ? pct + '%' : ''}</span><div class="cbar ${mObj.ok ? '' : 'nul'} ${ym === hoy().slice(0, 7) ? 'hoy' : ''}" style="height:${mObj.ok ? Math.max(8, pct) : 4}%"></div><span class="cd">${cap1(MES3[idx])}</span></button>`;
+    }).join('')}</div>${compAnios}</div>`;
+  } else {
+    const pDia = ui.pDia && R.dias.includes(ui.pDia) ? ui.pDia : '';
+    const lblDia = (d, i) => per === 'mes' ? (i % 5 === 4 || d === hoy() ? parseYmd(d).getDate() : '') : cap1(DIAS3[parseYmd(d).getDay()].slice(0, 2));
+    const tipDia = pDia && AH.porDia[pDia]
+      ? `<div class="chart-tip" aria-live="polite"><b>${cap1(fechaCorta(pDia))}</b><span>${AH.porDia[pDia].ok} de ${AH.porDia[pDia].prog} hábitos (${AH.porDia[pDia].pct}%)</span></div>`
+      : '';
+    graficaHab = `<div class="panel pmain">${tipDia}<div class="chart ${per === 'mes' ? 'mes' : ''}" role="group" aria-label="Cumplimiento diario de hábitos">${R.dias.map((d, i) => {
+      const info = AH.porDia[d] || { ok:0, prog:0, pct:0 }, sel = pDia === d;
+      return `<button type="button" class="cb ${sel ? 'sel' : ''}" data-a="pDia" data-v="${d}" aria-pressed="${sel}" title="${cap1(fechaCorta(d))}: ${info.ok}/${info.prog} (${info.pct}%)"><span class="cv">${info.prog && per !== 'mes' ? info.pct + '%' : ''}</span><div class="cbar ${info.ok ? '' : 'nul'} ${d === hoy() ? 'hoy' : ''}" style="height:${info.ok ? Math.max(8, info.pct) : 4}%"></div><span class="cd ${d === hoy() ? 'hoy' : ''}">${lblDia(d, i)}</span></button>`;
+    }).join('')}</div></div>`;
+  }
+
+  let detalle = '';
+  if (det === 'enfoque') detalle = ses.length ? `<div class="group">${ses.slice().sort((a, b) => b.fin.localeCompare(a.fin)).slice(0, 30).map(x => `<div class="hr" style="--a:${area(x.area) ? colorA(x.area) : 'var(--mut2)'}"><i class="dot"></i><span class="tb"><span class="ht u-blk">${esc(x.tareaTitulo || 'Enfoque libre')}</span><span class="hn">${x.tipo === 'pomodoro' ? 'Pomodoro' : 'Bloque'}${isTrue(x.completa) ? '' : ' parcial'}</span></span><span class="hm">${x.min} min · ${fechaCorta(diaDeISO(x.fin))}</span></div>`).join('')}</div>` : '<div class="empty">Sin sesiones de enfoque en este periodo.</div>';
+  if (det === 'recientes') detalle = hechasRec.length ? `<div class="group">${hechasRec.slice().sort((a, b) => b.hecho.localeCompare(a.hecho)).map(t => `<button class="hr u-tl" style="--a:${colorA(t.area)}" data-a="abrir" data-id="${t.id}"><i class="dot"></i><span class="tb"><span class="ht u-blk">${esc(t.titulo)}</span></span><span class="hm">${fechaCorta(diaDeISO(t.hecho))}</span></button>`).join('')}</div>` : '<div class="empty">Sin tareas terminadas recientes (se conservan 5 días).</div>';
+
+  // Desglose por hábito individual + filtro para la gráfica y el mapa de calor anual
+  const filtroHab = habs.length > 1 ? `<div class="chips u-mt2"><button type="button" class="chip ${ui.hSel === 'todos' ? 'on' : ''}" data-a="hSel" data-v="todos">Todos (${habs.length})</button>${habs.map(h => `<button type="button" class="chip ${ui.hSel === h.id ? 'on' : ''}" data-a="hSel" data-v="${h.id}">${esc(h.titulo.length > 22 ? h.titulo.slice(0, 21) + '…' : h.titulo)}</button>`).join('')}</div>` : '';
+
+  const desgloseHab = habs.length ? `<div class="sec-t">Rendimiento por hábito <span class="n">${habs.length}</span><span class="sp"></span><button class="lnk2" data-a="irHabitos">Editar${ic('arrowR')}</button></div>
+    <div class="group">${habs.map(h => {
+      const sh = statsHabito(h), rPer = analisisHabitos([h], R.dias);
+      return `<div class="tr hab-stat-r" data-a="habAbrir" data-id="${h.id}" role="button" tabindex="0">
+        <div class="tb">
+          <div class="tt">${esc(h.titulo)}</div>
+          <div class="mt">
+            <span class="tag">${ic(h.tipo === 'limite' ? 'shield' : 'repeat')}${h.tipo === 'limite' ? 'Control' : 'Rutina'}</span>
+            <span class="tag hab-str">${ic('flame')}Racha ${sh.racha}d (máx. ${sh.rachaMax}d)</span>
+            <span class="tag">${rPer.ok}/${rPer.prog} en periodo</span>
+          </div>
+          <div class="hab-mini-bar"><i style="width:${rPer.pct}%"></i></div>
+        </div>
+        <b class="hab-pct-big">${rPer.prog ? rPer.pct + '%' : '—'}</b>
+      </div>`;
+    }).join('')}</div>` : '';
+
+  // Mapa de calor anual de 52 semanas (hábitos cumplidos + enfoque)
   const hStr = hoy(), hD = parseYmd(hStr), offsetLun = (hD.getDay() + 6) % 7, lunHoy = addDays(hStr, -offsetLun);
   const semIni = addDays(lunHoy, -51 * 7);
-  const calPrev = $('#hmapScroll') ? $('#hmapScroll').scrollLeft : null; // al tocar un día no se pierde el lugar
-  const tarAll = {}, minAll = {};
-  vivas().forEach(t => { if (t.estado === 'hecho' && t.hecho) { const d = diaDeISO(t.hecho); if (d >= semIni && d <= hStr) tarAll[d] = (tarAll[d] || 0) + 1; } });
-  S.sesiones.forEach(s => { if (esFoco(s) && s.fin) { const d = diaDeISO(s.fin); if (d >= semIni && d <= hStr) minAll[d] = (minAll[d] || 0) + (+s.min || 0); } });
-  const scoreDia = d => (tarAll[d] || 0) + Math.floor((minAll[d] || 0) / 25);
+  const calPrev = $('#hmapScroll') ? $('#hmapScroll').scrollLeft : null;
+  const habAll = {}, minAll = {};
+  hFil.forEach(h => Object.keys(h.reg || {}).forEach(d => { if (h.reg[d] === 1 && d >= semIni && d <= hStr) habAll[d] = (habAll[d] || 0) + 1; }));
+  if (ui.hSel === 'todos') S.sesiones.forEach(s => { if (esFoco(s) && s.fin) { const d = diaDeISO(s.fin); if (d >= semIni && d <= hStr) minAll[d] = (minAll[d] || 0) + (+s.min || 0); } });
+  const scoreDia = d => (habAll[d] || 0) * 2 + Math.floor((minAll[d] || 0) / 25);
   const mesesC = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
   let diasActAnio = 0, mesPrev = -1;
   const calMeses = [], calCeldas = [];
@@ -4729,118 +5220,153 @@ function renderProgreso() {
     for (let j = 0; j < 7; j++) {
       const d = addDays(semIni, w * 7 + j);
       if (d > hStr) { calCeldas.push('<span class="hm-c fut" aria-hidden="true"></span>'); continue; }
-      const n = tarAll[d] || 0, mn = minAll[d] || 0, sc = scoreDia(d);
+      const nh = habAll[d] || 0, mn = minAll[d] || 0, sc = scoreDia(d);
       if (sc > 0) diasActAnio++;
-      const lv = sc === 0 ? '' : sc === 1 ? 'l1' : sc <= 3 ? 'l2' : sc <= 5 ? 'l3' : 'l4';
+      const lv = sc === 0 ? '' : sc <= 2 ? 'l1' : sc <= 4 ? 'l2' : sc <= 6 ? 'l3' : 'l4';
       const sel = pCalSel === d;
-      const lbl = `${cap1(fechaCorta(d))}: ${n} ${n === 1 ? 'tarea' : 'tareas'}${mn ? ` · ${txtHM(mn)} de enfoque` : ''}`;
+      const lbl = `${cap1(fechaCorta(d))}: ${nh} ${nh === 1 ? 'hábito' : 'hábitos'}${mn ? ` · ${txtHM(mn)} enfoque` : ''}`;
       calCeldas.push(`<button type="button" class="hm-c ${lv} ${d === hStr ? 'hoy' : ''} ${sel ? 'sel' : ''}" data-a="pCal" data-v="${d}" aria-pressed="${sel}" aria-label="${lbl}" title="${lbl}"></button>`);
     }
   }
   const calTip = pCalSel
-    ? `<b>${cap1(fechaCorta(pCalSel))}</b>${tarAll[pCalSel] || 0} ${(tarAll[pCalSel] || 0) === 1 ? 'tarea' : 'tareas'}${minAll[pCalSel] ? ` · ${txtHM(minAll[pCalSel])} de enfoque` : ''}`
-    : st.rachaMax > 1 ? `Más días seguidos: ${st.rachaMax}` : '';
-  const calCard = `<details class="acc" data-k="calAnio" ${abierto('calAnio') ? 'open' : ''}><summary>Actividad del año<span class="v">${diasActAnio} ${diasActAnio === 1 ? 'día' : 'días'}</span>${ic('chevD', 'chev')}</summary><div class="acc-b">
+    ? `<b>${cap1(fechaCorta(pCalSel))}</b>${habAll[pCalSel] || 0} ${(habAll[pCalSel] || 0) === 1 ? 'hábito' : 'hábitos'}${minAll[pCalSel] ? ` · ${txtHM(minAll[pCalSel])} de enfoque` : ''}`
+    : `Constancia en las últimas 52 semanas`;
+  const calCard = `<div class="panel u-mt3">
+    <div class="pdist-h"><b>Mapa anual de constancia</b><span class="mut sm">${diasActAnio} ${diasActAnio === 1 ? 'día activo' : 'días activos'}</span></div>
     <div class="hmap-body">
       <div class="hmap-dow" aria-hidden="true"><span>L</span><span></span><span>X</span><span></span><span>V</span><span></span><span>D</span></div>
-      <div class="hmap-scroll" id="hmapScroll"><div class="hmap-inner"><div class="hmap-months" aria-hidden="true">${calMeses.join('')}</div><div class="hmap-grid" role="group" aria-label="Actividad diaria del último año">${calCeldas.join('')}</div></div></div>
+      <div class="hmap-scroll" id="hmapScroll"><div class="hmap-inner"><div class="hmap-months" aria-hidden="true">${calMeses.join('')}</div><div class="hmap-grid" role="group" aria-label="Mapa anual de constancia">${calCeldas.join('')}</div></div></div>
     </div>
     <div class="hmap-foot"><span class="hmap-tip" aria-live="polite">${calTip}</span><span class="hmap-leg" aria-hidden="true">Menos <i></i><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i> Más</span></div>
-  </div></details>`;
-  // Distribución visible con barra apilada horizontal y leyenda compacta
-  const totalDist = filasA.reduce((acc, [, x]) => acc + (usaMin ? x.m : x.t), 0) || 1;
-  const distCard = filasA.length ? `<div class="pdist"><div class="pdist-h"><b>${usaMin ? 'Tu tiempo' : 'Tareas terminadas'}</b><div class="seg mini" role="tablist">${[['area', 'Asunto'], ['proyecto', 'Proyecto']].map(([k, n]) => `<button class="${dist === k ? 'on' : ''}" data-a="pDist" data-v="${k}" role="tab">${n}</button>`).join('')}</div></div>
-    <div class="pstack" role="img" aria-label="Distribución por ${dist === 'area' ? 'asunto' : 'proyecto'}">${filasA.map(([k, x]) => { const pct = ((usaMin ? x.m : x.t) / totalDist * 100); return pct > 0 ? `<i style="flex:${pct.toFixed(2)};--a:${colorG(k)}" title="${esc(nombreG(k))}: ${Math.round(pct)}%"></i>` : ''; }).join('')}</div>
-    <div class="pleg">${filasA.filter(([, x]) => (usaMin ? x.m : x.t) > 0).slice(0, 6).map(([k, x]) => { const pct = Math.round((usaMin ? x.m : x.t) / totalDist * 100); return `<div class="pleg-i" style="--a:${colorG(k)}"><i class="dot"></i><span class="pn">${esc(nombreG(k))}</span><span class="pv">${usaMin ? hCorta(x.m) : x.t} · ${pct}%</span></div>`; }).join('')}</div></div>` : '';
-  let detalle = '';
-  if (det === 'hechas') detalle = listaHechas();
-  if (det === 'enfoque') detalle = ses.length ? `<div class="group">${ses.slice(0, 60).map(x => `<div class="hr" style="--a:${area(x.area) ? colorA(x.area) : 'var(--mut2)'}"><i class="dot"></i><span class="tb"><span class="ht u-blk">${esc(x.tareaTitulo || 'Enfoque libre')}</span><span class="hn">${x.tipo === 'pomodoro' ? 'Pomodoro' : 'Bloque'}${isTrue(x.completa) ? '' : ' parcial'}</span></span><span class="hm">${x.min} min · ${fechaCorta(diaDeISO(x.fin))}</span></div>`).join('')}</div>` : '<div class="empty">Sin sesiones de enfoque en este periodo.</div>';
-  if (det === 'prio') detalle = C.dias.length ? `<div class="group">${C.dias.slice().reverse().map(x => `<div class="hr"><span class="tb"><span class="ht u-blk">${cap1(fechaLarga(x.d))}</span><span class="hn">${[x.altas ? `${x.altas} ${x.altas === 1 ? 'añadida' : 'añadidas'} después` : '', x.fuera ? `${x.fuera} fuera del plan` : ''].filter(Boolean).join(' · ') || 'Según el plan inicial'}</span></span><span class="hm">${x.ok} de ${x.ini}</span></div>`).join('')}</div>${C.sinReg ? `<p class="hint">${C.sinReg} ${C.sinReg === 1 ? 'día' : 'días'} sin plan registrado.</p>` : ''}` : `<div class="empty">Aún no hay un plan registrado en este periodo.</div>`;
+  </div>`;
+
+  // Medallas / Logros de Gamificación
+  const desbloq = st.logros.filter(l => l.ok).length;
+  const logrosCard = `<div class="sec-t">Medallas y logros <span class="n">${desbloq}/${st.logros.length}</span></div>
+    <div class="gam-badges">${st.logros.map(l => `<div class="gam-bdg ${l.ok ? 'on' : ''}">
+      <span class="gam-bdg-i">${ic(l.ic)}</span>
+      <div class="tb"><b>${esc(l.n)}</b><span>${esc(l.d)}</span></div>
+    </div>`).join('')}</div>`;
+
   v.innerHTML = `<div class="prog-g"><div class="prog-izq">
-    <div class="seg" role="tablist" aria-label="Periodo">${[['hoy', 'Hoy'], ['semana', 'Semana'], ['mes', 'Mes']].map(([k, n]) => `<button class="${per === k ? 'on' : ''}" data-a="pPer" data-v="${k}" role="tab" aria-selected="${per === k}">${n}</button>`).join('')}</div>
-    <p class="hint per-r">${R.txt}${prom ? ` · ${promTxt} tareas por día` : ''}</p>
+    ${gamCard}
+    <div class="seg u-mt3" role="tablist" aria-label="Periodo">${[['hoy', 'Día'], ['semana', 'Semana'], ['mes', 'Mes'], ['anio', 'Año']].map(([k, n]) => `<button class="${per === k ? 'on' : ''}" data-a="pPer" data-v="${k}" role="tab" aria-selected="${per === k}">${n}</button>`).join('')}</div>
+    ${selAnio}
+    ${filtroHab}
+    <p class="hint per-r">${R.txt}</p>
     ${kpis}
-    ${principal}
-    ${det ? `<div class="kdet">${detalle}</div>` : ''}
+    ${graficaHab}
+    ${det && detalle ? `<div class="kdet">${detalle}</div>` : ''}
   </div><div class="prog-der">
-    ${distCard}
+    ${desgloseHab}
     ${calCard}
-    <div class="sec-t">Historial</div>
-    <input class="in" data-in="histQ" type="search" placeholder="Buscar en lo terminado" value="${esc(ui.histQ)}" aria-label="Buscar en el historial"><div id="histList"></div>
+    ${logrosCard}
   </div></div>`;
   const hms = $('#hmapScroll');
   if (hms) hms.scrollLeft = ui.pCal && calPrev != null ? calPrev : hms.scrollWidth;
-  pintarHistorial();
 }
-function pintarHistorial() {
-  const el = $('#histList'); if (!el) return;
-  const q = norm(ui.histQ.trim());
-  const ts = vivas().filter(t => t.estado === 'hecho' && (!q || norm(t.titulo + ' ' + t.proyecto + ' ' + (area(t.area)?.n || '') + ' ' + (t.notas || []).map(n => n.x).join(' ')).includes(q))).sort((a, b) => b.hecho.localeCompare(a.hecho));
-  if (!ts.length) { el.innerHTML = `<div class="empty">${q ? 'Sin resultados para esa búsqueda.' : 'Lo que completes aparecerá aquí.'}</div>`; return; }
-  const vis = ts.slice(0, ui.histN); let html = '', dia = '';
-  vis.forEach(t => {
-    const d = diaDeISO(t.hecho);
-    if (d !== dia) { if (dia) html += '</div>'; dia = d; html += `<div class="h-day">${d === hoy() ? 'Hoy' : d === addDays(hoy(), -1) ? 'Ayer' : fechaLarga(d)}</div><div>`; }
-    const nota = t.notas && t.notas.length ? t.notas[t.notas.length - 1].x : '';
-    html += `<button class="hr u-tl" style="--a:${colorA(t.area)}" data-a="abrir" data-id="${t.id}"><i class="dot"></i><span class="tb"><span class="ht u-blk">${esc(t.titulo)}</span>${nota ? `<span class="hn">${esc(nota)}</span>` : ''}</span><span class="hm">${t.pomos ? ic('tomato') + t.pomos + ' · ' : ''}${horaDe(t.hecho)}</span></button>`;
-  });
-  html += '</div>';
-  if (ts.length > vis.length) html += `<button class="btn full u-mt3" data-a="histMas">Ver más (${ts.length - vis.length})</button>`;
-  el.innerHTML = html;
+
+/* ================= Hoja de detalle y análisis individual de Hábito ================= */
+function htmlHabitoDetalle(h) {
+  const sh = statsHabito(h), hoyS = hoy(), [rk, rv] = (h.rec || 'diaria').split(':');
+  const diasSem = rk === 'semanal' ? (rv || '').split(',').filter(Boolean).map(Number) : [];
+  // Últimos 28 días (4 semanas) interactivos para corregir/marcar días pasados y ver mes actual
+  const hD = parseYmd(hoyS), off = (hD.getDay() + 6) % 7, lunActual = addDays(hoyS, -off), ini28 = addDays(lunActual, -21);
+  const celdas28 = [];
+  for (let i = 0; i < 28; i++) {
+    const d = addDays(ini28, i), ok = habCumplido(h, d), fut = d > hoyS, toca = coincideRec(h.rec || 'diaria', d);
+    celdas28.push(`<button type="button" class="hab-cal-c ${ok ? 'on' : ''} ${fut ? 'fut' : ''} ${!toca ? 'off' : ''} ${d === hoyS ? 'hoy' : ''}" data-a="habCk" data-id="${h.id}" data-d="${d}" ${fut ? 'disabled' : ''} title="${cap1(fechaCorta(d))}">${parseYmd(d).getDate()}</button>`);
+  }
+  // Resumen de los últimos 12 meses para este hábito
+  const curY = hD.getFullYear(), curM = hD.getMonth();
+  const meses12 = [];
+  for (let k = 11; k >= 0; k--) {
+    const dt = new Date(curY, curM - k, 1), y = dt.getFullYear(), m = dt.getMonth();
+    const iniM = `${y}-${pad(m + 1)}-01`, ult = new Date(y, m + 1, 0).getDate();
+    const finM = (y === curY && m === curM) ? hoyS : `${y}-${pad(m + 1)}-${pad(ult)}`;
+    const ds = []; for (let d = iniM; d <= finM; d = addDays(d, 1)) ds.push(d);
+    const rM = analisisHabitos([h], ds);
+    meses12.push({ lbl:cap1(MES3[m]), pct:rM.pct, prog:rM.prog, ok:rM.ok });
+  }
+  return cab('<h2>Hábito</h2>', `<button class="ib dt-del" data-a="habBorrar" data-id="${h.id}" aria-label="Eliminar hábito" title="Eliminar hábito">${ic('trash')}</button>`) + `
+    <div class="dt-card">
+      <textarea class="dt-title" data-in="habEditTit" data-id="${h.id}" rows="1" maxlength="${MAX_TITULO}" aria-label="Nombre del hábito">${esc(h.titulo)}</textarea>
+      <button class="dt-ck ${habCumplido(h, hoyS) ? 'on' : ''}" data-a="habCk" data-id="${h.id}" data-d="${hoyS}" aria-label="Cumplir hoy">${ic('check')}</button>
+    </div>
+    <div class="pkpis u-mt2">
+      <div class="pkpi"><b>${sh.racha}d</b><span>Racha actual</span></div>
+      <div class="pkpi"><b>${sh.rachaMax}d</b><span>Mejor racha</span></div>
+      <div class="pkpi"><b>${sh.pct}%</b><span>Total (${sh.totalOk}/${sh.totalProg})</span></div>
+    </div>
+    <div class="f-sec u-mt3"><span class="f-l">Últimas 4 semanas (toca un día para marcar/corregir)</span>
+      <div class="hab-cal-dow" aria-hidden="true"><span>L</span><span>M</span><span>X</span><span>J</span><span>V</span><span>S</span><span>D</span></div>
+      <div class="hab-cal-grid">${celdas28.join('')}</div>
+    </div>
+    <div class="f-sec"><span class="f-l">Últimos 12 meses</span>
+      <div class="chart hab-12m">${meses12.map(m => `<div class="cb" title="${m.lbl}: ${m.pct}% (${m.ok}/${m.prog})"><span class="cv">${m.prog ? m.pct + '%' : ''}</span><div class="cbar ${m.ok ? '' : 'nul'}" style="height:${m.ok ? Math.max(8, m.pct) : 4}%"></div><span class="cd">${m.lbl}</span></div>`).join('')}</div>
+    </div>
+    <div class="f-sec"><span class="f-l">Tipo</span>
+      <div class="chips">
+        <button class="chip ${h.tipo !== 'limite' ? 'on' : ''}" data-a="habEditTipo" data-id="${h.id}" data-v="accion">${ic('repeat')}Rutina / Hacer</button>
+        <button class="chip ${h.tipo === 'limite' ? 'on' : ''}" data-a="habEditTipo" data-id="${h.id}" data-v="limite">${ic('shield')}Control / Límite</button>
+      </div>
+    </div>
+    <div class="f-sec"><label class="f-l" for="habEditRegla">Regla o meta</label>
+      <input class="in" id="habEditRegla" data-in="habEditRegla" data-id="${h.id}" maxlength="80" value="${esc(h.regla || '')}" placeholder="Ej. Antes de las 11 pm, Máximo 1 taza…">
+    </div>
+    <div class="f-sec"><span class="f-l">Frecuencia</span>
+      <div class="chips">${[['diaria', 'Todos los días'], ['laboral', 'Lunes a viernes'], ['semanal', 'Ciertos días']].map(([k, n]) => `<button class="chip ${rk === k ? 'on' : ''}" data-a="habEditRec" data-id="${h.id}" data-v="${k}">${n}</button>`).join('')}</div>
+      ${rk === 'semanal' ? `<div class="days">${DIAS1.map((d, i) => `<button class="${diasSem.includes(i) ? 'on' : ''}" data-a="habEditDia" data-id="${h.id}" data-v="${i}">${d}</button>`).join('')}</div>` : ''}
+    </div>
+    <div class="f-sec"><label class="f-l" for="habEditHora">Hora / recordatorio</label>
+      <div class="row2"><input type="time" class="in" id="habEditHora" data-in="habEditHora" data-id="${h.id}" value="${h.hora || ''}" step="900">${h.hora ? `<button class="btn" data-a="habSinHora" data-id="${h.id}">Quitar hora</button>` : '<span></span>'}</div>
+    </div>
+    <div class="f-sec"><span class="f-l">Asunto</span><div class="chips">${htmlChipsAsunto(h.area, 'habEditArea', `data-id="${h.id}"`)}</div></div>
+    <div class="sh-end"></div>`;
 }
 
 /* ================= Ayuda y guía inicial ================= */
 function ayuda(k) {
   const a = S.ajustes;
   return ({
-    bandeja:{ d:'Tu espacio de captura rápida. Anota tareas o guarda ideas hasta que decidas convertirlas en tareas.', p:[
+    bandeja:{ d:'Tu espacio de captura rápida. Anota tareas desechables o guarda ideas hasta que decidas convertirlas.', p:[
       ['plus', 'Tareas e ideas', 'Elige arriba si capturas una Tarea o una Idea. Si pegas una lista, cada línea se guarda por separado.'],
-      ['folder', 'Asuntos', 'Un asunto agrupa tareas relacionadas. Es opcional: una tarea puede quedarse sin asunto, y un asunto puede existir sin tareas.'],
-      ['bulb', 'Ideas sin presión', 'Las ideas se quedan aparte, sin mezclarse con tus tareas. Ábrelas para agregar más detalle cuando quieras.'],
-      ['arrowUp', 'Convertir en tarea', 'Cuando una idea esté lista para pasar a la acción, toca «Convertir» y pasará a Por organizar.'],
-      ['sparkle', 'Organiza tus tareas', 'Manda una tarea directo a Hoy o Algún día con sus botones, o toca «Organizar» para decidir una por una: Hoy, Mañana, Próximas o Algún día.']] },
-    mente:{ d:'Tu espacio para sacar lo que te hace ruido, aunque todavía no sepas qué es. Primero escribes; el orden viene después.', p:[
-      ['brain', 'Escribe sin formato', 'Un párrafo, frases sueltas o una lista: da igual. Lo que escribes se guarda solo como borrador, también sin internet.'],
-      ['sparkle', 'Ordenar', 'Foco separa cada pensamiento y distingue tareas, problemas, preocupaciones, dudas e ideas. Si no está seguro, te pregunta en lugar de adivinar.'],
-      ['arrowR', 'Siguiente paso', 'Cada pensamiento trae un paso concreto. Con «Tarea» lo pasas a Por organizar; también puedes pasar todas las tareas de una vez.'],
-      ['cloud', 'Preocupaciones', 'Si puedes hacer algo, conviértelo en un paso. Si no depende de ti, suéltalo o elige cuándo volver a pensarlo: mientras tanto no aparece.'],
-      ['check', 'Corrige con un toque', 'Abre un pensamiento para cambiar su tipo o sus pasos. Foco aprende de tus correcciones.'],
-      ['bolt', 'IA opcional', 'Foco funciona sin IA. Si quieres resultados más finos, conecta tu clave gratuita de Google Gemini en esta pantalla. Está apagada hasta que tú la actives.'],
-      ['cloudOk', 'Respaldo', 'Si conectaste tu hoja de Google, lo que ordenas se respalda en ella, en la pestaña de Ajustes.']] },
-    hoy:{ d:'Tus tareas del día en el orden en que las vas a hacer, una a la vez.', p:[
-      ['play', 'Enfoque', 'La tarjeta de arriba es la primera tarea del orden. Toca «Empezar» y el reloj corre ahí mismo. Al completarla, la siguiente toma su lugar.'],
-      ['list', 'Planeadas', 'El resto del día, numerado desde el 2. Primero van las tareas sin hora y después las que tienen hora, de la más temprana a la más tarde.'],
-      ['grip', 'Cambiar el orden', 'Arrastra desde los seis puntos de la derecha las tareas sin hora o las que comparten la misma hora. Las que tienen hora se mueven cambiando su hora.'],
-      ['plus', 'Agregar', 'Trae a Hoy tareas de Próximas o de Algún día. No se duplican: cada tarea vive en un solo lugar.'],
-      ['clock', 'Horarios en vivo', 'Las tareas con hora te avisan «en 20 min», «ahora» o «atrasada».'],
-      ['flag', 'Atrasadas', 'Lo que no terminaste un día anterior. Decide con un toque: Hoy, Mañana o Algún día.'],
-      ['check', 'Completadas', 'Toca el círculo de cualquier tarea para completarla. Siempre puedes deshacerlo desde el aviso.'],
-      ['timer', 'Pantalla completa', 'El botón «Enfoque» (o la tecla F) abre el reloj en grande, con tarea o en enfoque libre. Sal con la flecha de arriba.']] },
-    tablero:{ d:'Tus tareas en cuatro columnas, con filtros por asunto, proyecto, estado y rutinas.', p:[
+      ['folder', 'Asuntos', 'Un asunto agrupa tareas relacionadas. Es opcional.'],
+      ['bulb', 'Ideas sin presión', 'Las ideas se quedan aparte, sin mezclarse con tus tareas.'],
+      ['sparkle', 'Organiza tus tareas', 'Manda una tarea directo a Hoy o Algún día, o toca «Organizar» para decidir una por una.']] },
+    mente:{ d:'Tu espacio para sacar lo que te hace ruido. Una vez aclarado o soltado, desaparece sin dejar historial innecesario.', p:[
+      ['brain', 'Escribe sin formato', 'Un párrafo, frases sueltas o una lista: da igual.'],
+      ['sparkle', 'Ordenar', 'Foco separa cada pensamiento y distingue tareas, problemas, preocupaciones, dudas e ideas.'],
+      ['arrowR', 'Siguiente paso', 'Con «Tarea» lo pasas a tus pendientes y sale de tu cabeza al instante.'],
+      ['bolt', 'IA opcional', 'Foco funciona sin IA. Si quieres resultados más finos, conecta tu clave gratuita de Gemini.']] },
+    hoy:{ d:'Tus tareas desechables del día (una a la vez en Enfoque) junto con tus Hábitos diarios.', p:[
+      ['play', 'Enfoque', 'La tarjeta principal es tu prioridad número 1. Toca «Empezar» y corre el reloj ahí mismo.'],
+      ['repeat', 'Hábitos de hoy', 'Tus rutinas y límites diarios con su racha en vivo. Márcalos en un toque para ganar +15 XP (+25 XP extra si cumples todos).'],
+      ['list', 'Planeadas', 'El resto del día. Arrastra desde los puntos para cambiar el orden.'],
+      ['check', 'Tareas desechables', 'Las tareas terminadas se conservan solo 5 días y luego se descartan automáticamente para mantener la app ligera.']] },
+    tablero:{ d:'Tus tareas en cuatro columnas. Lo completado se conserva solo durante los últimos 5 días.', p:[
       ['bulb', 'Algún día', 'Tareas sin prisa ni fecha definida.'],
-      ['list', 'Próximas', 'Lo que no está en Hoy: atrasadas, sin día, para mañana o con un día futuro.'],
-      ['timer', 'Hoy', 'Lo que está en Hoy. La que estás trabajando ahora aparece primero, con su reloj.'],
-      ['check', 'Hecho', 'Lo que completaste en los últimos 7 días.'],
-      ['arrowR', 'Mover tareas', 'Usa el botón de cada tarjeta, o mantenla presionada y arrástrala a otra columna.']] },
-    rutinas:{ d:'Crea y administra tus tareas recurrentes de Trabajo, Personal o cualquier asunto.', p:[
-      ['repeat', 'Frecuencias', 'Diarias, de lunes a viernes, ciertos días de la semana o un día fijo del mes.'],
-      ['cal', 'Automáticas', 'Al completar una rutina, Foco programa sola la siguiente fecha y la muestra en Acción y Tablero.'],
-      ['skip', 'Saltar una vez', 'Si un día no toca hacerla, usa «Saltar» para pasarla a su siguiente fecha sin eliminarla.']] },
-    enfoque:{ d:'El modo ampliado del reloj: una sola tarea, sin interrupciones. ', p:[
-      ['tomato', 'Pomodoro', `${a.pomo} minutos de enfoque y ${a.corto} de descanso. Cada ${a.cada}, un descanso largo de ${a.largo}. Ajusta los tiempos en Ajustes.`],
-      ['clock', 'Bloque de tiempo', 'Tú eliges la duración. Útil para tareas largas o trabajo profundo.'],
-      ['bulb', 'Captura sin salir', 'Si se te ocurre algo, anótalo abajo: se va a Por organizar y el reloj sigue.'],
-      ['check', 'Terminar la tarea', 'Toca el círculo junto a la tarea. Foco te propone la siguiente de tu lista.']] },
-    progreso:{ d:'Lo que terminaste en el periodo elegido. Toca enfoque o plan del día para ver el detalle.', p:[
-      ['star', 'Plan del día', 'Se mide contra las tareas que tenías en Hoy al empezar el día. Las tareas que agregas después y lo que terminas fuera del plan se muestran aparte. Si un día no tiene plan registrado, no se inventa un porcentaje.'],
-      ['flame', 'Días seguidos', 'Cuenta los días seguidos con al menos una tarea hecha o 5 minutos de enfoque.'],
-      ['list', 'Historial', 'Busca cualquier tarea terminada, incluso por el texto de sus notas.']] }
+      ['list', 'Próximas', 'Lo que no está en Hoy: sin día, para mañana o con fecha futura.'],
+      ['timer', 'Hoy', 'Tus tareas del día.'],
+      ['check', 'Hecho (5 días)', 'Tareas recién terminadas antes de descartarse automáticamente.']] },
+    rutinas:{ d:'Construye hábitos de acción (limpieza facial, leer) o de control/límite (dormir temprano, solo 1 café, redes después de la 1 pm).', p:[
+      ['shield', 'Rutinas y Límites', 'Elige si es algo por hacer o un límite diario por respetar.'],
+      ['cal', 'Vista semanal', 'Marca o revisa los 7 días de la semana directamente en cada tarjeta.'],
+      ['chart', 'Análisis profundo', 'Toca cualquier hábito para ver sus últimas 4 semanas, sus 12 meses y su porcentaje histórico.']] },
+    enfoque:{ d:'El modo ampliado del reloj: una sola tarea, sin interrupciones.', p:[
+      ['tomato', 'Pomodoro', `${a.pomo} minutos de enfoque (+25 XP) y ${a.corto} de descanso.`],
+      ['clock', 'Bloque de tiempo', 'Tú eliges la duración para trabajo profundo.'],
+      ['bulb', 'Captura sin salir', 'Si se te ocurre algo, anótalo abajo sin detener el reloj.']] },
+    progreso:{ d:'Tu nivel, XP, rachas, medallas y el análisis de cumplimiento de tus hábitos día, semana, mes y año tras año.', p:[
+      ['trophy', 'Gamificación', 'Gana XP con hábitos (+15 XP), días perfectos (+25 XP), tareas (+10 XP) y pomodoros (+25 XP).'],
+      ['shield', 'Escudos de racha', 'Cada 14 hábitos cumplidos ganas 1 escudo que protege tu racha si un día se te complica.'],
+      ['chart', 'Día, Semana, Mes y Año', 'Analiza qué tanto cumples tus hábitos en cualquier escala de tiempo y compara año tras año.']] }
   })[k];
 }
 const ONB = [
-  { ic:'inbox', paso:'Bandeja', t:'Anota todo aquí', d:'Guarda tareas e ideas. Después toca Organizar para decidir qué va hoy, mañana o más adelante.' },
-  { ic:'kanban', paso:'Plan', t:'Ve todas tus tareas', d:'El Tablero las muestra por estado y en Rutinas creas las que se repiten.' },
-  { ic:'sun', paso:'Acción', t:'Haz una a la vez', d:'Tu tarea en Enfoque es la primera del día. Toca Empezar y corre el reloj. En Progreso ves lo que terminaste.' }
+  { ic:'inbox', paso:'Bandeja', t:'Tareas ligeras y desechables', d:'Captura rápido, vacía tu mente sin acumular historiales y deja que las tareas hechas se limpien solas a los 5 días.' },
+  { ic:'repeat', paso:'Plan › Hábitos', t:'Forja hábitos y límites diarios', d:'Programa rutinas o reglas (como dormir temprano o solo 1 café) y síguelos día a día.' },
+  { ic:'trophy', paso:'Acción y Progreso', t:'Sube de nivel con tu constancia', d:'Enfócate en una tarea a la vez, cumple tus hábitos diarios y analiza tu progreso semana, mes y año.' }
 ];
 function abrirOnb() { ui.onb = 0; $('#onb').classList.add('on'); document.documentElement.classList.add('lock'); pintarOnb(); }
 function pintarOnb() {
@@ -4852,7 +5378,7 @@ function pintarOnb() {
 function cerrarOnb() {
   $('#onb').classList.remove('on'); pref.set('onb', 1);
   if (!ui.sheet && !$('#proc').classList.contains('on')) document.documentElement.classList.remove('lock');
-  if (!vivas().length) ir('bandeja');
+  if (!vivas().length && !habVivos().length) ir('bandeja');
 }
 
 /* ================= Hojas inferiores ================= */
@@ -4869,20 +5395,17 @@ function abrirSheet(ctx) {
   if (ctx.k === 'areaSel') ui.areaNueva = null;
   refrescarSheet(true);
   const sh = $('#sheet');
-  // Encima de «Organizar» cuando se abre desde ahí; selectores breves en modal centrado en escritorio
   sh.classList.toggle('top', !!ctx.top); $('#sheetBg').classList.toggle('top', !!ctx.top);
   sh.classList.toggle('compact', ['areaSel', 'verbo'].includes(ctx.k));
   sh.style.setProperty('--dy', '0px');
-  sh.setAttribute('aria-label', { detalle:'Detalle de la tarea', backlog:'Detalle del backlog', plan:'Agregar tareas', ajustes:'Ajustes', captura:'Capturar', picker:'Elegir tarea', filtro:'Filtrar', buscar:'Buscar', menu:'Opciones', proyectos:'Proyectos', lote:'Reasignar asunto', sync:'Sincronización', ayuda:'Ayuda', verbo:'Elegir verbo', areaSel:'Asunto', dividir:'Dividir en pasos', widgets:'Widgets', programar:'Programar', revision:'Revisión de tareas', mente:'Aclarar pensamiento', mnIA:'Inteligencia artificial' }[ctx.k] || '');
+  sh.setAttribute('aria-label', { detalle:'Detalle de la tarea', habito:'Seguimiento del hábito', backlog:'Detalle de la idea', plan:'Agregar tareas', ajustes:'Ajustes', captura:'Capturar', picker:'Elegir tarea', filtro:'Filtrar', menu:'Opciones', proyectos:'Proyectos', lote:'Reasignar asunto', sync:'Sincronización', ayuda:'Ayuda', verbo:'Elegir verbo', areaSel:'Asunto', dividir:'Dividir en pasos', widgets:'Widgets', programar:'Programar', revision:'Revisión de tareas', mente:'Aclarar pensamiento', mnIA:'Inteligencia artificial' }[ctx.k] || '');
   $('#sheetBg').classList.add('on'); sh.classList.add('on');
   document.documentElement.classList.add('lock');
   if (ctx.k === 'captura') setTimeout(() => $('#capSheetIn')?.focus(), 320);
-  else if (ctx.k === 'buscar') setTimeout(() => { const i = $('#buscarIn'); if (i) { i.focus(); i.select(); } }, 320);
   else setTimeout(() => { if (ui.sheet && !sh.contains(document.activeElement)) { const x = $('#sheet .ib.x'); if (x) x.focus({ preventScroll:true }); } }, 320);
 }
 function cerrarSheet(silencioso, sinVolver) {
   if (!ui.sheet) return;
-  // Un selector abierto desde otra hoja regresa a ella al cerrarse
   if (!sinVolver && ui.sheet.volver) { abrirSheet(ui.sheet.volver); return; }
   flushDebs('dt:');
   if (ui.sheet.k === 'detalle') guardarDetalleTexto();
@@ -4891,14 +5414,13 @@ function cerrarSheet(silencioso, sinVolver) {
   if (!$('#proc').classList.contains('on') && !$('#onb').classList.contains('on')) document.documentElement.classList.remove('lock');
   const a = document.activeElement; if (a && a.blur && $('#sheet').contains(a)) a.blur();
   if (!silencioso) render();
-  // Devuelve el foco al control que abrió la hoja (o a su equivalente tras repintar).
   const o = ui.focoOrigen; ui.focoOrigen = null;
   if (o) setTimeout(() => { const el = o.el && document.contains(o.el) ? o.el : o.sel ? $(o.sel) : null; if (el && el.focus) el.focus({ preventScroll:true }); }, 30);
 }
 function refrescarSi(kinds) {
   if (!ui.sheet || !kinds.includes(ui.sheet.k)) return;
   const a = document.activeElement;
-  if (a && $('#sheet').contains(a) && /INPUT|TEXTAREA/.test(a.tagName)) return; // no interrumpir al escribir
+  if (a && $('#sheet').contains(a) && /INPUT|TEXTAREA/.test(a.tagName)) return;
   refrescarSheet();
 }
 function refrescarSheet(inicio) {
@@ -4906,13 +5428,13 @@ function refrescarSheet(inicio) {
   const y = inicio ? 0 : b.scrollTop;
   let html = '';
   if (c.k === 'detalle') { const t = byId(c.id); if (!t || t.borrado) return cerrarSheet(); html = htmlDetalle(t); }
+  else if (c.k === 'habito') { const h = habById(c.id); if (!h || h.borrado) return cerrarSheet(); html = htmlHabitoDetalle(h); }
   else if (c.k === 'backlog') { const bl = blById(c.id); if (!bl || bl.borrado) return cerrarSheet(); html = htmlBacklogDetalle(bl); }
   else if (c.k === 'plan') html = htmlPlan();
   else if (c.k === 'ajustes') html = htmlAjustes();
   else if (c.k === 'captura') html = htmlCaptura();
   else if (c.k === 'picker') html = htmlPicker();
   else if (c.k === 'filtro') html = htmlFiltro();
-  else if (c.k === 'buscar') html = htmlBuscar();
   else if (c.k === 'menu') html = htmlMenu();
   else if (c.k === 'cambiar') html = htmlCambiar();
   else if (c.k === 'proyectos') html = htmlProyectosSheet();
@@ -5079,10 +5601,9 @@ function htmlFiltro() {
     ${grupo('area', 'Asunto', [['todas', 'Todos'], ...areas().filter(a => !a.cerrado || f.area === a.id).map(a => [a.id, a.n, a.c]), ['sin', 'Sin asunto', 'var(--mut2)']])}
     ${grupo('proyecto', 'Proyecto', [['', 'Todos'], ...proys.map(p => [p, p]), ['-', 'Sin proyecto']])}
     ${ui.view === 'tablero' ? '' : grupo('estado', 'Estado', [['', 'Todos'], ...Object.entries(EST_F)])}
-    ${grupo('rec', 'Rutinas', [['', 'Todas'], ...Object.entries(REC_F)])}
+    ${grupo('rec', 'Recurrentes', [['', 'Todas'], ...Object.entries(REC_F)])}
     <div class="sh-foot"><button class="btn" data-a="limpiarFiltros">Limpiar filtros</button><button class="btn pri" data-a="cerrarSheet">Ver ${n} ${n === 1 ? 'tarea' : 'tareas'}</button></div>`;
 }
-/* Búsqueda global: título, proyecto, asunto y notas; incluye completadas sin ocultarlas. */
 // Reasignar asunto a varias tareas a la vez (o dejarlas sin asunto). Se puede deshacer.
 function htmlLote() {
   const n = ui.bSel ? ui.bSel.size : 0, L = ui.lote || (ui.lote = {});
@@ -5106,44 +5627,14 @@ function htmlCambiar() {
     + (!plan.length && !ant.length ? '<div class="empty">No hay otras tareas para hoy.</div>' : '') + '<div class="sh-end"></div>';
 }
 function htmlMenu() {
-  const V = VISTAS.find(x => x.k === ui.view), e = estadoSyncInfo();
+  const V = VISTAS.find(x => x.k === ui.view), e = estadoSyncInfo(), st = stats(), lvl = nivelDe(st.xp);
   const fila = (a, icono, t, sub = '', kbd = '') => `<button class="tr opt" data-a="${a}"><span class="mi">${ic(icono)}</span><span class="tb"><span class="tt">${t}</span>${sub ? `<span class="mt"><span class="tag">${esc(sub)}</span></span>` : ''}</span>${kbd ? `<kbd class="mk">${kbd}</kbd>` : ''}</button>`;
   return cab('<h2>Opciones</h2>') + `<div class="group">
-    ${fila('buscar', 'search', 'Buscar tareas', '', desk() ? '/' : '')}
-    ${desk() ? '' : fila('proyectos', 'folder', 'Proyectos', (n => n ? `${n} ${n === 1 ? 'proyecto' : 'proyectos'} con todas sus tareas` : 'Todas las tareas de cada proyecto')(listaProyectos().length))}
+    ${fila('irHabitos', 'repeat', 'Mis hábitos', `${habVivos().length} activos · Nivel ${lvl} (${nombreNivel(lvl)})`)}
+    ${desk() ? '' : fila('proyectos', 'folder', 'Proyectos', (n => n ? `${n} ${n === 1 ? 'proyecto' : 'proyectos'} con sus tareas` : 'Agrupa tareas por proyecto')(listaProyectos().length))}
     ${fila('ayuda', 'info', `Cómo funciona ${esc(V ? V.n : 'esta pantalla')}`)}
     ${fila('sync', e.ic, 'Respaldo y sincronización', e.t)}
     ${fila('ajustes', 'gear', 'Ajustes')}</div><div class="sh-end"></div>`;
-}
-function htmlBuscar() {
-  return cab('<h2>Buscar</h2>') + `<input class="in" id="buscarIn" data-in="buscarQ" type="search" enterkeyhint="search" placeholder="Título, proyecto o notas" value="${esc(ui.buscarQ)}" autocomplete="off" aria-label="Buscar tareas">
-    <div id="buscarRes" aria-live="polite">${htmlResultados()}</div><div class="sh-end"></div>`;
-}
-function htmlResultados() {
-  const qt = ui.buscarQ.trim(), q = norm(qt);
-  if (!q) return `<p class="hint">Busca entre todas tus tareas e ideas, por título, proyecto, asunto o texto.</p>`;
-  const notas = t => (t.notas || []).map(n => n.x);
-  const ts = vivas().filter(t => norm([t.titulo, t.proyecto, area(t.area)?.n || '', ...notas(t)].join(' ')).includes(q));
-  const bls = blVivos().filter(b => norm([b.texto, b.detalle || '', area(b.area)?.n || '', BL_IDEA.n].join(' ')).includes(q));
-  if (!ts.length && !bls.length) return `<div class="empty u-mt4">Sin coincidencias para «${esc(qt)}».</div>`;
-  const act = ts.filter(t => t.estado !== 'hecho').sort(byOrden);
-  const hechas = ts.filter(t => t.estado === 'hecho').sort((a, b) => (b.hecho || '').localeCompare(a.hecho || ''));
-  const fila = t => {
-    const nota = norm(t.titulo).includes(q) ? '' : notas(t).find(x => norm(x).includes(q));
-    const cuando = t.estado === 'hecho' ? `<span class="tag">${ic('check')}${fechaCorta(diaDeISO(t.hecho))}</span>` : t.fecha ? `<span class="tag">${ic('cal')}${fechaCorta(t.fecha)}${t.hora ? ' · ' + t.hora : ''}</span>` : '';
-    return `<div class="tr opt bres ${t.estado === 'hecho' ? 'hecha' : ''} ${area(t.area) ? 'ca' : ''}" data-a="abrirRes" data-id="${t.id}" role="button" tabindex="0" style="--a:${colorA(t.area)}"><span class="tb"><span class="tt">${esc(t.titulo)}</span>
-      <span class="mt"><span class="est ${t.estado}">${ESTADOS[t.estado]}</span>${t.rec ? recBadge(t, true) : ''}${area(t.area) ? `<span class="tag"><i class="dot" style="--a:${colorA(t.area)}"></i>${esc(area(t.area).n)}</span>` : ''}${t.proyecto ? `<span class="tag">${ic('folder')}${esc(t.proyecto)}</span>` : ''}${cuando}</span>
-      ${nota ? `<span class="bnota">${ic('note')}${esc(nota.length > 90 ? nota.slice(0, 89) + '…' : nota)}</span>` : ''}</span>${t.estado === 'hecho' ? `<span class="ck on" aria-hidden="true">${ic('check')}</span>` : `<button class="ck" data-a="ck" data-id="${t.id}" aria-label="Marcar como hecha: ${esc(t.titulo)}">${ic('check')}</button>`}</div>`;
-  };
-  const filaBl = b => {
-    const ar = area(b.area);
-    return `<div class="tr opt bres ${ar ? 'ca' : ''}" data-a="blAbrir" data-id="${b.id}" role="button" tabindex="0" style="--a:${ar ? ar.c : 'transparent'}"><span class="tb"><span class="tt">${esc(b.texto)}</span>
-      <span class="mt">${ar ? `<span class="tag"><i class="dot" style="--a:${ar.c}"></i>${esc(ar.n)}</span>` : ''}</span>
-      ${b.detalle ? `<span class="bnota">${ic('note')}${esc(b.detalle.length > 90 ? b.detalle.slice(0, 89) + '…' : b.detalle)}</span>` : ''}</span></div>`;
-  };
-  return (act.length ? `<div class="sec-t">Activas <span class="n">${act.length}</span></div><div class="group">${act.slice(0, 40).map(fila).join('')}</div>` : '')
-    + (bls.length ? `<div class="sec-t">Ideas <span class="n">${bls.length}</span></div><div class="group">${bls.slice(0, 30).map(filaBl).join('')}</div>` : '')
-    + (hechas.length ? `<div class="sec-t">Completadas <span class="n">${hechas.length}</span></div><div class="group">${hechas.slice(0, 40).map(fila).join('')}</div>` : '');
 }
 // Detalle: jerarquía clara de arriba abajo (título con check/estrella, cuándo, organización, detalles opcionales y pie fijo con Enfocar).
 function htmlDetalle(t) {
@@ -5277,22 +5768,22 @@ function htmlAjustes() {
       <button class="set-r" data-a="mnIA"><span class="sl">Inteligencia artificial<small>${S.ia.on && S.ia.key ? 'Activada con tu clave de Gemini' : 'Apagada: Foco ordena sin enviar nada'}</small></span>${ic('chevR')}</button></div></div>
     <div class="f-sec"><span class="f-l">Ayuda y datos</span><div class="group">
       <button class="set-r" data-a="verGuia"><span class="sl">Guía de Foco</span>${ic('chevR')}</button>
-      <button class="set-r" data-a="exportar"><span class="sl">Descargar respaldo<small>${vivas().length} tareas · ${blVivos().length} en backlog · ${S.sesiones.length} sesiones · ${mnVivos().length} pensamientos, en un archivo JSON</small></span>${ic('download')}</button></div></div>
+      <button class="set-r" data-a="exportar"><span class="sl">Descargar respaldo<small>${habVivos().length} hábitos · ${vivas().length} tareas · ${blVivos().length} ideas · ${S.sesiones.length} sesiones, en un archivo JSON</small></span>${ic('download')}</button></div></div>
     <div class="sh-end"></div>`;
 }
 
-const rutinaPlanear = () => activas().find(t => t.rec && norm(t.titulo) === 'planear manana');
+const rutinaPlanear = () => habVivos().find(h => norm(h.titulo) === 'planear manana') || activas().find(t => t.rec && norm(t.titulo) === 'planear manana');
 function htmlAvisosCfg() {
   const c = avisoCfg(), on = avisosOn(), sw = (k, n, sub, v) => `<div class="set-r"><span class="sl">${n}${sub ? `<small>${sub}</small>` : ''}</span><button class="sw ${v ? 'on' : ''}" data-a="${k}" role="switch" aria-checked="${!!v}" aria-label="${n}"></button></div>`;
   const avc = (k, n, sub) => `<div class="set-r"><span class="sl">${n}${sub ? `<small>${sub}</small>` : ''}</span><button class="sw ${c[k] ? 'on' : ''}" data-a="avisoCfg" data-k="${k}" role="switch" aria-checked="${!!c[k]}" aria-label="${n}"></button></div>`;
   return `<div class="f-sec"><span class="f-l">Avisos</span><div class="group">
       ${sw('avisos', 'Avisos de Foco', esc(estadoAvisos()), on)}
-      ${on ? `${avc('fase', 'Fin de enfoque y de descanso')}${avc('inicio', 'Inicio de tareas con hora')}
+      ${on ? `${avc('fase', 'Fin de enfoque y de descanso')}${avc('inicio', 'Inicio de tareas y hábitos con hora')}
         ${c.inicio ? `<div class="set-r"><span class="sl">Avisar antes</span><div class="chips">${[0, 5, 10, 15].map(m => `<button class="chip ${c.antes === m ? 'on' : ''} u-btn-xxs" data-a="avisoAntes" data-v="${m}" aria-pressed="${c.antes === m}">${m ? m + ' min' : 'No'}</button>`).join('')}</div></div>` : ''}
         ${avc('fin', 'Fin del tiempo de cada tarea', 'Como un temporizador por actividad')}
         ${avc('planear', 'Planear el siguiente día', 'Un aviso a la hora elegida si aún no planeas mañana')}
         ${c.planear ? `<div class="set-r"><span class="sl">Hora del aviso</span><div class="chips">${['19:00', '20:00', '21:00', '22:00'].map(h => `<button class="chip ${c.planHora === h ? 'on' : ''} u-btn-xxs" data-a="avisoPlanHora" data-v="${h}" aria-pressed="${c.planHora === h}">${h}</button>`).join('')}</div></div>` : ''}
-        <button class="set-r" data-a="planRutina"><span class="sl">Crear tarea recurrente «Planear mañana»<small>${rutinaPlanear() ? 'Ya la tienes en Rutinas' : 'Se repite todos los días a la hora del aviso'}</small></span>${ic('chevR')}</button>
+        <button class="set-r" data-a="planRutina"><span class="sl">Crear hábito diario «Planear mañana»<small>${rutinaPlanear() ? 'Ya lo tienes en Hábitos' : 'Se repite todos los días a la hora del aviso'}</small></span>${ic('chevR')}</button>
         <button class="set-r" data-a="avisoProbar"><span class="sl">Probar un aviso</span>${ic('chevR')}</button>` : ''}</div>
       <p class="hint">La app genera los avisos mientras está abierta; en la computadora también en segundo plano (pestaña o app instalada). En iPhone, con Foco cerrado, los avisos los programa el widget de Scriptable.</p></div>
     <div class="f-sec"><span class="f-l">Widgets del iPhone</span><div class="group">
@@ -5360,9 +5851,9 @@ const ACT = {
   avisoCfg:el => { const c = avisoCfg(); c[el.dataset.k] = c[el.dataset.k] ? 0 : 1; pref.set('avisoCfg', c); programarAvisos(); refrescarSheet(); },
   avisoPlanHora:el => { const c = avisoCfg(); c.planHora = el.dataset.v; pref.set('avisoCfg', c); programarAvisos(); refrescarSheet(); },
   planRutina:() => {
-    if (rutinaPlanear()) { toast('Ya tienes la tarea recurrente «Planear mañana»'); return; }
-    const t = nuevaTarea('Planear mañana', { estado:'hoy', rec:'diaria', hora:avisoCfg().planHora || '20:00', dur:10, importante:true });
-    t.serie = t.id; t.fecha = hoy(); upsertT(t); save(); refrescarSheet(); renderVista(); toast('Creada: «Planear mañana» todos los días');
+    if (rutinaPlanear()) { toast('Ya tienes el hábito «Planear mañana»'); return; }
+    nuevoHabito('Planear mañana', { tipo:'accion', rec:'diaria', hora:avisoCfg().planHora || '20:00', regla:'Elegir prioridades en Acción' });
+    refrescarSheet(); renderVista(); pintarTabs(); toast('Creado: hábito «Planear mañana» todos los días');
   },
   accDia:el => { ui.accDia = el.dataset.v; renderVista(); encabezado(); },
   avisoAntes:el => { const c = avisoCfg(); c.antes = +el.dataset.v; pref.set('avisoCfg', c); programarAvisos(); refrescarSheet(); },
@@ -5503,7 +5994,7 @@ const ACT = {
     pintarCapForm(pfx);
     $(`#${pfx}In`)?.focus();
   },
-  blAbrir:el => abrirSheet({ k:'backlog', id:el.dataset.id, volver:ui.sheet && ui.sheet.k === 'buscar' ? { k:'buscar' } : null }),
+  blAbrir:el => abrirSheet({ k:'backlog', id:el.dataset.id }),
   blArea:el => {
     const b = blById(el.dataset.id); if (!b) return;
     b.area = el.dataset.v === b.area ? '' : (el.dataset.v || ''); blGuardar(b); refrescarSheet();
@@ -5587,14 +6078,13 @@ const ACT = {
     sonidoCheck();
     const c = calma();
     if (!c) setTimeout(() => card && card.classList.add('out'), 160);
-    setTimeout(() => { completar(t, el); spRefrescar(); if (ui.sheet && ui.sheet.k === 'buscar') { const r = $('#buscarRes'); if (r) r.innerHTML = htmlResultados(); } pulsarTab('progreso'); }, c ? 0 : 300);
+    setTimeout(() => { completar(t, el); spRefrescar(); pulsarTab('progreso'); }, c ? 0 : 300);
   },
   play:el => enfocar(el.dataset.id, true),
   enfVolver:() => ir(ui.volverDe && ui.volverDe !== 'enfoque' ? ui.volverDe : 'hoy'),
   irEnfoque:() => ir('enfoque'),
   inicio:el => { pref.set('inicio', el.dataset.v); refrescarSheet(); },
   densidad:el => { pref.set('densidad', el.dataset.v); aplicarCalma(); refrescarSheet(); },
-  buscar:() => abrirSheet({ k:'buscar' }),
   menu:() => abrirSheet({ k:'menu' }),
   cambiarTarea:() => abrirSheet({ k:'cambiar' }),
   cambiarA:async el => {
@@ -5608,7 +6098,6 @@ const ACT = {
       if (min) toast(`${min} min guardados en «${prev ? prev.titulo : 'Enfoque libre'}»`);
     }
     cerrarSheet(true);
-    // La tarea elegida pasa a Enfoque; si venía de Atrasadas, se planea para hoy.
     if (!['hoy', 'proceso'].includes(x.estado) || (x.fecha && x.fecha < hoy())) { x.estado = 'hoy'; x.fecha = hoy(); upsertT(x); }
     tareasEn('proceso').forEach(o => { if (o.id !== id) { o.estado = 'hoy'; upsertT(o); } });
     hacerPrimera(id, 'hoy', true);
@@ -5630,7 +6119,6 @@ const ACT = {
   },
   hoyTodas:() => { ui.hoyTodas = !ui.hoyTodas; renderVista(); },
   arranque:async () => {
-    // Lo más corto primero: empezar cuesta menos con algo pequeño.
     const cands = trabajoDeHoy().orden.slice().sort((a, b) => (+a.dur || 30) - (+b.dur || 30));
     if (!cands.length) { toast('No hay tareas para hoy. Agrega las que quieras hacer.'); return; }
     for (let i = 0; ; i++) {
@@ -5664,7 +6152,6 @@ const ACT = {
     toast(`${ts.length} ${ts.length === 1 ? 'tarea eliminada' : 'tareas eliminadas'}`, 'Deshacer', () => { ts.forEach(t => { t.borrado = false; upsertT(t); }); render(); });
   },
   loteSet:el => { const L = ui.lote || (ui.lote = {}); L.area = el.dataset.v; refrescarSheet(); },
-  // Reasignar asunto: solo cambia (o quita) el asunto de las tareas elegidas. Su destino no cambia.
   loteAplicar:() => {
     const L = ui.lote || {}, ts = [...(ui.bSel || [])].map(byId).filter(Boolean);
     if (L.area === undefined) { toast('Elige un asunto o «Sin asunto»'); return; }
@@ -5674,7 +6161,6 @@ const ACT = {
     const a = area(L.area);
     toast(`${ts.length} ${ts.length === 1 ? 'tarea' : 'tareas'} ${a ? `en «${a.n}»` : 'sin asunto'}`, 'Deshacer', () => { antes.forEach(([t, v]) => { t.area = v; upsertT(t); }); render(); });
   },
-  abrirRes:el => abrirSheet({ k:'detalle', id:el.dataset.id, volver:{ k:'buscar' } }),
   colGo:el => { const b = $('#board'), c = $(`.col[data-col="${el.dataset.v}"]`); if (!b || !c) return; ui.col = el.dataset.v; $$('#coltabs button').forEach(x => x.classList.toggle('on', x === el)); b.scrollTo({ left:c.offsetLeft - 16, behavior:'smooth' }); },
   mover:el => {
     const t = byId(el.dataset.id); if (!t) return;
@@ -5685,30 +6171,63 @@ const ACT = {
   },
   bModo:el => { const m = el.dataset.v === 'mente' ? 'mente' : 'capturar'; if (ui.bModo === m) return; ui.bModo = m; encabezado(); renderBandeja(); },
   pPer:el => { ui.pPer = el.dataset.v; ui.pDia = ''; renderVista(); },
+  pAnio:el => { ui.hAnio = +el.dataset.v; ui.pDia = ''; renderVista(); },
+  hSel:el => { ui.hSel = el.dataset.v; ui.pDia = ''; renderVista(); },
   pDia:el => { ui.pDia = ui.pDia === el.dataset.v ? '' : el.dataset.v; renderVista(); },
   pCal:el => { ui.pCal = ui.pCal === el.dataset.v ? '' : el.dataset.v; renderVista(); },
   pDet:el => { ui.pDet = ui.pDet === el.dataset.v ? '' : el.dataset.v; renderVista(); },
   pDist:el => { ui.pDist = el.dataset.v; renderVista(); },
-  histMas:() => { ui.histN += 60; pintarHistorial(); },
   // Organizar bandeja (decisiones en 1 toque)
   cerrarProc:() => cerrarProc(),
   procPlan:() => { const p = new Date().getHours() >= 17 ? 'manana' : 'hoy'; cerrarProc(); ui.accDia = p; ir('hoy'); render(); },
   pQa:el => { proc.qa = el.dataset.v === proc.qa ? '' : el.dataset.v; const z = $('#procQa'); if (z) z.innerHTML = htmlChipsAsunto(proc.qa, 'pQa'); },
-  // Organizar: al elegir destino, la tarea sale de Por organizar y aparece en esa lista.
   pHoy:() => { guardarTituloProc(); if (!procArea()) return; const t = tActualProc(); t.orden = sigOrden('hoy'); t.estado = 'hoy'; t.fecha = hoy(); upsertT(t); regProc(t, 'hoy'); pulsarTab('hoy'); volarProc('right'); },
   pProx:() => { guardarTituloProc(); if (!procArea()) return; const t = tActualProc(); t.estado = 'prox'; t.fecha = ''; t.hora = ''; upsertT(t); regProc(t, 'prox'); pulsarTab('planifica'); volarProc('right'); },
   pManana:() => { guardarTituloProc(); if (!procArea()) return; const t = tActualProc(); t.orden = sigOrden('manana'); t.estado = 'prox'; t.fecha = manana(); upsertT(t); regProc(t, 'manana'); pulsarTab('hoy'); volarProc('right'); },
   pAlgun:() => { guardarTituloProc(); if (!procArea()) return; const t = tActualProc(); regProc(t, 'algun'); setEstado(t, 'algun'); upsertT(t); pulsarTab('planifica'); volarProc('right'); },
   pBorrar:() => { const t = tActualProc(); if (!t) return; regProc(t, 'borrado'); t.borrado = true; upsertT(t); volarProc('left'); toast('Tarea eliminada', 'Deshacer', () => { t.borrado = false; upsertT(t); if (proc) { proc.ids.splice(proc.i, 0, t.id); renderProc(); } else renderVista(); }); },
-  // Planear
+  // Hábitos y Planear
   modoTrabajo:() => {
     const on = !pref.v('modoTrabajo');
     pref.set('modoTrabajo', on ? 1 : 0);
     renderVista();
     toast(on ? 'Solo tareas de Trabajo' : 'Todas las tareas');
   },
+  irHabitos:() => { if (ui.sheet) cerrarSheet(true, true); ir('rutinas'); },
+  irAnalisisHab:() => { ui.pPer = 'anio'; ir('progreso'); },
+  habAbrir:el => abrirSheet({ k:'habito', id:el.dataset.id }),
+  habCk:(el, e) => { if (e) e.stopPropagation(); toggleHabito(el.dataset.id, el.dataset.d || hoy()); },
+  habTipo:el => { rutEstado().tipo = el.dataset.v; renderRutinas(); },
+  habEj:el => {
+    const ej = HAB_EJEMPLOS[+el.dataset.v]; if (!ej) return;
+    const R = rutEstado();
+    R.titulo = ej.t; R.tipo = ej.tipo; R.regla = ej.regla; R.hora = ej.hora;
+    ui.rutAb = true; renderRutinas(); $('#rutIn')?.focus();
+  },
+  habEditTipo:el => { const h = habById(el.dataset.id); if (!h) return; h.tipo = el.dataset.v; habGuardar(h); refrescarSheet(); renderVista(); },
+  habEditRec:el => {
+    const h = habById(el.dataset.id); if (!h) return;
+    const v = el.dataset.v;
+    h.rec = v === 'semanal' ? 'semanal:' + (parseYmd(hoy()).getDay() || 1) : v;
+    habGuardar(h); refrescarSheet(); renderVista();
+  },
+  habEditDia:el => {
+    const h = habById(el.dataset.id); if (!h) return;
+    const i = +el.dataset.v, set = ((h.rec || '').split(':')[1] || '').split(',').filter(Boolean).map(Number);
+    const n = set.includes(i) ? set.filter(x => x !== i) : [...set, i].sort();
+    if (!n.length) { sacudir(el, 'Elige al menos un día'); return; }
+    h.rec = 'semanal:' + n.join(',');
+    habGuardar(h); refrescarSheet(); renderVista();
+  },
+  habSinHora:el => { const h = habById(el.dataset.id); if (!h) return; h.hora = ''; habGuardar(h); refrescarSheet(); renderVista(); },
+  habEditArea:el => { const h = habById(el.dataset.id); if (!h) return; h.area = h.area === el.dataset.v ? '' : el.dataset.v; habGuardar(h); refrescarSheet(); renderVista(); },
+  habBorrar:el => {
+    const h = habById(el.dataset.id); if (!h) return;
+    h.borrado = true; habGuardar(h); cerrarSheet(false, true);
+    toast(`Hábito eliminado: «${h.titulo}»`, 'Deshacer', () => { h.borrado = false; habGuardar(h); renderVista(); });
+  },
   rutForm:() => { ui.rutAb = !ui.rutAb; renderRutinas(); if (ui.rutAb) $('#rutIn')?.focus(); },
-  rutArea:el => { rutEstado().area = el.dataset.v; renderRutinas(); },
+  rutArea:el => { const R = rutEstado(); R.area = R.area === el.dataset.v ? '' : el.dataset.v; renderRutinas(); },
   rutFreq:el => { rutEstado().freq = el.dataset.v; renderRutinas(); },
   rutDia:el => {
     const R = rutEstado(), i = +el.dataset.v;
@@ -5716,26 +6235,20 @@ const ACT = {
     if (!n.length) { sacudir(el, 'Elige al menos un día'); return; }
     R.dias = n; renderRutinas();
   },
-  rutDiaMes:el => { rutEstado().diaMes = clamp(+el.dataset.v || 1, 1, 31); renderRutinas(); },
-  rutDur:el => { rutEstado().dur = +el.dataset.v || 0; renderRutinas(); },
   rutFiltro:el => { rutEstado().filtro = el.dataset.v; renderRutinas(); },
   rutCrear:() => {
     const R = rutEstado(), tit = limpiarTitulo(R.titulo || '');
-    if (!tit) { sacudir($('#rutIn'), 'Escribe el nombre de la rutina'); $('#rutIn')?.focus(); return; }
-    if (activas().some(x => x.rec && norm(x.titulo) === norm(tit))) {
-      sacudir($('#rutIn'), 'Ya existe una rutina activa con ese nombre');
+    if (!tit) { sacudir($('#rutIn'), 'Escribe el nombre del hábito'); $('#rutIn')?.focus(); return; }
+    if (habVivos().some(x => norm(x.titulo) === norm(tit))) {
+      sacudir($('#rutIn'), 'Ya tienes un hábito activo con ese nombre');
       return;
     }
-    const rec = R.freq === 'semanal' ? 'semanal:' + (R.dias.length ? R.dias.join(',') : '1')
-      : R.freq === 'mensual' ? 'mensual:' + clamp(+R.diaMes || 1, 1, 31)
-      : R.freq;
-    const f = primeraFechaRec(rec, hoy());
+    const rec = R.freq === 'semanal' ? 'semanal:' + (R.dias.length ? R.dias.join(',') : '1') : R.freq;
     const hora = R.hora ? min2hm(hm2min(R.hora)) : '';
-    const id = uid();
-    const t = nuevaTarea(tit, { id, serie:id, estado:f === hoy() ? 'hoy' : 'prox', area:R.area, fecha:f, hora, dur:R.dur || 0, rec });
-    R.titulo = ''; R.hora = ''; ui.rutAb = false;
+    const h = nuevoHabito(tit, { tipo:R.tipo || 'accion', area:R.area || '', rec, hora, regla:(R.regla || '').trim().slice(0, 80) });
+    R.titulo = ''; R.hora = ''; R.regla = ''; ui.rutAb = false;
     renderVista();
-    toast(`Rutina creada: «${t.titulo}»`);
+    toast(`Hábito creado: «${h.titulo}»`, 'Ver Hoy', () => ir('hoy'), 'check');
     if (desk()) setTimeout(() => $('#rutIn')?.focus(), 50);
   },
   rutSaltar:el => { const t = byId(el.dataset.id); if (!t || !t.rec) return; saltarRec(t); renderVista(); },
@@ -5743,7 +6256,7 @@ const ACT = {
     const t = byId(el.dataset.id); if (!t) return;
     if (T().tareaId === t.id) { cerrarTramo(); T().tareaId = ''; save(); pushTimer(); }
     t.borrado = true; upsertT(t); renderVista();
-    toast(`Rutina eliminada: «${t.titulo}»`, 'Deshacer', () => { t.borrado = false; upsertT(t); renderVista(); });
+    toast(`Eliminada: «${t.titulo}»`, 'Deshacer', () => { t.borrado = false; upsertT(t); renderVista(); });
   },
   plSel:el => {
     const id = el.dataset.id, i = plan.sel.indexOf(id);
@@ -5752,7 +6265,6 @@ const ACT = {
     refrescarSheet();
   },
   pendDest:el => decidirPendiente(el.dataset.id, el.dataset.v),
-  // Organización rápida desde Por organizar: Hoy o Algún día en un toque.
   bDest:(el, e) => {
     if (e) e.stopPropagation();
     const t = byId(el.dataset.id), dest = el.dataset.v; if (!t || t.estado !== 'bandeja') return;
@@ -5856,11 +6368,10 @@ const ACT = {
   dtBorrar:async () => {
     const t = dtT(); if (!t) return;
     if (t.rec && t.estado !== 'hecho') {
-      const r = await dialogo({ titulo:'Esta es una rutina', texto:'¿Quieres omitir solo esta vez o eliminar la rutina por completo?', ok:'Solo omitir esta vez', alt:'Eliminar rutina', cancelar:'Cancelar' });
+      const r = await dialogo({ titulo:'Esta es una tarea recurrente', texto:'¿Quieres omitir solo esta vez o eliminarla por completo?', ok:'Solo omitir esta vez', alt:'Eliminar', cancelar:'Cancelar' });
       if (r === 0) return;
       if (r === 1) { saltarRec(t); cerrarSheet(); render(); return; }
     }
-    // Eliminar la tarea del reloj conserva el tiempo trabajado y deja el reloj libre.
     if (T().tareaId === t.id) { cerrarTramo(); T().tareaId = ''; save(); pushTimer(); }
     t.borrado = true; upsertT(t); cerrarSheet(); toast('Tarea eliminada', 'Deshacer', () => { t.borrado = false; upsertT(t); render(); }); },
   dtToggleHecha:el => { const t = dtT(); if (!t) return; guardarDetalleTexto(); if (t.estado === 'hecho') setEstado(t, 'hoy'); else completar(t, el); dtRefrescar(); },
@@ -5884,7 +6395,6 @@ const ACT = {
   elegirTarea:() => abrirSheet({ k:'picker' }),
   pick:el => {
     const t = T(), id = el.dataset.id;
-    // Cambiar de tarea con el reloj en marcha: el tramo trabajado queda en la anterior y la nueva queda lista para empezar.
     if (t.fase === 'foco' && enMarcha() && t.tareaId !== id) {
       const prev = byId(t.tareaId), min = cerrarTramo();
       if (prev && prev.estado === 'proceso') { prev.estado = 'hoy'; upsertT(prev); }
@@ -5895,7 +6405,6 @@ const ACT = {
     save(); pushTimer(); cerrarSheet(true); render();
   },
   enfCompletar:el => {
-    // Un doble clic no debe completar también la siguiente tarea que aparece en el mismo lugar.
     if (Date.now() - (ui.enfLock || 0) < 1200) return;
     const t = T(), x = byId(t.tareaId); if (!x || x.estado === 'hecho') return;
     ui.enfLock = Date.now();
@@ -5940,12 +6449,12 @@ const ACT = {
     const r = await dialogo({ titulo:`Eliminar asunto «${a.n}»`, texto:n ? `${n} ${n === 1 ? 'tarea quedará' : 'tareas quedarán'} sin asunto. Las tareas no se borran.${a.cerrado ? '' : ' Si solo terminaste con él, puedes cerrarlo en lugar de eliminarlo.'}` : 'Este asunto no tiene tareas.', ok:'Eliminar asunto', peligro:true });
     if (r !== 1) return;
     vivas().forEach(t => { if (t.area === id) { t.area = ''; upsertT(t); } });
+    (S.habitos || []).forEach(h => { if (h.area === id && !h.borrado) { h.area = ''; habGuardar(h); } });
     (S.backlog || []).forEach(b => { if (b.area === id && !b.borrado) { b.area = ''; blGuardar(b); } });
     if (ui.f.area === id) ui.f.area = 'todas';
     if (ui.capArea === id) ui.capArea = '';
     S.ajustes.areas = S.ajustes.areas.filter(x => x.id !== id); guardarAjustes(); refrescarSheet();
   },
-  // Cerrar un asunto lo quita de las opciones para elegir; sus tareas lo conservan. Se puede reabrir.
   areaCerrar:el => {
     const a = area(el.dataset.id); if (!a) return;
     a.cerrado = a.cerrado ? undefined : 1; if (!a.cerrado) delete a.cerrado;
@@ -6021,7 +6530,7 @@ const ACT = {
   irAreas:() => { cerrarSheet(true); abrirSheet({ k:'ajustes' }); ACT.areaAdd(); },
   tema:el => { aplicarTema(el.dataset.v); refrescarSheet(); },
   exportar:() => {
-    const blob = new Blob([JSON.stringify({ exportado:nowISO(), tareas:S.tareas, backlog:S.backlog, sesiones:S.sesiones, ajustes:S.ajustes, mente:S.mente }, null, 1)], { type:'application/json' });
+    const blob = new Blob([JSON.stringify({ exportado:nowISO(), tareas:S.tareas, habitos:S.habitos, backlog:S.backlog, sesiones:S.sesiones, ajustes:S.ajustes, mente:S.mente }, null, 1)], { type:'application/json' });
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `foco-respaldo-${hoy()}.json`; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
     toast('Respaldo descargado');
   }
@@ -6035,12 +6544,9 @@ document.addEventListener('click', e => {
 }, true);
 
 /* ================= Entradas de texto ================= */
-// Guardado diferido: cada edición queda pendiente con su propia función y se puede forzar (flushDebs)
-// al cerrar la ficha o abrir otra, para que nada se pierda ni caiga en otra tarea.
 const debs = {};
 const deb = (k, fn, ms = 500) => { if (debs[k]) clearTimeout(debs[k].t); debs[k] = { fn, t:setTimeout(() => { delete debs[k]; fn(); }, ms) }; };
 function flushDebs(prefijo = '') { Object.keys(debs).filter(k => k.startsWith(prefijo)).forEach(k => { const d = debs[k]; clearTimeout(d.t); delete debs[k]; d.fn(); }); }
-// Los campos de la ficha guardan el ID de la tarea al escribir, no al disparar el guardado.
 const dtCampo = (k, el, aplicar) => { const id = ui.sheet && ui.sheet.id; if (!id) return; guardando(); deb('dt:' + k + ':' + id, () => { const t = byId(id); if (t) aplicar(t, id); }); };
 const dtVisible = id => ui.sheet && ui.sheet.k === 'detalle' && ui.sheet.id === id;
 const IN = {
@@ -6068,7 +6574,6 @@ const IN = {
     upsertT(t); renderVista();
     const v = $('.dr.open .dr-v'); if (v) v.textContent = t.hora || 'Sin hora';
   },
-  buscarQ:el => { ui.buscarQ = el.value; const r = $('#buscarRes'); if (r) r.innerHTML = htmlResultados(); },
   blTexto:el => {
     autoAlto(el); const v = el.value, id = el.dataset.id; guardando();
     deb('dt:blt:' + id, () => { const b = blById(id); if (!b || !v.trim()) return; b.texto = limpiarTitulo(v); blGuardar(b); if (ui.view === 'bandeja' && ui.bModo !== 'mente') pintarBandejaLista(); });
@@ -6077,7 +6582,6 @@ const IN = {
     autoAlto(el); const v = el.value, id = el.dataset.id; guardando();
     deb('dt:bld:' + id, () => { const b = blById(id); if (!b) return; b.detalle = v.trim().slice(0, 3000); blGuardar(b); if (ui.view === 'bandeja' && ui.bModo !== 'mente') pintarBandejaLista(); });
   },
-  histQ:el => { ui.histQ = el.value; ui.histN = 40; pintarHistorial(); },
   cfgHora:el => { if (!el.value) return; const k = el.dataset.k, v = min2hm(hm2min(el.value)), a = S.ajustes;
     if ((k === 'jIni' && hm2min(v) >= hm2min(a.jFin)) || (k === 'jFin' && hm2min(v) <= hm2min(a.jIni))) { sacudir(el, 'El inicio debe ser antes del fin'); return; }
     a[k] = v; guardarAjustes(); save(); },
@@ -6088,7 +6592,6 @@ const IN = {
   }, 600),
   areaC:() => {},
   mnIn:el => {
-    // Justo después de «Ordenar», una reescritura del teclado no debe devolver el texto ya procesado.
     if (Date.now() - (ui.mnLimpio || 0) < 1500) { el.value = ''; mnAltura(el); return; }
     mnAltura(el); S.menteBor = el.value; save(); deb('mnPrev', pintarMnPrev, 250);
   },
@@ -6098,8 +6601,20 @@ const IN = {
   },
   mnTemaIn:el => { const v = el.value, id = el.dataset.id; deb('dt:mnt:' + id, () => { const m = mnById(id); if (!m) return; m.tema = v.trim().slice(0, 24); mnGuardar(m); pintarMnZona(); }); },
   rutTitulo:el => { rutEstado().titulo = el.value; },
-  rutDiaMesIn:el => { rutEstado().diaMes = clamp(+el.value || 1, 1, 31); },
-  rutHora:el => { rutEstado().hora = el.value || ''; }
+  rutRegla:el => { rutEstado().regla = el.value; },
+  rutHora:el => { rutEstado().hora = el.value || ''; },
+  habEditTit:el => {
+    autoAlto(el); const v = el.value, id = el.dataset.id;
+    deb('dt:ht:' + id, () => { const h = habById(id); if (!h || !v.trim()) return; h.titulo = limpiarTitulo(v); habGuardar(h); renderVista(); });
+  },
+  habEditRegla:el => {
+    const v = el.value, id = el.dataset.id;
+    deb('dt:hr:' + id, () => { const h = habById(id); if (!h) return; h.regla = v.trim().slice(0, 80); habGuardar(h); renderVista(); });
+  },
+  habEditHora:el => {
+    const h = habById(el.dataset.id); if (!h) return;
+    h.hora = el.value ? min2hm(hm2min(el.value)) : ''; habGuardar(h); renderVista();
+  }
 };
 document.addEventListener('input', e => {
   const el = e.target;
@@ -6132,8 +6647,8 @@ document.addEventListener('keydown', e => {
   if (libre) {
     const k = e.key.toLowerCase();
     if (['1', '2', '3', '4'].includes(k)) { const g = GRUPOS[+k - 1]; e.preventDefault(); ir(g.k === 'hoy' ? 'hoy' : ui.ult[g.k] || g.vs[0]); return; }
-    if (k === '/') { e.preventDefault(); abrirSheet({ k:'buscar' }); return; }
     if (k === 'f') { e.preventDefault(); ir('enfoque'); return; }
+    if (k === 'h') { e.preventDefault(); ir('rutinas'); return; }
     if (k === 'm') { e.preventDefault(); ACT.irMente(); return; }
     if (k === 'n') { e.preventDefault(); if (ui.view === 'bandeja') $('#capIn')?.focus(); else abrirSheet({ k:'captura' }); return; }
     if (k === ' ' && el.tagName !== 'BUTTON' && (enMarcha() || ui.view === 'enfoque')) { e.preventDefault(); if (T().corriendo) pausar(); else iniciar(); return; }
@@ -6149,7 +6664,7 @@ document.addEventListener('keydown', e => {
   else if (el.id === 'cfgClave') { e.preventDefault(); ACT.cfgGuardar(); }
   else if (el.id === 'areaNuevaN') { e.preventDefault(); ACT.areaNuevaOk(); }
   else if (el.id === 'dtProyIn') { e.preventDefault(); const n = registrarProyecto(el.value); const t = dtT(); if (t) { t.proyecto = n; upsertT(t); ui.dtOpen = ''; dtRefrescar(); } }
-  else if (el.id === 'rutIn') { e.preventDefault(); ACT.rutCrear(); }
+  else if (el.id === 'rutIn' || el.id === 'rutRegla') { e.preventDefault(); ACT.rutCrear(); }
   else if (el.id === 'verboQ') {
     e.preventDefault();
     const q = norm(el.value.trim()); if (!q) return;
@@ -6479,13 +6994,14 @@ function arrancar() {
   const pendM = new Set(S.cola.map(o => o.fila.clave));
   S.mente = S.mente.filter(m => !(m.borrado && !pendM.has('mente:' + m.id) && Date.now() - new Date(m.actualizado) > 30 * 864e5));
   S.backlog = (S.backlog || []).filter(b => !(b.borrado && !pendM.has('backlog:' + b.id) && Date.now() - new Date(b.actualizado) > 30 * 864e5));
+  S.habitos = (S.habitos || []).filter(h => !(h.borrado && !pendM.has('habito:' + h.id) && Date.now() - new Date(h.actualizado || 0) > 30 * 864e5));
   migrarEspera();
   rollover();
   const q = new URLSearchParams(location.search);
-  // Pantalla inicial: Hoy por defecto, o la última vista si así lo eligió. Sin tareas, la Bandeja para capturar la primera.
+  // Pantalla inicial: Hoy por defecto, o la última vista si así lo eligió. Sin tareas ni hábitos, la Bandeja para capturar.
   const ultRaw = pref.v('ultVista'), ult = ultRaw === 'agenda' ? 'tablero' : ultRaw;
   if (pref.v('inicio') === 'ultima' && ult && ult !== 'enfoque' && VISTAS.some(x => x.k === ult)) ui.view = ult;
-  if (!vivas().length && !blVivos().length) ui.view = 'bandeja';
+  if (!vivas().length && !blVivos().length && !habVivos().length) ui.view = 'bandeja';
   const qv = q.get('v') === 'agenda' ? 'tablero' : q.get('v');
   if (qv && VISTAS.some(x => x.k === qv)) ui.view = qv;
   ui.ult[grupoDe(ui.view).k] = ui.view;
