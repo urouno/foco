@@ -1,7 +1,7 @@
 // Foco: funciona sin conexión. Cambia la versión cuando subas cambios para forzar la actualización.
 const PREFIJO = 'foco-';
-const CACHE = PREFIJO + 'v60';
-const ARCHIVOS = ['./', './index.html', './fonts/inter-latin.woff2', './fonts/plus-jakarta-sans-latin.woff2', './manifest.json', './icon-180.png', './icon-512.png', './icon-maskable-512.png'];
+const CACHE = PREFIJO + 'v61';
+const ARCHIVOS = ['./', './index.html', './fonts/inter-latin.woff2', './fonts/plus-jakarta-sans-latin.woff2', './manifest.json', './icon-180-v2.png', './icon-512-v2.png', './icon-maskable-512-v2.png'];
 const ESPERA_RED = 3500; // con red lenta, después de esto se usa la copia guardada
 
 self.addEventListener('install', e => {
@@ -68,7 +68,7 @@ self.addEventListener('periodicsync', e => {
     const cs = await self.clients.matchAll({ type:'window' });
     if (cs.some(x => x.visibilityState === 'visible')) return;
     await cache.put('/__visto', new Response(hoy));
-    await self.registration.showNotification('Planea tu siguiente día', { body:'Elige y ordena tus tareas de mañana en Acción.', tag:'foco-plan-' + hoy, icon:'icon-180.png', badge:'icon-180.png', data:{ url:self.registration.scope } });
+    await self.registration.showNotification('Planea tu siguiente día', { body:'Elige y ordena tus tareas de mañana en Acción.', tag:'foco-plan-' + hoy, icon:'icon-180-v2.png', badge:'icon-180-v2.png', data:{ url:self.registration.scope } });
   })());
 });
 
