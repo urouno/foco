@@ -1757,6 +1757,47 @@ main .group > .tr .grip{width:22px;margin:-4px -2px -4px -6px}
 .dt-add-chip{flex:1 1 auto;min-height:32px;padding:0 10px;font-size:13px}
 .dt-meta{font-size:12px}
 
+/* ----- Pulido de colores, formas, tipografía numérica y animaciones ----- */
+:root{
+  --ac:#186A4B; --ac-d:#12533A; --ac-s:#E8F5EF; --ac-t:#155E42; --on-ac:#FFFFFF;
+  --ok:#186A4B; --ok-s:#E8F5EF; --focus:#186A4B; --focus-s:rgba(24,106,75,.16);
+  --hero:#F2F8F5; --hero-ln:#CDE4D9;
+  --warn:#9A580A; --warn-f:#C47814;
+  --hot:#B3261E; --hot-f:#C9382E;
+  --r-s:6px; --r:8px; --r-c:12px; --r-l:12px;
+}
+:root[data-theme="dark"]{
+  --ac:#54C293; --ac-d:#41AE80; --ac-s:#163127; --ac-t:#6FD4A8; --on-ac:#061710;
+  --ok:#6FD4A8; --ok-s:#163127; --focus:#6FD4A8; --focus-s:rgba(111,212,168,.2);
+  --hero:#12221C; --hero-ln:#234438;
+  --warn:#E3B062; --warn-f:#C8923D;
+  --hot:#F08C82; --hot-f:#DC665B;
+}
+
+/* Urgencia diferenciada: vencida/atrasada en rojo sobrio, vence hoy en ámbar */
+.tag.f-vencida{color:var(--hot);font-weight:600}
+.tag.f-tarde{color:var(--warn);font-weight:600}
+
+/* Números tabulares en horas, duraciones y contadores */
+.tag,.hm,.dia-t,.pkpi b,.coltabs b,.pm-n b,.hero-tm,.btn{font-variant-numeric:tabular-nums}
+
+/* Icono de pomodoros integrado en tinta neutra (sin rojo suelto) */
+.hm svg.i,.tag svg.i{color:currentColor}
+.hm svg.i{width:13px;height:13px;vertical-align:-2px;margin-right:2px;opacity:.75}
+
+/* Pestaña activa con indicador superior discreto de 2 px en móvil */
+@media (max-width:1023px){
+  #tabs > button{position:relative}
+  #tabs > button.on:not(.tcap)::before{content:"";position:absolute;top:-3px;left:22%;right:22%;height:2px;border-radius:1px;background:var(--ac)}
+  #tabs > button.on .tp svg.i{stroke-width:2.35}
+}
+
+/* Transiciones rápidas y sin rebote */
+@keyframes vin{from{opacity:0;transform:translateY(2px)}to{opacity:1;transform:none}}
+.view.on{animation:vin 110ms var(--ease)}
+.tr.out{opacity:0;transform:translateX(14px);transition:opacity 140ms var(--ease),transform 140ms var(--ease)}
+.btn:not(:disabled):active,.b-act:active,.qk:active,.chip:active,.fbtn:active{transform:none;opacity:.78}
+
 @media (min-width:1024px){
   .hoy-a .hero{padding:16px}
   .hoy-a .hero-t{font-size:20px}
@@ -1839,8 +1880,8 @@ function haceCuanto(iso) {
   const d = Math.round(h / 24);
   return d === 1 ? 'Ayer' : `Hace ${d} días`;
 }
-function horaDe(iso) { const d = new Date(iso); return `${d.getHours()}:${pad(d.getMinutes())}`; }
-function txtHM(min) { const h = Math.floor(min / 60), m = Math.round(min % 60); return h ? `${h} h ${m} min` : `${m} min`; }
+function horaDe(iso) { const d = new Date(iso); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; }
+function txtHM(min) { const h = Math.floor(min / 60), m = Math.round(min % 60); return h ? (m ? `${h}h ${m}m` : `${h}h`) : `${m}m`; }
 
 /* Íconos (trazo, sin emojis) */
 const IC = {
@@ -1888,7 +1929,7 @@ const IC = {
   brain:'<path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"/><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"/><path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4"/>',
   cloud:'<path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9z"/>',
   help:'<circle cx="12" cy="12" r="9"/><path d="M9.2 9.2a3 3 0 0 1 5.6 1c0 2-2.8 2.6-2.8 4"/><path d="M12 17.5h.01"/>',
-  tomato:'<circle cx="12" cy="14" r="7.5"/><path d="M12 6.5c0-2 1-3.2 3-3.5M8.5 7.2 12 9l3.5-1.8"/>',
+  tomato:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none"/>',
   award:'<circle cx="12" cy="9" r="6"/><path d="M8.5 14 7 22l5-3 5 3-1.5-8"/>',
   download:'<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>',
   refresh:'<path d="M21 12a9 9 0 0 1-15 6.7L3 16M3 12a9 9 0 0 1 15-6.7L21 8M21 3v5h-5M3 21v-5h5"/>',
@@ -3286,22 +3327,39 @@ function audioListo() { try { actx = actx || new (window.AudioContext || window.
 function sonido(tipo) {
   if (!S.ajustes.sonido) return;
   audioListo(); if (!actx) return;
-  const notas = { foco:[784, 988, 1175, 1568], descanso:[1175, 880, 660], nivel:[523, 659, 784, 1047, 1319] }[tipo] || [880];
+  const notas = { foco:[523.25, 659.25, 783.99], descanso:[659.25, 523.25], nivel:[523.25, 659.25, 783.99, 1046.5] }[tipo] || [659.25];
   const t0 = actx.currentTime + .02;
   notas.forEach((f, i) => {
-    const o = actx.createOscillator(), g = actx.createGain();
-    o.type = 'sine'; o.frequency.value = f;
-    const t = t0 + i * .15;
-    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.22, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + .4);
-    o.connect(g).connect(actx.destination); o.start(t); o.stop(t + .45);
+    const t = t0 + i * .13;
+    [1, 2].forEach((h, hi) => {
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = 'sine'; o.frequency.value = f * h;
+      const amp = hi ? .045 : .14, dec = hi ? .35 : .72;
+      g.gain.setValueAtTime(.0001, t);
+      g.gain.exponentialRampToValueAtTime(amp, t + .014);
+      g.gain.exponentialRampToValueAtTime(.0001, t + dec);
+      o.connect(g).connect(actx.destination); o.start(t); o.stop(t + dec + .04);
+    });
   });
 }
 function sonidoCheck() {
   if (!S.ajustes.sonido) return; audioListo(); if (!actx) return;
+  const t0 = actx.currentTime + .005;
+  [[523.25, 0, .09, .10], [783.99, .048, .13, .12]].forEach(([f, off, dec, amp]) => {
+    const o = actx.createOscillator(), g = actx.createGain(), t = t0 + off;
+    o.type = 'sine'; o.frequency.setValueAtTime(f, t);
+    g.gain.setValueAtTime(.0001, t);
+    g.gain.exponentialRampToValueAtTime(amp, t + .008);
+    g.gain.exponentialRampToValueAtTime(.0001, t + dec);
+    o.connect(g).connect(actx.destination); o.start(t); o.stop(t + dec + .02);
+  });
+}
+function sonidoTick() {
+  if (!S.ajustes.sonido || calma()) return; audioListo(); if (!actx) return;
   const o = actx.createOscillator(), g = actx.createGain(), t = actx.currentTime;
-  o.type = 'triangle'; o.frequency.setValueAtTime(660, t); o.frequency.exponentialRampToValueAtTime(1320, t + .12);
-  g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.15, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + .25);
-  o.connect(g).connect(actx.destination); o.start(t); o.stop(t + .3);
+  o.type = 'sine'; o.frequency.setValueAtTime(620, t); o.frequency.exponentialRampToValueAtTime(420, t + .03);
+  g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.045, t + .004); g.gain.exponentialRampToValueAtTime(.0001, t + .038);
+  o.connect(g).connect(actx.destination); o.start(t); o.stop(t + .045);
 }
 /* ================= Piezas de tarea ================= */
 const recBadge = (t, corto) => t.rec ? `<span class="pq rec${corto ? ' sm' : ''}" title="${esc(recTexto(t.rec))}">${ic('repeat')}${esc(recCorto(t.rec) || 'Se repite')}</span>` : '';
@@ -3312,8 +3370,8 @@ function metaCorta(t, max = 2, op = {}) {
   const it = [], add = (html, must) => it.push({ html, must, i:it.length });
   if (op.area) { const a = area(t.area); if (a) add(`<span class="tag"><i class="dot" style="--a:${a.c}"></i>${esc(a.n)}</span>`); }
   if (t.hora) { const f = franja(t); add(`<span class="tag ${f ? 'f-' + f.k : ''}">${ic('clock')}${t.hora}${f ? ' · ' + f.txt : ''}</span>`, true); }
-  if (t.fecha && t.fecha !== hoy() && t.estado !== 'hecho') add(`<span class="tag ${t.fecha < hoy() ? 'f-tarde' : ''}">${ic('cal')}${fechaCorta(t.fecha)}</span>`, t.fecha < hoy());
-  if (t.limite && t.estado !== 'hecho') add(`<span class="tag ${t.limite <= hoy() ? 'f-tarde' : ''}">${ic('flag')}Vence ${t.limite === hoy() ? 'hoy' : fechaCorta(t.limite).toLowerCase()}</span>`, t.limite <= addDays(hoy(), 2));
+  if (t.fecha && t.fecha !== hoy() && t.estado !== 'hecho') add(`<span class="tag ${t.fecha < hoy() ? 'f-vencida' : ''}">${ic('cal')}${fechaCorta(t.fecha)}</span>`, t.fecha < hoy());
+  if (t.limite && t.estado !== 'hecho') add(`<span class="tag ${t.limite < hoy() ? 'f-vencida' : t.limite === hoy() ? 'f-tarde' : ''}">${ic('flag')}${t.limite < hoy() ? 'Venció ' : 'Vence '}${t.limite === hoy() ? 'hoy' : fechaCorta(t.limite).toLowerCase()}</span>`, t.limite <= addDays(hoy(), 2));
   if (t.dur) add(`<span class="tag">${ic('timer')}${t.dur} min</span>`, true);
   if (t.rec && t.estado !== 'hecho') add(recBadge(t), true);
   if (op.pomos && t.pomos) add(`<span class="tag">${ic('tomato')}${t.pomos}</span>`);
@@ -3526,6 +3584,7 @@ async function capturarDe_(sel, estado, extra) {
     }
   }
   const { creadas, repetidas } = capturar(txt, estado, extra, forzar);
+  if (creadas.length) sonidoTick();
   ta.value = ''; autoAlto(ta); ta.focus();
   if (repetidas.length && creadas.length) toast(`${creadas.length} agregados · ${repetidas.length} ${repetidas.length === 1 ? 'repetido omitido' : 'repetidos omitidos'}`);
   else if (repetidas.length) toast(repetidas.length === 1 ? 'Esa tarea ya existía' : 'Esas tareas ya existían');
@@ -4170,7 +4229,7 @@ function cardK(t, col) {
   if (k === 'hecho') { out.push(`<span class="tag">${fechaCorta(diaDeISO(t.hecho))} ${horaDe(t.hecho)}</span>`); if (t.rec) out.push(recBadge(t, true)); }
   else {
     if (t.rec) out.push(recBadge(t, true));
-    if (t.fecha && t.fecha !== hoy()) out.push(`<span class="tag ${t.fecha < hoy() ? 'f-tarde' : ''}">${ic('cal')}${fechaCorta(t.fecha)}</span>`);
+    if (t.fecha && t.fecha !== hoy()) out.push(`<span class="tag ${t.fecha < hoy() ? 'f-vencida' : ''}">${ic('cal')}${fechaCorta(t.fecha)}</span>`);
     if (ui.f.area === 'todas' && area(t.area)) out.push(`<span class="tag"><i class="dot" style="--a:${colorA(t.area)}"></i>${esc(area(t.area).n)}</span>`);
     if (t.dur) out.push(`<span class="tag">${ic('timer')}${t.dur} min</span>`);
   }
@@ -5446,8 +5505,9 @@ const ACT = {
     const card = el.closest('.tr,.hero,.kc,.sp-t,.wd-t,.rut-item,.tl-b');
     if (card) { if (card.classList.contains('done')) return; card.classList.add('done'); }
     sonidoCheck();
-    setTimeout(() => card && card.classList.add('out'), 380);
-    setTimeout(() => { completar(t, el); spRefrescar(); if (ui.sheet && ui.sheet.k === 'buscar') { const r = $('#buscarRes'); if (r) r.innerHTML = htmlResultados(); } pulsarTab('progreso'); }, 620);
+    const c = calma();
+    if (!c) setTimeout(() => card && card.classList.add('out'), 160);
+    setTimeout(() => { completar(t, el); spRefrescar(); if (ui.sheet && ui.sheet.k === 'buscar') { const r = $('#buscarRes'); if (r) r.innerHTML = htmlResultados(); } pulsarTab('progreso'); }, c ? 0 : 300);
   },
   play:el => enfocar(el.dataset.id, true),
   enfVolver:() => ir(ui.volverDe && ui.volverDe !== 'enfoque' ? ui.volverDe : 'hoy'),
@@ -5618,7 +5678,7 @@ const ACT = {
     const t = byId(el.dataset.id), dest = el.dataset.v; if (!t || t.estado !== 'bandeja') return;
     const prev = [t.estado, t.fecha, t.hora, t.orden];
     if (dest === 'hoy') { t.orden = sigOrden('hoy'); setEstado(t, 'hoy'); } else setEstado(t, 'algun');
-    regProc(t, dest); renderVista(); pintarTabs(); pulsarTab(dest === 'hoy' ? 'hoy' : 'planifica');
+    sonidoTick(); regProc(t, dest); renderVista(); pintarTabs(); pulsarTab(dest === 'hoy' ? 'hoy' : 'planifica');
     const deshacer = () => { [t.estado, t.fecha, t.hora, t.orden] = prev; upsertT(t); renderVista(); pintarTabs(); };
     if (dest === 'hoy') toast(`En Hoy: «${t.titulo}»`, 'Deshacer', deshacer, 'sun', 'Ver', () => ir('hoy'));
     else toast(`En Algún día: «${t.titulo}»`, 'Deshacer', deshacer, 'bulb');
