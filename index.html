@@ -1849,8 +1849,37 @@ main .group > .tr + .tr::after,main .group > .rut-item + .rut-item::after{left:1
 .tr.out{opacity:0;transform:translateX(14px);transition:opacity 140ms var(--ease),transform 140ms var(--ease)}
 .btn:not(:disabled):active,.b-act:active,.qk:active,.chip:active,.fbtn:active{transform:none;opacity:.76}
 
+/* ----- Refinamiento editorial: encabezado en una línea, metadatos limpios, duotono en pestañas y gráficas finas ----- */
+:root{--hero:#F6FBF8}
+:root[data-theme="dark"]{--hero:#131E1A}
+
+.hd-t{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+#hSub{margin:0;font-size:13px;color:var(--mut2);font-weight:500}
+
+.hero{position:relative;overflow:hidden;padding-left:16px}
+.hero::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--ac)}
+
+main .tr .tt{letter-spacing:-.012em;line-height:1.3}
+.dot{width:7px;height:7px}
+.mt{gap:6px}
+.mt > :not(:first-child)::before{content:"·";margin-right:6px;color:var(--mut2);opacity:.55;font-weight:600}
+
+.tr.b-item .b-del{opacity:.42;transition:opacity var(--t-fast)}
+.tr.b-item .b-del:active{opacity:1}
+.tr.b-item .b-acts .b-act{min-height:28px;padding:0 10px;font-size:12.5px}
+.tr.b-item .b-acts .b-act:first-child:not(.del){background:var(--ac-s);color:var(--ac-t);font-weight:600}
+
+@media (max-width:1023px){
+  #tabs > button .tp svg.i{stroke-width:1.75}
+  #tabs > button.on:not(.tcap) .tp svg.i{stroke-width:2.15;fill:color-mix(in srgb,var(--ac) 16%,transparent)}
+}
+
+.chart .cbar{max-width:22px;margin:0 auto;border-radius:5px 5px 2px 2px}
+.chart .cbar.nul{height:2px!important;border-radius:1px;opacity:.5}
+.pstack{height:6px;border-radius:3px}
+
 @media (min-width:1024px){
-  .hoy-a .hero{padding:16px}
+  .hoy-a .hero{padding:16px 16px 16px 18px}
   .hoy-a .hero-t{font-size:20px}
 }
 @media (prefers-reduced-transparency:reduce){#hdr,#tabs,#mini{background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none}}
@@ -3131,15 +3160,11 @@ function mnReplanear(m) {
 const VISTAS = [
   { k:'bandeja', n:'Bandeja', ic:'inbox', sub:() => {
     if (ui.bModo === 'mente') { const n = mnAbiertos().length; return n ? `${n} por aclarar` : ''; }
-    const n = tareasEn('bandeja').length, nb = blVivos().length;
-    if (n && nb) return `${n} por organizar · ${nb} ${nb === 1 ? 'idea' : 'ideas'}`;
-    if (n) return `${n} por organizar`;
-    if (nb) return `${nb} ${nb === 1 ? 'idea' : 'ideas'}`;
     return '';
   } },
   { k:'tablero', n:'Tablero', ic:'kanban', sub:() => '' },
   { k:'rutinas', n:'Rutinas', ic:'repeat', sub:() => '' },
-  { k:'hoy', n:'Acción', ic:'sun', sub:() => { const d = ui.accDia === 'manana' ? parseYmd(manana()) : new Date(); return `${ui.accDia === 'manana' ? 'Mañana · ' : ''}${DIAS[d.getDay()]} ${d.getDate()} de ${MESES[d.getMonth()]}`; } },
+  { k:'hoy', n:'Acción', ic:'sun', sub:() => { const d = ui.accDia === 'manana' ? parseYmd(manana()) : new Date(); return `${ui.accDia === 'manana' ? 'Mañana · ' : ''}${DIAS3[d.getDay()]} ${d.getDate()} ${MESES[d.getMonth()].slice(0, 3)}`; } },
   { k:'enfoque', n:'Enfoque', ic:'timer', sub:() => '' },
   { k:'progreso', n:'Progreso', ic:'chart', sub:() => { const n = stats().racha; return n > 1 ? `${n} días seguidos con actividad` : ''; } }
 ];
@@ -3420,10 +3445,10 @@ const recBadge = (t, corto) => t.rec ? `<span class="pq rec${corto ? ' sm' : ''}
 function metaCorta(t, max = 2, op = {}) {
   const it = [], add = (html, must) => it.push({ html, must, i:it.length });
   if (op.area) { const a = area(t.area); if (a) add(`<span class="tag"><i class="dot" style="--a:${a.c}"></i>${esc(a.n)}</span>`); }
-  if (t.hora) { const f = franja(t); add(`<span class="tag ${f ? 'f-' + f.k : ''}">${ic('clock')}${t.hora}${f ? ' · ' + f.txt : ''}</span>`, true); }
+  if (t.hora) { const f = franja(t); add(`<span class="tag ${f ? 'f-' + f.k : ''}">${t.hora}${f ? ' · ' + f.txt : ''}</span>`, true); }
   if (t.fecha && t.fecha !== hoy() && t.estado !== 'hecho') add(`<span class="tag ${t.fecha < hoy() ? 'f-vencida' : ''}">${ic('cal')}${fechaCorta(t.fecha)}</span>`, t.fecha < hoy());
   if (t.limite && t.estado !== 'hecho') add(`<span class="tag ${t.limite < hoy() ? 'f-vencida' : t.limite === hoy() ? 'f-tarde' : ''}">${ic('flag')}${t.limite < hoy() ? 'Venció ' : 'Vence '}${t.limite === hoy() ? 'hoy' : fechaCorta(t.limite).toLowerCase()}</span>`, t.limite <= addDays(hoy(), 2));
-  if (t.dur) add(`<span class="tag">${ic('timer')}${t.dur} min</span>`, true);
+  if (t.dur) add(`<span class="tag">${txtHM(t.dur)}</span>`, true);
   if (t.rec && t.estado !== 'hecho') add(recBadge(t), true);
   if (op.pomos && t.pomos) add(`<span class="tag">${ic('tomato')}${t.pomos}</span>`);
   const must = it.filter(x => x.must), resto = it.filter(x => !x.must).slice(0, Math.max(0, max - must.length));
