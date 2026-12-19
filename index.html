@@ -9,9 +9,9 @@
 <meta name="apple-mobile-web-app-title" content="Foco">
 <link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/plus-jakarta-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
-<meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0B0C0C" media="(prefers-color-scheme: dark)">
-<script>/* Aplica el tema elegido antes de pintar, sin parpadeo */try{var t=(JSON.parse(localStorage.getItem("foco.pref"))||{}).tema;var d=t==="dark"||(t!=="light"&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.dataset.theme=d?"dark":"light";document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.content=d?"#0B0C0C":"#FFFFFF"})}catch(e){}</script>
+<meta name="theme-color" content="#F3F4F2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0C0D0D" media="(prefers-color-scheme: dark)">
+<script>/* Aplica el tema elegido antes de pintar, sin parpadeo */try{var t=(JSON.parse(localStorage.getItem("foco.pref"))||{}).tema;var d=t==="dark"||(t!=="light"&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.dataset.theme=d?"dark":"light";document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.content=d?"#0C0D0D":"#F3F4F2"})}catch(e){}</script>
 <link rel="manifest" href="manifest.json?v=61">
 <link rel="apple-touch-icon" sizes="180x180" href="icon-180-v2.png">
 <link rel="icon" type="image/png" sizes="512x512" href="icon-512-v2.png">
@@ -1757,22 +1757,72 @@ main .group > .tr .grip{width:22px;margin:-4px -2px -4px -6px}
 .dt-add-chip{flex:1 1 auto;min-height:32px;padding:0 10px;font-size:13px}
 .dt-meta{font-size:12px}
 
-/* ----- Pulido de colores, formas, tipografía numérica y animaciones ----- */
+/* ----- Modernización visual: separación por superficies, menos bordes duros y jerarquía limpia ----- */
 :root{
-  --ac:#186A4B; --ac-d:#12533A; --ac-s:#E8F5EF; --ac-t:#155E42; --on-ac:#FFFFFF;
-  --ok:#186A4B; --ok-s:#E8F5EF; --focus:#186A4B; --focus-s:rgba(24,106,75,.16);
-  --hero:#F2F8F5; --hero-ln:#CDE4D9;
+  --bg:#F3F4F2; --card:#FFFFFF; --card-2:#FFFFFF; --sf:#FFFFFF; --sf2:#EAECE9; --sf3:#DFE2DE;
+  --ink:#111312; --mut:#616764; --mut2:#828885;
+  --ln:rgba(17,19,18,.07); --ln2:rgba(17,19,18,.14); --ck:rgba(17,19,18,.26);
+  --ac:#186A4B; --ac-d:#12533A; --ac-s:#E5F3EC; --ac-t:#145C40; --on-ac:#FFFFFF;
+  --ok:#186A4B; --ok-s:#E5F3EC; --focus:#186A4B; --focus-s:rgba(24,106,75,.16);
+  --hero:#FFFFFF; --hero-ln:rgba(24,106,75,.16);
   --warn:#9A580A; --warn-f:#C47814;
   --hot:#B3261E; --hot-f:#C9382E;
-  --r-s:6px; --r:8px; --r-c:12px; --r-l:12px;
+  --glass:rgba(243,244,242,.92); --glass-n:rgba(255,255,255,.94);
+  --sh-s:0 1px 2px rgba(17,19,18,.04);
+  --r-s:6px; --r:9px; --r-c:12px; --r-l:12px;
 }
 :root[data-theme="dark"]{
+  --bg:#0C0D0D; --card:#161818; --card-2:#161818; --sf:#161818; --sf2:#212424; --sf3:#2B2F2F;
+  --ink:#EDEFEE; --mut:#9AA19E; --mut2:#757C79;
+  --ln:rgba(255,255,255,.07); --ln2:rgba(255,255,255,.13); --ck:rgba(255,255,255,.26);
   --ac:#54C293; --ac-d:#41AE80; --ac-s:#163127; --ac-t:#6FD4A8; --on-ac:#061710;
   --ok:#6FD4A8; --ok-s:#163127; --focus:#6FD4A8; --focus-s:rgba(111,212,168,.2);
-  --hero:#12221C; --hero-ln:#234438;
+  --hero:#161D1A; --hero-ln:rgba(84,194,147,.22);
   --warn:#E3B062; --warn-f:#C8923D;
   --hot:#F08C82; --hot-f:#DC665B;
+  --glass:rgba(12,13,13,.92); --glass-n:rgba(20,22,22,.94);
+  --sh-s:none;
 }
+
+/* Superficies limpias sin bordes grises duros */
+.panel,.capf,.cap,.proc-card,.clar,.prox,.ptiles,.mn-cap,main .group{background:var(--card);border:0;box-shadow:var(--sh-s);border-radius:var(--r-c)}
+.panel.conn.slim{background:transparent;border:1px dashed var(--ln2);box-shadow:none}
+.hero{background:var(--hero);border:0;box-shadow:var(--sh-s),inset 0 0 0 1px var(--hero-ln);border-radius:var(--r-c)}
+.pkpi{background:var(--card);border:0;box-shadow:var(--sh-s);border-radius:10px}
+.pkpi.on{background:var(--ac-s);box-shadow:inset 0 0 0 1px var(--hero-ln)}
+.mn-acceso .mn-ir{background:var(--card);border:0;box-shadow:var(--sh-s);border-radius:var(--r-c)}
+.col{background:var(--sf2);border:0}
+.kc{background:var(--card);border:0;box-shadow:var(--sh-s);border-radius:10px}
+#sheet .group{background:var(--bg);border:0;border-radius:11px}
+
+/* Controles secundarios con relleno suave (sin borde tipo formulario web) */
+.seg{background:var(--sf2);border:0;padding:3px;border-radius:9px}
+.seg button.on{background:var(--sf);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.btn{background:var(--sf2);border:0;color:var(--ink);box-shadow:none;border-radius:9px}
+.btn.pri,.btn.foco{background:var(--ac);border:0;color:var(--on-ac)}
+.btn.pri.incompleto{background:var(--sf2);color:var(--mut2)}
+.b-act,.qk,.chip,.fbtn,.qk-up,.ar-cerrar,.areasel,.dt-add-chip{background:var(--sf2);border:0;color:var(--ink);box-shadow:none;border-radius:7px}
+.chip.on,.fbtn.on,.dt-add-chip.on,.qk.pri{background:var(--ac-s);color:var(--ac-t);border:0}
+.b-act.del{background:transparent;color:var(--mut2)}
+.in{background:var(--card);border:0;border-radius:8px;box-shadow:var(--sh-s)}
+.capf-in,.mn-in{background:var(--bg);border:0;border-radius:8px}
+.in:focus,.capf-in:focus,.mn-in:focus{background:var(--sf);box-shadow:0 0 0 1.5px var(--ac)}
+.hoy-modo{background:var(--card);box-shadow:var(--sh-s)}
+.hoy-modo.on{background:var(--ac-s);color:var(--ac-t);box-shadow:none}
+
+/* Jerarquía tipográfica: secciones discretas para que las tareas manden */
+#hTitle{font-size:23px;font-weight:700;letter-spacing:-.025em}
+main .sec-t{font-family:var(--ff);font-size:12.5px;font-weight:600;color:var(--mut);letter-spacing:.01em;margin-top:14px;margin-bottom:5px;min-height:24px}
+.sec-t .n{background:transparent;color:var(--mut2);min-width:auto;height:auto;padding:0 2px;border-radius:0;font-size:12.5px;font-weight:500}
+.sec-t .n.n-hot{background:var(--hot-b);color:var(--hot-bt);padding:1px 6px;border-radius:5px;font-size:11.5px;font-weight:600}
+.lnk2{font-size:13px;font-weight:600}
+
+/* Checkboxes circulares limpios y grip discreto */
+.ck,.dt-ck,.hero .ck{width:22px;height:22px;border-radius:50%;border:1.5px solid var(--ck);background:transparent;box-shadow:none}
+.done .ck,.ck.on,.dt-ck.on{background:var(--ac);border-color:var(--ac)}
+main .group > .tr .grip{opacity:.26;transition:opacity var(--t-fast)}
+main .group > .tr:active .grip{opacity:.7}
+main .group > .tr + .tr::after,main .group > .rut-item + .rut-item::after{left:14px;right:14px;border-top:1px solid var(--ln)}
 
 /* Urgencia diferenciada: vencida/atrasada en rojo sobrio, vence hoy en ámbar */
 .tag.f-vencida{color:var(--hot);font-weight:600}
@@ -1781,22 +1831,23 @@ main .group > .tr .grip{width:22px;margin:-4px -2px -4px -6px}
 /* Números tabulares en horas, duraciones y contadores */
 .tag,.hm,.dia-t,.pkpi b,.coltabs b,.pm-n b,.hero-tm,.btn{font-variant-numeric:tabular-nums}
 
-/* Icono de pomodoros integrado en tinta neutra (sin rojo suelto) */
+/* Icono de pomodoros integrado */
 .hm svg.i,.tag svg.i{color:currentColor}
 .hm svg.i{width:13px;height:13px;vertical-align:-2px;margin-right:2px;opacity:.75}
 
-/* Pestaña activa con indicador superior discreto de 2 px en móvil */
+/* Barra inferior estilo iOS moderno (sin rayita superior de 2 px) */
 @media (max-width:1023px){
-  #tabs > button{position:relative}
-  #tabs > button.on:not(.tcap)::before{content:"";position:absolute;top:-3px;left:22%;right:22%;height:2px;border-radius:1px;background:var(--ac)}
+  #tabs{background:var(--glass-n);-webkit-backdrop-filter:saturate(1.6) blur(18px);backdrop-filter:saturate(1.6) blur(18px);border-top:1px solid var(--ln)}
+  #tabs > button.on:not(.tcap)::before{display:none}
   #tabs > button.on .tp svg.i{stroke-width:2.35}
+  #tabs .tcap .tp{width:30px;height:30px;border-radius:50%;box-shadow:none}
 }
 
 /* Transiciones rápidas y sin rebote */
 @keyframes vin{from{opacity:0;transform:translateY(2px)}to{opacity:1;transform:none}}
 .view.on{animation:vin 110ms var(--ease)}
 .tr.out{opacity:0;transform:translateX(14px);transition:opacity 140ms var(--ease),transform 140ms var(--ease)}
-.btn:not(:disabled):active,.b-act:active,.qk:active,.chip:active,.fbtn:active{transform:none;opacity:.78}
+.btn:not(:disabled):active,.b-act:active,.qk:active,.chip:active,.fbtn:active{transform:none;opacity:.76}
 
 @media (min-width:1024px){
   .hoy-a .hero{padding:16px}
