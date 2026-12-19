@@ -7,8 +7,8 @@
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#F3F4F2",
-  "theme_color": "#F3F4F2",
+  "background_color": "#F7F3EB",
+  "theme_color": "#F7F3EB",
   "shortcuts": [
     { "name": "Vaciar la mente", "short_name": "Mente", "description": "Escribe lo que traes en la cabeza", "url": "./?v=mente", "icons": [{ "src": "icon-180-v2.png", "sizes": "180x180", "type": "image/png" }] }
   ],

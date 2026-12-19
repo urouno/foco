@@ -9,10 +9,10 @@
 <meta name="apple-mobile-web-app-title" content="Foco">
 <link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/plus-jakarta-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
-<meta name="theme-color" content="#F3F4F2" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0C0D0D" media="(prefers-color-scheme: dark)">
-<script>/* Aplica el tema elegido antes de pintar, sin parpadeo */try{var t=(JSON.parse(localStorage.getItem("foco.pref"))||{}).tema;var d=t==="dark"||(t!=="light"&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.dataset.theme=d?"dark":"light";document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.content=d?"#0C0D0D":"#F3F4F2"})}catch(e){}</script>
-<link rel="manifest" href="manifest.json?v=61">
+<meta name="theme-color" content="#F7F3EB" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1A1815" media="(prefers-color-scheme: dark)">
+<script>/* Aplica el tema elegido antes de pintar, sin parpadeo */try{var t=(JSON.parse(localStorage.getItem("foco.pref"))||{}).tema;var d=t==="dark"||(t!=="light"&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.dataset.theme=d?"dark":"light";document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.content=d?"#1A1815":"#F7F3EB"})}catch(e){}</script>
+<link rel="manifest" href="manifest.json?v=68">
 <link rel="apple-touch-icon" sizes="180x180" href="icon-180-v2.png">
 <link rel="icon" type="image/png" sizes="512x512" href="icon-512-v2.png">
 <title>Foco</title>
@@ -1296,7 +1296,6 @@ div.mn-ia{animation:pulse 1.6s infinite}
 @media (hover:hover){.tr:not(.done) .ck.hint:not(.on):hover svg.i{opacity:.75;transform:none;color:var(--ac-t)}}
 /* ===== Consolidación: Tareas, Asuntos, Enfoque y Planeadas ===== */
 .mn-acceso{margin-top:16px;text-align:left}
-.mn-acceso-sub{margin:0;font-size:var(--fs-s);color:var(--mut)}
 .mn-acceso .mn-ir{margin-top:2px}
 .tr.b-item .b-del{flex:none;margin-left:-6px}
 .proc-row{display:flex;align-items:flex-start;gap:6px}
@@ -1543,7 +1542,6 @@ main .group > .hr:last-child{border-bottom:0}
 
 /* «Vacía tu mente»: acceso como tarjeta */
 .mn-acceso{margin-top:28px}
-.mn-acceso-sub{margin:0 4px 8px;font-size:13.5px}
 .mn-acceso .mn-ir{margin-top:0;min-height:58px;padding:0 16px;background:var(--card);border:1px solid var(--ln);border-radius:var(--r-c);box-shadow:var(--sh-card);transition:border-color var(--t-fast),box-shadow var(--t-fast)}
 @media (hover:hover){.mn-acceso .mn-ir:hover{border-color:var(--ln2);box-shadow:var(--sh-card-h)}}
 
@@ -1709,7 +1707,6 @@ main .group > .tr .grip{width:22px;margin:-4px -2px -4px -6px}
   main .group > .rut-item{gap:6px 8px;padding:9px 12px}
 }
 .mn-acceso{margin-top:12px}
-.mn-acceso-sub{margin:0 2px 5px;font-size:12.5px}
 .mn-acceso .mn-ir{min-height:42px;padding:0 12px;border-radius:10px;box-shadow:none}
 
 /* Plan / Tablero: menos chrome repetido y tarjetas compactas */
@@ -2008,6 +2005,230 @@ main .tr .tt{letter-spacing:-.012em;line-height:1.3}
 .hab-cal-c.fut{opacity:.3;cursor:default}
 .chart.hab-12m{height:112px;padding-top:6px}
 
+/* ===================================================================
+   Capa «Cuaderno táctil»: papel cálido, contorno de tinta y sombra dura.
+   Terracota = lo que puedes hacer. Verde bosque = lo que ya hiciste.
+   Regla de esta capa: el estilo no cuesta espacio. Solo cambia colores,
+   contornos y radios; las alturas compactas de las capas anteriores mandan.
+   =================================================================== */
+:root{
+  --bg:#F7F3EB; --card:#FFFDF9; --card-2:#FFFDF9; --sf:#FFFDF9; --sf2:#EFE9DD; --sf3:#E3DBCB;
+  --ink:#1E1E1E; --mut:#5A554C; --mut2:#6B655A;
+  --ln:rgba(30,30,30,.15); --ln2:rgba(30,30,30,.38); --ck:#1E1E1E;
+  --ac:#C24D2B; --ac-d:#A84022; --ac-s:#FBE8E2; --ac-t:#A23C1E; --on-ac:#FFFFFF;
+  --ok:#2D6A4F; --ok-f:#2D6A4F; --ok-s:#E3EFE8; --on-ok:#FFFFFF;
+  --hot:#9F1D1D; --hot-f:#B3261E; --hot-s:#F9E1DE; --hot-b:#F9E1DE; --hot-bt:#9F1D1D;
+  --warn:#80500A; --warn-f:#A8660F; --warn-s:#FAEFD8;
+  --focus:#1E1E1E; --focus-s:rgba(194,77,43,.22);
+  --hero:#FFFDF9; --hero-ln:#1E1E1E;
+  --glass:rgba(247,243,235,.96); --glass-n:#FFFDF9;
+  --tinta:#1E1E1E; --som:#1E1E1E;
+  --bt:1.5px solid var(--tinta);
+  --s1:1.5px 1.5px 0 var(--som); --s2:2px 2px 0 var(--som);
+  --sh-s:var(--s1); --sh-2:3px 3px 0 var(--som);
+  --r-s:6px; --r:8px; --r-c:12px; --r-l:12px;
+}
+:root[data-theme="dark"]{
+  --bg:#1A1815; --card:#25221E; --card-2:#25221E; --sf:#25221E; --sf2:#332F29; --sf3:#423D35;
+  --ink:#F4EFE5; --mut:#BDB5A6; --mut2:#A39B8C;
+  --ln:rgba(244,239,229,.14); --ln2:rgba(244,239,229,.34); --ck:#A39B8C;
+  --ac:#E88562; --ac-d:#D9734F; --ac-s:#43291F; --ac-t:#F2A184; --on-ac:#24110A;
+  --ok:#85C4A4; --ok-f:#6DB390; --ok-s:#23372D; --on-ok:#0D1F16;
+  --hot:#F3A199; --hot-f:#DC665B; --hot-s:#41211D; --hot-b:#41211D; --hot-bt:#F3A199;
+  --warn:#E6B768; --warn-f:#D29B45; --warn-s:#3A2D18;
+  --focus:#F4EFE5; --focus-s:rgba(232,133,98,.28);
+  --hero:#25221E; --hero-ln:#8A8171;
+  --glass:rgba(26,24,21,.96); --glass-n:#25221E;
+  --tinta:#8A8171; --som:#5C5548;
+}
+
+/* ----- Superficies: hoja de papel con contorno de tinta ----- */
+.panel,.capf,.cap,.proc-card,#proc .proc-card,.clar,.prox,.ptiles,.mn-cap,.hab-card,.hero,.dlg-box{background:var(--card);border:var(--bt);border-radius:var(--r-c);box-shadow:var(--s2)}
+main .group,.kc,.pkpi,.act,.two,.gam-pill,.gam-bdg,.gam-bdg.on{background:var(--card);border:var(--bt);border-radius:var(--r-c);box-shadow:var(--s1)}
+.panel.conn.slim{background:transparent;border:1.5px dashed var(--ln2);box-shadow:none}
+.capf:focus-within{border-color:var(--tinta);box-shadow:var(--s2)}
+#sheet .panel{box-shadow:none}
+#sheet .group{background:var(--card);border:var(--bt);border-radius:var(--r-c)}
+#sheet .capf{border:0;box-shadow:none;background:none}
+.mn-c .group{border:0;box-shadow:none;background:none}
+.gam-bdg{filter:none;opacity:1;border:1.5px dashed var(--ln2);box-shadow:none;background:transparent;color:var(--mut)}
+.gam-pill,.pkpi{border-radius:var(--r)}
+main .group > .empty{border:0}
+
+/* Enfoque: la tarjeta protagonista, sin franja lateral */
+.hero,.gam-hero{background:var(--hero);border:var(--bt);box-shadow:var(--s2)}
+.hero{padding:11px 14px}
+.hero::before,.hab-card::before{display:none}
+.hero.over{box-shadow:0 0 0 2px var(--ac),var(--s2)}
+
+/* ----- Botones: se hunden al presionarlos, como una tecla ----- */
+.btn{background:var(--card);border:var(--bt);border-radius:var(--r);box-shadow:var(--s1)}
+.btn.pri,.btn.foco{background:var(--ac);border:var(--bt);color:var(--on-ac);box-shadow:var(--s2)}
+.btn.tint{background:var(--ac-s);border:var(--bt);color:var(--ac-t)}
+.btn.dangerf{background:var(--hot-f);border:var(--bt);color:var(--on-hot)}
+.btn.ghost,.btn.pri.incompleto{background:var(--sf2);color:var(--mut);border:var(--bt);box-shadow:none}
+.btn.u-lnk-ac,.sh-foot .btn.del-txt{background:transparent;border-color:transparent;box-shadow:none}
+.btn:disabled{box-shadow:none}
+.btn:not(:disabled):active,.btn.pri:not(:disabled):active,.btn.foco:not(:disabled):active,.b-act:not(.del):active,.qk:active,.chip:active,.fbtn:active,.areasel:active,.dt-add-chip:active,.mn-ir:active .mn-abrir,.act:active,.two:active{transform:translate(1px,1px);box-shadow:none;opacity:1}
+.b-act,.qk,.qk-up,.ar-cerrar{background:var(--card);border:var(--bt);border-radius:var(--r);box-shadow:var(--s1);color:var(--ink);font-weight:600}
+.qk.pri{background:var(--ac-s);border:var(--bt);color:var(--ac-t)}
+.b-act.del,.b-act.del:active{background:transparent;border-color:transparent;box-shadow:none;color:var(--mut)}
+.chip,.fbtn,.areasel,.dt-add-chip,.hoy-modo,.hoy-gam{background:var(--card);border:var(--bt);border-radius:999px;box-shadow:none;color:var(--ink)}
+.areasel.vacia{border:1.5px dashed var(--ln2);color:var(--mut);background:transparent}
+.chip.on,.fbtn.on,.dt-add-chip.on,.hoy-modo.on{background:var(--ac-s);border:var(--bt);color:var(--ac-t);font-weight:600}
+.lnk2{color:var(--ac-t)}
+
+/* ----- Selector: riel hundido y pestaña de papel ----- */
+.seg{background:var(--sf2);border:var(--bt);border-radius:var(--r);padding:2px}
+.seg.mini{gap:2px;border-bottom:var(--bt)}
+.seg button{border:1.5px solid transparent;border-radius:var(--r-s);color:var(--mut)}
+.seg button.on{background:var(--card);border-color:var(--tinta);box-shadow:none;color:var(--ink)}
+
+/* ----- Campos ----- */
+.in,.capf-in,.mn-in,.qcap{background:var(--card);border:var(--bt);border-radius:var(--r);box-shadow:none}
+.in:focus,.capf-in:focus,.mn-in:focus,.qcap:focus-within{background:var(--card);border-color:var(--ac);box-shadow:0 0 0 2px var(--focus-s)}
+.capf-in::placeholder,.mn-in::placeholder,.in::placeholder{color:var(--mut2)}
+
+/* ----- Encabezado y títulos ----- */
+#hdr{border-bottom:1.5px solid transparent}
+body.scrolled #hdr{border-bottom-color:var(--ln)}
+#hSub{color:var(--mut)}
+#hTitle{font-weight:800;letter-spacing:-.02em}
+main .sec-t{font-family:var(--ff-d);font-size:15px;font-weight:700;letter-spacing:-.015em;color:var(--ink)}
+.sec-t .n{font-size:13px;color:var(--mut)}
+.sec-t .n.n-ok{background:var(--ok-s);color:var(--ok)}
+
+/* ----- Asunto: etiqueta de color, sin depender solo del color (siempre lleva el nombre) ----- */
+.mt > .tag:has(> .dot){padding:0 8px 0 7px;min-height:20px;border:1px solid var(--ln2);border-radius:999px;background:var(--bg);color:var(--ink);font-size:12px}
+.mt > .tag:has(> .dot)::before,.mt > .tag:has(> .dot) + *::before{display:none}
+.dot{box-shadow:0 0 0 1px var(--ln2)}
+
+/* ----- Casillas: contorno de tinta; verde al completar ----- */
+.ck,.dt-ck,.hero .ck{border:1.5px solid var(--ck);background:var(--card)}
+.done .ck,.ck.on,.dt-ck.on,.hab-tr.hecha .ck{background:var(--ok);border-color:var(--tinta)}
+.done .ck svg.i,.ck.on svg.i,.dt-ck.on svg.i,.hab-tr.hecha .ck svg.i{color:var(--on-ok)}
+.tr.pl.on .ck{background:var(--ac);border-color:var(--tinta)}
+.tr.pl.on .ck svg.i{color:var(--on-ac)}
+main .group > .tr .grip{opacity:.5}
+
+/* ----- Avance: verde bosque, porque muestra lo ya hecho ----- */
+.dia-b{height:7px}
+.dia-b i,.dia-b.cont{background:var(--sf3)}
+.dia-b i.on,.dia-b.cont i.on,.hab-prog > i,.hab-mini-bar > i,.hab-yoy-b > i,.gam-bar > i,.side-lvl-b > i,.proc-prog div,.pomos i.on,.chart .cbar:not(.nul){background:var(--ok)}
+.gam-ring .gr-fg{stroke:var(--ok)}
+.gam-ring b,.gam-xp,.hab-pct,.hab-pct-big,.tag.hab-lim{color:var(--ok)}
+.zero-ok{background:var(--ok);color:var(--on-ok);border:var(--bt)}
+.gam-bdg-i{border-radius:var(--r)}
+.gam-bdg.on .gam-bdg-i{background:var(--ok-s);color:var(--ok)}
+.pkpi.on{background:var(--ac-s);border:var(--bt);box-shadow:var(--s1)}
+.hab-d,.hab-cal-c{border:1.5px solid var(--ln2);border-radius:var(--r);background:var(--card);color:var(--mut)}
+.hab-d.on,.hab-cal-c.on{background:var(--ok);border-color:var(--tinta);color:var(--on-ok)}
+.hab-d.hoy:not(.on),.hab-cal-c.hoy:not(.on){border-color:var(--tinta);box-shadow:var(--s1);color:var(--ink)}
+.hab-d.off:not(.on),.hab-cal-c.off:not(.on){border:1.5px dashed var(--ln2);opacity:1}
+.hab-d.fut,.hab-cal-c.fut{opacity:.5}
+.hab-wk-cols i.hoy{color:var(--ink)}
+
+/* ----- Bandeja: una tarjeta por tarea; asunto y botones en el mismo renglón ----- */
+.capf-clar{display:flex;align-items:center;gap:10px;margin-top:8px;padding:6px 6px 6px 10px;border:var(--bt);border-radius:var(--r);background:var(--ok-s);color:var(--ink);font-size:13px;line-height:1.3}
+.capf-clar > span{flex:1;min-width:0;overflow-wrap:anywhere}
+.capf-clar b{color:var(--ok);font-weight:600}
+.capf-hint .capf-clar button{flex:none;min-height:32px;padding:0 10px;color:var(--ok);font-size:13px}
+.capf-dup{display:flex;align-items:center;gap:6px}
+main .group.bandeja-lista{display:flex;flex-direction:column;gap:7px;padding:0 2px 2px 0;background:none;border:0;border-radius:0;box-shadow:none;overflow:visible}
+main .group.bandeja-lista > .tr.b-item{background:var(--card);border:var(--bt);border-radius:var(--r-c);box-shadow:var(--s1)}
+main .group.bandeja-lista > .tr.b-item + .tr.b-item::after{display:none}
+main .group.bandeja-lista > .sw-del-bg{border-radius:var(--r-c)}
+.tr.b-item .b-acts .b-act:not(.del){min-height:30px}
+.tr.b-item .b-acts .b-act:first-child:not(.del){background:var(--card);color:var(--ink)}
+.tr.b-item .b-acts .b-act[data-v="algun"]{background:var(--sf2);color:var(--mut);box-shadow:none}
+.tr.b-item .b-del,.tr.b-item .del{opacity:1}
+@media (max-width:1023px){
+  /* .tb se disuelve: el título usa todo el ancho y debajo quedan, juntos, asunto y acciones */
+  main .group.bandeja-lista > .tr.b-item{grid-template-columns:minmax(0,1fr) auto 34px;align-items:center;gap:5px 8px;padding:8px 6px 9px 12px}
+  .tr.b-item .tb{display:contents}
+  .tr.b-item .tt{grid-column:1 / 3;grid-row:1}
+  .tr.b-item .bl-det{grid-column:1 / -1;grid-row:2}
+  .tr.b-item .mt{grid-column:1;grid-row:3;margin:0;min-width:0;flex-wrap:nowrap;overflow:hidden}
+  .tr.b-item .b-acts,.tr.b-item.bl-item .b-acts .conv{grid-column:2 / 4;grid-row:3;justify-self:end;margin-right:6px}
+  .tr.b-item .b-del,.tr.b-item.bl-item .b-acts .del{grid-column:3;grid-row:1;width:34px;min-width:34px;margin:-5px 0}
+}
+/* «Vacía tu mente»: un solo renglón */
+.mn-acceso .mn-ir,#sheet .mn-acceso .mn-ir{min-height:48px;padding:10px 2px 2px;background:none;border:0;border-top:1.5px solid var(--ln);border-radius:0;box-shadow:none}
+.mn-acceso .mn-ir .tb{display:block;font-family:var(--ff-d);font-weight:700;font-size:16px;letter-spacing:-.015em;line-height:1.25}
+.mn-acceso .mn-ir small{display:block;margin:0;font:400 13px/1.3 var(--ff);letter-spacing:0;color:var(--mut)}
+.mn-abrir{flex:none;display:inline-flex;align-items:center;gap:4px;min-height:34px;padding:0 11px;border:var(--bt);border-radius:var(--r);background:var(--card);box-shadow:var(--s1);font-size:13px;font-weight:600}
+.mn-abrir svg.i{width:var(--ic-s);height:var(--ic-s)}
+
+/* ----- Tablero ----- */
+.col{background:var(--sf2);border:var(--bt);border-radius:var(--r-c)}
+.kc{border-radius:10px}
+.coltabs button.on{color:var(--ink);border-bottom-color:var(--ac)}
+
+/* ----- Organizar y Enfoque ----- */
+.act .ico,.act svg.i{color:var(--ac-t)}
+.proc-prog{border-radius:999px}
+.cbtn{border:var(--bt);box-shadow:var(--s1)}
+.ctl-ini .btn{border-radius:var(--r-c)}
+
+/* ----- Hojas, avisos y navegación ----- */
+#sheet{background:var(--bg);border:var(--bt);border-bottom:0;border-radius:16px 16px 0 0;box-shadow:none}
+.sh-top,.sh-foot{background:var(--bg)}
+#toast{border:1.5px solid var(--bg);border-radius:var(--r);background:#1E1E1E;color:#FFFDF9;box-shadow:none}
+:root[data-theme="dark"] #toast{background:#F4EFE5;color:#1A1815}
+.drag-ghost{border:var(--bt);border-radius:var(--r-c);box-shadow:4px 4px 0 var(--som)}
+#mini{background:var(--card);border:var(--bt);box-shadow:var(--s2)}
+#tabs .bdg{background:var(--ac);color:var(--on-ac)}
+@media (max-width:1023px){
+  #tabs{background:var(--card);border-top:var(--bt);-webkit-backdrop-filter:none;backdrop-filter:none}
+  #tabs > button.on{color:var(--ac-t)}
+  #tabs .tcap .tp{border:var(--bt);border-radius:var(--r);box-shadow:var(--s1)}
+  #tabs .tcap:active .tp{transform:translate(1px,1px);box-shadow:none}
+}
+@media (min-width:1024px){
+  #tabs{background:var(--card);border-right:var(--bt)}
+  #tabs > button{border:1.5px solid transparent;border-radius:var(--r)}
+  #tabs > button.on{background:var(--ac-s);border-color:var(--tinta);color:var(--ac-t)}
+  #tabs .tcap{border:var(--bt);border-radius:var(--r);box-shadow:var(--s2)}
+  #tabs > button.side-lvl{background:var(--bg);border:var(--bt)}
+  #sheet{border:0;border-left:var(--bt);border-radius:0}
+}
+@media (hover:hover){
+  .btn:not(:disabled):not(.tint):not(.pri):not(.foco):not(.dangerf):not(.ghost):not(.del-txt):hover,.b-act:not(.del):hover,.qk:not(.pri):hover,.chip:not(:disabled):not(.on):hover,.fbtn:not(.on):hover,.areasel:hover,.qk-up:hover,.mn-ir:hover .mn-abrir{background:var(--sf2);border-color:var(--tinta)}
+  .btn.pri:not(:disabled):not(.incompleto):hover,.btn.foco:not(:disabled):hover{background:var(--ac-d)}
+  main .group.bandeja-lista > .tr.b-item:hover,.kc:hover,.act:hover,.two:hover{background:var(--card);border-color:var(--tinta);box-shadow:var(--s2)}
+  .hero:hover{border-color:var(--tinta)}
+  .tr .ck:hover,.hero .ck:hover,.kc .ck:hover{border-color:var(--ok)}
+}
+/* ----- Ajuste fino: el contorno no debe empujar nada a otro renglón ni alargar la pantalla ----- */
+.capf-bot{flex-wrap:nowrap}
+.capf-tools{flex-wrap:nowrap;flex:1}
+.capf-tools .seg{flex:none}
+.capf-tools .seg button{padding:0 8px}
+.areasel{padding:0 9px;min-width:0}
+.areasel.sug{border-style:dashed}
+@media (max-width:480px){.capf-tools .areasel small{display:none}}
+.capf-bot > .btn.pri{flex:none;min-height:36px;padding:0 13px;font-size:14px}
+.capf-in,.proc-tt{scrollbar-width:none}
+.mt > .tag:has(> .dot){min-height:18px;line-height:16px}
+.chip,.fbtn{padding:0 9px}
+.gam-ring .gr-bg{stroke:var(--sf3)}
+.gam-bar,.side-lvl-b,.hab-prog,.hab-mini-bar,.hab-yoy-b{background:var(--sf3)}
+.gam-hero{padding:13px 14px}
+.gam-pills{margin-top:10px}
+.gam-pill{padding:6px 9px}
+.gam-bdg{padding:8px 10px}
+.pkpi{padding:6px 9px}
+main .sec-t{margin-top:11px;margin-bottom:4px}
+main .group > .tr,main .group > .rut-item{min-height:44px;padding-top:7px;padding-bottom:7px}
+.hero{padding:9px 13px 10px}
+@media (max-width:1023px){.hab-card{padding:10px 12px}}
+main .sec-t{white-space:nowrap}
+@media (max-width:359px){
+  .capf-bot,.capf-tools{flex-wrap:wrap}
+  .sec-t .btn.sm svg.i{display:none}
+  .sec-acts{gap:8px}
+  main .sec-t{gap:5px}
+}
 </style>
 </head>
 <body>
@@ -3807,7 +4028,7 @@ function filaHecha(t, drag) {
 /* ================= Vista: Bandeja (incluye modo «Vacía tu mente») ================= */
 function htmlIrMente(id = 'bIrMente', accion = 'data-a="bModo" data-v="mente"') {
   const n = mnAbiertos().length;
-  return `<div class="mn-acceso" id="${id}"><p class="mn-acceso-sub">¿Demasiadas cosas en tu cabeza?</p><button class="mn-ir" ${accion}><span class="tb">Vacía tu mente${n ? `<small>${n} por aclarar</small>` : ''}</span>${ic('chevR', 'chev-r')}</button></div>`;
+  return `<div class="mn-acceso" id="${id}"><button class="mn-ir" ${accion}><span class="tb"><small>${n ? `${n} por aclarar` : '¿Demasiadas cosas en tu cabeza?'}</small>Vacía tu mente</span><span class="mn-abrir">Abrir${ic('arrowR')}</span></button></div>`;
 }
 function renderBandeja() {
   const v = $('#v-bandeja'), esMente = ui.bModo === 'mente';
@@ -3935,7 +4156,9 @@ function pintarCapForm(pfx) {
   else if (lns.length > 1) h = `${lns.length} ${esBl ? 'ideas (una por línea)' : 'tareas (una por línea)'}`;
   else if (!esBl && lns.length === 1 && txt.trim().length > 2) {
     const i = analizar(lns[0]).find(x => ['relleno', 'verbo', 'vago'].includes(x.k));
-    if (i && i.propuesta) h = `<button data-a="clarUsar" data-dest="${pfx}" data-v="${esc(i.propuesta)}">Usar «${esc(i.propuesta)}»</button>`;
+    const dup = duplicada(limpiarTitulo(lns[0]));
+    if (dup) h = `<div class="capf-dup">Ya tienes esta tarea en ${ESTADOS[dup.estado]}</div>`;
+    else if (i && i.propuesta) h = `<div class="capf-clar"><span>Versión más clara: <b>«${esc(i.propuesta)}»</b></span><button class="b-act" data-a="clarUsar" data-dest="${pfx}" data-v="${esc(i.propuesta)}">Aplicar</button></div>`;
   }
   $(`#${pfx}Hint`).innerHTML = h;
 }
@@ -3950,7 +4173,7 @@ function pintarBandejaLista(nuevos = [], nuevosBl = []) {
   ui.bIds = items.map(t => t.id);
   let html = '';
   if (items.length) {
-    html += `<div class="sec-t">Por organizar <span class="n">${items.length}</span><span class="sp"></span><span class="sec-acts">${ui.bSel ? '' : `<button class="lnk2" data-a="procesar">Organizar${ic('arrowR')}</button>`}${items.length > 1 ? `<button class="lnk2" data-a="bSelModo">${ui.bSel ? 'Cancelar' : 'Seleccionar'}</button>` : ''}</span></div>
+    html += `<div class="sec-t">Por organizar <span class="n">${items.length}</span><span class="sp"></span><span class="sec-acts">${items.length > 1 ? `<button class="lnk2" data-a="bSelModo">${ui.bSel ? 'Cancelar' : 'Seleccionar'}</button>` : ''}${ui.bSel ? '' : `<button class="btn sm pri" data-a="procesar">Organizar${ic('arrowR')}</button>`}</span></div>
       ${ui.bSel ? `<div class="lote-bar"><button class="chip" data-a="bSelTodos">${items.every(t => ui.bSel.has(t.id)) ? 'Ninguno' : 'Todos'}</button><b>${ui.bSel.size} ${ui.bSel.size === 1 ? 'seleccionada' : 'seleccionadas'}</b><button class="btn sm danger" data-a="loteBorrar" ${ui.bSel.size ? '' : 'disabled'} aria-label="Eliminar seleccionadas" title="Eliminar seleccionadas">${ic('trash')}</button><button class="btn sm pri" data-a="loteAbrir" ${ui.bSel.size ? '' : 'disabled'}>Reasignar asunto</button></div>` : ''}
       <div class="group ${ui.bSel ? '' : 'bandeja-lista'}">${items.map(t => ui.bSel ? `<button class="tr pl ${ui.bSel.has(t.id) ? 'on' : ''}" style="--a:${t.area ? colorA(t.area) : 'transparent'}" data-a="bSelTog" data-id="${t.id}" aria-pressed="${ui.bSel.has(t.id)}"><span class="ck">${ui.bSel.has(t.id) ? ic('check') : ''}</span>
         <span class="tb"><span class="tt">${esc(t.titulo)}</span><span class="mt">${metaCorta(t, 2, { area:true })}</span></span></button>`
@@ -4003,7 +4226,7 @@ async function capturarDe_(sel, estado, extra) {
   else if (repetidas.length) toast(repetidas.length === 1 ? 'Esa tarea ya existía' : 'Esas tareas ya existían');
   return creadas;
 }
-function autoAlto(ta) { if (!ta || ta.tagName !== 'TEXTAREA') return; ta.style.height = 'auto'; ta.style.height = Math.min(ta.scrollHeight, 200) + 'px'; }
+function autoAlto(ta) { if (!ta || ta.tagName !== 'TEXTAREA') return; ta.style.height = 'auto'; ta.style.height = Math.min(ta.scrollHeight + ta.offsetHeight - ta.clientHeight, 200) + 'px'; }
 
 /* ================= Vista: Mente ================= */
 const mnVivos = () => S.mente.filter(m => !m.borrado);
@@ -4013,7 +4236,7 @@ const mnAbiertos = () => mnVivos().filter(mnEstaAbierto);
 const mnLibre = p => { if (!p.t) return true; const t = byId(p.t); return !t || t.borrado; };
 const mnSiguiente = m => m.pasos.find(mnLibre);
 function mnGuardar(m) { m.actualizado = nowISO(); encolar('Ajustes', { clave:'mente:' + m.id, valor:JSON.stringify(m), actualizado:m.actualizado }); save(); }
-function mnAltura(el) { if (!el) return; el.style.height = 'auto'; if (el.value) el.style.height = Math.min(el.scrollHeight, Math.round(innerHeight * .55)) + 'px'; else el.style.height = ''; }
+function mnAltura(el) { if (!el) return; el.style.height = 'auto'; if (el.value) el.style.height = Math.min(el.scrollHeight + el.offsetHeight - el.clientHeight, Math.round(innerHeight * .55)) + 'px'; else el.style.height = ''; }
 const MN_APOYO = 'Esto suena muy pesado, y no tienes que resolverlo aquí ni cargarlo a solas. Habla hoy con alguien de confianza o con un profesional.';
 const htmlMnApoyo = () => `<div class="mn-apoyo"><b>${MN_APOYO}</b> Si estás en peligro, llama al <a href="tel:911">911</a>. En México, la Línea de la Vida atiende las 24 horas: <a href="tel:8009112000">800 911 2000</a>.</div>`;
 function renderMente() { ui.bModo = 'mente'; renderBandeja(); }
@@ -5808,7 +6031,7 @@ function aplicarTema(t) {
   pref.set('tema', t);
   const oscuro = t === 'dark' || (t === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
   r.dataset.theme = oscuro ? 'dark' : 'light';
-  $$('meta[name="theme-color"]').forEach(m => { m.content = oscuro ? '#0B0C0C' : '#FFFFFF'; });
+  $$('meta[name="theme-color"]').forEach(m => { m.content = oscuro ? '#1A1815' : '#F7F3EB'; });
 }
 
 /* ================= Acciones (toques) ================= */
