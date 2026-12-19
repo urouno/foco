@@ -2229,6 +2229,92 @@ main .sec-t{white-space:nowrap}
   .sec-acts{gap:8px}
   main .sec-t{gap:5px}
 }
+/* ----- Auditoría de espacios: una sola escala para toda la app -----
+   Separación: 4 · 8 · 12 · 16. Título a su tarjeta 6-8; entre bloques 12; borde de pantalla 16.
+   Botones: 32 px los de fila, 36 los de bloque, 40 o más la acción principal. Toque: 44 px de alto.
+   Letra: 12 · 13 · 14 · 15 · 16 · 18 (más título y reloj). Nunca menos de 12. */
+main .sec-t{margin:12px 0 6px;min-height:24px;gap:8px}
+main .sec-t.u-mt0{margin-top:0}
+.hoy-b > .sec-t:first-child{margin-top:12px}
+.sec-acts{gap:12px}
+.panel,.capf,.mn-cap,.gam-hero,.pmain,.pdist,.hab-card{padding:12px}
+.hero{padding:10px 12px 12px}
+.u-mt3,.pmain,.pdist{margin-top:12px}
+.hoy-top{margin-bottom:10px}
+.hero-b{margin-top:12px}
+.hab-prog{margin:0 0 8px}
+.chips,.fbar,.rut-fbar,.areapick,#proc .areapick,.dt-add-grid,.dt-est{gap:8px}
+.f-l,.f-sec > label,.dt-sec-l,.hint.per-r{margin-left:0;margin-right:0}
+.dt-sec-l{margin-top:12px;margin-bottom:6px}
+.hint.per-r{margin-top:8px;margin-bottom:8px;font-size:13px}
+.gam-badges,.gam-pills,.pkpis{gap:8px}
+
+/* Botones: mismas alturas y mismo radio según su función */
+.btn{font-size:14px}
+.btn.sm{border-radius:var(--r);font-size:14px;min-height:32px;padding:0 12px}
+.b-act,.qk,.chip,.fbtn,.qk-up,.areasel,.dt-add-chip,.hoy-modo,.tr.b-item .b-acts .b-act:not(.del),.kc-f .qk,#proc .areapick .chip{min-height:32px;font-size:13px}
+.b-act,.qk,.kc-f .qk,.tr.b-item .b-acts .b-act:not(.del){padding:0 11px}
+.chip,.fbtn,.areasel,.dt-add-chip{padding:0 11px}
+.tr.b-item .b-del,.tr.b-item .del{min-height:32px;padding:0}
+.seg button,.seg.mini button{min-height:28px;font-size:13px}
+.hero-b .btn{min-height:40px}
+.ib.dt-del{width:44px;height:44px}
+
+/* Letra: se juntan los tamaños casi iguales y nada baja de 12 */
+.hero-l,.hero-m,main .group > .tr .mt,.rut-item .mt,.hab-streak,.hab-pct{font-size:13px}
+.hab-streak small{font-size:12px}
+.pkpi span,.sec-t .n.n-hot,.sec-t .n.n-ok,.hoy-gam small,.hab-wk-head,.hab-wk-cols i small,.gam-pill span,.hab-yoy-r > small,.gam-bdg .tb span,.hab-cal-dow{font-size:12px}
+.hab-wk-cols i small{opacity:1}
+#sheet .sh-row h2{font-size:18px}
+
+/* Zona de toque de 44 px sin agrandar lo que se ve */
+@media (pointer:coarse), (max-width:1023px){
+  .dt-ck{position:relative}
+  .ck::after,.hero .ck::after{inset:-12.5px}
+  .dt-ck::after{content:"";position:absolute;inset:-12.5px}
+  .b-act::after,.qk::after,.chip::after,.areasel::after,.btn.sm::after{inset:-7.5px 0}
+  .fbtn,.dt-add-chip{position:relative}
+  .fbtn::after,.dt-add-chip::after{content:"";position:absolute;inset:-7.5px 0}
+  .seg button::after,.seg.mini button::after{display:block;inset:-9.5px 0}
+}
+@media (max-width:1023px){
+  #tabs > button,#tabs .bdg{font-size:12px}
+  /* La racha ya se lee junto al título: sin repetirla, «Solo trabajo» cabe completo */
+  .hoy-gam small,.hoy-modo:has(svg) > svg.i{display:none}
+  .hoy-modo.on > svg.i{display:block}
+  main .group.bandeja-lista > .tr.b-item{gap:4px 8px;padding:6px 12px 8px}
+  .tr.b-item .b-acts,.tr.b-item.bl-item .b-acts .conv{margin-right:0}
+  .tr.b-item .b-del,.tr.b-item.bl-item .b-acts .del{width:32px;min-width:32px;margin:-3px -8px -3px 0}
+  .panel.conn.slim{padding:0 0 0 12px;margin-top:12px}
+  .mn-acceso{margin-top:12px}
+  #proc .proc-card{margin-bottom:16px}
+  #proc .f-sec{margin-bottom:0}
+}
+/* Remates de la auditoría */
+.gam-pills{grid-template-columns:repeat(2,minmax(0,1fr))}
+.gam-pill{padding:6px 8px;gap:7px}
+main .group > .tr,main .group > .rut-item{padding-top:6px;padding-bottom:6px}
+.pmain{padding:8px 12px 10px}
+.rut-fbar{margin-bottom:8px}
+@media (max-width:1023px){
+  .tr.b-item .b-del,.tr.b-item.bl-item .b-acts .del{justify-self:end;height:32px}
+  .hab-d,.coltabs button,.hero-b .btn,.cap-send{position:relative}
+  .hab-d::after,.coltabs button::after,.hero-b .btn::after,.cap-send::after{content:"";position:absolute;inset:-6.5px 0}
+  .tr.b-item .b-acts .del::after{inset:-7.5px 0}
+}
+.tr.b-item .b-del,.tr.b-item .del{justify-content:center}
+.gam-bdg{padding:7px 10px}
+/* Mapa anual: verde, porque muestra lo ya cumplido */
+.hm-c.l1,.hmap-leg i.l1{background:color-mix(in srgb,var(--ok) 26%,var(--sf2))}
+.hm-c.l2,.hmap-leg i.l2{background:color-mix(in srgb,var(--ok) 52%,var(--sf2))}
+.hm-c.l3,.hmap-leg i.l3{background:color-mix(in srgb,var(--ok) 76%,var(--sf2))}
+.hm-c.l4,.hmap-leg i.l4{background:var(--ok)}
+@media (max-width:359px){
+  main .sec-t{gap:4px}
+  .sec-acts{gap:8px}
+  .sec-t .btn.sm{padding:0 8px}
+  .hoy-gam{display:none}
+}
 </style>
 </head>
 <body>
@@ -4195,7 +4281,7 @@ function pintarBandejaLista(nuevos = [], nuevosBl = []) {
   if (!items.length && !blTodos.length) {
     html += `<div class="zero"><h3>Nada por organizar</h3><p>Lo que guardes aparecerá aquí.</p></div>`;
   }
-  if (!S.conn.url && !pref.v('connOff')) html += `<div class="panel conn slim"><span class="tb">Guardado solo en este dispositivo</span><button class="lnk2" data-a="ajustes">Conectar</button><button class="ib" data-a="connCerrar" aria-label="Ocultar aviso">${ic('x')}</button></div>`;
+  if (!S.conn.url && !pref.v('connOff')) html += `<div class="panel conn slim"><span class="tb">Solo en este dispositivo</span><button class="lnk2" data-a="ajustes">Conectar</button><button class="ib" data-a="connCerrar" aria-label="Ocultar aviso">${ic('x')}</button></div>`;
   z.innerHTML = html;
 }
 // Valida y captura desde un campo. Pregunta antes de duplicar una tarea existente.
@@ -5342,7 +5428,7 @@ function renderProgreso() {
       </div>
     </div>
     <div class="gam-pills">
-      <div class="gam-pill ${st.racha > 0 ? 'on' : ''}">${ic('flame')}<div><b>${st.racha} ${st.racha === 1 ? 'día' : 'días'}</b><span>Racha actual (máx. ${st.rachaMax})</span></div></div>
+      <div class="gam-pill ${st.racha > 0 ? 'on' : ''}">${ic('flame')}<div><b>${st.racha} ${st.racha === 1 ? 'día' : 'días'}</b><span>Racha (máx. ${st.rachaMax})</span></div></div>
       <div class="gam-pill">${ic('shield')}<div><b>${st.escudos} ${st.escudos === 1 ? 'escudo' : 'escudos'}</b><span>1 cada 14 hábitos</span></div></div>
     </div>
   </div>`;
