@@ -2416,6 +2416,61 @@ main .group.bandeja-lista{gap:12px}
   .stp button:not(:disabled):hover,.mn-add:hover{background:var(--sf2)}
   .mn-c:hover{box-shadow:var(--s2)}
 }
+/* ----- Escritorio: aprovechar el ancho sin saturar ----- */
+.side-lvl-f,.hab-streak.on,.hab-streak.on b,.hab-streak.on small{color:var(--warn)}
+.hab-d.fut,.hab-cal-c.fut{opacity:.7}
+@media (min-width:1024px){
+  main{max-width:1680px}
+  #hdr{padding-right:max(24px,calc(100% - 1656px))}
+  :root:not([data-theme="dark"]) #tabs .tcap kbd{background:rgba(0,0,0,.2)}
+  /* El atajo aparece encima del contador, sin reservarle un hueco */
+  #tabs > button:not(.tcap):not(.side-lvl){position:relative}
+  #tabs > button:not(.tcap) > kbd{position:absolute;right:10px;top:50%;transform:translateY(-50%)}
+  #tabs > button:not(.tcap):hover > .bdg,#tabs > button:not(.tcap):focus-visible > .bdg{opacity:0}
+  #tabs .sp-av{gap:6px;padding-right:0}
+  #tabs .sp-bar{width:20px}
+  /* Bandeja */
+  #v-bandeja.on{grid-template-columns:clamp(340px,36%,460px) minmax(0,1fr)}
+  .panel.conn.slim{padding:4px 6px 4px 14px}
+  /* Acción: Enfoque y Hábitos a la izquierda; las tareas a la derecha. El nivel ya está en el panel. */
+  .hoy-gam{display:none}
+  .hoy-man{max-width:none}
+  .hoy-a{position:static}
+  .hoy-b > .sec-t:first-child{margin-top:0}
+  .hoy-a > .sec-t{margin-top:24px}
+  /* Tablero: el botón se queda junto a las etiquetas mientras quepa */
+  .col{max-width:none}
+  .kc-f .mt{flex:1 1 0}
+  /* Progreso */
+  .hab-mini-bar{max-width:none}
+  .hab-wk-head > span{white-space:nowrap}
+  /* Todas las pantallas empiezan a la misma altura */
+  .rut-form,.prog-izq{top:79px}
+  #v-tablero > .fbar,.prog-izq > :first-child,.prog-der > :first-child{margin-top:0}
+}
+@media (min-width:1024px) and (max-width:1279px){
+  #tabs .sp-bar{display:none}
+  #v-bandeja.on{column-gap:24px}
+  /* Poco ancho: el título usa todo el renglón y debajo van asunto y botones, como en el celular */
+  main .group.bandeja-lista > .tr.b-item{display:grid;grid-template-columns:minmax(0,1fr) auto 32px;align-items:center;gap:4px 8px}
+  .tr.b-item .tb{display:contents}
+  .tr.b-item .tt{grid-column:1 / 3;grid-row:1}
+  .tr.b-item .bl-det{grid-column:1 / -1;grid-row:2}
+  .tr.b-item .mt{grid-column:1;grid-row:3;margin:0;min-width:0}
+  .tr.b-item .b-acts,.tr.b-item.bl-item .b-acts .conv{grid-column:2 / 4;grid-row:3;justify-self:end}
+  .tr.b-item .b-del,.tr.b-item.bl-item .b-acts .del{grid-column:3;grid-row:1;justify-self:end}
+  .rut-grid{grid-template-columns:300px minmax(0,1fr)}
+  .rut-form .seg svg.i{display:none}
+  .prog-g{grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:24px}
+  .prog-der .gam-badges{grid-template-columns:1fr}
+}
+/* Hábitos en pantalla amplia: nombre y semana en el mismo renglón, alineados con los días de arriba */
+@media (min-width:1360px){
+  .rut-grid{grid-template-columns:360px minmax(0,1fr)}
+  .hab-card{display:flex;align-items:center;gap:20px}
+  .hab-card-top{flex:1;min-width:0;align-items:center;margin-bottom:0}
+  .hab-wk{flex:none;width:268px}
+}
 </style>
 </head>
 <body>
@@ -4888,9 +4943,9 @@ function renderAccionManana(v) {
     const hero = `<div class="hero hero-man ${area(enf.area) ? 'ca' : ''}" style="--ha:${colorA(enf.area)}" data-id="${enf.id}" data-a="abrir" ${resto.length ? 'data-list="mantop" data-top="manana"' : ''} role="button" tabindex="0" aria-label="Enfoque de mañana: ${esc(enf.titulo)}. Abrir detalle">
       <div class="hero-head"><div class="hero-main"><div class="hero-l">Enfoque</div><div class="hero-t">${esc(enf.titulo)}</div></div></div>
       <div class="mt">${metaCorta(enf, 3, { area:true })}</div></div>`;
-    cuerpo = `<div class="hoy-a">${hero}</div><div class="hoy-b">${htmlCabPlaneadas(resto.length, 'manana')}
+    cuerpo = `<div class="hoy-a">${hero}${desk() ? bloqueHabs : ''}</div><div class="hoy-b">${htmlCabPlaneadas(resto.length, 'manana')}
        <div class="group" data-list="manana" data-hero="${enf.id}" id="mananaList">${resto.map((t, i) => filaHoy(t, i + 2, { sinCk:true })).join('')}${resto.length ? '' : '<div class="empty">Nada más planeado para mañana.</div>'}</div>
-       ${bloqueHabs}${bloqueVirt}
+       ${desk() ? '' : bloqueHabs}${bloqueVirt}
        ${est ? `<p class="hint">Estimado: ${txtHM(est)}${ts.some(t => !t.dur) ? ' · hay tareas sin estimar' : ''}</p>` : ''}</div>`;
   }
   v.innerHTML = `<div class="hoy-top">${htmlAccSwitch()}</div><div class="hoy-g hoy-man">${cuerpo}</div>`;
@@ -4944,7 +4999,8 @@ function renderHoy() {
   }
 
   // ----- Hábitos de hoy (constancia diaria) -----
-  zB += htmlHabitosHoy(modoTrab);
+  // En computadora van bajo Enfoque, para equilibrar las dos columnas.
+  if (desk()) zA += htmlHabitosHoy(modoTrab); else zB += htmlHabitosHoy(modoTrab);
 
   // ----- Planeadas: el resto del orden, numeradas desde 2 (la 1 es Enfoque) -----
   const resto = orden.slice(1);
