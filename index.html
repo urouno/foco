@@ -12,9 +12,9 @@
 <meta name="theme-color" content="#F7F3EB" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#1A1815" media="(prefers-color-scheme: dark)">
 <script>/* Aplica el tema elegido antes de pintar, sin parpadeo */try{var t=(JSON.parse(localStorage.getItem("foco.pref"))||{}).tema;var d=t==="dark"||(t!=="light"&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.dataset.theme=d?"dark":"light";document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.content=d?"#1A1815":"#F7F3EB"})}catch(e){}</script>
-<link rel="manifest" href="manifest.json?v=68">
-<link rel="apple-touch-icon" sizes="180x180" href="icon-180-v2.png">
-<link rel="icon" type="image/png" sizes="512x512" href="icon-512-v2.png">
+<link rel="manifest" href="manifest.json?v=74">
+<link rel="apple-touch-icon" sizes="180x180" href="icon-180-v3.png">
+<link rel="icon" type="image/png" sizes="512x512" href="icon-512-v3.png">
 <title>Foco</title>
 <style>
 /* ===== Sistema visual: plano, neutro y con un solo acento ===== */
@@ -2421,6 +2421,10 @@ main .group.bandeja-lista{gap:12px}
   #tabs > button:not(.tcap):not(.side-lvl){position:relative}
   #tabs > button:not(.tcap) > kbd{position:absolute;right:10px;top:50%;transform:translateY(-50%)}
   #tabs > button:not(.tcap):hover > .bdg,#tabs > button:not(.tcap):focus-visible > .bdg{opacity:0}
+  /* Versión simple del ícono: a este tamaño la sombra lo empastaba */
+  #tabs .marca{flex:none;box-sizing:content-box;border:var(--bt);border-radius:var(--r);background:#C24D2B}
+  #tabs .marca path{fill:none;stroke:#FFFDF9;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+  #tabs .marca circle{fill:#F2B84B}
   #tabs .sp-av{gap:6px;padding-right:0}
   #tabs .sp-bar{width:20px}
   /* Bandeja */
@@ -3045,7 +3049,7 @@ const avisosOn = () => !!pref.v('avisos') && avisosSoportados() && Notification.
 const esIOS = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const enPantallaInicio = () => !!navigator.standalone || matchMedia('(display-mode: standalone)').matches;
 async function mostrarAviso(titulo, cuerpo, tag) {
-  const op = { body:cuerpo, tag, renotify:true, icon:'icon-180.png', badge:'icon-180.png', data:{ url:location.href.split('?')[0] } };
+  const op = { body:cuerpo, tag, renotify:true, icon:'icon-180-v3.png', badge:'icon-180-v3.png', data:{ url:location.href.split('?')[0] } };
   try { const r = 'serviceWorker' in navigator && await navigator.serviceWorker.getRegistration(); if (r) { await r.showNotification(titulo, op); return true; } } catch (e) {}
   try { new Notification(titulo, op); return true; } catch (e) { return false; }
 }
@@ -4113,7 +4117,7 @@ function pintarTabs() {
     <div class="side-lvl-r"><span class="side-lvl-n">Niv. ${lvl} · ${esc(nombreNivel(lvl))}</span>${st.racha ? `<span class="side-lvl-f">${ic('flame')}${st.racha}d</span>` : ''}</div>
     <div class="side-lvl-b"><i style="width:${lPct}%"></i></div>
   </button>` : '';
-  const html = `<div class="brand"><img src="icon-180.png" alt="" width="28" height="28">Foco</div>` + sideGam + grupos
+  const html = `<div class="brand"><svg class="marca" viewBox="0 0 28 28" width="28" height="28" aria-hidden="true"><path d="M6.5 10.5V9A2.5 2.5 0 0 1 9 6.5h1.5M17.5 6.5H19A2.5 2.5 0 0 1 21.5 9v1.5M21.5 17.5V19a2.5 2.5 0 0 1-2.5 2.5h-1.5M10.5 21.5H9A2.5 2.5 0 0 1 6.5 19v-1.5"/><circle cx="14" cy="14" r="2.6"/></svg>Foco</div>` + sideGam + grupos
     + `<button class="tcap" data-a="capFab" aria-label="Capturar tarea o idea"><span class="tp">${ic('plus')}</span><span class="tl">Capturar</span><kbd>N</kbd></button>`
     + (dk ? `<div class="side-p"><details class="sp-sec" data-k="sp" ${pref.v('ab-sp') === 0 ? '' : 'open'}><summary>Proyectos${ic('chevD', 'chev')}</summary><div class="sp-l">${htmlProyectos()}</div></details></div>` : '')
     + `<div class="side-f"><button data-a="ajustes">${ic('gear')}Ajustes</button><details><summary>${ic('info')}Atajos de teclado</summary><span><kbd>N</kbd>Capturar</span><span><kbd>1</kbd>–<kbd>4</kbd>Cambiar de sección</span><span><kbd>H</kbd>Hábitos</span><span><kbd>M</kbd>Vacía tu mente</span><span><kbd>F</kbd>Enfoque</span><span><kbd>Espacio</kbd>Pausar o seguir</span><span><kbd>Esc</kbd>Cerrar</span></details></div>`;
