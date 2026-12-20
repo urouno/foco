@@ -382,9 +382,13 @@ body.inmersivo #tabs,body.inmersivo #menuBtn,body.inmersivo #hSub,body.inmersivo
 .mas{display:flex;align-items:center;justify-content:center;gap:4px;width:100%;min-height:44px;margin-top:6px;border-radius:var(--r-s);color:var(--ac-t);font-weight:600;font-size:var(--fs-s)}
 .mas svg.i{width:var(--ic-s);height:var(--ic-s)}.mas svg.i.up{transform:rotate(180deg)}
 /* ===== Hoy: prioridades, decisiones pendientes ===== */
-.tr.dec{align-items:flex-start}
-.dec-b{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-.dec-b .qk{min-height:36px}
+.tr.dec{align-items:center}
+.ant-mas{margin-top:10px}
+.hab-pie{display:flex;justify-content:flex-end;margin-top:8px}
+.cie-ops{display:flex;gap:8px;margin-top:8px}
+.cerrar-dia{margin-top:24px}
+.cie-h{margin:0 0 12px}
+.tr.pl.on .ck svg.i{opacity:1;transform:none}
 .tr.pl.pend{box-shadow:inset 0 0 0 2px var(--ac)}
 .tr.pl:disabled{opacity:var(--op-dis)}
 .dt-rep{display:flex;align-items:center;gap:6px;margin:10px 4px 0}
@@ -1473,7 +1477,6 @@ main .group > .hr:last-child{border-bottom:0}
   .tr.b-item.bl-item .b-acts .conv{grid-row:2;justify-self:start}
 }
 .tr.dec{padding-top:16px;padding-bottom:16px}
-.dec-b{gap:10px;margin-top:14px}
 .orden-n{color:var(--mut2);font-weight:600}
 
 /* Asunto: un punto de su color y el nombre, sin caja */
@@ -1674,7 +1677,6 @@ main .group > .tr .mt,.rut-item .mt{margin-top:2px;font-size:12.5px}
 main .group > .tr .grip{width:22px;margin:-4px -2px -4px -6px}
 .ck,.dt-ck{width:22px;height:22px;border-radius:6px;box-shadow:none}
 .tr.dec{padding-top:9px;padding-bottom:9px}
-.dec-b{margin-top:7px;gap:6px}
 @media (hover:hover){main .group > .tr:not(.sin-abrir):hover,main .group > .rut-item:hover{background:var(--sf2);border-color:transparent;box-shadow:none}}
 
 /* Acción: cabecera, barra de avance y tarjeta de Enfoque compactas */
@@ -1890,11 +1892,6 @@ main .tr .tt{letter-spacing:-.012em;line-height:1.3}
 .seg.full-seg{display:flex;width:100%}
 .seg.full-seg > button{flex:1;justify-content:center;gap:6px}
 .hoy-top-r{display:flex;align-items:center;gap:6px;margin-left:auto}
-.hoy-gam{background:var(--card);box-shadow:var(--sh-s);font-weight:600;gap:5px}
-.hoy-gam > svg.i{color:var(--ac);width:14px;height:14px}
-.hoy-gam small{display:inline-flex;align-items:center;gap:2px;margin-left:2px;padding-left:5px;border-left:1px solid var(--ln2);color:var(--warn-f);font-weight:700;font-size:11.5px}
-.hoy-gam small svg.i{width:12px;height:12px}
-@media (max-width:410px){.hoy-gam > svg.i{display:none}}
 
 /* Nivel y XP en barra lateral de escritorio (oculto en móvil) */
 #tabs .side-lvl{display:none}
@@ -1910,8 +1907,6 @@ main .tr .tt{letter-spacing:-.012em;line-height:1.3}
 }
 
 /* Hábitos en Acción (Hoy) */
-.hab-cta{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 15px;margin-top:12px}
-.hab-cta b{font-size:14px}
 .hab-prog{height:5px;border-radius:99px;background:var(--sf2);overflow:hidden;margin:2px 0 8px}
 .hab-prog > i{display:block;height:100%;border-radius:99px;background:var(--ac);transition:width var(--t-slow) var(--ease)}
 .sec-t .n.n-ok{background:var(--ac-s);color:var(--ac-t);padding:1px 7px;border-radius:99px;font-size:11.5px;font-weight:700}
@@ -2073,7 +2068,7 @@ main .group > .empty{border:0}
 .b-act,.qk,.qk-up,.ar-cerrar{background:var(--card);border:var(--bt);border-radius:var(--r);box-shadow:var(--s1);color:var(--ink);font-weight:600}
 .qk.pri{background:var(--ac-s);border:var(--bt);color:var(--ac-t)}
 .b-act.del,.b-act.del:active{background:transparent;border-color:transparent;box-shadow:none;color:var(--mut)}
-.chip,.fbtn,.areasel,.dt-add-chip,.hoy-modo,.hoy-gam{background:var(--card);border:var(--bt);border-radius:999px;box-shadow:none;color:var(--ink)}
+.chip,.fbtn,.areasel,.dt-add-chip,.hoy-modo{background:var(--card);border:var(--bt);border-radius:999px;box-shadow:none;color:var(--ink)}
 .areasel.vacia{border:1.5px dashed var(--ln2);color:var(--mut);background:transparent}
 .chip.on,.fbtn.on,.dt-add-chip.on,.hoy-modo.on{background:var(--ac-s);border:var(--bt);color:var(--ac-t);font-weight:600}
 .lnk2{color:var(--ac-t)}
@@ -2263,7 +2258,7 @@ main .sec-t.u-mt0{margin-top:0}
 /* Letra: se juntan los tamaños casi iguales y nada baja de 12 */
 .hero-l,.hero-m,main .group > .tr .mt,.rut-item .mt,.hab-streak,.hab-pct{font-size:13px}
 .hab-streak small{font-size:12px}
-.pkpi span,.sec-t .n.n-hot,.sec-t .n.n-ok,.hoy-gam small,.hab-wk-head,.hab-wk-cols i small,.gam-pill span,.hab-yoy-r > small,.gam-bdg .tb span,.hab-cal-dow{font-size:12px}
+.pkpi span,.sec-t .n.n-hot,.sec-t .n.n-ok,.hab-wk-head,.hab-wk-cols i small,.gam-pill span,.hab-yoy-r > small,.gam-bdg .tb span,.hab-cal-dow{font-size:12px}
 .hab-wk-cols i small{opacity:1}
 #sheet .sh-row h2{font-size:18px}
 
@@ -2279,8 +2274,8 @@ main .sec-t.u-mt0{margin-top:0}
 }
 @media (max-width:1023px){
   #tabs > button,#tabs .bdg{font-size:12px}
-  /* La racha ya se lee junto al título: sin repetirla, «Solo trabajo» cabe completo */
-  .hoy-gam small,.hoy-modo:has(svg) > svg.i{display:none}
+  /* Sin ícono, «Solo trabajo» cabe completo */
+  .hoy-modo:has(svg) > svg.i{display:none}
   .hoy-modo.on > svg.i{display:block}
   main .group.bandeja-lista > .tr.b-item{gap:4px 8px;padding:6px 12px 8px}
   .tr.b-item .b-acts,.tr.b-item.bl-item .b-acts .conv{margin-right:0}
@@ -2313,7 +2308,6 @@ main .group > .tr,main .group > .rut-item{padding-top:6px;padding-bottom:6px}
   main .sec-t{gap:4px}
   .sec-acts{gap:8px}
   .sec-t .btn.sm{padding:0 8px}
-  .hoy-gam{display:none}
 }
 /* ----- Bandeja con aire: es donde se decide, así que respira más que las otras listas -----
    El espacio separa; los contornos se quedan solo en la tarjeta y en «Hoy». */
@@ -2432,8 +2426,7 @@ main .group.bandeja-lista{gap:12px}
   /* Bandeja */
   #v-bandeja.on{grid-template-columns:clamp(340px,36%,460px) minmax(0,1fr)}
   .panel.conn.slim{padding:4px 6px 4px 14px}
-  /* Acción: Enfoque y Hábitos a la izquierda; las tareas a la derecha. El nivel ya está en el panel. */
-  .hoy-gam{display:none}
+  /* Acción: Enfoque y Hábitos a la izquierda; las tareas a la derecha. */
   .hoy-man{max-width:none}
   .hoy-a{position:static}
   .hoy-b > .sec-t:first-child{margin-top:0}
@@ -2712,7 +2705,8 @@ function migrar() {
   (S.backlog || []).forEach(b => { if (b && b.tipo !== 'idea') b.tipo = 'idea'; });
   S.esquema = ESQUEMA;
 }
-S = Object.assign({ tareas:[], habitos:[], sesiones:[], ajustes:defAjustes(), cola:[], timer:null, conn:{ url:'', clave:'' }, ultSync:'', lvlVisto:1, insVistas:null, diaRoll:'', procRec:[], mente:[], menteBor:'', backlog:[] }, S);
+S = Object.assign({ tareas:[], habitos:[], sesiones:[], ajustes:defAjustes(), cola:[], timer:null, conn:{ url:'', clave:'' }, ultSync:'', lvlVisto:1, insVistas:null, diaRoll:'', procRec:[], mente:[], menteBor:'', backlog:[], hist:{} }, S);
+if (!S.hist || typeof S.hist !== 'object') S.hist = {};
 // La clave de IA vive solo aquí: no entra en la cola de sincronización ni en el archivo de respaldo.
 S.ia = Object.assign({ on:false, key:'', modelo:'', preo:false }, S.ia);
 S.ajustes = suavizarAreas(Object.assign(defAjustes(), S.ajustes));
@@ -2999,7 +2993,7 @@ function datosWidget() {
   // Mapa de calor compacto de 14 semanas (L–D) para el widget «progreso»
   const hD = parseYmd(hoyS), semIni = addDays(hoyS, -((hD.getDay() + 6) % 7) - 13 * 7);
   const tCal = {}, mCal = {};
-  vivas().forEach(t => { if (t.estado === 'hecho' && t.hecho) { const d = diaDeISO(t.hecho); if (d >= semIni && d <= hoyS) tCal[d] = (tCal[d] || 0) + 1; } });
+  Object.entries(st.tareasDia || {}).forEach(([d, n]) => { if (d >= semIni && d <= hoyS) tCal[d] = (tCal[d] || 0) + n; });
   Object.entries(st.habDia || {}).forEach(([d, n]) => { if (d >= semIni && d <= hoyS) tCal[d] = (tCal[d] || 0) + n; });
   S.sesiones.forEach(s => { if (esFoco(s) && s.fin) { const d = diaDeISO(s.fin); if (d >= semIni && d <= hoyS) mCal[d] = (mCal[d] || 0) + (+s.min || 0); } });
   let cal = '', diasAct = 0;
@@ -3091,7 +3085,7 @@ function programarAvisosYa() {
     const hm = hm2min(c.planHora || '20:00');
     [hoy(), manana()].forEach(d => en(parseYmd(d).getTime() + hm * 60000, () => {
       if (mananaPlaneada(d) || aLaVista()) return;
-      mostrarAviso('Planea tu siguiente día', 'Elige y ordena tus tareas de mañana en Acción.', 'foco-plan-' + d);
+      mostrarAviso('Planea tu siguiente día', 'Toca «Cerrar el día» en Acción: acomoda lo pendiente y elige con qué empiezas mañana.', 'foco-plan-' + d);
     }));
   }
   [hoy(), manana()].forEach(d => {
@@ -3215,6 +3209,15 @@ function fusionar(j) {
       cambio = true;
     } catch (e) {}
   });
+  // Tareas hechas ya descartadas: se suman las de ambos lados; si aquí hay más que en la hoja, se vuelve a enviar.
+  (j.ajustes || []).filter(a => String(a.clave).startsWith('hechas:')).forEach(a => {
+    const d = a.clave.slice(7);
+    try {
+      const ids = JSON.parse(a.valor); if (!Array.isArray(ids)) return;
+      if (histUnir(d, ids)) cambio = true;
+      if (S.hist[d] && S.hist[d].some(id => !ids.includes(id)) && !pendM.has(a.clave)) histGuardar(d);
+    } catch (e) {}
+  });
   const cfg = (j.ajustes || []).find(a => a.clave === 'config');
   const pendA = S.cola.some(o => o.hoja === 'Ajustes' && o.fila.clave === 'config');
   if (cfg && !pendA && cfg.actualizado > S.ajustes.actualizado) {
@@ -3262,6 +3265,12 @@ function stats() {
   let xp = 0, pomos = 0, focoMin = 0, bandeja0 = 0, madrugador = false, habTotalOk = 0, diasPerfectos = 0, mejorRachaHab = 0;
   const activos = new Set(), pomosDia = {}, tareasDia = {}, habDia = {};
   hechas.forEach(t => { xp += xpTarea(t); const d = diaDeISO(t.hecho); if (d) { activos.add(d); tareasDia[d] = (tareasDia[d] || 0) + 1; } });
+  // Tareas ya descartadas por la limpieza de 5 días: conservan sus puntos y su día activo.
+  const enLista = new Set(vivas().map(t => t.id));
+  Object.keys(S.hist || {}).forEach(d => (S.hist[d] || []).forEach(id => {
+    if (enLista.has(id)) return;
+    xp += xpTarea(); activos.add(d); tareasDia[d] = (tareasDia[d] || 0) + 1;
+  }));
   habs.forEach(h => {
     const sh = statsHabito(h);
     if (sh.rachaMax > mejorRachaHab) mejorRachaHab = sh.rachaMax;
@@ -3361,14 +3370,18 @@ function duplicada(titulo) { const n = norm(titulo).trim(); return n ? activas()
 // Una línea por tarea; quita viñetas ("- ", "• ", "1. ") pero respeta cantidades ("3 llamadas").
 function lineasDe(texto) { return texto.split(/\n+/).map(s => s.replace(/^\s*(?:[-•*·]|\d+[.)])\s+/, '').trim()).filter(Boolean); }
 // Crea tareas a partir de texto. Omite repetidas (salvo forzar) y regresa { creadas, repetidas }.
-function capturar(texto, estado = 'bandeja', extra = {}, forzar = false) {
+// conFecha: reconoce «hoy», «mañana» o un día de la semana y planea la tarea para ese día.
+function capturar(texto, estado = 'bandeja', extra = {}, forzar = false, conFecha = false) {
   const creadas = [], repetidas = [];
   lineasDe(texto).forEach(l => {
-    const p = parsearCaptura(l);
+    const p = conFecha ? capFecha(l) : parsearCaptura(l);
     if (!p.titulo) return;
     const dup = !forzar && (duplicada(p.titulo) || creadas.find(c => norm(c.titulo) === norm(p.titulo)));
     if (dup) { repetidas.push(dup); return; }
-    creadas.push(nuevaTarea(p.titulo, { ...extra, estado, area:'area' in extra ? extra.area : predecirArea(p.titulo) }));
+    const dia = p.fecha === hoy() ? 'hoy' : p.fecha === manana() ? 'manana' : '';
+    const plan = p.fecha ? { fecha:p.fecha, estado:dia === 'hoy' ? 'hoy' : 'prox', ...(dia ? { orden:sigOrden(dia) } : {}) } : {};
+    creadas.push(nuevaTarea(p.titulo, { ...extra, estado, area:'area' in extra ? extra.area : predecirArea(p.titulo), ...plan }));
+    if (dia) registrarOrdenDia(dia);
   });
   return { creadas, repetidas };
 }
@@ -3535,6 +3548,24 @@ function celebrarNivel(lvl) {
 }
 
 // Purga automática: las tareas son desechables una vez terminadas; solo se conservan las de los últimos 5 días.
+// Memoria de tareas hechas: por día, los ids de las que ya se descartaron. Así el XP y la racha no bajan al limpiar.
+// Se respalda en la hoja Ajustes como «hechas:AAAA-MM-DD».
+function histUnir(d, ids) {
+  const h = Array.isArray(S.hist[d]) ? S.hist[d] : [], nuevos = ids.filter(id => id && !h.includes(id));
+  if (!nuevos.length) return false;
+  S.hist[d] = [...h, ...nuevos];
+  return true;
+}
+function histGuardar(d) { encolar('Ajustes', { clave:'hechas:' + d, valor:JSON.stringify(S.hist[d]), actualizado:nowISO() }); }
+// Anota lo descartado por la limpieza (también lo de versiones anteriores que aún se conserve). Lo que borras tú no cuenta.
+function anotarDescartadas() {
+  const porDia = {};
+  (S.tareas || []).forEach(t => {
+    const d = t.borrado && t.estado === 'hecho' && diaDeISO(t.hecho);
+    if (d && diaDeISO(t.actualizado) > addDays(d, DIAS_TAREAS_HECHAS)) (porDia[d] = porDia[d] || []).push(t.id);
+  });
+  Object.keys(porDia).forEach(d => { if (histUnir(d, porDia[d])) histGuardar(d); });
+}
 function purgarTareasViejas() {
   const corte = addDays(hoy(), -DIAS_TAREAS_HECHAS);
   let borradas = 0;
@@ -3558,6 +3589,7 @@ function rollover() {
   porAuto = true;
   dedupSeries();
   purgarTareasViejas();
+  anotarDescartadas();
   vivas().forEach(t => {
     if (t.rec && t.estado !== 'hecho' && !['bandeja', 'algun'].includes(t.estado) && t.id !== reloj) {
       if (!t.fecha || t.fecha < h) {
@@ -3577,8 +3609,8 @@ function rollover() {
   porAuto = false;
   S.diaRoll = h; save();
 }
-// Atrasadas: planeadas para un día que ya pasó y sin completar. Se quedan aquí hasta que las reorganices o completes.
-const pendientesAnteriores = () => vivas().filter(t => ['prox', 'hoy', 'proceso'].includes(t.estado) && t.fecha && t.fecha < hoy()).sort((a, b) => a.fecha.localeCompare(b.fecha) || byOrden(a, b));
+// Atrasadas: planeadas para un día que ya pasó y sin completar (la que está en curso no: ya se ve en Enfoque). Se quedan aquí hasta que las reorganices o completes.
+const pendientesAnteriores = () => vivas().filter(t => ['prox', 'hoy'].includes(t.estado) && t.fecha && t.fecha < hoy()).sort((a, b) => a.fecha.localeCompare(b.fecha) || byOrden(a, b));
 /* «En espera» dejó de existir. Sus tareas se conservan: si tienen una fecha válida (planeada o de seguimiento) la respetan;
    si no, vuelven a Por organizar. De quién se esperaba queda en las notas para no perder información. */
 const esFechaValida = f => /^\d{4}-\d{2}-\d{2}$/.test(f || '') && !isNaN(parseYmd(f));
@@ -3881,8 +3913,22 @@ function mnFecha(txt) {
     || cumple(/(?:\b(?:para\s+el|antes\s+del|el\s+proximo|del|el|este)\s+)?\b(lunes|martes|miercoles|jueves|viernes|sabado|domingo)\b/, m => addDays(h, ((MN_DIAS.indexOf(m[1]) - parseYmd(h).getDay() + 7) % 7) || 7), m => !/\b(?:los|cada)\s+$/.test(n.slice(0, m.index)));
   if (!r) return { fecha:'', sin:txt };
   const sin = (txt.slice(0, r.m.index) + ' ' + txt.slice(r.m.index + r.m[0].length)).replace(/\s+/g, ' ').replace(/\s+([.,;:?!])/g, '$1').trim();
-  return { fecha:r.fecha, sin:mnPalabras(sin) >= 2 ? sin : txt };
+  return { fecha:r.fecha, sin:mnPalabras(sin) >= 2 ? sin : txt, i:r.m.index, l:r.m[0].length };
 }
+// Fecha escrita al capturar («Llamar al banco mañana»). Es prudente: si la fecha parece parte del nombre
+// («junta del lunes», «reporte de hoy», «antes del viernes»), deja el texto como está.
+function capFecha(txt) {
+  const no = { fecha:'', titulo:limpiarTitulo(txt) }, r = mnFecha(txt); if (!r.fecha) return no;
+  const frase = norm(txt.slice(r.i, r.i + r.l)).trim();
+  const pre = txt.slice(0, r.i).replace(/[\s,;:]+$/, ''), post = txt.slice(r.i + r.l).replace(/^[\s,;:.!?]+/, '');
+  if (/^(?:antes|del)\b/.test(frase) || /^(?:de|del|y|o|a)\b/.test(norm(post))) return no;
+  if (/\b(?:de|del|desde|hasta|a|al|con|en|que|y|o|sobre|por|el|la|los|las|antes|despues)$/.test(norm(pre))) return no;
+  // Un día de la semana solo cuenta al inicio o al final; «hoy» y «mañana» también en medio.
+  if (pre && post && !/\b(?:hoy|manana)\b/.test(frase)) return no;
+  const titulo = limpiarTitulo([pre, post].filter(Boolean).join(' '));
+  return titulo ? { fecha:r.fecha, titulo } : no;
+}
+const capFechaTxt = f => `${fechaCorta(f).toLowerCase()}${f === hoy() || f === manana() ? ' · ' + DIAS3[parseYmd(f).getDay()] + ' ' + parseYmd(f).getDate() : ''}`;
 const mnUrgente = txt => /\b(?:urgente|urge|cuanto antes|lo antes posible|ya mismo|hoy mismo)\b/.test(norm(txt));
 const MN_RE_RESUMEN = /^[¿¡\s]*(?:y\s+)?(?:que pasa si|y si|si|no dejo de pensar en|no puedo dejar de pensar en|me (?:preocupan?|angustian?|asustan?|estresan?|agobian?|abruman?|inquietan?)(?:\s+mucho)?(?:\s+que)?|me dan?\s+(?:miedo|panico|terror|ansiedad|pendiente|nervios|culpa|verguenza)(?:\s+que)?(?:\s+de(?:\s+que)?)?|tengo\s+(?:miedo|ansiedad|panico|culpa)(?:\s+de(?:\s+que)?|\s+por)?|temo\s+que|no\s+se\s+(?:si|que|cual|como|cuando|donde|quien|cuanto|cuanta)|me\s+pregunto(?:\s+(?:si|que|como))?|tengo\s+(?:una\s+)?duda(?:\s+(?:sobre|de|con))?|se\s+me\s+(?:ocurre|ocurrio)(?:\s+que)?|tengo\s+una\s+idea(?:\s+(?:de|para))?|una\s+idea(?:\s+(?:de|para))?|idea(?:\s+(?:de|para))?:?|que\s+tal\s+si|estaria\s+\S+|seria\s+\S+|me\s+gustaria|quisiera|quiero|podriamos|podria|el\s+problema\s+(?:es|con|de)(?:\s+que)?|mi\s+problema\s+(?:es|con)(?:\s+que)?|problemas?\s+con)\b\s*/;
 function mnResumen(txt) {
@@ -4384,8 +4430,10 @@ function pintarCapForm(pfx) {
   ta.placeholder = esBandeja ? ct.ph : CAP_TIPOS.pendiente.ph;
   ta.setAttribute('aria-label', esBandeja ? ct.ar : CAP_TIPOS.pendiente.ar);
   const txt = ta.value, lns = lineasDe(txt);
+  if (!lns.length) ui.capSinFecha = false;
+  const fechas = esBl || ui.capSinFecha ? [] : lns.map(capFecha).filter(x => x.fecha);
   // Con una sola línea, el asunto se sugiere solo mientras escribes, salvo que ya hayas elegido uno (o «Sin asunto»).
-  if (!ui.capAreaManual) ui.capArea = !esBl && lns.length === 1 ? predecirArea(limpiarTitulo(lns[0])) : '';
+  if (!ui.capAreaManual) ui.capArea = !esBl && lns.length === 1 ? predecirArea(fechas.length ? fechas[0].titulo : limpiarTitulo(lns[0])) : '';
   const sa = $(`#${pfx}Area`), ar = area(ui.capArea), sug = !!(ar && !ui.capAreaManual);
   sa.classList.toggle('vacia', !ar);
   sa.classList.toggle('sug', sug);
@@ -4400,18 +4448,27 @@ function pintarCapForm(pfx) {
   }
   let h = '';
   if (lns.length === 1 && lns[0].length > 60 && mnSegmentar(lns[0]).length >= 3) h = `Parece que traes varias cosas juntas. <button data-a="mnDesdeCap" data-dest="${pfx}">Vacía tu mente</button>`;
-  else if (lns.length > 1) h = `${lns.length} ${esBl ? 'ideas (una por línea)' : 'tareas (una por línea)'}`;
+  else if (lns.length > 1) h = `${lns.length} ${esBl ? 'ideas (una por línea)' : 'tareas (una por línea)'}${fechas.length ? ` · ${fechas.length} con fecha` : ''}`;
   else if (!esBl && lns.length === 1 && txt.trim().length > 2) {
     const i = analizar(lns[0]).find(x => ['relleno', 'verbo', 'vago'].includes(x.k));
-    const dup = duplicada(limpiarTitulo(lns[0]));
+    const dup = duplicada(fechas.length ? fechas[0].titulo : limpiarTitulo(lns[0]));
     if (dup) h = `<div class="capf-dup">Ya tienes esta tarea en ${ESTADOS[dup.estado]}</div>`;
+    else if (fechas.length) h = `<div class="capf-clar"><span>Se guarda para <b>${capFechaTxt(fechas[0].fecha)}</b></span><button class="b-act" data-a="capSinFecha" data-dest="${pfx}">Quitar fecha</button></div>`;
     else if (i && i.propuesta) h = `<div class="capf-clar"><span>Versión más clara: <b>«${esc(i.propuesta)}»</b></span><button class="b-act" data-a="clarUsar" data-dest="${pfx}" data-v="${esc(i.propuesta)}">Aplicar</button></div>`;
   }
   $(`#${pfx}Hint`).innerHTML = h;
 }
 // Asunto de la captura: el elegido a mano (incluido «Sin asunto») o, si no elegiste, el que se sugiera para cada línea.
 const capExtraAsunto = () => ui.capAreaManual ? { area:ui.capArea || '' } : {};
-function capAreaReset() { ui.capArea = ''; ui.capAreaManual = false; }
+function capAreaReset() { ui.capArea = ''; ui.capAreaManual = false; ui.capSinFecha = false; }
+// Aviso al guardar tareas capturadas: dice a qué día quedaron las que llevan fecha. Devuelve false si ninguna lleva.
+function avisoConFecha(c) {
+  const cf = c.filter(t => t.fecha); if (!cf.length) return false;
+  const t = cf[0], acc = t.fecha <= manana();
+  const ver = () => { if (c.length === 1 && !acc) { abrirSheet({ k:'detalle', id:t.id }); return; } if (acc) { ui.accDia = t.fecha === manana() ? 'manana' : 'hoy'; if (ui.view === 'hoy') render(); else ir('hoy'); } else ir('tablero'); };
+  toast(c.length === 1 ? `Para ${capFechaTxt(t.fecha)}: «${t.titulo}»` : `${c.length} guardadas · ${cf.length} con fecha`, 'Ver', ver, 'cal');
+  return true;
+}
 function pintarCapAreas() { pintarCapForm('cap'); pintarCapForm('capSheet'); }
 function pintarBandejaLista(nuevos = [], nuevosBl = []) {
   const z = $('#bandejaZona'); if (!z) return;
@@ -4455,10 +4512,10 @@ async function capturarDe_(sel, estado, extra) {
   const ta = $(sel); if (!ta) return [];
   const txt = ta.value.trim();
   if (!txt) { sacudir(ta.closest('.cap,.capf,.qcap') || ta, sel === '#enfCap' ? 'Escribe la idea primero' : 'Escribe qué vas a hacer'); ta.focus(); return []; }
-  const lns = lineasDe(txt);
+  const lns = lineasDe(txt), conFecha = sel !== '#enfCap' && !ui.capSinFecha;
   let forzar = false;
   if (lns.length === 1) {
-    const dup = duplicada(parsearCaptura(lns[0]).titulo);
+    const dup = duplicada((conFecha ? capFecha(lns[0]) : parsearCaptura(lns[0])).titulo);
     if (dup) {
       const r = await dialogo({ titulo:'Ya tienes esta tarea', texto:`«${dup.titulo}» ya está en ${ESTADOS[dup.estado]}. ¿Agregarla otra vez?`, ok:'Agregar de todos modos', alt:'Ver la que ya existe', cancelar:'Cancelar' });
       if (r === 2) { ta.value = ''; autoAlto(ta); abrirSheet({ k:'detalle', id:dup.id }); return []; }
@@ -4466,7 +4523,7 @@ async function capturarDe_(sel, estado, extra) {
       forzar = true;
     }
   }
-  const { creadas, repetidas } = capturar(txt, estado, extra, forzar);
+  const { creadas, repetidas } = capturar(txt, estado, extra, forzar, conFecha);
   if (creadas.length) sonidoTick();
   ta.value = ''; autoAlto(ta); ta.focus();
   if (repetidas.length && creadas.length) toast(`${creadas.length} agregados · ${repetidas.length} ${repetidas.length === 1 ? 'repetido omitido' : 'repetidos omitidos'}`);
@@ -4836,6 +4893,56 @@ function decidirPendiente(id, dest) {
   const nom = { hoy:'Hoy', manana:'Mañana', algun:'Algún día' }[dest];
   toast(`«${t.titulo}» pasó a ${nom}`, 'Deshacer', () => { [t.estado, t.fecha, t.hora, t.orden] = prev; upsertT(t); renderVista(); });
 }
+/* Cierre del día: 1) qué pasa con lo pendiente de hoy, 2) con qué empiezas mañana. Nada cambia hasta el último botón. */
+// Las que se repiten no se preguntan: pasan solas a su siguiente día.
+const cierrePend = () => tareasDelDia('hoy').filter(t => !t.rec);
+const cierreDest = (c, t) => c.dest[t.id] || 'manana';
+// Candidatas a ser la primera de mañana. Las que tienen hora van después de las que no, así que solo se eligen entre estas.
+function cierreCand(c) {
+  const ts = [...tareasDelDia('manana'), ...cierrePend().filter(t => cierreDest(c, t) === 'manana')];
+  const sin = ts.filter(t => !t.hora);
+  return sin.length ? sin : ordenarDia(ts).slice(0, 1);
+}
+function abrirCierre() { abrirSheet({ k:'cierre', paso:cierrePend().length ? 1 : 2, dest:{}, prim:'' }); }
+function htmlCierre(c) {
+  const pend = cierrePend(), hechas = hechasEl(hoy()).length;
+  const res = hechas ? `Hoy terminaste ${hechas === 1 ? '1 tarea' : `${hechas} tareas`}. ` : '';
+  if (c.paso === 1) return cab('<h2>Cerrar el día</h2>') + `
+    <p class="hint cie-h">${res}¿Qué hacemos con lo que quedó pendiente?</p>
+    <div class="group">${pend.map(t => `<div class="tr" style="--a:${colorA(t.area)}"><div class="tb"><div class="tt">${esc(t.titulo)}</div><div class="cie-ops" role="radiogroup" aria-label="${esc(t.titulo)}">${[['manana', 'Mañana'], ['algun', 'Algún día'], ['hecho', 'Ya la hice']].map(([v, n]) => { const on = cierreDest(c, t) === v; return `<button class="chip ${on ? 'on' : ''}" data-a="cieDest" data-id="${t.id}" data-v="${v}" role="radio" aria-checked="${on}">${n}</button>`; }).join('')}</div></div></div>`).join('')}</div>
+    <div class="sh-foot"><button class="btn" data-a="cerrarSheet">Cancelar</button><button class="btn pri" data-a="ciePaso" data-v="2">Siguiente</button></div>`;
+  const cand = cierreCand(c), prim = cand.some(t => t.id === c.prim) ? c.prim : (cand[0] || {}).id;
+  return cab('<h2>Cerrar el día</h2>') + (cand.length
+    ? `<p class="hint cie-h">¿Con qué tarea empiezas mañana? Será tu Enfoque.</p>
+    <div class="group" role="radiogroup" aria-label="Primera tarea de mañana">${cand.map(t => `<button class="tr pl ${t.id === prim ? 'on' : ''}" data-a="ciePrim" data-id="${t.id}" style="--a:${colorA(t.area)}" role="radio" aria-checked="${t.id === prim}"><span class="ck">${t.id === prim ? ic('check') : ''}</span><span class="tb"><span class="tt">${esc(t.titulo)}</span><span class="mt">${metaCorta(t, 2, { area:true })}</span></span></button>`).join('')}</div>`
+    : '<div class="zero"><h3>Mañana está libre</h3><p>Puedes cerrar así o agregar tareas para mañana.</p><button class="btn u-mt4" data-a="plan" data-v="manana">Agregar tareas</button></div>')
+    + `<div class="sh-foot">${pend.length ? '<button class="btn" data-a="ciePaso" data-v="1">Atrás</button>' : '<button class="btn" data-a="cerrarSheet">Cancelar</button>'}<button class="btn pri" data-a="cieFin">Cerrar el día</button></div>`;
+}
+async function cerrarDia() {
+  const c = ui.sheet; if (!c || c.k !== 'cierre') return;
+  const pend = cierrePend(), cand = cierreCand(c), prim = cand.some(t => t.id === c.prim) ? c.prim : (cand[0] || {}).id;
+  const tm = T(), rel = pend.find(t => t.id === tm.tareaId);
+  if (rel && enMarcha() && cierreDest(c, rel) !== 'hecho') { toast('Termina o detén el reloj de Enfoque antes de cerrar el día'); return; }
+  const antes = [...new Set([...pend, ...tareasDelDia('manana')])].map(t => [t, { estado:t.estado, fecha:t.fecha, hora:t.hora, orden:t.orden, hecho:t.hecho }]);
+  const relId = tm.tareaId;
+  pend.forEach(t => {
+    const d = cierreDest(c, t);
+    if (d === 'hecho') { completar(t); return; }
+    if (d === 'manana') { t.orden = sigOrden('manana'); t.estado = 'prox'; t.fecha = manana(); }
+    else { t.estado = 'algun'; t.fecha = ''; t.hora = ''; }
+    if (T().tareaId === t.id) { T().tareaId = ''; save(); pushTimer(); }
+    upsertT(t);
+  });
+  const ts = tareasDelDia('manana'), p = byId(prim);
+  if (p && ts.includes(p)) [p, ...ts.filter(t => t !== p)].forEach((t, i) => { if (t.orden !== i + 1) { t.orden = i + 1; upsertT(t); } });
+  registrarOrdenDia('hoy'); registrarOrdenDia('manana'); registrarEvento('plan');
+  cerrarSheet(true, true); ui.accDia = 'manana'; if (ui.view === 'hoy') render(); else ir('hoy');
+  toast(p ? `Día cerrado. Mañana empiezas con «${p.titulo}»` : 'Día cerrado. Descansa', 'Deshacer', () => {
+    antes.forEach(([t, v]) => { Object.assign(t, v); upsertT(t); });
+    if (relId && !T().tareaId) { T().tareaId = relId; save(); pushTimer(); }
+    registrarOrdenDia('hoy'); registrarOrdenDia('manana'); ui.accDia = 'hoy'; renderVista();
+  }, 'check');
+}
 function htmlPlan() {
   const { prox, algun } = candidatosPlan(), dia = plan.para === 'manana' ? 'Mañana' : 'Hoy';
   const fila = t => {
@@ -4893,13 +5000,7 @@ const htmlCabPlaneadas = (n, para) => `<div class="sec-t">Planeadas <span class=
 function htmlHabitosHoy(modoTrab) {
   const d = hoy();
   const todos = habDeDia(d).filter(h => !modoTrab || esAreaTrabajo(h));
-  if (!todos.length) {
-    if (habVivos().length) return '';
-    return `<div class="panel hab-cta">
-      <div class="tb"><b>Hábitos diarios</b><p class="hint u-mt1">Construye constancia día a día (ej. dormir temprano, limpieza facial, solo 1 café).</p></div>
-      <button class="btn sm pri" data-a="irHabitos">${ic('plus')}Crear hábito</button>
-    </div>`;
-  }
+  if (!todos.length) return '';
   const ok = todos.filter(h => habCumplido(h, d)).length;
   const pct = Math.round(ok / todos.length * 100);
   const filas = todos.map(h => {
@@ -4919,9 +5020,13 @@ function htmlHabitosHoy(modoTrab) {
       <button class="ck ${done ? 'on' : 'hint'}" data-a="habCk" data-id="${h.id}" data-d="${d}" aria-label="${done ? 'Desmarcar' : 'Cumplir'} hábito: ${esc(h.titulo)}">${ic('check')}</button>
     </div>`;
   }).join('');
-  return `<div class="sec-t">Hábitos de hoy <span class="n ${ok === todos.length ? 'n-ok' : ''}">${ok}/${todos.length}</span><span class="sp"></span><button class="lnk2" data-a="irHabitos">Ver semana${ic('arrowR')}</button></div>
-    <div class="hab-prog" aria-hidden="true"><i style="width:${pct}%"></i></div>
-    <div class="group">${filas}</div>`;
+  const cuenta = `<span class="n ${ok === todos.length ? 'n-ok' : ''}">${ok}/${todos.length}</span><span class="sp"></span>`;
+  const barra = `<div class="hab-prog" aria-hidden="true"><i style="width:${pct}%"></i></div>`;
+  const verSem = `<button class="lnk2" data-a="irHabitos">Ver semana${ic('arrowR')}</button>`;
+  // En el celular es un renglón que se abre al tocarlo; en computadora la lista llena el espacio bajo Enfoque.
+  return desk()
+    ? `<div class="sec-t">Hábitos de hoy ${cuenta}${verSem}</div>${barra}<div class="group">${filas}</div>`
+    : `<details class="sec-d" data-k="habHoy" ${abierto('habHoy') ? 'open' : ''}><summary class="sec-t">Hábitos ${cuenta}${ic('chevD', 'chev')}</summary>${barra}<div class="group">${filas}</div><div class="hab-pie">${verSem}</div></details>`;
 }
 /* Mañana: la misma estructura que Hoy, con Enfoque, Planeadas y Hábitos programados para mañana. */
 function renderAccionManana(v) {
@@ -4970,7 +5075,7 @@ function renderHoy() {
     zA = modoTrab && ocultas
       ? `<div class="panel zero"><h3>Sin tareas de Trabajo</h3><p>Tienes ${ocultas} ${ocultas === 1 ? 'tarea oculta' : 'tareas ocultas'} de otros asuntos. Siguen guardadas en Hoy.</p><button class="btn u-mt4" data-a="modoTrabajo">Ver todas las tareas</button></div>`
       : total
-      ? `<div class="panel zero"><span class="zero-ok">${ic('check')}</span><h3>Terminaste tus tareas de hoy</h3><p>${hechas.length === 1 ? 'Una tarea hecha.' : `${hechas.length} tareas hechas.`}${ant.length ? '' : ' Las tareas hechas se descartan solas a los 5 días.'}</p><button class="btn pri u-mt4" data-a="accDia" data-v="manana">Ver plan de mañana</button></div>`
+      ? `<div class="panel zero"><span class="zero-ok">${ic('check')}</span><h3>Terminaste tus tareas de hoy</h3><p>${hechas.length === 1 ? 'Una tarea hecha.' : `${hechas.length} tareas hechas.`}${ant.length ? '' : ' Las tareas hechas se descartan solas a los 5 días.'}</p><button class="btn pri u-mt4" data-a="cierre">Cerrar el día</button></div>`
       : `<div class="panel zero"><h3>¿Qué harás hoy?</h3><p>${hay ? 'Agrega tareas de Próximas o Algún día y trabájalas una a la vez.' : 'Anota tus tareas en la Bandeja y después elige qué hacer hoy.'}</p><button class="btn pri u-mt4" data-a="${hay ? 'plan' : 'irBandeja'}" ${hay ? 'data-v="hoy"' : ''}>${hay ? 'Agregar tareas' : 'Ir a la Bandeja'}</button></div>`;
   } else {
     const enCurso = enf.estado === 'proceso';
@@ -4999,28 +5104,31 @@ function renderHoy() {
   }
 
   // ----- Hábitos de hoy (constancia diaria) -----
-  // En computadora van bajo Enfoque, para equilibrar las dos columnas.
-  if (desk()) zA += htmlHabitosHoy(modoTrab); else zB += htmlHabitosHoy(modoTrab);
+  // En computadora van bajo Enfoque, para equilibrar las dos columnas; en el celular, después de Planeadas.
+  if (desk()) zA += htmlHabitosHoy(modoTrab);
 
   // ----- Planeadas: el resto del orden, numeradas desde 2 (la 1 es Enfoque) -----
   const resto = orden.slice(1);
   const zonas = !!(enf || ant.length || hechas.length);
   if (zonas) zB += `${htmlCabPlaneadas(resto.length, 'hoy')}
     <div class="group" data-list="hoy" data-hero="${enf ? enf.id : ''}" id="hoyList">${resto.map((x, i) => filaHoy(x, i + 2, { curso:x.estado === 'proceso' })).join('')}${resto.length ? '' : '<div class="empty">Nada más planeado hoy.</div>'}</div>`;
+  if (!desk()) zB += htmlHabitosHoy(modoTrab);
 
   // ----- Atrasadas (días anteriores sin completar) y Completadas (solo las de hoy) -----
-  const filaDec = (x, botones) => `<div class="tr dec ${area(x.area) ? 'ca' : ''}" style="--a:${colorA(x.area)}" data-a="abrir" data-id="${x.id}" data-drag role="button" tabindex="0"><div class="tb"><div class="tt">${esc(x.titulo)}</div><div class="mt">${metaCorta(x, 2, { area:true })}</div><div class="dec-b">${botones}</div></div><button class="ck" data-a="ck" data-id="${x.id}" aria-label="Marcar como hecha: ${esc(x.titulo)}">${ic('check')}</button></div>`;
+  // Cada atrasada ofrece «Hoy»; Mañana y Algún día están al abrirla. Se ven 3 y el resto al pedirlo.
+  const filaDec = x => `<div class="tr dec ${area(x.area) ? 'ca' : ''}" style="--a:${colorA(x.area)}" data-a="abrir" data-id="${x.id}" data-drag role="button" tabindex="0"><div class="tb"><div class="tt">${esc(x.titulo)}</div><div class="mt">${metaCorta(x, 2, { area:true })}</div></div><button class="qk pri" data-a="pendDest" data-v="hoy" data-id="${x.id}" aria-label="Pasar a hoy: ${esc(x.titulo)}">Hoy</button><button class="ck" data-a="ck" data-id="${x.id}" aria-label="Marcar como hecha: ${esc(x.titulo)}">${ic('check')}</button></div>`;
+  const ANT_VIS = 3, antVis = ui.antTodas ? ant : ant.slice(0, ANT_VIS);
   if (ant.length) zB += `<div class="sec-t">Atrasadas <span class="n n-hot">${ant.length}</span><span class="sp"></span><button class="lnk2" data-a="pendTodasHoy">Mover todas a hoy</button></div>
-    <div class="group" data-list="atrasada">${ant.map(x => filaDec(x, `<button class="qk pri" data-a="pendDest" data-v="hoy" data-id="${x.id}">Hoy</button><button class="qk" data-a="pendDest" data-v="manana" data-id="${x.id}">Mañana</button><button class="qk" data-a="pendDest" data-v="algun" data-id="${x.id}">Algún día</button>`)).join('')}</div>`;
+    <div class="group" data-list="atrasada">${antVis.map(filaDec).join('')}</div>
+    ${ant.length > ANT_VIS ? `<button class="btn full ant-mas" data-a="antTodas" aria-expanded="${!!ui.antTodas}">${ui.antTodas ? 'Ver menos' : `Ver todas (${ant.length})`}</button>` : ''}`;
   if (zonas) zB += `<details class="sec-d" data-k="hechas" ${abierto('hechas') ? 'open' : ''}><summary class="sec-t">Completadas hoy <span class="n">${hechas.length}</span><span class="sp"></span>${ic('chevD', 'chev')}</summary><div class="group" data-list="hecho">${hechas.map(x => filaHecha(x, true)).join('')}${hechas.length ? '' : '<div class="empty">Arrastra aquí una tarea para completarla.</div>'}</div></details>`;
-  const st = stats(), lvl = nivelDe(st.xp);
-  const chipGam = `<button class="chip hoy-gam" data-a="tab" data-v="progreso" aria-label="Nivel ${lvl}: ${nombreNivel(lvl)}, ${st.xp} XP">${ic('trophy')}Niv. ${lvl}${st.racha ? `<small>${ic('flame')}${st.racha}d</small>` : ''}</button>`;
+  if (enf) zB += `<button class="btn full cerrar-dia" data-a="cierre">${ic('check')}Cerrar el día</button>`;
   const barraModo = `<button class="chip hoy-modo ${modoTrab ? 'on' : ''}" data-a="modoTrabajo" role="switch" aria-checked="${modoTrab}" aria-label="Mostrar solo tareas de Trabajo${modoTrab && ocultas ? `. ${ocultas} ${ocultas === 1 ? 'oculta' : 'ocultas'}` : ''}">${ic(modoTrab ? 'check' : 'briefcase')}Solo trabajo${modoTrab && ocultas ? `<small>+${ocultas}</small>` : ''}</button>`;
   // Avance del día en una línea: hechas, tiempo que falta y un tramo por tarea.
   const faltan = orden.reduce((n, x) => n + (+x.dur || 0), 0), sinDur = orden.some(x => !x.dur);
   const avance = total > 1 ? `<div class="dia"><div class="dia-t"><span><b>${hechas.length} de ${total}</b> tareas hechas</span>${faltan ? `<span>${sinDur ? 'Faltan al menos' : 'Faltan'} <b>${txtHM(faltan)}</b></span>` : ''}</div>
     <div class="dia-b ${total > 12 ? 'cont' : ''}" aria-hidden="true">${total > 12 ? `<i class="on" style="width:${hechas.length / total * 100}%"></i>` : Array.from({ length:total }, (_, i) => `<i class="${i < hechas.length ? 'on' : ''}"></i>`).join('')}</div></div>` : '';
-  v.innerHTML = `<div class="hoy-top">${htmlAccSwitch()}<div class="hoy-top-r">${chipGam}${barraModo}</div></div><div class="hoy-g"><div class="hoy-a">${avance}${zA}</div><div class="hoy-b">${zB}</div></div>`;
+  v.innerHTML = `<div class="hoy-top">${htmlAccSwitch()}<div class="hoy-top-r">${barraModo}</div></div><div class="hoy-g"><div class="hoy-a">${avance}${zA}</div><div class="hoy-b">${zB}</div></div>`;
 }
 // Disponible = horario de trabajo − pausas − margen para imprevistos.
 function capacidadMin() { const a = S.ajustes; return Math.max(0, Math.round((hm2min(a.jFin) - hm2min(a.jIni) - (+a.pausa || 0)) * (1 - (+a.margen || 0) / 100))); }
@@ -5523,7 +5631,7 @@ function pintarMini() {
 function acc(k, titulo, valor, cuerpo) {
   return `<details class="acc" data-k="${k}" ${abierto(k) ? 'open' : ''}><summary>${titulo}<span class="v">${valor}</span>${ic('chevD', 'chev')}</summary><div class="acc-b">${cuerpo}</div></details>`;
 }
-// Periodos de Progreso: Hoy, Semana (7d), Mes (30d) y Año (365d / año calendario)
+// Periodos de Progreso: Hoy, Semana (lunes a domingo), Mes (30d) y Año (365d / año calendario)
 function rangoPer(k) {
   const fin = hoy();
   if (k === 'anio') {
@@ -5533,9 +5641,11 @@ function rangoPer(k) {
     for (let d = ini; d <= finY; d = addDays(d, 1)) dias.push(d);
     return { ini, fin:finY, dias, txt:`Año ${y} (${dias.length} días)`, anio:y };
   }
-  const ini = k === 'hoy' ? fin : addDays(fin, k === 'mes' ? -29 : -6);
-  const dias = []; for (let d = ini; d <= fin; d = addDays(d, 1)) dias.push(d);
-  const a = parseYmd(ini), b = parseYmd(fin);
+  // Semana de lunes a domingo, igual que en Hábitos; los días que faltan se ven vacíos.
+  const lun = addDays(fin, -((parseYmd(fin).getDay() + 6) % 7));
+  const ini = k === 'hoy' ? fin : k === 'semana' ? lun : addDays(fin, -29), ult = k === 'semana' ? addDays(lun, 6) : fin;
+  const dias = []; for (let d = ini; d <= ult; d = addDays(d, 1)) dias.push(d);
+  const a = parseYmd(ini), b = parseYmd(ult);
   const txt = ini === fin ? fechaLarga(fin) : `${a.getDate()} ${MESES[a.getMonth()].slice(0, 3)} – ${b.getDate()} ${MESES[b.getMonth()].slice(0, 3)}`;
   return { ini, fin, dias, txt };
 }
@@ -5547,7 +5657,7 @@ function analisisHabitos(habs, dias) {
     const ym = d.slice(0, 7);
     if (!porMes[ym]) porMes[ym] = { ok:0, prog:0 };
     habs.forEach(h => {
-      if (!habToca(h, d)) return;
+      if (d > hoy() || !habToca(h, d)) return;
       dProg++; prog++; porMes[ym].prog++;
       if (habCumplido(h, d)) { dOk++; ok++; porMes[ym].ok++; }
     });
@@ -5803,6 +5913,7 @@ function ayuda(k) {
   return ({
     bandeja:{ d:'Tu espacio de captura rápida. Anota tareas desechables o guarda ideas hasta que decidas convertirlas.', p:[
       ['plus', 'Tareas e ideas', 'Elige arriba si capturas una Tarea o una Idea. Si pegas una lista, cada línea se guarda por separado.'],
+      ['cal', 'Con fecha', 'Escribe «hoy», «mañana» o un día, como «Llamar al banco mañana», y se planea para ese día.'],
       ['folder', 'Asuntos', 'Un asunto agrupa tareas relacionadas. Es opcional.'],
       ['bulb', 'Ideas sin presión', 'Las ideas se quedan aparte, sin mezclarse con tus tareas.'],
       ['sparkle', 'Organiza tus tareas', 'Manda una tarea directo a Hoy o Algún día, o toca «Organizar» para decidir una por una.']] },
@@ -5811,11 +5922,12 @@ function ayuda(k) {
       ['sparkle', 'Ordenar', 'Foco separa cada pensamiento y distingue tareas, problemas, preocupaciones, dudas e ideas.'],
       ['arrowR', 'Siguiente paso', 'Con «Tarea» lo pasas a tus pendientes y sale de tu cabeza al instante.'],
       ['bolt', 'IA opcional', 'Foco funciona sin IA. Si quieres resultados más finos, conecta tu clave gratuita de Gemini.']] },
-    hoy:{ d:'Tus tareas desechables del día (una a la vez en Enfoque) junto con tus Hábitos diarios.', p:[
+    hoy:{ d:'Tus tareas desechables del día (una a la vez en Enfoque) junto con tus hábitos.', p:[
       ['play', 'Enfoque', 'La tarjeta principal es tu prioridad número 1. Toca «Empezar» y corre el reloj ahí mismo.'],
-      ['repeat', 'Hábitos de hoy', 'Tus rutinas y límites diarios con su racha en vivo. Márcalos en un toque para ganar +15 XP (+25 XP extra si cumples todos).'],
+      ['repeat', 'Hábitos', 'Tus rutinas y límites de hoy. En el celular, toca el renglón para abrirlos. Márcalos en un toque para ganar +15 XP (+25 XP extra si cumples todos).'],
       ['list', 'Planeadas', 'El resto del día. Arrastra desde los puntos para cambiar el orden.'],
-      ['check', 'Tareas desechables', 'Las tareas terminadas se conservan solo 5 días y luego se descartan automáticamente para mantener la app ligera.']] },
+      ['sun', 'Cerrar el día', 'Acomoda lo pendiente y elige con qué tarea empiezas mañana.'],
+      ['check', 'Tareas desechables', 'Las tareas terminadas se descartan a los 5 días para mantener la app ligera. Tus puntos y tu racha se conservan.']] },
     tablero:{ d:'Tus tareas en cuatro columnas. Lo completado se conserva solo durante los últimos 5 días.', p:[
       ['bulb', 'Algún día', 'Tareas sin prisa ni fecha definida.'],
       ['list', 'Próximas', 'Lo que no está en Hoy: sin día, para mañana o con fecha futura.'],
@@ -5870,7 +5982,7 @@ function abrirSheet(ctx) {
   sh.classList.toggle('top', !!ctx.top); $('#sheetBg').classList.toggle('top', !!ctx.top);
   sh.classList.toggle('compact', ['areaSel', 'verbo'].includes(ctx.k));
   sh.style.setProperty('--dy', '0px');
-  sh.setAttribute('aria-label', { detalle:'Detalle de la tarea', habito:'Seguimiento del hábito', backlog:'Detalle de la idea', plan:'Agregar tareas', ajustes:'Ajustes', captura:'Capturar', picker:'Elegir tarea', filtro:'Filtrar', menu:'Opciones', proyectos:'Proyectos', lote:'Reasignar asunto', sync:'Sincronización', ayuda:'Ayuda', verbo:'Elegir verbo', areaSel:'Asunto', dividir:'Dividir en pasos', widgets:'Widgets', programar:'Programar', revision:'Revisión de tareas', mente:'Aclarar pensamiento', mnIA:'Inteligencia artificial' }[ctx.k] || '');
+  sh.setAttribute('aria-label', { detalle:'Detalle de la tarea', habito:'Seguimiento del hábito', backlog:'Detalle de la idea', plan:'Agregar tareas', cierre:'Cerrar el día', ajustes:'Ajustes', captura:'Capturar', picker:'Elegir tarea', filtro:'Filtrar', menu:'Opciones', proyectos:'Proyectos', lote:'Reasignar asunto', sync:'Sincronización', ayuda:'Ayuda', verbo:'Elegir verbo', areaSel:'Asunto', dividir:'Dividir en pasos', widgets:'Widgets', programar:'Programar', revision:'Revisión de tareas', mente:'Aclarar pensamiento', mnIA:'Inteligencia artificial' }[ctx.k] || '');
   $('#sheetBg').classList.add('on'); sh.classList.add('on');
   document.documentElement.classList.add('lock');
   if (ctx.k === 'captura') setTimeout(() => $('#capSheetIn')?.focus(), 320);
@@ -5903,6 +6015,7 @@ function refrescarSheet(inicio) {
   else if (c.k === 'habito') { const h = habById(c.id); if (!h || h.borrado) return cerrarSheet(); html = htmlHabitoDetalle(h); }
   else if (c.k === 'backlog') { const bl = blById(c.id); if (!bl || bl.borrado) return cerrarSheet(); html = htmlBacklogDetalle(bl); }
   else if (c.k === 'plan') html = htmlPlan();
+  else if (c.k === 'cierre') html = htmlCierre(c);
   else if (c.k === 'ajustes') html = htmlAjustes();
   else if (c.k === 'captura') html = htmlCaptura();
   else if (c.k === 'picker') html = htmlPicker();
@@ -6488,6 +6601,7 @@ const ACT = {
     b.borrado = true; blGuardar(b); cerrarSheet(false, true);
     toast('Idea eliminada', 'Deshacer', () => { b.borrado = false; blGuardar(b); renderVista(); });
   },
+  capSinFecha:el => { ui.capSinFecha = true; pintarCapForm(el.dataset.dest); $(`#${el.dataset.dest}In`)?.focus(); },
   capAdd:async () => {
     if (capEsBacklog('cap')) {
       const c = capturarBacklogDe('#capIn', ui.capAreaManual && ui.capArea ? ui.capArea : '');
@@ -6502,7 +6616,7 @@ const ACT = {
     const c = await capturarDe('#capIn', 'bandeja', capExtraAsunto());
     if (c.length) capAreaReset();
     pintarCapForm('cap');
-    if (c.length) { pintarBandejaLista(c.map(t => t.id)); encabezado(); pintarTabs(); pulsarTab('bandeja'); toast(c.length > 1 ? `${c.length} en Bandeja` : `En Bandeja: «${c[0].titulo}»`, null, null, 'check'); }
+    if (c.length) { pintarBandejaLista(c.map(t => t.id)); encabezado(); pintarTabs(); if (!avisoConFecha(c)) { pulsarTab('bandeja'); toast(c.length > 1 ? `${c.length} en Bandeja` : `En Bandeja: «${c[0].titulo}»`, null, null, 'check'); } }
   },
   colAdd:el => {
     const col = el.dataset.v, est = col === 'proceso' ? 'hoy' : col;
@@ -6526,6 +6640,8 @@ const ACT = {
     const c = await capturarDe('#capSheetIn', est, extra);
     if (c.length) {
       capAreaReset(); cerrarSheet(false, true);
+      if (est !== 'hoy' && avisoConFecha(c)) return;
+      if (est === 'hoy' && c.some(t => t.fecha !== hoy()) && avisoConFecha(c.filter(t => t.fecha !== hoy()))) return;
       if (est === 'bandeja') {
         pulsarTab('bandeja');
         const enB = ui.view === 'bandeja' && ui.bModo !== 'mente';
@@ -6752,11 +6868,17 @@ const ACT = {
     completar(t, el); regProc(t, 'hecho'); renderVista(); pintarTabs(); pulsarTab('progreso');
   },
   connCerrar:() => { pref.set('connOff', 1); pintarBandejaLista(); },
+  antTodas:() => { ui.antTodas = !ui.antTodas; renderVista(); },
   pendTodasHoy:() => { const modoTrab = !!pref.v('modoTrabajo'); const ids = pendientesAnteriores().filter(t => !modoTrab || esAreaTrabajo(t)).map(t => t.id); if (!ids.length) return; const prev = ids.map(id => { const t = byId(id); return [t, t.estado, t.fecha, t.orden]; });
     let o = sigOrden('hoy'); ids.forEach(id => { const t = byId(id); t.orden = o++; if (t.estado !== 'proceso') t.estado = 'hoy'; t.fecha = hoy(); upsertT(t); }); registrarOrdenDia('hoy'); renderVista();
     toast(`${ids.length} ${ids.length === 1 ? 'tarea pasó' : 'tareas pasaron'} a Hoy`, 'Deshacer', () => { prev.forEach(([t, e, f, or]) => { t.estado = e; t.fecha = f; t.orden = or; upsertT(t); }); renderVista(); }); },
   dtLimQuitar:() => { const t = dtT(); if (!t) return; t.limite = ''; upsertT(t); ui.dtOpen = ''; dtRefrescar(); },
   plGuardar:() => guardarPlan(),
+  cierre:() => abrirCierre(),
+  cieDest:el => { ui.sheet.dest[el.dataset.id] = el.dataset.v; refrescarSheet(); },
+  ciePaso:el => { ui.sheet.paso = +el.dataset.v; refrescarSheet(true); },
+  ciePrim:el => { ui.sheet.prim = el.dataset.id; refrescarSheet(); },
+  cieFin:() => cerrarDia(),
   // Detalle de la tarea
   dtMas:() => { const t = dtT(); if (!t) return; if (dtMasAbierto(t)) { ui.dtMas = false; if (DT_MAS.includes(ui.dtOpen)) ui.dtOpen = ''; } else ui.dtMas = true; refrescarSheet(); },
   dtFila:el => {
@@ -7002,7 +7124,7 @@ const ACT = {
   irAreas:() => { cerrarSheet(true); abrirSheet({ k:'ajustes' }); ACT.areaAdd(); },
   tema:el => { aplicarTema(el.dataset.v); refrescarSheet(); },
   exportar:() => {
-    const blob = new Blob([JSON.stringify({ exportado:nowISO(), tareas:S.tareas, habitos:S.habitos, backlog:S.backlog, sesiones:S.sesiones, ajustes:S.ajustes, mente:S.mente }, null, 1)], { type:'application/json' });
+    const blob = new Blob([JSON.stringify({ exportado:nowISO(), tareas:S.tareas, habitos:S.habitos, backlog:S.backlog, sesiones:S.sesiones, ajustes:S.ajustes, mente:S.mente, hist:S.hist }, null, 1)], { type:'application/json' });
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `foco-respaldo-${hoy()}.json`; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
     toast('Respaldo descargado');
   }
