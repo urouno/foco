@@ -2361,6 +2361,61 @@ main .group.bandeja-lista{gap:12px}
   .col .qadd{margin:12px 2px 6px 0;padding:0}
 }
 @media (max-width:359px){.hab-card{padding:12px}.hab-wk-head{padding:0 13.5px 8px}}
+/* ----- Revisión de consistencia: lo que aún no seguía el cuaderno -----
+   Mismo contorno de tinta en todo lo que se toca, verde para lo hecho y tarjeta para cada elemento de lista. */
+.btn.pri:disabled,.btn.foco:disabled,.btn.tint:disabled{background:var(--sf2);color:var(--mut);opacity:1}
+.btn.dangerf{box-shadow:var(--s2)}
+.hero-t,.zero h3,.sh-row h2,.dlg-box h3,.onb-art h2,.proc-tt,.mn-lead>b{font-weight:700}
+.sec-t .n.n-hot{border-radius:var(--r-s)}
+#toast svg.i{color:inherit}
+/* Interruptores, pasos, días y muestras de color */
+.sw{border:var(--bt);background:var(--sf3)}
+.sw::after{top:1.5px;left:1.5px;border:var(--bt);background:var(--card)}
+:root[data-theme="dark"] .sw::after{background:var(--ink)}
+.stp button{border:var(--bt);border-radius:var(--r);background:var(--card);box-shadow:var(--s1)}
+.stp button:not(:disabled):active,.mn-add:active{transform:translate(1px,1px);box-shadow:none}
+.stp button:disabled{box-shadow:none}
+.days button{border:var(--bt);border-radius:var(--r);background:var(--card);color:var(--ink)}
+.days button.on{border-color:var(--tinta)}
+.ar-r .sw-c{border:var(--bt);box-shadow:none}
+.pal button{border:var(--bt)}
+.pal button.on::after{border-color:var(--tinta)}
+#sheet .in.sm-in{flex:none;width:auto;height:40px;padding:0 10px}
+/* Ayudas alineadas con su título */
+#sheet .hint{margin-left:0;margin-right:0}
+#sheet .hint.u-m02{margin:0 0 10px}
+#proc #procBody .sec-t{margin:16px 0 8px}
+/* Calendario del hábito: igual que la semana de Hábitos */
+.hab-cal-c:not(.on):not(.hoy):not(.off){border-color:transparent;background:var(--sf2)}
+/* Mente: una tarjeta por pensamiento, como en la Bandeja */
+.mn-l{gap:12px;padding:0 2px 2px 0}
+.mn-c{padding:12px 14px;background:var(--card);border:var(--bt);border-radius:var(--r-c);box-shadow:var(--s1)}
+.mn-lead{background:var(--card);border:var(--bt);border-radius:var(--r-c);box-shadow:var(--s2)}
+.mn-add{min-height:32px;border:var(--bt);border-radius:var(--r);background:var(--card);font-weight:600}
+/* Proyectos: avance y casillas en verde, cada proyecto en su tarjeta */
+.sp-bar i{background:var(--ok)}
+.sp-t .ck{border-color:var(--ck);background:var(--card)}
+.sp-t.done .ck,.sp-t.hecha .ck{background:var(--ok);border-color:var(--tinta)}
+.sp-sheet .sp-t .ck{border-width:1.5px}
+.sp-sheet .sp-p{margin-bottom:12px;background:var(--card);border:var(--bt);border-radius:var(--r-c)}
+.sp-sheet .sp-in{border:var(--bt);border-radius:var(--r)}
+/* Lo terminado se lee: sin transparencia, solo tachado y en gris */
+.kc.hecha{opacity:1;background:var(--bg);border-color:var(--ln2);box-shadow:none}
+.tr.done,.tr.hecha,.tr.done .tt,.tr.hecha .tt{opacity:1}
+/* Datos en renglón: los separa el espacio. El punto quedaba suelto al pasar a otro renglón. */
+.mt{column-gap:10px}
+.mt > :not(:first-child)::before{display:none}
+.mn-lead{margin-top:12px}
+.set-r{padding-top:8px;padding-bottom:8px}
+@media (min-width:1024px){
+  #tabs .sub button{border:1.5px solid transparent;border-radius:var(--r)}
+  #tabs .sub button.on{border-color:var(--tinta)}
+  #bandejaZona > .sec-t:first-child{margin-top:0}
+}
+@media (hover:hover){
+  .stp button:not(:disabled):hover,.mn-add:hover{background:var(--sf2)}
+  .mn-c:hover{box-shadow:var(--s2)}
+}
 </style>
 </head>
 <body>
@@ -3747,6 +3802,11 @@ function mnTema(txt) {
   const n = norm(txt); let mejor = '', max = 0;
   MN_TEMAS.forEach(([t, re]) => { const c = (n.match(new RegExp(re.source, 'g')) || []).length; if (c > max) { max = c; mejor = t; } });
   return mejor;
+}
+// «Omova: …» o «Trabajo: …»: reconoce el asunto escrito antes de los dos puntos.
+function buscarArea(tag) {
+  const n = norm(tag); if (!n) return null;
+  return areas().find(a => norm(a.n).replace(/\s+/g, '') === n) || null;
 }
 function mnArea(txt) {
   const n = ' ' + norm(txt).replace(/[^a-z0-9]+/g, ' ') + ' ';
@@ -5345,6 +5405,7 @@ function renderEnfoque() {
     </div>
     <div class="modes ${marcha ? 'hide' : ''}"><div class="seg" role="radiogroup" aria-label="Modo">${[['pomo', `Pomodoro ${a.pomo} min`], ['bloque', 'Bloque de tiempo']].map(([k, n]) => `<button class="${t.modo === k ? 'on' : ''}" data-a="modo" data-v="${k}" role="radio" aria-checked="${t.modo === k}" ${marcha && t.modo !== k ? 'disabled' : ''}>${n}</button>`).join('')}</div></div>
     <div class="ring-wrap" id="ringWrap"><svg viewBox="0 0 280 280" aria-hidden="true">
+      <circle cx="140" cy="140" r="${RING_R}" fill="none" stroke-width="13" style="stroke:var(--tinta)"/>
       <circle cx="140" cy="140" r="${RING_R}" fill="none" stroke-width="10" style="stroke:var(--sf3)"/>
       ${Array.from({ length:60 }, (_, i) => { const g = i * Math.PI / 30, m = i % 5 === 0, a0 = m ? 109 : 113; return `<line class="tk ${m ? 'm' : ''}" x1="${(140 + a0 * Math.cos(g)).toFixed(1)}" y1="${(140 + a0 * Math.sin(g)).toFixed(1)}" x2="${(140 + 116 * Math.cos(g)).toFixed(1)}" y2="${(140 + 116 * Math.sin(g)).toFixed(1)}"/>`; }).join('')}
       <circle id="ringPr" cx="140" cy="140" r="${RING_R}" fill="none" stroke-width="10" stroke-linecap="${frac > .985 || frac < .015 ? 'butt' : 'round'}" style="stroke:${t.fase === 'foco' ? 'var(--ac)' : 'var(--ok-f)'};transition:stroke-dashoffset .5s linear" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - frac)}"/></svg>
@@ -5657,8 +5718,8 @@ function htmlHabitoDetalle(h) {
       <div class="hab-cal-dow" aria-hidden="true"><span>L</span><span>M</span><span>X</span><span>J</span><span>V</span><span>S</span><span>D</span></div>
       <div class="hab-cal-grid">${celdas28.join('')}</div>
     </div>
-    <div class="f-sec"><span class="f-l">Últimos 12 meses</span>
-      <div class="chart hab-12m">${meses12.map(m => `<div class="cb" title="${m.lbl}: ${m.pct}% (${m.ok}/${m.prog})"><span class="cv">${m.prog ? m.pct + '%' : ''}</span><div class="cbar ${m.ok ? '' : 'nul'}" style="height:${m.ok ? Math.max(8, m.pct) : 4}%"></div><span class="cd">${m.lbl}</span></div>`).join('')}</div>
+    <div class="f-sec"><span class="f-l">Últimos 12 meses (% cumplido)</span>
+      <div class="chart hab-12m">${meses12.map(m => `<div class="cb" title="${m.lbl}: ${m.pct}% (${m.ok}/${m.prog})"><span class="cv">${m.prog ? m.pct : ''}</span><div class="cbar ${m.ok ? '' : 'nul'}" style="height:${m.ok ? Math.max(8, m.pct) : 4}%"></div><span class="cd">${m.lbl}</span></div>`).join('')}</div>
     </div>
     <div class="f-sec"><span class="f-l">Tipo</span>
       <div class="chips">
