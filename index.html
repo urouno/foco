@@ -14,7 +14,7 @@
 <meta name="theme-color" content="#F5F4EF" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#191A17" media="(prefers-color-scheme: dark)">
 <script>/* Aplica el tema elegido antes de pintar, sin parpadeo */try{var t=(JSON.parse(localStorage.getItem("foco.pref"))||{}).tema;var d=t==="dark"||(t!=="light"&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.dataset.theme=d?"dark":"light";document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.content=d?"#191A17":"#F5F4EF"})}catch(e){}</script>
-<link rel="manifest" href="manifest.json?v=79">
+<link rel="manifest" href="manifest.json?v=82">
 <link rel="apple-touch-icon" sizes="180x180" href="icon-180-v4.png">
 <link rel="icon" type="image/png" sizes="512x512" href="icon-512-v4.png">
 <title>Foco</title>
@@ -1274,7 +1274,6 @@ body{font-family:var(--ff);letter-spacing:-.006em;font-feature-settings:"cv11","
   #tabs > button.on{font-weight:600}
   #tabs > button.on .tp{color:var(--ac-t)}
   #tabs .tcap{background:var(--ac);color:var(--on-ac);}
-  #tabs .tcap:hover{background:var(--ac-d)}
 }
 
 /* ----- Segmentos en píldora ----- */
@@ -2285,16 +2284,16 @@ main .group.bandeja-lista{gap:12px}
    =================================================================== */
 :root{
   --papel:#F5F4EF; --marfil:#FCFBF8; --carbon:#222320; --grafito:#686963; --piedra:#DADAD2;
-  --bermellon:#F45124; --terracota:#B93412; --oliva:#607653;
+  --bermellon:#E0441B; --terracota:#B93412; --oliva:#607653;
   --bg:var(--papel); --card:var(--marfil); --card-2:var(--marfil); --sf:var(--marfil); --sf2:#ECEBE4; --sf3:var(--piedra);
   --ink:var(--carbon); --mut:var(--grafito); --mut2:#6E6F68;
   --ln:var(--piedra); --ln2:#B9B9B0; --ck:var(--carbon);
   --ac:var(--carbon); --ac-d:#000; --ac-s:#ECEBE4; --ac-t:var(--terracota); --on-ac:#FCFBF8;
-  --foco:var(--bermellon); --foco-s:#FDE7DF; --on-foco:#222320;
+  --foco:var(--bermellon); --foco-s:#FDE7DF; --on-foco:#FCFBF8;
   --ok:var(--oliva); --ok-f:var(--oliva); --ok-s:#E6EBE1; --on-ok:#FCFBF8;
   --hot:#A8321A; --hot-f:#B93412; --hot-s:#F8E3DC; --hot-b:#F8E3DC; --hot-bt:#A8321A;
   --warn:#7A5A14; --warn-f:#9C7420; --warn-s:#F3ECD9;
-  --focus:var(--carbon); --focus-s:rgba(244,81,36,.25);
+  --focus:var(--carbon); --focus-s:rgba(224,68,27,.25);
   --hero:var(--marfil); --glass:rgba(245,244,239,.97);
   --tinta:var(--carbon); --som:transparent;
   --bt:1px solid var(--ln); --s1:none; --s2:none;
@@ -2346,7 +2345,8 @@ main .sec-t.u-mt0{margin-top:0}
 .sec-t .n.n-ok{background:none;color:var(--ok)}
 .sec-t .n.n-hot{background:none;color:var(--hot)}
 .sec-t .lnk2,.sec-t .btn{text-transform:none;letter-spacing:0}
-.lnk2{color:var(--ac-t);font-weight:500}
+.lnk2{color:var(--ink);font-weight:500}
+.lnk2 svg.i{color:var(--mut)}
 .sec-d > summary.sec-t{cursor:pointer}
 
 /* ----- Superficies: sin tarjetas flotantes. Una hoja, filos de 1 px. ----- */
@@ -2360,7 +2360,10 @@ main .group > .empty{padding:14px 0;color:var(--mut);font-size:14px}
 .panel.zero h3{font-family:var(--ff-e);font-weight:500;font-size:24px;letter-spacing:-.01em}
 .panel.zero p{color:var(--mut)}
 .zero-ok{background:var(--ok);color:var(--on-ok);border:0;border-radius:var(--r-s)}
-.panel.conn.slim{border:1px dashed var(--ln2);background:transparent}
+.panel.conn.slim{border:0;border-top:1px solid var(--ln);border-radius:0;background:transparent;padding:12px 0;margin-top:20px}
+.cerrar-dia{border-color:var(--ln2);color:var(--mut);font-weight:500}
+.cerrar-dia svg.i{color:var(--mut2)}
+@media (hover:hover){.cerrar-dia:hover{border-color:var(--ink);color:var(--ink);background:var(--sf2)}.cerrar-dia:hover svg.i{color:var(--ink)}}
 .hero::before,.hab-card::before{display:none}
 .tr .grip{opacity:.35}
 
@@ -2495,11 +2498,15 @@ main .group > .empty{padding:14px 0;color:var(--mut);font-size:14px}
   #tabs > button.tcap::before{display:none}
 }
 #tabs .bdg{background:var(--foco);color:var(--on-foco);border-radius:var(--r-s);font-family:var(--ff-m);font-weight:500}
-#tabs .tdot{background:var(--foco);border-radius:1px}
+#tabs .tdot{background:var(--foco);border-radius:50%;width:7px;height:7px}
 
 /* ----- Mini reproductor, hojas y avisos: lo único que flota lleva sombra ----- */
 #mini{background:var(--card);border:1px solid var(--ln);border-radius:var(--r-c);box-shadow:var(--sh-flota)}
 #mini .mbar{background:var(--foco)}
+@media (max-width:1023px){
+  body.has-mini main{padding-bottom:calc(var(--tabs) + var(--mini) + 44px + var(--bot))}
+  body.has-mini #toast{bottom:calc(var(--tabs) + var(--mini) + 14px + var(--bot))}
+}
 #sheet{background:var(--bg);border:1px solid var(--ln);border-bottom:0;border-radius:var(--r-c) var(--r-c) 0 0;box-shadow:var(--sh-flota)}
 #sheet .group{background:transparent;border:0;border-top:1px solid var(--ln);border-radius:0}
 #sheet .sh-row h2{font-family:var(--ff-e);font-weight:500;font-size:24px;letter-spacing:-.01em}
@@ -2526,14 +2533,23 @@ main .group.bandeja-lista > .tr.b-item{background:transparent;border:0;border-bo
 .mn-lead{background:var(--card);border:0;border-left:3px solid var(--foco);border-radius:0;box-shadow:none}
 #proc .proc-card{border:1px solid var(--ln)}
 
-/* ----- Plan (tablero): retícula, bloques rectangulares ----- */
+/* ----- Plan (tablero): retícula editorial con columnas limpias ----- */
+@media (max-width:1023px){
+  .board{margin:12px 0 0;padding:0;gap:16px}
+  .col{flex:0 0 100%;scroll-margin-left:0}
+}
 .col{background:transparent;border:0;border-radius:0}
-.kc{background:var(--card);border:1px solid var(--ln);border-radius:var(--r);box-shadow:none}
+.col-h{padding:8px 0 6px}
+.col .list{flex:0 1 auto;min-height:0;padding:2px 0 12px}
+.col .qadd{margin:4px 0 8px;padding:0}
+.col .qadd input{padding:0 4px}
+.kc{background:var(--card);border:1px solid var(--ln);border-radius:var(--r-s);box-shadow:none}
 .kc.run{border-left:3px solid var(--foco)}
 .kc.hecha{background:transparent;border-color:var(--ln)}
+.kc .qk.pri{border-color:var(--ln2);color:var(--ink)}
 .coltabs button.on{color:var(--ink);border-bottom-color:var(--foco)}
 .col-h b,.col-h h3{font-family:var(--ff);font-weight:500}
-@media (hover:hover){.kc:hover{background:var(--card);border-color:var(--ln2);box-shadow:none}}
+@media (hover:hover){.kc:hover{background:var(--card);border-color:var(--ln2);box-shadow:none}.kc .qk.pri:hover{border-color:var(--ink);background:var(--sf2)}}
 
 /* ----- Enfoque: lista numerada 01 · 02 · 03 ----- */
 .enf-lista{margin:0 0 28px}
@@ -2629,11 +2645,18 @@ main .group.bandeja-lista > .tr.b-item{background:transparent;border:0;border-bo
 
 /* ----- Progreso y ajustes: índice editorial ----- */
 .gam-hero{border:0;border-top:1px solid var(--ln);border-radius:0;background:transparent;padding:16px 0}
+#v-progreso .panel{background:transparent;border:0;border-top:1px solid var(--ln);border-radius:0;padding:18px 0 0;box-shadow:none}
+.hm-c.hoy{box-shadow:inset 0 0 0 1.5px var(--foco)}
+.hmap-scroll{scrollbar-width:none}
+.hmap-scroll::-webkit-scrollbar{display:none}
 .pkpi{border-bottom:1px solid var(--ln);border-radius:0}
 .pkpi.on{background:transparent;border-bottom:2px solid var(--foco);box-shadow:none}
-.gam-pill{border:1px solid var(--ln);border-radius:var(--r)}
-.gam-bdg{border:1px dashed var(--ln2);border-radius:var(--r)}
-.gam-bdg.on{border-style:solid}
+.gam-pills{gap:16px}
+.gam-pill{border:0;border-top:1px solid var(--ln);border-radius:0;padding:10px 0 4px}
+.gam-badges{gap:0 20px;border-top:1px solid var(--ln)}
+.gam-bdg{border:0;border-bottom:1px solid var(--ln);border-radius:0;padding:10px 0;background:transparent}
+.gam-bdg.on{border-bottom-color:var(--ln2)}
+.gam-bdg-i{background:transparent;border:1px solid var(--ln);border-radius:var(--r-s)}
 .aj-h{background:transparent;border:0;border-bottom:1px solid var(--ln);border-radius:0;padding:8px 0}
 .aj-l{gap:0;border-top:1px solid var(--ln)}
 .aj.on .aj-h{background:transparent}
@@ -2647,18 +2670,30 @@ main .group.bandeja-lista > .tr.b-item{background:transparent;border:0;border-bo
   #tabs > button{border:0;border-radius:var(--r);font-size:15px;font-weight:500}
   #tabs > button.on{background:var(--sf2);border:0;color:var(--ink);box-shadow:inset 3px 0 0 var(--foco)}
   #tabs > button kbd{border:1px solid var(--ln2);background:transparent;color:var(--mut);font-size:11px;min-width:20px;text-align:center}
+  #tabs > button:has(.tdot) > kbd,#tabs > button:has(.bdg) > kbd{display:none}
+  #tabs .bdg{background:var(--sf2);color:var(--ink);border:1px solid var(--ln);font-size:12px;min-width:22px;height:20px;line-height:18px;box-shadow:none}
   #tabs .tcap{background:var(--foco);color:var(--on-foco);border:0;border-radius:var(--r);box-shadow:none}
-  #tabs .tcap kbd,:root:not([data-theme="dark"]) #tabs .tcap kbd{background:rgba(34,35,32,.14);color:var(--on-foco);border:1px solid rgba(34,35,32,.2)}
+  #tabs .tcap:hover{background:color-mix(in srgb,var(--foco) 88%,#000);color:var(--on-foco)}
+  :root[data-theme="dark"] #tabs .tcap:hover{background:color-mix(in srgb,var(--foco) 90%,#fff);color:var(--on-foco)}
+  #tabs .tcap kbd{background:rgba(252,251,248,.18);color:var(--on-foco);border:1px solid rgba(252,251,248,.28)}
+  :root[data-theme="dark"] #tabs .tcap kbd{background:rgba(25,26,23,.16);color:var(--on-foco);border:1px solid rgba(25,26,23,.24)}
   #tabs > button.side-lvl{background:transparent;border:0;border-top:1px solid var(--ln);border-bottom:1px solid var(--ln);border-radius:0}
   #tabs .sub{border-left:1px solid var(--ln);padding-left:0}
   #tabs .sub button{border:0;padding-left:12px;border-radius:0 var(--r) var(--r) 0}
   #tabs .sub button.on{background:var(--sf2);color:var(--ink);box-shadow:inset 2px 0 0 var(--foco);margin-left:-1px;padding-left:13px;border:0}
   #sheet{border:0;border-left:1px solid var(--ln);border-radius:0}
   #hTitle{font-size:40px}
-  .semana{max-width:560px}
-  body.has-mini main{padding-bottom:calc(var(--mini) + 96px)}
+  /* Banda superior de Hoy: semana a la izquierda, filtro a la derecha en la misma línea */
+  .hoy-band{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin:0 0 20px;border-bottom:1px solid var(--ln)}
+  .hoy-band .semana{flex:1;max-width:560px;margin:0;border-bottom:0}
+  .hoy-band .hoy-top{margin:0 0 8px;flex:none}
+  .rut-form{background:transparent;border:0;border-right:1px solid var(--ln);border-radius:0;padding:0 28px 16px 0}
+  .col + .col{border-left:1px solid var(--ln);padding-left:16px}
+  #mini{left:var(--side);right:0;bottom:0;border-radius:0;border:0;border-top:1px solid var(--ln);box-shadow:none}
+  body.has-mini main{padding-bottom:calc(var(--mini) + 72px)}
+  body.has-mini #toast{bottom:calc(var(--mini) + 16px)}
   .col .list{flex:0 1 auto;padding-bottom:12px}
-  .hmap-scroll{padding-right:4px;scrollbar-width:thin}
+  .hmap-scroll{padding-right:0;scrollbar-width:none}
   #onb{justify-content:center;gap:24px}
   #onb .onb-art{flex:0 0 auto;padding:24px 0}
   #onb .onb-foot{max-width:400px;width:100%;margin-inline:auto}
@@ -2666,7 +2701,7 @@ main .group.bandeja-lista > .tr.b-item{background:transparent;border:0;border-bo
 @media (hover:hover){
   .btn:not(:disabled):not(.tint):not(.pri):not(.foco):not(.dangerf):not(.ghost):not(.del-txt):hover,.b-act:not(.del):hover,.qk:not(.pri):hover,.chip:not(:disabled):not(.on):hover,.fbtn:not(.on):hover,.areasel:hover{background:var(--sf2)}
   .btn.pri:not(:disabled):not(.incompleto):hover{background:var(--ac-d)}
-  .btn.foco:not(:disabled):hover{filter:brightness(.95)}
+  .btn.foco:not(:disabled):hover{filter:brightness(.94)}
   .hero:hover{border-color:var(--foco)}
   .tr .ck:hover,.hero .ck:hover,.kc .ck:hover{border-color:var(--ink)}
   .hab-d:not(:disabled):not(.on):hover{border-color:var(--ok)}
@@ -5421,7 +5456,7 @@ function renderAccionManana(v) {
        ${htmlAgenda(ts, false)}${desk() ? '' : bloqueHabs}${bloqueVirt}
        ${est ? `<p class="hint">Estimado: ${txtHM(est)}${ts.some(t => !t.dur) ? ' · hay tareas sin estimar' : ''}</p>` : ''}</div>`;
   }
-  v.innerHTML = `${htmlSemana()}<div class="hoy-top">${htmlAccSwitch()}</div><div class="hoy-g hoy-man">${cuerpo}</div>`;
+  v.innerHTML = `<div class="hoy-band">${htmlSemana()}<div class="hoy-top">${htmlAccSwitch()}</div></div><div class="hoy-g hoy-man">${cuerpo}</div>`;
 }
 /* Selector semanal: la línea de enfoque marca el día que estás viendo; un punto indica que ese día ya tiene tareas. */
 function htmlSemana() {
@@ -5523,7 +5558,7 @@ function renderHoy() {
   const faltan = orden.reduce((n, x) => n + (+x.dur || 0), 0), sinDur = orden.some(x => !x.dur);
   const avance = total > 1 ? `<div class="dia"><div class="dia-t"><span><b>${hechas.length} de ${total}</b> tareas hechas</span>${faltan ? `<span>${sinDur ? 'Faltan al menos' : 'Faltan'} <b>${txtHM(faltan)}</b></span>` : ''}</div>
     <div class="dia-b ${total > 12 ? 'cont' : ''}" aria-hidden="true">${total > 12 ? `<i class="on" style="width:${hechas.length / total * 100}%"></i>` : Array.from({ length:total }, (_, i) => `<i class="${i < hechas.length ? 'on' : ''}"></i>`).join('')}</div></div>` : '';
-  v.innerHTML = `${htmlSemana()}<div class="hoy-top">${htmlAccSwitch()}<div class="hoy-top-r">${barraModo}</div></div><div class="hoy-g"><div class="hoy-a">${avance}${zA}</div><div class="hoy-b">${zB}</div></div>`;
+  v.innerHTML = `<div class="hoy-band">${htmlSemana()}<div class="hoy-top">${htmlAccSwitch()}<div class="hoy-top-r">${barraModo}</div></div></div><div class="hoy-g"><div class="hoy-a">${avance}${zA}</div><div class="hoy-b">${zB}</div></div>`;
 }
 const hCorta = m => !m ? '0m' : m < 60 ? `${m}m` : `${Math.floor(m / 60)}h${m % 60 ? ' ' + (m % 60) + 'm' : ''}`;
 // Momento de una tarea con hora respecto a ahora: 'pronto' (menos de 1 h), 'ahora' o 'tarde'.
@@ -5957,7 +5992,7 @@ function renderEnfoque() {
     ? `<div class="panel done-card"><b>Bloque terminado${x ? ': ' + esc(x.titulo) : ''}</b><div class="btns">
         ${x && x.estado !== 'hecho' ? `<button class="btn pri" data-a="enfCompletar">Marcar tarea como hecha</button>` : ''}
         <button class="btn" data-a="otroBloque">Otro bloque</button><button class="btn" data-a="descansar">Descanso de ${a.corto} min</button></div></div>`
-    : `<div class="ctl-ini"><button class="btn pri grow" data-a="${t.corriendo ? 'pausar' : 'iniciar'}">${t.corriendo ? ic('pause') + 'Pausar' : ic('play', 'fill') + (marcha ? 'Reanudar' : 'Empezar')}</button>
+    : `<div class="ctl-ini"><button class="btn ${t.corriendo && !descanso ? 'foco' : 'pri'} grow" data-a="${t.corriendo ? 'pausar' : 'iniciar'}">${t.corriendo ? ic('pause') + 'Pausar' : ic('play', 'fill') + (marcha ? 'Reanudar' : 'Empezar')}</button>
         ${marcha ? `<button class="btn ghost-t" data-a="detener" aria-label="Terminar sesión">Finalizar</button>` : ''}${descanso ? `<button class="btn" data-a="saltar" aria-label="Saltar descanso">Saltar</button>` : ''}</div>`;
   const lista = listaEnfoque(), totalL = lista.reduce((n, y) => n + (+y.dur || 0), 0);
   const htmlLista = !marcha && lista.length ? `<div class="enf-lista"><div class="sec-t u-mt0">Tu lista <span class="n">${lista.length} ${lista.length === 1 ? 'tarea' : 'tareas'}${totalL ? ' · ' + txtHM(totalL) : ''}</span></div>
@@ -6225,11 +6260,11 @@ function renderProgreso() {
 
   // Medallas / Logros de Gamificación
   const desbloq = st.logros.filter(l => l.ok).length;
-  const logrosCard = `<div class="sec-t">Medallas y logros <span class="n">${desbloq}/${st.logros.length}</span></div>
+  const logrosCard = `<details class="sec-d" data-k="logros" ${abierto('logros') ? 'open' : ''}><summary class="sec-t">Medallas y logros <span class="n">${desbloq}/${st.logros.length}</span><span class="sp"></span>${ic('chevD', 'chev')}</summary>
     <div class="gam-badges">${st.logros.map(l => `<div class="gam-bdg ${l.ok ? 'on' : ''}">
       <span class="gam-bdg-i">${ic(l.ic)}</span>
       <div class="tb"><b>${esc(l.n)}</b><span>${esc(l.d)}</span></div>
-    </div>`).join('')}</div>`;
+    </div>`).join('')}</div></details>`;
 
   v.innerHTML = `<div class="prog-g"><div class="prog-izq">
     ${gamCard}
