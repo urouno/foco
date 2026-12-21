@@ -2039,9 +2039,15 @@ main .sec-t.u-mt0{margin-top:0}
   .ck::after,.hero .ck::after{inset:-12.5px}
   .dt-ck::after{content:"";position:absolute;inset:-12.5px}
   .b-act::after,.qk::after,.chip::after,.areasel::after,.btn.sm::after{inset:-7.5px 0}
-  .fbtn,.dt-add-chip{position:relative}
+  .b-act.del::after,.tr.b-item .b-del::after,.tr.b-item.bl-item .b-acts .del::after{inset:-7.5px -6px}
+  .fbtn,.dt-add-chip,.col-add,.xmini,#toast button,.enf-lista .el-b{position:relative}
   .fbtn::after,.dt-add-chip::after{content:"";position:absolute;inset:-7.5px 0}
-  .seg button::after,.seg.mini button::after{display:block;inset:-9.5px 0}
+  .enf-lista .el-b::after{content:"";position:absolute;inset:-9px 0}
+  .col-add::after,.mn-del::after{content:"";position:absolute;inset:-6px}
+  .xmini::after{content:"";position:absolute;inset:-10px}
+  #toast button::after{content:"";position:absolute;inset:-8px -6px}
+  .seg button{min-width:36px;justify-content:center}
+  .seg button::after,.seg.mini button::after{display:block;inset:-9.5px -8px}
 }
 @media (max-width:1023px){
   #tabs > button,#tabs .bdg{font-size:12px}
@@ -2065,8 +2071,9 @@ main .group > .tr,main .group > .rut-item{padding-top:6px;padding-bottom:6px}
 @media (max-width:1023px){
   .tr.b-item .b-del,.tr.b-item.bl-item .b-acts .del{justify-self:end;height:32px}
   .hab-d,.coltabs button,.hero-b .btn,.cap-send{position:relative}
-  .hab-d::after,.coltabs button::after,.hero-b .btn::after,.cap-send::after{content:"";position:absolute;inset:-6.5px 0}
-  .tr.b-item .b-acts .del::after{inset:-7.5px 0}
+  .coltabs button::after,.hero-b .btn::after,.cap-send::after{content:"";position:absolute;inset:-6.5px 0}
+  .hab-d::after{content:"";position:absolute;inset:-8px -2px}
+  .tr.b-item .b-acts .del::after{inset:-7.5px -6px}
 }
 .tr.b-item .b-del,.tr.b-item .del{justify-content:center}
 .gam-bdg{padding:7px 10px}
@@ -4518,14 +4525,17 @@ function renderVista() {
 let renderPend = false;
 function renderSeguro() {
   const a = document.activeElement;
-  if (D.st || (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) || $('#proc').classList.contains('on')) { renderPend = true; return; }
+  if (D.st || D.swiping || D.sheetDrag || (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) || $('#proc').classList.contains('on')) { renderPend = true; return; }
   render(); if (ui.sheet) refrescarSheet();
+}
+function actualizarLock() {
+  document.documentElement.classList.toggle('lock', !!(ui.sheet || $('#proc').classList.contains('on') || $('#onb').classList.contains('on') || $('#dlg').classList.contains('on')));
 }
 document.addEventListener('focusout', e => {
   const el = e.target;
   if (el.matches && el.matches('[data-in="dtTitulo"]') && !el.value.trim()) { const t = dtT(); if (t) { el.value = t.titulo; autoAlto(el); toast('El título no puede quedar vacío'); } }
   if (el.matches && el.matches('[data-in="areaN"]') && !el.value.trim()) { const a = area(el.dataset.id); if (a) { el.value = a.n; toast('El asunto necesita un nombre'); } }
-  setTimeout(() => { if (renderPend && !D.st) { renderPend = false; renderSeguro(); } }, 300);
+  setTimeout(() => { if (renderPend && !D.st && !D.swiping && !D.sheetDrag) { renderPend = false; renderSeguro(); } }, 300);
 });
 
 let toastT;
@@ -4559,19 +4569,27 @@ function dialogo({ titulo, texto = '', ok = 'Aceptar', cancelar = 'Cancelar', al
     const tres = !!alt;
     d.innerHTML = `<div class="dlg-box" role="alertdialog" aria-modal="true" aria-labelledby="dlgT"><h3 id="dlgT">${esc(titulo)}</h3>${texto ? `<p>${esc(texto)}</p>` : ''}<div class="dlg-b ${tres ? 'col' : ''}">${tres ? bOk + bAlt + bNo : bNo + bOk}</div></div>`;
     d.classList.add('on');
-    document.documentElement.classList.add('lock');
-    setTimeout(() => { const b = $('[data-dlg="1"]', d); if (b) b.focus(); }, 50);
-    const escK = e => { if (e.key === 'Escape') { e.stopImmediatePropagation(); fin(0); } };
+    actualizarLock();
+    setTimeout(() => { if (dlgFin !== fin) return; const b = $('[data-dlg="1"]', d); if (b) b.focus(); }, 50);
+    const escK = e => {
+      if (e.key === 'Escape') { e.stopImmediatePropagation(); fin(0); return; }
+      if (e.key === 'Tab') {
+        const f = $$('button:not([disabled])', d);
+        if (f.length) { const i = f.indexOf(document.activeElement); if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); } else if (!e.shiftKey && (i === f.length - 1 || i < 0)) { e.preventDefault(); f[0].focus(); } }
+      }
+    };
+    const noScroll = e => { if (e.target === d && e.cancelable) e.preventDefault(); };
     const fin = v => {
       if (dlgFin !== fin) return;
       dlgFin = null;
-      d.classList.remove('on'); d.onclick = null; document.removeEventListener('keydown', escK, true);
-      if (!ui.sheet && !$('#proc').classList.contains('on') && !$('#onb').classList.contains('on')) document.documentElement.classList.remove('lock');
+      d.classList.remove('on'); d.onclick = null; document.removeEventListener('keydown', escK, true); d.removeEventListener('touchmove', noScroll);
+      actualizarLock();
       if (prev && document.contains(prev) && prev.focus) prev.focus({ preventScroll:true });
       res(v);
     };
     dlgFin = fin;
     document.addEventListener('keydown', escK, true);
+    d.addEventListener('touchmove', noScroll, { passive:false });
     d.onclick = e => { const b = e.target.closest('[data-dlg]'); if (b) fin(+b.dataset.dlg); else if (e.target === d) fin(0); };
   });
 }
@@ -5132,7 +5150,7 @@ function abrirProc() {
 }
 function cerrarProc() {
   guardarTituloProc();
-  $('#proc').classList.remove('on'); document.documentElement.classList.remove('lock');
+  $('#proc').classList.remove('on'); actualizarLock();
   proc = null; render();
 }
 function tActualProc() { return proc && byId(proc.ids[proc.i]); }
@@ -6337,7 +6355,7 @@ function pintarOnb() {
 }
 function cerrarOnb() {
   $('#onb').classList.remove('on'); pref.set('onb', 1);
-  if (!ui.sheet && !$('#proc').classList.contains('on')) document.documentElement.classList.remove('lock');
+  actualizarLock();
   if (!vivas().length && !habVivos().length) ir('bandeja');
 }
 
@@ -6357,11 +6375,12 @@ function abrirSheet(ctx) {
   const sh = $('#sheet');
   sh.classList.toggle('top', !!ctx.top); $('#sheetBg').classList.toggle('top', !!ctx.top);
   sh.classList.toggle('compact', ['areaSel', 'verbo'].includes(ctx.k));
+  sh.style.transition = '';
   sh.style.setProperty('--dy', '0px');
   sh.setAttribute('aria-label', { detalle:'Detalle de la tarea', habito:'Seguimiento del hábito', backlog:'Detalle de la idea', plan:'Agregar tareas', cierre:'Cerrar el día', ajustes:'Ajustes', captura:'Capturar', picker:'Elegir tarea', filtro:'Filtrar', menu:'Opciones', proyectos:'Proyectos', lote:'Reasignar asunto', sync:'Sincronización', ayuda:'Ayuda', verbo:'Elegir verbo', areaSel:'Asunto', dividir:'Dividir en pasos', widgets:'Widgets', programar:'Programar', revision:'Revisión de tareas', mente:'Aclarar pensamiento', mnIA:'Inteligencia artificial' }[ctx.k] || '');
   $('#sheetBg').classList.add('on'); sh.classList.add('on');
-  document.documentElement.classList.add('lock');
-  if (ctx.k === 'captura') setTimeout(() => $('#capSheetIn')?.focus(), 320);
+  actualizarLock();
+  if (ctx.k === 'captura') setTimeout(() => { if (ui.sheet && ui.sheet.k === 'captura') $('#capSheetIn')?.focus(); }, 320);
   else setTimeout(() => { if (ui.sheet && !sh.contains(document.activeElement)) { const x = $('#sheet .ib.x'); if (x) x.focus({ preventScroll:true }); } }, 320);
 }
 function cerrarSheet(silencioso, sinVolver) {
@@ -6371,7 +6390,7 @@ function cerrarSheet(silencioso, sinVolver) {
   if (ui.sheet.k === 'detalle') guardarDetalleTexto();
   ui.sheet = null;
   $('#sheetBg').classList.remove('on'); $('#sheet').classList.remove('on');
-  if (!$('#proc').classList.contains('on') && !$('#onb').classList.contains('on')) document.documentElement.classList.remove('lock');
+  actualizarLock();
   const a = document.activeElement; if (a && a.blur && $('#sheet').contains(a)) a.blur();
   if (!silencioso) render();
   const o = ui.focoOrigen; ui.focoOrigen = null;
@@ -7035,9 +7054,15 @@ const ACT = {
   procesar:() => abrirProc(),
   abrir:el => abrirSheet({ k:'detalle', id:el.dataset.id }),
   quitar:el => {
-    const t = byId(el.dataset.id), card = el.closest('.tr'); if (!t) return;
+    const t = byId(el.dataset.id), card = el.closest('.tr');
+    if (!t || t.borrado || (card && (card.classList.contains('out') || card.classList.contains('done')))) return;
     if (card) card.classList.add('out');
-    setTimeout(() => { t.borrado = true; upsertT(t); renderVista(); toast('Tarea eliminada', 'Deshacer', () => { t.borrado = false; upsertT(t); renderVista(); }); }, 220);
+    if (T().tareaId === t.id) { cerrarTramo(); T().tareaId = ''; save(); pushTimer(); }
+    setTimeout(() => {
+      if (t.borrado) return;
+      t.borrado = true; upsertT(t); renderVista();
+      toast('Tarea eliminada', 'Deshacer', () => { t.borrado = false; upsertT(t); renderVista(); });
+    }, 220);
   },
   ck:el => {
     const t = byId(el.dataset.id); if (!t || t.estado === 'hecho') return;
@@ -7105,6 +7130,7 @@ const ACT = {
   loteBorrar:() => {
     const ts = [...(ui.bSel || [])].map(byId).filter(Boolean);
     if (!ts.length) return;
+    if (ts.some(t => T().tareaId === t.id)) { cerrarTramo(); T().tareaId = ''; save(); pushTimer(); }
     ts.forEach(t => { t.borrado = true; upsertT(t); });
     ui.bSel = null; render();
     toast(`${ts.length} ${ts.length === 1 ? 'tarea eliminada' : 'tareas eliminadas'}`, 'Deshacer', () => { ts.forEach(t => { t.borrado = false; upsertT(t); }); render(); });
@@ -7142,7 +7168,7 @@ const ACT = {
   pProx:() => { guardarTituloProc(); if (!procArea()) return; const t = tActualProc(); t.estado = 'prox'; t.fecha = ''; t.hora = ''; upsertT(t); pulsarTab('hoy'); volarProc('right'); },
   pManana:() => { guardarTituloProc(); if (!procArea()) return; const t = tActualProc(); t.orden = sigOrden('manana'); t.estado = 'prox'; t.fecha = manana(); upsertT(t); pulsarTab('hoy'); volarProc('right'); },
   pAlgun:() => { guardarTituloProc(); if (!procArea()) return; const t = tActualProc(); setEstado(t, 'algun'); upsertT(t); pulsarTab('hoy'); volarProc('right'); },
-  pBorrar:() => { const t = tActualProc(); if (!t) return; t.borrado = true; upsertT(t); volarProc('left'); toast('Tarea eliminada', 'Deshacer', () => { t.borrado = false; upsertT(t); if (proc) { proc.ids.splice(proc.i, 0, t.id); renderProc(); } else renderVista(); }); },
+  pBorrar:() => { const t = tActualProc(); if (!t) return; if (T().tareaId === t.id) { cerrarTramo(); T().tareaId = ''; save(); pushTimer(); } t.borrado = true; upsertT(t); volarProc('left'); toast('Tarea eliminada', 'Deshacer', () => { t.borrado = false; upsertT(t); if (proc) { proc.ids.splice(proc.i, 0, t.id); renderProc(); } else renderVista(); }); },
   // Hábitos y Planear
   modoTrabajo:() => {
     const on = !pref.v('modoTrabajo');
@@ -7493,9 +7519,10 @@ const ACT = {
   }
 };
 document.addEventListener('click', e => {
-  if (D.justDragged) { e.preventDefault(); e.stopPropagation(); return; }
+  if (D.justDragged && !e.target.closest('#dlg')) { e.preventDefault(); e.stopPropagation(); return; }
   const el = e.target.closest('[data-a]'); if (!el) return;
   if (el.disabled) return;
+  if (el.closest('.tr.out,.tr.done,.kc.out,.kc.done,.wd-t.out,.wd-t.done,.rut-item.out,.rut-item.done')) return;
   if (proc && proc.ocupado && el.closest('#proc')) return;
   const f = ACT[el.dataset.a]; if (f) f(el, e);
 }, true);
@@ -7650,19 +7677,36 @@ document.addEventListener('keydown', e => {
 /* ================= Arrastrar con el dedo =================
    Hoy: solo desde el asa de puntos (no estorba al tocar la tarjeta).
    Tablero y Agenda: mantener presionado. */
+function touchPorId(list, id) {
+  if (!list) return null;
+  for (let i = 0; i < list.length; i++) if (list[i].identifier === id) return list[i];
+  return null;
+}
+function bloquearClick(ms = 350) {
+  D.justDragged = true;
+  clearTimeout(D._jdT);
+  D._jdT = setTimeout(() => { D.justDragged = false; }, ms);
+}
+function flushingRender() {
+  if (renderPend && !D.st && !D.swiping && !D.sheetDrag) { renderPend = false; renderSeguro(); }
+}
 function dInicio(e, p) {
-  if (D.st) return;
+  if (D.finDrop) D.finDrop();
+  if (D.st || D.swiping || D.sheetDrag) return;
   if (e.target.closest('#sheet,#proc,#mini,#onb,#dlg')) return;
-  const item = e.target.closest('[data-drag]'); if (!item) return;
+  const item = e.target.closest('[data-drag]');
+  if (!item || item.classList.contains('out') || item.classList.contains('done')) return;
   const grip = !!e.target.closest('[data-grip]');
   if (!grip && (item.dataset.drag === 'grip' || e.target.closest('button,input,textarea,select'))) return;
   const tactil = e.type === 'touchstart';
-  const st = D.st = { item, x0:p.clientX, y0:p.clientY, x:p.clientX, y:p.clientY, lifted:false, tactil, grip };
+  const st = D.st = { item, x0:p.clientX, y0:p.clientY, x:p.clientX, y:p.clientY, lifted:false, tactil, grip, tid:tactil ? p.identifier : null };
   if (!grip) st.timer = setTimeout(() => levantar(st), tactil ? 320 : 9999);
 }
 function levantar(st) {
   if (D.st !== st || st.lifted) return;
-  const it = st.item, r = it.getBoundingClientRect();
+  const it = st.item;
+  if (!it || !document.contains(it) || !it.parentElement) { D.st = null; return; }
+  const r = it.getBoundingClientRect();
   st.lifted = true;
   st.origen = it.parentElement.dataset.list; st.enBoard = !!it.closest('.board');
   if (['hoy', 'atrasada', 'hecho'].includes(st.origen)) { const dh = $('details[data-k="hechas"]'); if (dh) dh.open = true; }
@@ -7678,13 +7722,14 @@ function levantar(st) {
 }
 function dMover(e) {
   const st = D.st; if (!st) return;
-  const p = e.touches ? e.touches[0] : e; if (!p) return;
+  const p = st.tactil ? touchPorId(e.touches, st.tid) : (e.touches ? null : e);
+  if (!p) return;
   st.x = p.clientX; st.y = p.clientY;
   if (!st.lifted) {
     const dist = Math.hypot(st.x - st.x0, st.y - st.y0);
     if (st.grip) { if (e.cancelable) e.preventDefault(); if (dist > 3) levantar(st); return; }
     if (!st.tactil && dist > 6) { clearTimeout(st.timer); levantar(st); }
-    else if (st.tactil && dist > 9) { clearTimeout(st.timer); D.st = null; }
+    else if (st.tactil && (dist > 9 || e.cancelable === false)) { clearTimeout(st.timer); D.st = null; }
     return;
   }
   if (e.cancelable) e.preventDefault();
@@ -7753,32 +7798,52 @@ function bucle(st) {
   if (movio) mover(st);
   st.raf = requestAnimationFrame(() => bucle(st));
 }
-function dFin() {
+function dFin(e) {
   const st = D.st; if (!st) return;
+  if (e && e.type && e.type.startsWith('touch') && st.tactil) {
+    if (e.touches && touchPorId(e.touches, st.tid)) return;
+  }
+  D.st = null;
   clearTimeout(st.timer);
-  if (!st.lifted) { D.st = null; return; }
+  if (!st.lifted) { flushingRender(); return; }
   cancelAnimationFrame(st.raf);
-  D.justDragged = true; setTimeout(() => D.justDragged = false, 400);
+  bloquearClick(400);
   document.body.classList.remove('dragging');
   $$('.col.over,.hero.over,.dz.over').forEach(c => c.classList.remove('over'));
-  if (st.top) { st.g.remove(); st.item.classList.remove('ph'); D.st = null; haptico('drop'); hacerPrimera(st.item.dataset.id, st.top); return; }
+  if (!document.contains(st.item)) {
+    if (st.g) st.g.remove();
+    st.item.classList.remove('ph');
+    flushingRender();
+    return;
+  }
+  if (st.top) { st.g.remove(); st.item.classList.remove('ph'); haptico('drop'); hacerPrimera(st.item.dataset.id, st.top); flushingRender(); return; }
   const r = st.item.getBoundingClientRect();
   const x0 = st.gx != null ? st.gx : parseFloat(st.g.style.left) || r.left;
   const y0 = st.gy != null ? st.gy : parseFloat(st.g.style.top) || r.top;
   const rot0 = st.rot || 0;
-  springAnim({
+  let listo = false, stopSp = null;
+  const concluir = () => {
+    if (listo) return;
+    listo = true;
+    if (stopSp) { stopSp(); stopSp = null; }
+    if (D.finDrop === concluir) D.finDrop = null;
+    if (st.g) st.g.remove();
+    st.item.classList.remove('ph');
+    haptico('drop');
+    const list = st.item.parentElement;
+    if (!document.contains(st.item) || !list || !list.dataset.list) { renderVista(); flushingRender(); return; }
+    soltar(st.item.dataset.id, list.dataset.list, $$(':scope > [data-drag]', list).map(n => n.dataset.id), st.item, list);
+    flushingRender();
+  };
+  D.finDrop = concluir;
+  stopSp = springAnim({
     from: 0, to: 1, k: 380, c: 28,
     onUpdate: p => {
       st.g.style.left = (x0 + (r.left - x0) * p).toFixed(1) + 'px';
       st.g.style.top = (y0 + (r.top - y0) * p).toFixed(1) + 'px';
       st.g.style.transform = `rotate(${(rot0 * (1 - p)).toFixed(2)}deg) scale(${(1.03 - 0.03 * p).toFixed(3)})`;
     },
-    onDone: () => {
-      st.g.remove(); st.item.classList.remove('ph'); D.st = null; haptico('drop');
-      const list = st.item.parentElement;
-      if (!list || !list.dataset.list) { renderVista(); return; }
-      soltar(st.item.dataset.id, list.dataset.list, $$(':scope > [data-drag]', list).map(n => n.dataset.id), st.item, list);
-    }
+    onDone: concluir
   });
 }
 function soltar(id, destino, ids, el, list) {
@@ -7826,36 +7891,48 @@ function soltar(id, destino, ids, el, list) {
   if (destino !== 'hecho') ids.forEach((x, i) => { const o = byId(x); if (o && +o.orden !== i) { o.orden = i; upsertT(o); } });
   renderVista();
 }
-document.addEventListener('touchstart', e => { if (e.touches.length === 1) dInicio(e, e.touches[0]); }, { passive:true });
-document.addEventListener('mousedown', e => { if (e.button === 0) dInicio(e, e); });
+document.addEventListener('touchstart', e => {
+  D.lastTouch = Date.now();
+  if (e.touches.length === 1) dInicio(e, e.touches[0]);
+  else if (D.st && !D.st.lifted) { clearTimeout(D.st.timer); D.st = null; }
+}, { passive:true });
+document.addEventListener('mousedown', e => { if (e.button === 0 && Date.now() - (D.lastTouch || 0) > 700) dInicio(e, e); });
 document.addEventListener('touchmove', dMover, { passive:false });
 document.addEventListener('mousemove', dMover);
-document.addEventListener('touchend', dFin); document.addEventListener('touchcancel', dFin);
+document.addEventListener('touchend', e => { D.lastTouch = Date.now(); dFin(e); });
+document.addEventListener('touchcancel', e => { D.lastTouch = Date.now(); dFin(e); });
 document.addEventListener('mouseup', dFin);
-addEventListener('blur', dFin);
+addEventListener('blur', () => dFin());
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') dFin(); });
+addEventListener('scroll', () => { if (D.st && !D.st.lifted && !D.st.grip) { clearTimeout(D.st.timer); D.st = null; } }, { capture:true, passive:true });
 document.addEventListener('contextmenu', e => { if (e.target.closest('[data-drag]')) e.preventDefault(); });
 
 /* Deslizar hacia abajo para cerrar la hoja (con resistencia elástica, velocidad y resorte) */
 (() => {
   const sh = $('#sheet'), body = $('#sheetBody');
-  let y0 = null, x0 = 0, dy = 0, vy = 0, yPrev = 0, tPrev = 0, activo = false, desdeCab = false, stopSp = null;
+  let y0 = null, x0 = 0, dy = 0, vy = 0, yPrev = 0, tPrev = 0, activo = false, desdeCab = false, stopSp = null, tid = null;
   sh.addEventListener('touchstart', e => {
-    if (desk() || e.touches.length !== 1) { y0 = null; return; }
+    if (desk() || !ui.sheet) { if (!activo) { y0 = null; tid = null; } return; }
+    if (activo) return; // Ignora un segundo dedo si ya estamos arrastrando la hoja
+    if (e.touches.length !== 1) { y0 = null; tid = null; return; }
     const t = e.target;
     desdeCab = !!t.closest('.sh-top');
-    if (!desdeCab && (t.closest('input,textarea,select') || body.scrollTop > 0)) { y0 = null; return; }
+    if (!desdeCab && (t.closest('input,textarea,select') || body.scrollTop > 0)) { y0 = null; tid = null; return; }
     if (stopSp) { stopSp(); stopSp = null; }
-    y0 = yPrev = e.touches[0].clientY; x0 = e.touches[0].clientX;
+    const p = e.touches[0];
+    tid = p.identifier;
+    y0 = yPrev = p.clientY; x0 = p.clientX;
     tPrev = performance.now(); dy = 0; vy = 0; activo = false;
   }, { passive:true });
   sh.addEventListener('touchmove', e => {
     if (y0 == null) return;
-    const cy = e.touches[0].clientY, now = performance.now();
-    const d = cy - y0, dx = Math.abs(e.touches[0].clientX - x0);
+    const p = touchPorId(e.touches, tid); if (!p) return;
+    const cy = p.clientY, now = performance.now();
+    const d = cy - y0, dx = Math.abs(p.clientX - x0);
     if (!activo) {
       if (Math.abs(d) > 8 && Math.abs(d) > dx * 1.2 && (desdeCab || (d > 0 && body.scrollTop <= 0))) {
-        activo = true; sh.style.transition = 'none';
-      } else { if (dx > 12 || (!desdeCab && d < -6)) y0 = null; return; }
+        activo = true; D.sheetDrag = true; sh.style.transition = 'none';
+      } else { if (dx > 12 || (!desdeCab && d < -6)) { y0 = null; tid = null; } return; }
     }
     const dt = Math.max(4, now - tPrev);
     vy = 0.65 * ((cy - yPrev) / dt) + 0.35 * vy;
@@ -7865,20 +7942,25 @@ document.addEventListener('contextmenu', e => { if (e.target.closest('[data-drag
     sh.style.setProperty('--dy', dy.toFixed(1) + 'px');
     if (e.cancelable) e.preventDefault();
   }, { passive:false });
-  const fin = () => {
-    if (y0 == null) return;
-    const cerrar = activo && (dy > 90 || (vy > 0.55 && dy > 24));
+  const fin = e => {
+    if (y0 == null && !activo) return;
+    if (e && e.touches && tid != null && touchPorId(e.touches, tid)) return;
+    const fueActivo = activo;
+    const cerrar = fueActivo && (dy > 90 || (vy > 0.55 && dy > 24));
     const curDy = dy, curVy = vy;
-    y0 = null; activo = false; dy = 0; vy = 0;
-    if (cerrar) { sh.style.transition = ''; haptico('tap'); cerrarSheet(); return; }
-    if (Math.abs(curDy) < 0.5) { sh.style.transition = ''; sh.style.setProperty('--dy', '0px'); return; }
+    y0 = null; tid = null; activo = false; D.sheetDrag = false; dy = 0; vy = 0;
+    if (cerrar) { sh.style.transition = ''; sh.style.setProperty('--dy', '0px'); haptico('tap'); cerrarSheet(); flushingRender(); return; }
+    if (fueActivo) bloquearClick(280);
+    if (Math.abs(curDy) < 0.5) { sh.style.transition = ''; sh.style.setProperty('--dy', '0px'); flushingRender(); return; }
     stopSp = springAnim({
       from: curDy, to: 0, v: curVy * 420, k: 340, c: 28,
       onUpdate: v => sh.style.setProperty('--dy', v.toFixed(1) + 'px'),
-      onDone: () => { sh.style.transition = ''; sh.style.setProperty('--dy', '0px'); stopSp = null; }
+      onDone: () => { sh.style.transition = ''; sh.style.setProperty('--dy', '0px'); stopSp = null; flushingRender(); }
     });
   };
   sh.addEventListener('touchend', fin); sh.addEventListener('touchcancel', fin);
+  addEventListener('blur', () => fin());
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') fin(); });
   $('#sheetBg').addEventListener('touchmove', e => { if (e.cancelable) e.preventDefault(); }, { passive:false });
 })();
 
@@ -7886,29 +7968,34 @@ document.addEventListener('contextmenu', e => { if (e.target.closest('[data-drag
 (() => {
   let sw = null;
   document.addEventListener('touchstart', e => {
-    if (D.st || e.touches.length !== 1) return;
+    if (sw && sw.on) return; // Ignora un segundo dedo mientras se desliza
+    if (D.st || D.sheetDrag || e.touches.length !== 1) { if (sw && !sw.on) limpiar(); return; }
     const el = e.target.closest('.tr[data-swipe="1"]');
-    if (!el || e.target.closest('button,input,textarea,[data-grip]')) return;
-    sw = { el, x0:e.touches[0].clientX, y0:e.touches[0].clientY, dx:0, on:false, bg:null };
+    if (!el || el.classList.contains('out') || el.classList.contains('done') || e.target.closest('button,input,textarea,[data-grip]')) return;
+    const p = e.touches[0];
+    sw = { el, tid:p.identifier, x0:p.clientX, y0:p.clientY, dx:0, on:false, bg:null };
   }, { passive:true });
   document.addEventListener('touchmove', e => {
     if (!sw) return;
-    if (D.st) { limpiar(); return; }
-    const dx = e.touches[0].clientX - sw.x0, dy = e.touches[0].clientY - sw.y0;
+    if (D.st || D.sheetDrag || !document.contains(sw.el)) { limpiar(); return; }
+    const p = touchPorId(e.touches, sw.tid); if (!p) return;
+    const dx = p.clientX - sw.x0, dy = p.clientY - sw.y0;
     if (!sw.on) {
+      if (e.cancelable === false) { limpiar(); return; }
       if (dx < -14 && Math.abs(dx) > Math.abs(dy) * 1.4) {
         sw.on = true;
+        D.swiping = true;
         sw.el.classList.add('swiping');
-        const p = sw.el.parentElement;
-        if (p) {
-          if (getComputedStyle(p).position === 'static') p.style.position = 'relative';
+        const pr = sw.el.parentElement;
+        if (pr) {
+          if (getComputedStyle(pr).position === 'static') pr.style.position = 'relative';
           const bg = document.createElement('div');
           bg.className = 'sw-del-bg';
           bg.style.top = sw.el.offsetTop + 'px';
           bg.style.height = sw.el.offsetHeight + 'px';
           bg.style.bottom = 'auto';
           bg.innerHTML = `${ic('trash')}<span>Eliminar</span>`;
-          p.insertBefore(bg, sw.el);
+          pr.insertBefore(bg, sw.el);
           sw.bg = bg;
         }
       } else if (Math.abs(dy) > 10 || dx > 10) { sw = null; return; }
@@ -7920,25 +8007,32 @@ document.addEventListener('contextmenu', e => { if (e.target.closest('[data-drag
   }, { passive:false });
   function limpiar() {
     if (!sw) return;
-    const s = sw; sw = null;
+    const s = sw; sw = null; D.swiping = false;
     s.el.classList.remove('swiping');
     s.el.style.transform = '';
     if (s.bg) s.bg.remove();
+    flushingRender();
   }
-  const fin = () => {
+  const fin = e => {
     if (!sw) return;
+    if (e && e.touches && touchPorId(e.touches, sw.tid)) return;
     const s = sw;
     if (s.on && s.dx <= -84) {
-      D.justDragged = true; setTimeout(() => { D.justDragged = false; }, 220);
-      sw = null;
+      bloquearClick(350);
+      sw = null; D.swiping = false;
       s.el.classList.remove('swiping');
       s.el.style.transform = 'translateX(-100%)';
-      setTimeout(() => { if (s.bg) s.bg.remove(); }, 220);
+      setTimeout(() => { if (s.bg) s.bg.remove(); flushingRender(); }, 220);
       ACT.quitar(s.el);
-    } else limpiar();
+    } else {
+      if (s.on) bloquearClick(350);
+      limpiar();
+    }
   };
   document.addEventListener('touchend', fin);
-  document.addEventListener('touchcancel', limpiar);
+  document.addEventListener('touchcancel', e => { if (sw && (!e.touches || !touchPorId(e.touches, sw.tid))) limpiar(); });
+  addEventListener('blur', limpiar);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') limpiar(); });
 })();
 
 /* ================= Inicio ================= */
