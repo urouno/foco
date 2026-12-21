@@ -1,6 +1,6 @@
 // Foco: funciona sin conexión. Cambia la versión cuando subas cambios para forzar la actualización.
 const PREFIJO = 'foco-';
-const CACHE = PREFIJO + 'v78';
+const CACHE = PREFIJO + 'v79';
 const ARCHIVOS = ['./', './index.html', './fonts/instrument-sans.woff2', './fonts/newsreader.woff2', './fonts/ibm-plex-mono-400.woff2', './fonts/ibm-plex-mono-500.woff2', './manifest.json', './icon-180-v4.png', './icon-512-v4.png', './icon-maskable-512-v4.png'];
 const ESPERA_RED = 3500; // con red lenta, después de esto se usa la copia guardada
 
@@ -46,7 +46,7 @@ self.addEventListener('fetch', e => {
   // Recursos (iconos, manifiesto): la copia guardada al instante y se actualiza en segundo plano.
   e.respondWith(
     caches.match(req, { ignoreSearch:true }).then(copia => {
-      const red = fetch(req).then(r => guardar(req, r)).catch(() => copia);
+      const red = fetch(req).then(r => guardar(req, r)).catch(() => copia || Response.error());
       return copia || red;
     })
   );

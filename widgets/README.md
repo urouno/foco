@@ -35,7 +35,7 @@ Foco (app web) ◀──al cambiar algo y al salir──▶ Hoja de Google (Tare
 
 | Dónde | Tamaño | Qué muestra |
 |---|---|---|
-| Inicio | Pequeño · `ahora` | Actividad en curso (teñida en terracota durante un enfoque activo), cuenta regresiva, barra de avance, hora de término y resumen del día. |
+| Inicio | Pequeño · `ahora` | Actividad en curso (teñida en bermellón durante un enfoque activo), cuenta regresiva, barra de avance, hora de término y resumen del día. |
 | Inicio | Mediano · `hoy` | Tarjeta «Enfoque» + avance «hechas/total» con segmentos + botón rápido **+** + las 3 siguientes (tocables) + racha y bandeja. |
 | Inicio | Grande · `agenda` | Línea del día con racha o minutos de enfoque, botón **+**, tarjeta «Enfoque», actividades con hora/duración/rutina y vista previa de **Mañana** cuando terminas el día. |
 | Bloqueo | Rectangular | Etiqueta (Pomodoro / Ahora · 10:00–10:30 / Enfoque), título y cuenta regresiva con la hora de término. |
@@ -47,7 +47,7 @@ En **Parameter** puedes escribir `ahora`, `hoy`, `agenda`, `pendientes`, `progre
 ### Widget «Progreso» (Parameter: `progreso`)
 También acepta `racha`, `calor` o `nivel`. Muestra tu constancia y avance de un vistazo:
 - **Pequeño**: anillo de nivel + racha actual + mini mapa de calor de las últimas 7 semanas.
-- **Mediano / Grande**: anillo de nivel con XP, píldora de racha, mapa de calor de 14 semanas (con borde terracota en hoy) y días activos.
+- **Mediano / Grande**: anillo de nivel con XP, píldora de racha, mapa de calor de 14 semanas (con borde bermellón en hoy) y días activos.
 - **Bloqueo**: anillo de nivel (circular), nivel + racha + XP restante (rectangular) o `Niv. X · Racha Y d` (en línea).
 
 ### Nuevo: Widget «Registro rápido» (Parameter: `captura`)

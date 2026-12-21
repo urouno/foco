@@ -50,17 +50,30 @@ const C = {
   hot:dyn('#B93412', '#FF8A66'),
   vio:dyn('#222320', '#F0EFE8'), vioS:dyn('#ECEBE4', '#2B2C27'),
   azul:dyn('#686963', '#A2A39A'), azulS:dyn('#ECEBE4', '#2B2C27'),
-  h1:dyn('#D3DBCB', '#2E3828'), h2:dyn('#9DAE91', '#4F6143'), h3:dyn('#607653', '#7E9670')
+  h1:dyn('#D3DBCB', '#2E3828'), h2:dyn('#9DAE91', '#4F6143'), h3:dyn('#607653', '#7E9670'), h4:dyn('#44563A', '#B5C9A8')
 };
 // Misma paleta serena que la app: los colores vivos de áreas antiguas se muestran con su par tranquilo.
+const PALETA = ['#6F8F80','#B8935A','#6E8599','#B57F86'];
 const VIVA = ['#5856D6','#007AFF','#32ADE6','#30B0C7','#34C759','#A2845E','#FF9500','#FF6B22','#FF3B30','#FF2D55','#AF52DE','#8E8E93'];
-const CALMA = ['#545D7C','#5B7FA3','#5E9AA8','#4F8A80','#5E8C6A','#9A7B5B','#C08A4E','#C2724A','#B5544B','#B0607A','#8A6BA8','#6B6761'];
-const tono = h => { const i = VIVA.indexOf(String(h || '').toUpperCase()); return i < 0 ? h : CALMA[i]; };
+const tono = h => {
+  const u = String(h || '').toUpperCase();
+  const i = VIVA.indexOf(u);
+  if (i >= 0) return PALETA[i % PALETA.length];
+  if (u === '#5B7FA3') return '#6E8599';
+  if (u === '#8A6BA8') return '#B57F86';
+  if (u === '#C08A4E') return '#B8935A';
+  return h;
+};
 const hex = h => { try { return new Color(tono(h) || '#6B6761'); } catch (e) { return new Color('#6B6761'); } };
 
 /* ---------- Utilidades ---------- */
 const pad = n => String(n).padStart(2, '0');
 const ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const parseDia = s => {
+  if (!s) return new Date(NaN);
+  const m = String(s).match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  return m ? new Date(+m[1], +m[2] - 1, +m[3]) : new Date(s);
+};
 const masDias = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
 const inicioDia = d => { const x = new Date(d); x.setHours(0, 0, 0, 0); return x; };
 const hm = m => `${Math.floor(m / 60)}:${pad(Math.round(m % 60))}`;
@@ -251,12 +264,12 @@ function respaldo(j, aj) {
     bandeja:bandejaList.length, recientes:bandejaList.slice(0, 4).map(t => ({ id:t.id, t:String(t.titulo).slice(0, 90), c:ar(t.area).c || '#6B6761' })),
     mente, areas:areas.map(a => ({ id:a.id, n:a.n, c:a.c })),
     lista:vivas.slice(0, 8).map(t => ({ id:t.id, t:String(t.titulo).slice(0, 90), c:ar(t.area).c || '#6B6761', a:ar(t.area).n || '', h:t.hora || '', d:+t.dur || 0, run:t.estado === 'proceso' ? 1 : 0, rec:t.rec ? 1 : 0 })),
-    timer:{ ...tm, c:x ? ar(x.area).c || '#B85D38' : '#B85D38', fases:tm.corriendo && tm.fin ? [{ f:tm.fase, ini:tm.fin - (tm.total || 0) * 1000, fin:tm.fin }] : [] },
+    timer:{ ...tm, c:x ? ar(x.area).c || '#F45124' : '#F45124', fases:tm.corriendo && tm.fin ? [{ f:tm.fase, ini:tm.fin - (tm.total || 0) * 1000, fin:tm.fin }] : [] },
     dias:{ [hoyS]:bloques(hoyS), [manS]:bloques(manS) }, sinPlan:sinPlanRespaldo(ts, ar, hoyS, cfg) };
 }
 // Misma regla que la vista Pendientes de Foco, simplificada.
 function sinPlanRespaldo(ts, ar, hoyS, cfg) {
-  const dias = iso => iso ? Math.max(0, Math.round((inicioDia(new Date()) - inicioDia(new Date(iso))) / 864e5)) : 0;
+  const dias = iso => iso ? Math.max(0, Math.round((inicioDia(new Date()) - inicioDia(parseDia(iso))) / 864e5)) : 0;
   const tipo = t => t.estado === 'bandeja' ? 'bandeja' : t.estado === 'algun' ? 'algun' : t.estado === 'espera' ? (!t.seg || t.seg <= hoyS ? 'espera' : null)
     : ['prox', 'hoy', 'proceso'].includes(t.estado) && t.fecha && t.fecha < hoyS ? 'atrasada' : t.estado === 'prox' && !t.fecha ? 'prox' : null;
   const xs = ts.map(t => { const k = tipo(t); if (!k) return null; const d = dias(t.actualizado || t.creado), o = d >= (k === 'algun' ? 60 : 14);
@@ -647,8 +660,8 @@ function wLinea(w, d) {
 }
 
 /* ---------- Widget «Pendientes»: lo que no tiene plan ---------- */
-const TIPOS = { atrasada:['Atrasadas', '#C4493E'], espera:['Por organizar', '#C08A4E'], prox:['Sin día', '#3E5C52'], bandeja:['Por organizar', '#9DB5AB'] };
-const diasRev = sp => sp && sp.rev ? Math.max(0, Math.round((inicioDia(new Date()) - inicioDia(new Date(sp.rev))) / 864e5)) : null;
+const TIPOS = { atrasada:['Atrasadas', '#C4493E'], espera:['En espera', '#C08A4E'], prox:['Sin día', '#3E5C52'], bandeja:['Por organizar', '#9DB5AB'] };
+const diasRev = sp => sp && sp.rev ? Math.max(0, Math.round((inicioDia(new Date()) - inicioDia(parseDia(sp.rev))) / 864e5)) : null;
 const txtRev = sp => { const d = diasRev(sp); return d == null ? 'Sin revisión todavía' : d === 0 ? 'Revisaste hoy' : `Revisión hace ${d} ${d === 1 ? 'día' : 'días'}`; };
 const revVencida = sp => { const d = diasRev(sp); return sp && sp.total > 0 && (d == null || d >= 7); };
 function resumenPend(st, sp, grande) {
@@ -761,7 +774,7 @@ function mapaCalorImg(cal, cols, celda, gap) {
   const startCol = Math.max(0, Math.floor(s.length / 7) - totalCols);
   const W = totalCols * celda + (totalCols - 1) * gap, H = 7 * celda + 6 * gap;
   const dc = new DrawContext(); dc.size = new Size(W, H); dc.opaque = false; dc.respectScreenScale = true;
-  const pal = [C.card2, C.h1, C.h2, C.h3, C.ac];
+  const pal = [C.card2, C.h1, C.h2, C.h3, C.h4];
   let ultIdx = -1;
   for (let i = s.length - 1; i >= 0; i--) { if (s[i] !== '.') { ultIdx = i; break; } }
   for (let c = 0; c < totalCols; c++) {
@@ -810,7 +823,7 @@ function wProgreso(w, d, snap, fam) {
   head.addSpacer();
   pill(head, racha ? `${racha} d` : '0 d', C.focoS, C.foco, 'flame.fill');
   w.addSpacer(fam === 'large' ? 12 : 8);
-  const cols = fam === 'large' ? 14 : 14, cel = fam === 'large' ? 16 : 10, gap = fam === 'large' ? 4 : 3;
+  const cols = 14, cel = fam === 'large' ? 16 : 10, gap = fam === 'large' ? 4 : 3;
   const hmImg = w.addImage(mapaCalorImg(pr.cal, cols, cel, gap));
   hmImg.imageSize = new Size(cols * cel + (cols - 1) * gap, 7 * cel + 6 * gap);
   w.addSpacer();
