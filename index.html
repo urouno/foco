@@ -7,14 +7,15 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Foco">
-<link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/plus-jakarta-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
-<meta name="theme-color" content="#F7F3EB" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#1A1815" media="(prefers-color-scheme: dark)">
-<script>/* Aplica el tema elegido antes de pintar, sin parpadeo */try{var t=(JSON.parse(localStorage.getItem("foco.pref"))||{}).tema;var d=t==="dark"||(t!=="light"&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.dataset.theme=d?"dark":"light";document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.content=d?"#1A1815":"#F7F3EB"})}catch(e){}</script>
-<link rel="manifest" href="manifest.json?v=74">
-<link rel="apple-touch-icon" sizes="180x180" href="icon-180-v3.png">
-<link rel="icon" type="image/png" sizes="512x512" href="icon-512-v3.png">
+<link rel="preload" href="fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/ibm-plex-mono-400.woff2" as="font" type="font/woff2" crossorigin>
+<meta name="theme-color" content="#F5F4EF" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#191A17" media="(prefers-color-scheme: dark)">
+<script>/* Aplica el tema elegido antes de pintar, sin parpadeo */try{var t=(JSON.parse(localStorage.getItem("foco.pref"))||{}).tema;var d=t==="dark"||(t!=="light"&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.dataset.theme=d?"dark":"light";document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.content=d?"#191A17":"#F5F4EF"})}catch(e){}</script>
+<link rel="manifest" href="manifest.json?v=78">
+<link rel="apple-touch-icon" sizes="180x180" href="icon-180-v4.png">
+<link rel="icon" type="image/png" sizes="512x512" href="icon-512-v4.png">
 <title>Foco</title>
 <style>
 /* ===== Sistema visual: plano, neutro y con un solo acento ===== */
@@ -1213,11 +1214,15 @@ div.mn-ia{animation:pulse 1.6s infinite}
    Tipografía: Plus Jakarta Sans en títulos e Inter en el resto (locales,
    funcionan sin conexión). Va al final y ajusta las capas anteriores.
    =================================================================== */
-@font-face{font-family:"Inter";font-style:normal;font-weight:400 700;font-display:swap;src:url(fonts/inter-latin.woff2) format("woff2")}
-@font-face{font-family:"Plus Jakarta Sans";font-style:normal;font-weight:500 800;font-display:swap;src:url(fonts/plus-jakarta-sans-latin.woff2) format("woff2")}
+@font-face{font-family:"Instrument Sans";font-style:normal;font-weight:400 700;font-display:swap;src:url(fonts/instrument-sans.woff2) format("woff2")}
+@font-face{font-family:"Newsreader";font-style:normal;font-weight:200 800;font-display:swap;src:url(fonts/newsreader.woff2) format("woff2")}
+@font-face{font-family:"IBM Plex Mono";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/ibm-plex-mono-400.woff2) format("woff2")}
+@font-face{font-family:"IBM Plex Mono";font-style:normal;font-weight:500 700;font-display:swap;src:url(fonts/ibm-plex-mono-500.woff2) format("woff2")}
 :root{
-  --ff:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,system-ui,sans-serif;
-  --ff-d:"Plus Jakarta Sans","Inter",-apple-system,BlinkMacSystemFont,system-ui,sans-serif;
+  --ff:"Instrument Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,system-ui,sans-serif;
+  --ff-d:"Instrument Sans",-apple-system,BlinkMacSystemFont,system-ui,sans-serif;
+  --ff-e:"Newsreader",Georgia,"Times New Roman",serif;
+  --ff-m:"IBM Plex Mono",ui-monospace,"SF Mono",Menlo,monospace;
   --sh-card:0 1px 2px rgba(9,9,11,.04),0 3px 10px -6px rgba(9,9,11,.08);
   --sh-card-h:0 2px 4px rgba(9,9,11,.05),0 10px 24px -12px rgba(9,9,11,.16);
 
@@ -2258,6 +2263,424 @@ main .group.bandeja-lista{gap:12px}
   .stp button{position:relative;width:42px;height:42px}
   .stp button::after{content:"";position:absolute;inset:-3px}
 }
+/* ===================================================================
+   Capa «Claridad cotidiana» (dic 2026)
+   45 % editorial + 35 % industrial + 20 % minimalismo digital.
+   Papel cálido, tinta carbón y un solo acento bermellón para el «ahora».
+   Tipografía: Instrument Sans (UI), Newsreader (títulos y fechas),
+   IBM Plex Mono (horas, temporizador, contadores).
+   Sin sombras salvo en lo que flota; divisores de 1 px; esquinas 4–8 px.
+   Va al final y manda sobre las capas anteriores.
+   =================================================================== */
+:root{
+  --papel:#F5F4EF; --marfil:#FCFBF8; --carbon:#222320; --grafito:#686963; --piedra:#DADAD2;
+  --bermellon:#F45124; --terracota:#B93412; --oliva:#607653;
+  --bg:var(--papel); --card:var(--marfil); --card-2:var(--marfil); --sf:var(--marfil); --sf2:#ECEBE4; --sf3:var(--piedra);
+  --ink:var(--carbon); --mut:var(--grafito); --mut2:#7A7B74;
+  --ln:var(--piedra); --ln2:#B9B9B0; --ck:var(--carbon);
+  --ac:var(--carbon); --ac-d:#000; --ac-s:#ECEBE4; --ac-t:var(--terracota); --on-ac:#FCFBF8;
+  --foco:var(--bermellon); --foco-s:#FDE7DF; --on-foco:#222320;
+  --ok:var(--oliva); --ok-f:var(--oliva); --ok-s:#E6EBE1; --on-ok:#FCFBF8;
+  --hot:#A8321A; --hot-f:#B93412; --hot-s:#F8E3DC; --hot-b:#F8E3DC; --hot-bt:#A8321A;
+  --warn:#7A5A14; --warn-f:#9C7420; --warn-s:#F3ECD9;
+  --focus:var(--carbon); --focus-s:rgba(244,81,36,.25);
+  --hero:var(--marfil); --glass:rgba(245,244,239,.97);
+  --tinta:var(--carbon); --som:transparent;
+  --bt:1px solid var(--ln); --s1:none; --s2:none;
+  --r-s:4px; --r:6px; --r-c:8px; --r-l:8px;
+  --sh-card:none; --sh-card-h:none; --sh-pri:none;
+  --sh-flota:0 1px 2px rgba(34,35,32,.06),0 12px 32px -12px rgba(34,35,32,.22);
+  --gut:20px;
+  --t-fast:150ms; --t-slow:220ms; --ease:cubic-bezier(.2,0,0,1);
+}
+:root[data-theme="dark"]{
+  --papel:#191A17; --marfil:#232420; --carbon:#F0EFE8; --grafito:#A2A39A; --piedra:#34352F;
+  --bermellon:#FF6337; --terracota:#FF8A66; --oliva:#9DB38E;
+  --bg:#191A17; --card:#232420; --card-2:#232420; --sf:#232420; --sf2:#2B2C27; --sf3:#3A3B35;
+  --ink:#F0EFE8; --mut:#A2A39A; --mut2:#8C8D85;
+  --ln:#34352F; --ln2:#4A4B44; --ck:#A2A39A;
+  --ac:#F0EFE8; --ac-d:#FFFFFF; --ac-s:#2B2C27; --ac-t:#FF8A66; --on-ac:#191A17;
+  --foco:#FF6337; --foco-s:#3A2219; --on-foco:#191A17;
+  --ok:#9DB38E; --ok-f:#9DB38E; --ok-s:#262D22; --on-ok:#191A17;
+  --hot:#FF9A7E; --hot-f:#E2582F; --hot-s:#3A2219; --hot-b:#3A2219; --hot-bt:#FF9A7E;
+  --warn:#D9B36A; --warn-f:#C29A4C; --warn-s:#332B1B;
+  --focus:#F0EFE8; --focus-s:rgba(255,99,55,.3);
+  --hero:#232420; --glass:rgba(25,26,23,.97);
+  --tinta:#F0EFE8;
+  --sh-flota:0 1px 2px rgba(0,0,0,.4),0 16px 36px -12px rgba(0,0,0,.7);
+}
+body{font-family:var(--ff);letter-spacing:0;font-feature-settings:normal;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
+::selection{background:var(--foco-s)}
+
+/* ----- Números: siempre en monoespaciada ----- */
+.tm,.hero-tm,#miniTm,.tmm,#kcTm,.sec-t .n,.cnt,.bdg,kbd,time,.hab-pct,.hab-streak,.hab-wk-cols i small,.pkpi b,.gam-xp,.ag-r time,.ag-now time,.el-n,.hc-pts b,.hab-pct-big,.semana b,
+.mt .tag:has(svg),.dia-t b,.n-ok,.n-hot,.tomrow span:last-child,.hint{font-variant-numeric:tabular-nums}
+.tm,.hero-tm,#miniTm,.tmm,#kcTm,.sec-t .n,.ag-r time,.ag-now time,.el-n,.hc-pts,.hab-streak,.hab-pct,.semana b,.dia-t b{font-family:var(--ff-m);letter-spacing:0}
+
+/* ----- Logotipo ----- */
+.logo{display:inline-flex;align-items:baseline;font:600 26px/1 var(--ff);letter-spacing:-.045em;color:var(--ink);text-transform:lowercase}
+.logo-o{position:relative;display:inline-block}
+.logo-o::after{content:"";position:absolute;left:50%;top:58%;width:.2em;height:.2em;transform:translate(-50%,-50%);background:var(--foco);border-radius:1px}
+
+/* ----- Encabezado editorial: título grande en serif, fecha debajo ----- */
+#hdr{background:var(--glass);-webkit-backdrop-filter:none;backdrop-filter:none;border-bottom:1px solid transparent;padding:calc(var(--top) + 14px) 12px 12px var(--gut)}
+body.scrolled #hdr{border-bottom-color:var(--ln)}
+.hd-t{display:block}
+#hTitle{font-family:var(--ff-e);font-weight:500;font-size:36px;line-height:1.05;letter-spacing:-.02em;font-variation-settings:normal}
+#hSub{margin-top:4px;font-family:var(--ff);font-size:15px;font-weight:400;color:var(--ink);letter-spacing:0}
+#hdr .ib{color:var(--ink)}
+main .sec-t,.hoy-b > .sec-t{font-family:var(--ff);font-size:12px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);margin:24px 0 8px;min-height:24px}
+main .sec-t.u-mt0{margin-top:0}
+.sec-t .n{font-size:12px;font-weight:400;letter-spacing:0;text-transform:none;color:var(--mut2);background:none;padding:0}
+.sec-t .n.n-ok{background:none;color:var(--ok)}
+.sec-t .n.n-hot{background:none;color:var(--hot)}
+.sec-t .lnk2,.sec-t .btn{text-transform:none;letter-spacing:0}
+.lnk2{color:var(--ac-t);font-weight:500}
+.sec-d > summary.sec-t{cursor:pointer}
+
+/* ----- Superficies: sin tarjetas flotantes. Una hoja, filos de 1 px. ----- */
+.panel,.capf,.cap,.proc-card,#proc .proc-card,.clar,.prox,.mn-cap,.hab-card,.hero,.dlg-box,.gam-hero{background:var(--card);border:1px solid var(--ln);border-radius:var(--r-c);box-shadow:none}
+main .group,.kc,.pkpi,.act,.gam-pill{background:transparent;border:0;border-radius:0;box-shadow:none}
+main .group{border-top:1px solid var(--ln)}
+main .group > .tr,main .group > .rut-item{border-bottom:1px solid var(--ln);padding-left:0;padding-right:0;background:transparent}
+main .group > .tr + .tr::after,main .group > .tr::after{display:none}
+main .group > .empty{padding:14px 0;color:var(--mut);font-size:14px}
+.panel.zero{background:transparent;border:0;border-top:1px solid var(--ln);border-radius:0;padding:20px 0 4px;text-align:left}
+.panel.zero h3{font-family:var(--ff-e);font-weight:500;font-size:24px;letter-spacing:-.01em}
+.panel.zero p{color:var(--mut)}
+.zero-ok{background:var(--ok);color:var(--on-ok);border:0;border-radius:var(--r-s)}
+.panel.conn.slim{border:1px dashed var(--ln2);background:transparent}
+.hero::before,.hab-card::before{display:none}
+.tr .grip{opacity:.35}
+
+/* ----- La línea de enfoque: filo naranja de 2–3 px + marcador sólido ----- */
+.hero{position:relative;padding:14px 16px 16px 18px;border:0;border-radius:0;background:transparent;border-left:3px solid var(--foco)}
+.hero.over{box-shadow:none;background:var(--foco-s)}
+.hero-l{font-size:12px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}
+.hero-l::before{display:none}
+.hero-t{font-family:var(--ff);font-weight:500;font-size:24px;letter-spacing:-.015em;line-height:1.2;margin-top:4px}
+.hero .mt{margin-top:6px}
+.hero.is-run{border-left-color:var(--foco)}
+.hero.is-desc{border-left-color:var(--ok)}
+.hero-tmbox{display:block;margin-top:14px}
+.hero-tm{font-size:40px;font-weight:500;line-height:1}
+.hero-tmsub{margin-top:4px;font-size:13px;color:var(--mut)}
+.hero-esc{position:relative;height:14px;margin-top:12px;background:
+  repeating-linear-gradient(90deg,var(--ln2) 0 1px,transparent 1px 8px) bottom/100% 6px no-repeat,
+  repeating-linear-gradient(90deg,var(--mut) 0 1px,transparent 1px 40px) bottom/100% 12px no-repeat}
+.hero-esc i{position:absolute;left:0;bottom:0;height:2px;background:var(--foco);transition:width .5s linear}
+.hero-esc i::after{content:"";position:absolute;right:-1px;bottom:0;width:2px;height:14px;background:var(--foco)}
+.hero-b{display:flex;gap:8px;margin-top:14px}
+.hero-m{margin-top:10px}
+
+/* ----- Filas de tareas ----- */
+.tr{min-height:52px;gap:12px}
+.tr .tt{font-size:16px;font-weight:400;line-height:1.3;color:var(--ink)}
+.tr .mt,main .group > .tr .mt{font-size:13px;color:var(--mut)}
+.tr .mt .tag{color:var(--mut)}
+.mt > .tag:has(> .dot){border:0;background:none;padding:0;min-height:0;color:var(--mut);font-size:13px}
+.dot{box-shadow:none;width:6px;height:6px;border-radius:1px}
+.tr .n,.tr .num{font-family:var(--ff-m)}
+
+/* ----- Casilla propia: cuadrada, trazo oscuro, palomita geométrica ----- */
+.ck,.dt-ck,.hero .ck,.sp-t .ck{width:22px;height:22px;min-width:22px;border:1.5px solid var(--ck);border-radius:3px;background:transparent;box-shadow:none;transition:background var(--t-fast) var(--ease),border-color var(--t-fast)}
+.ck svg.i,.dt-ck svg.i{width:16px;height:16px;stroke-width:2.25;stroke-linecap:square;stroke-linejoin:miter;color:transparent;stroke-dasharray:24;stroke-dashoffset:24;transition:stroke-dashoffset 200ms var(--ease) 40ms}
+.ck.hint svg.i{color:transparent}
+.done .ck,.ck.on,.dt-ck.on,.hab-tr.hecha .ck,.tr.hecha .ck,.sp-t.done .ck,.sp-t.hecha .ck{background:var(--ink);border-color:var(--ink)}
+.done .ck svg.i,.ck.on svg.i,.dt-ck.on svg.i,.hab-tr.hecha .ck svg.i,.tr.hecha .ck svg.i,.sp-t.hecha .ck svg.i{color:var(--bg);stroke-dashoffset:0}
+.tr.pl.on .ck{background:var(--ink);border-color:var(--ink)}
+.tr.pl.on .ck svg.i{color:var(--bg);stroke-dashoffset:0}
+/* Tachado progresivo */
+.tr.hecha .tt,.tr.done .tt,.kc.hecha .tt,.ag-r.hecha .tt{text-decoration:none;color:var(--mut);background:linear-gradient(var(--mut),var(--mut)) left 55%/100% 1px no-repeat;animation:tachar 220ms var(--ease)}
+@keyframes tachar{from{background-size:0 1px}to{background-size:100% 1px}}
+.tr.hecha,.tr.done{opacity:1}
+
+/* ----- Botones: primario carbón, secundario contorno, terciario texto ----- */
+.btn{background:transparent;border:1px solid var(--ink);border-radius:var(--r);box-shadow:none;color:var(--ink);font-weight:500}
+.btn.pri,.btn.foco{background:var(--ink);border-color:var(--ink);color:var(--bg);box-shadow:none}
+.btn.foco{background:var(--foco);border-color:var(--foco);color:#222320}
+.btn.ghost,.btn.pri.incompleto{background:transparent;border-color:var(--ln2);color:var(--mut)}
+.btn.ghost-t{border-color:transparent;background:transparent;color:var(--ink)}
+.btn.dangerf{background:var(--hot-f);border-color:var(--hot-f);color:#FCFBF8;box-shadow:none}
+.btn:not(:disabled):active,.btn.pri:not(:disabled):active,.btn.foco:not(:disabled):active,.b-act:not(.del):active,.qk:active,.chip:active,.fbtn:active,.areasel:active,.dt-add-chip:active,.act:active,.stp button:not(:disabled):active,.mn-add:active{transform:none;box-shadow:none;opacity:.75}
+.btn.pri:disabled,.btn.foco:disabled{background:var(--sf2);border-color:var(--sf2);color:var(--mut)}
+.b-act,.qk{background:transparent;border:1px solid var(--ln2);border-radius:var(--r);box-shadow:none;color:var(--ink);font-weight:500}
+.qk.pri{background:transparent;border-color:var(--ink);color:var(--ink)}
+.tr.b-item .b-acts .b-act:first-child:not(.del){background:transparent;color:var(--ink);border-color:var(--ink)}
+.tr.b-item .b-acts .b-act[data-v="algun"]{background:transparent;color:var(--mut);border-color:var(--ln2)}
+.chip,.fbtn,.areasel,.dt-add-chip,.hoy-modo{background:transparent;border:1px solid var(--ln2);border-radius:var(--r-s);color:var(--ink);font-weight:500}
+.chip.on,.fbtn.on,.dt-add-chip.on,.hoy-modo.on{background:var(--ink);border-color:var(--ink);color:var(--bg);font-weight:500}
+.chip.on .dot{box-shadow:0 0 0 1px var(--bg)}
+.areasel.vacia{border:1px dashed var(--ln2)}
+.mn-abrir,.mn-add,.stp button,.days button{background:transparent;border:1px solid var(--ln2);border-radius:var(--r);box-shadow:none}
+.days button.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+
+/* ----- Selector segmentado: subrayado, no cápsula ----- */
+.seg{background:transparent;border:0;border-bottom:1px solid var(--ln);border-radius:0;padding:0;gap:16px}
+.seg button{border:0;border-radius:0;color:var(--mut);background:transparent;padding:0 2px;font-weight:500;position:relative}
+.seg button.on{background:transparent;border:0;color:var(--ink);box-shadow:none}
+.seg button.on::before{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--foco)}
+.seg.full-seg{gap:0}
+.subnav{border-bottom:1px solid var(--ln)}
+.subnav button{flex:none}
+
+/* ----- Campos ----- */
+.in,.capf-in,.mn-in,.qcap{background:var(--card);border:1px solid var(--ln);border-radius:var(--r);box-shadow:none}
+.in:focus,.capf-in:focus,.mn-in:focus,.qcap:focus-within{border-color:var(--ink);box-shadow:none}
+.capf-in::placeholder,.mn-in::placeholder,.in::placeholder{color:var(--mut2)}
+.sw{border:0;background:var(--sf3)}
+.sw::after{border:0;background:var(--card);box-shadow:0 1px 2px rgba(0,0,0,.2)}
+.pal button,.ar-r .sw-c{border:1px solid var(--ln2)}
+
+/* ----- Avance: oliva para lo ya hecho ----- */
+.dia-b{height:3px;gap:3px}
+.dia-b i,.dia-b.cont{background:var(--ln);border-radius:0}
+.dia-b i.on,.dia-b.cont i.on,.hab-prog > i,.hab-mini-bar > i,.hab-yoy-b > i,.gam-bar > i,.side-lvl-b > i,.proc-prog div,.pomos i.on,.chart .cbar:not(.nul),.sp-bar i{background:var(--ok);border-radius:0}
+.gam-bar,.side-lvl-b,.hab-prog,.hab-mini-bar,.hab-yoy-b,.proc-prog{background:var(--ln);border-radius:0}
+.gam-ring .gr-fg{stroke:var(--ok)}
+.gam-ring b,.gam-xp,.hab-pct,.hab-pct-big,.tag.hab-lim{color:var(--ok)}
+.dia-t{font-size:13px;color:var(--mut)}
+.dia-t b{font-weight:500;color:var(--ink)}
+.side-lvl-f,.hab-streak.on,.hab-streak.on b,.hab-streak.on small{color:var(--ink)}
+
+/* ----- Hoy: selector semanal ----- */
+.semana{display:grid;grid-template-columns:repeat(7,1fr);margin:0 0 18px;border-bottom:1px solid var(--ln)}
+.semana .sd{display:flex;flex-direction:column;align-items:center;gap:6px;min-height:52px;padding:2px 0 10px;position:relative;color:var(--ink);font:inherit;background:none;border:0}
+.semana .sd small{font-size:12px;font-weight:500;color:var(--mut);letter-spacing:.04em}
+.semana .sd b{font-size:16px;font-weight:400}
+.semana .sd.pas b{color:var(--mut2)}
+.semana .sd.con::after{content:"";position:absolute;bottom:5px;width:3px;height:3px;background:var(--mut)}
+.semana .sd.on::before{content:"";position:absolute;left:22%;right:22%;bottom:-1px;height:3px;background:var(--foco)}
+.semana .sd.on b{font-weight:500}
+.semana .sd.es-hoy b{color:var(--ac-t)}
+.semana button.sd{cursor:pointer}
+.hoy-top{margin-bottom:14px}
+.hoy-top .seg{flex:none}
+
+/* ----- Agenda: horarios en mono, la línea de enfoque marca la hora actual ----- */
+.agenda{display:flex;flex-direction:column;border-top:1px solid var(--ln)}
+.ag-r{display:grid;grid-template-columns:56px minmax(0,1fr);align-items:baseline;gap:12px;min-height:44px;padding:11px 0;border-bottom:1px solid var(--ln);text-align:left;color:var(--ink);background:none;width:100%}
+.ag-r time{font-size:14px;color:var(--mut)}
+.ag-r .tt{font-size:16px}
+.ag-r small{display:block;margin-top:2px;font-family:var(--ff-m);font-size:12px;color:var(--mut)}
+.ag-r.act{border-left:3px solid var(--foco);padding-left:10px;margin-left:-13px;width:calc(100% + 13px)}
+.ag-r.act time{color:var(--ac-t)}
+.ag-now{display:grid;grid-template-columns:56px minmax(0,1fr);align-items:center;gap:0;height:22px;margin:-11px 0;position:relative;z-index:1;pointer-events:none}
+.ag-now time{font-size:13px;font-weight:500;color:var(--foco);background:var(--bg);padding-right:6px}
+.ag-now i{position:relative;height:2px;background:var(--foco)}
+.ag-now i::before{content:"";position:absolute;left:0;top:50%;width:9px;height:9px;transform:translate(-50%,-50%);background:var(--foco);border-radius:50%}
+
+/* ----- Navegación inferior: Hoy · Bandeja · + · Enfoque · Hábitos ----- */
+@media (max-width:1023px){
+  #tabs{background:var(--bg);border-top:1px solid var(--ln);-webkit-backdrop-filter:none;backdrop-filter:none;padding:4px 6px calc(4px + var(--bot))}
+  #tabs > button{font-size:11px;font-weight:500;color:var(--mut);gap:3px}
+  #tabs > button.on{color:var(--ac-t)}
+  #tabs .tp{width:auto;height:26px;background:none}
+  #tabs .tp svg.i{width:22px;height:22px;stroke-width:1.6}
+  #tabs .tcap .tp{width:44px;height:40px;border:0;border-radius:var(--r);background:var(--foco);color:#222320;box-shadow:none}
+  #tabs .tcap .tp svg.i{stroke-width:2}
+  #tabs .tcap:active .tp{transform:none;opacity:.85}
+  #tabs > button.on::before{content:"";position:absolute;top:-4px;left:32%;right:32%;height:2px;background:var(--foco)}
+  #tabs > button.tcap::before{display:none}
+}
+#tabs .bdg{background:var(--foco);color:#222320;border-radius:var(--r-s);font-family:var(--ff-m);font-weight:500}
+#tabs .tdot{background:var(--foco);border-radius:1px}
+
+/* ----- Mini reproductor, hojas y avisos: lo único que flota lleva sombra ----- */
+#mini{background:var(--card);border:1px solid var(--ln);border-radius:var(--r-c);box-shadow:var(--sh-flota)}
+#mini .mbar{background:var(--foco)}
+#sheet{background:var(--bg);border:1px solid var(--ln);border-bottom:0;border-radius:var(--r-c) var(--r-c) 0 0;box-shadow:var(--sh-flota)}
+#sheet .group{background:transparent;border:0;border-top:1px solid var(--ln);border-radius:0}
+#sheet .sh-row h2{font-family:var(--ff-e);font-weight:500;font-size:24px;letter-spacing:-.01em}
+.sh-top,.sh-foot{background:var(--bg)}
+#toast{border:0;border-radius:var(--r);background:#222320;color:#F5F4EF;box-shadow:var(--sh-flota)}
+:root[data-theme="dark"] #toast{background:#F0EFE8;color:#191A17}
+.drag-ghost{border:1px solid var(--ln2);border-radius:var(--r);box-shadow:var(--sh-flota);background:var(--card)}
+.dlg-box{box-shadow:var(--sh-flota)}
+.dlg-box h3,.onb-art h2,.zero h3,.rut-form h3,.proc-tt{font-family:var(--ff-e);font-weight:500;letter-spacing:-.01em}
+
+/* ----- Bandeja: bloc de notas contemporáneo ----- */
+#v-bandeja .capf{background:transparent;border:0;border-radius:0;padding:0}
+#v-bandeja .capf-in{background:transparent;border:0;border-left:2px solid var(--foco);border-bottom:1px solid var(--ln);border-radius:0;padding:10px 12px;font-size:17px}
+#v-bandeja .capf-in:focus{border-bottom-color:var(--ink)}
+main .group.bandeja-lista{gap:0;border-top:1px solid var(--ln)}
+main .group.bandeja-lista > .tr.b-item{background:transparent;border:0;border-bottom:1px solid var(--ln);border-radius:0;box-shadow:none}
+@media (max-width:1023px){main .group.bandeja-lista > .tr.b-item{padding:12px 0}}
+@media (hover:hover){main .group.bandeja-lista > .tr.b-item:hover{background:var(--sf2);border-color:var(--ln);box-shadow:none}}
+.capf-clar{border:0;border-left:2px solid var(--ok);border-radius:0;background:var(--ok-s)}
+.mn-acceso .mn-ir,#sheet .mn-acceso .mn-ir{border-top:1px solid var(--ln)}
+.mn-acceso .mn-ir .tb{font-family:var(--ff-e);font-weight:500;font-size:20px}
+.mn-c{background:transparent;border:0;border-bottom:1px solid var(--ln);border-radius:0;box-shadow:none;padding:12px 0}
+.mn-l{gap:0;border-top:1px solid var(--ln)}
+.mn-lead{background:var(--card);border:0;border-left:3px solid var(--foco);border-radius:0;box-shadow:none}
+#proc .proc-card{border:1px solid var(--ln)}
+
+/* ----- Plan (tablero): retícula, bloques rectangulares ----- */
+.col{background:transparent;border:0;border-radius:0}
+.kc{background:var(--card);border:1px solid var(--ln);border-radius:var(--r);box-shadow:none}
+.kc.run{border-left:3px solid var(--foco)}
+.kc.hecha{background:transparent;border-color:var(--ln)}
+.coltabs button.on{color:var(--ink);border-bottom-color:var(--foco)}
+.col-h b,.col-h h3{font-family:var(--ff);font-weight:500}
+@media (hover:hover){.kc:hover{background:var(--card);border-color:var(--ln2);box-shadow:none}}
+
+/* ----- Enfoque: lista numerada 01 · 02 · 03 ----- */
+.enf-lista{margin:0 0 28px}
+.enf-lista ol{list-style:none;margin:0;padding:0;border-top:1px solid var(--ln)}
+.enf-lista li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:4px 12px;padding:18px 0;border-bottom:1px solid var(--ln)}
+.enf-lista .el-n{font-size:22px;color:var(--mut);line-height:1.2}
+.enf-lista li.on{position:relative}
+.enf-lista li.on .el-b{border-left:3px solid var(--foco);padding-left:14px;margin-left:-17px}
+.enf-lista li.on .el-n{color:var(--ink)}
+.enf-lista .el-b{cursor:pointer;min-width:0}
+.enf-lista .el-b b{display:block;font-weight:500;font-size:20px;line-height:1.25;letter-spacing:-.01em}
+.enf-lista .el-b small{display:block;margin-top:4px;font-family:var(--ff-m);font-size:13px;color:var(--mut)}
+.enf-lista .el-go{grid-column:2;justify-self:start;min-height:44px;margin-top:10px;padding:0 18px;font-size:16px;gap:8px}
+.enf-lista .el-go svg.i{width:18px;height:18px}
+
+/* ----- Temporizador: reloj de precisión con escala horizontal ----- */
+.enf-task{background:transparent;border:0;border-bottom:1px solid var(--ln);border-radius:0;padding:12px 0}
+.enf-task .enf-l{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);font-weight:500}
+.enf-task .enf-tt{font-size:20px;font-weight:500;letter-spacing:-.01em}
+.modes{margin-top:18px}
+.modes .seg{margin:0 auto}
+.reloj{margin:34px auto 6px;max-width:420px;text-align:center}
+.reloj .tm{font-size:min(26vw,124px);font-weight:500;line-height:1;letter-spacing:-.04em;margin:0;color:var(--ink)}
+.escala{position:relative;height:40px;margin:26px 4px 0;--p:0%;
+  background:
+    repeating-linear-gradient(90deg,var(--mut) 0 1.5px,transparent 1.5px calc(100% / 12)) left bottom/calc(100% + 1.5px) 26px no-repeat,
+    repeating-linear-gradient(90deg,var(--ln2) 0 1px,transparent 1px calc(100% / 60)) left bottom/calc(100% + 1px) 12px no-repeat}
+.escala::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:var(--ln2)}
+.escala .esc-hecho{position:absolute;left:0;bottom:0;width:var(--p);height:2px;background:var(--foco);z-index:1;transition:width .5s linear}
+.escala .esc-m{position:absolute;left:var(--p);bottom:-10px;width:2px;height:50px;margin-left:-1px;background:var(--foco);z-index:2;transition:left .5s linear}
+.escala .esc-m::after{content:"";position:absolute;left:50%;bottom:-2px;transform:translateX(-50%);border:6px solid transparent;border-bottom:9px solid var(--foco);border-top:0}
+.reloj.desc .esc-hecho,.reloj.desc .esc-m,.reloj.desc .esc-m::after{background:var(--ok);border-bottom-color:var(--ok)}
+.reloj.desc .esc-m::after{background:none}
+.reloj .fase{margin-top:26px;font-family:var(--ff-m);font-size:15px;color:var(--mut)}
+.reloj .tm-sub{margin-top:4px;font-size:13px;color:var(--mut2);min-height:18px}
+.ctl-ini{flex-direction:column;align-items:stretch;gap:6px;width:min(100%,320px);margin:22px auto 0}
+.ctl-ini .btn{min-height:50px;border-radius:var(--r);font-size:17px}
+.ctl-ini .btn.pri svg.i{display:none}
+.tomrow{margin-top:14px;font-size:13px;color:var(--mut)}
+.pomos i{border-radius:1px;border:1px solid var(--ln2)}
+.pomos i.on{border-color:var(--ok)}
+.done-card{border-left:3px solid var(--ok)}
+.parq{margin-top:28px}
+.enf.marcha .modes,.enf.marcha .parq .f-l{display:none}
+.enf.marcha .enf-task{border:0;text-align:center;justify-content:center;padding-top:20px}
+.enf.marcha .enf-task .enf-tt{font-size:26px}
+.enf.marcha .enf-task .ck{display:none}
+.durs .chip{font-family:var(--ff-m);font-size:13px}
+
+/* ----- Hábitos: matriz semanal tipo registro de asistencia ----- */
+.hab-list{gap:0;border-top:1px solid var(--ln)}
+.hab-card{display:flex;align-items:center;gap:12px;padding:12px 0;background:transparent;border:0;border-bottom:1px solid var(--ln);border-radius:0}
+.hab-card-top{flex:1;min-width:0;margin:0;align-items:center}
+.hab-card-top .tt{font-size:16px;font-weight:400}
+.hab-wk{flex:none;width:224px;gap:4px;margin:0}
+.hab-d{height:28px;width:28px;justify-self:center;border:1.5px solid var(--ln2);border-radius:3px;background:transparent;color:var(--on-ok);transition:background var(--t-fast) var(--ease),border-color var(--t-fast)}
+.hab-d svg.i{width:16px;height:16px;stroke-width:2.5;stroke-linecap:square;stroke-linejoin:miter}
+.hab-d.on{background:var(--ok);border-color:var(--ok);color:var(--on-ok)}
+.hab-d.hoy:not(.on){border-color:var(--ink);box-shadow:none}
+.hab-d.off:not(.on){border:1.5px dashed var(--ln);background:transparent}
+.hab-d.fut{opacity:.5}
+.hab-wk-head{padding:0 0 8px;justify-content:flex-end;color:var(--ink);font-weight:500}
+.hab-wk-head > span{margin-right:auto;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}
+.hab-wk-cols{width:224px;gap:4px}
+.hab-wk-cols i{font-style:normal;font-size:13px;text-align:center;position:relative}
+.hab-wk-cols i.hoy::after{content:"";position:absolute;left:30%;right:30%;bottom:-5px;height:2px;background:var(--foco)}
+.hab-kpis{display:flex;align-items:baseline;gap:10px}
+.hab-streak{background:none;padding:0;font-size:13px;color:var(--mut)}
+.hab-streak svg.i{display:none}
+.hab-pct{font-family:var(--ff-m);font-size:13px}
+.hab-cont{margin-top:28px;padding-top:20px;border-top:1px solid var(--ln)}
+.hc-r b{display:block;font-family:var(--ff-e);font-weight:500;font-size:48px;line-height:1;letter-spacing:-.02em}
+.hc-r span{display:block;margin-top:6px;font-size:15px}
+.hc-marcas{display:grid;grid-template-columns:repeat(30,1fr);gap:4px;height:18px;margin:18px 0 12px}
+.hc-marcas i{background:var(--ln)}
+.hc-marcas i.on{background:var(--ok)}
+.hc-pts{font-size:20px;color:var(--ink)}
+.hc-pts b{font-weight:500}
+.rut-form{border:1px solid var(--ln)}
+@media (max-width:1023px){
+  .hab-card-top .mt,.hab-kpis .hab-pct{display:none}
+  .hab-card-top{flex-direction:column;align-items:flex-start;gap:2px}
+  .hab-kpis{order:2}
+}
+@media (max-width:359px){.hab-wk,.hab-wk-cols{width:196px}.hab-d{width:24px;height:24px}}
+.hab-cal-c{border:1.5px solid var(--ln2);border-radius:3px;background:transparent}
+.hab-cal-c.on{background:var(--ok);border-color:var(--ok);color:var(--on-ok)}
+.hab-cal-c.hoy:not(.on){border-color:var(--ink);box-shadow:none}
+.hab-cal-c:not(.on):not(.hoy):not(.off){border-color:var(--ln2);background:transparent}
+.hm-c.l1,.hmap-leg i.l1{background:color-mix(in srgb,var(--ok) 25%,var(--bg))}
+.hm-c.l2,.hmap-leg i.l2{background:color-mix(in srgb,var(--ok) 50%,var(--bg))}
+.hm-c.l3,.hmap-leg i.l3{background:color-mix(in srgb,var(--ok) 75%,var(--bg))}
+
+/* ----- Progreso y ajustes: índice editorial ----- */
+.gam-hero{border:0;border-top:1px solid var(--ln);border-radius:0;background:transparent;padding:16px 0}
+.pkpi{border-bottom:1px solid var(--ln);border-radius:0}
+.pkpi.on{background:transparent;border-bottom:2px solid var(--foco);box-shadow:none}
+.gam-pill{border:1px solid var(--ln);border-radius:var(--r)}
+.gam-bdg{border:1px dashed var(--ln2);border-radius:var(--r)}
+.gam-bdg.on{border-style:solid}
+.aj-h{background:transparent;border:0;border-bottom:1px solid var(--ln);border-radius:0;padding:8px 0}
+.aj-l{gap:0;border-top:1px solid var(--ln)}
+.aj.on .aj-h{background:transparent}
+.aj-h .mi{color:var(--ink)}
+.sp-sheet .sp-p{background:transparent;border:0;border-bottom:1px solid var(--ln);border-radius:0}
+
+/* ----- Escritorio: tres columnas, filo de 1 px ----- */
+@media (min-width:1024px){
+  #tabs{background:var(--bg);border-right:1px solid var(--ln)}
+  #tabs .brand{padding:6px 12px 22px}
+  #tabs > button{border:0;border-radius:var(--r);font-size:15px;font-weight:500}
+  #tabs > button.on{background:var(--sf2);border:0;color:var(--ink);box-shadow:inset 3px 0 0 var(--foco)}
+  #tabs .tcap{background:var(--foco);color:#222320;border:0;border-radius:var(--r);box-shadow:none}
+  #tabs .tcap kbd,:root:not([data-theme="dark"]) #tabs .tcap kbd{background:rgba(34,35,32,.14);color:#222320;border:0}
+  #tabs > button.side-lvl{background:transparent;border:0;border-top:1px solid var(--ln);border-bottom:1px solid var(--ln);border-radius:0}
+  #tabs .sub{border-left:1px solid var(--ln)}
+  #tabs .sub button{border:0}
+  #tabs .sub button.on{background:transparent;color:var(--ink);box-shadow:inset 2px 0 0 var(--foco);border:0}
+  #sheet{border:0;border-left:1px solid var(--ln);border-radius:0}
+  #hTitle{font-size:40px}
+  .semana{max-width:560px}
+}
+@media (hover:hover){
+  .btn:not(:disabled):not(.tint):not(.pri):not(.foco):not(.dangerf):not(.ghost):not(.del-txt):hover,.b-act:not(.del):hover,.qk:not(.pri):hover,.chip:not(:disabled):not(.on):hover,.fbtn:not(.on):hover,.areasel:hover{background:var(--sf2)}
+  .btn.pri:not(:disabled):not(.incompleto):hover{background:var(--ac-d)}
+  .btn.foco:not(:disabled):hover{filter:brightness(.95)}
+  .hero:hover{border-color:var(--foco)}
+  .tr .ck:hover,.hero .ck:hover,.kc .ck:hover{border-color:var(--ink)}
+  .hab-d:not(:disabled):not(.on):hover{border-color:var(--ok)}
+}
+
+/* ----- Movimiento: contenido, 150–250 ms, sin rebotes ----- */
+.view.on{animation:entra 180ms var(--ease)}
+@keyframes entra{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.calma .view.on,.calma .tr.hecha .tt{animation:none}
+@media (prefers-reduced-motion:reduce){.view.on,.tr.hecha .tt{animation:none}}
+/* ----- Remates de la capa «Claridad cotidiana» ----- */
+.enf.marcha .enf-task .tb{flex:1;text-align:center}
+.reloj .fase,.reloj .tm-sub{text-align:center}
+.hab-streak,.hab-streak.on{background:none!important;box-shadow:none}
+.hab-d:disabled:not(.on),.hab-d.fut:not(.on){background:transparent;border-color:var(--ln)}
+.semana:not(.dom) + .hoy-top .acc-seg{display:none}
+.semana:not(.dom) + .hoy-top{justify-content:flex-end}
+/* Nivel: casilla con número de contador, no anillo */
+.gam-ring{width:52px;height:52px;border:1.5px solid var(--ink);border-radius:var(--r)}
+.gam-ring svg{display:none}
+.gam-ring b{position:static;font-family:var(--ff-m);font-weight:500;font-size:22px;color:var(--ink)}
+.gam-tit b{font-family:var(--ff-e);font-weight:500;font-size:22px}
+.gam-xp{font-family:var(--ff-m);font-weight:500}
+.gam-pill svg.i{color:var(--ink)}
+.gam-pill b,.pkpi b{font-family:var(--ff-m);font-weight:500}
+.mn-acceso .mn-ir small{font-family:var(--ff)}
+.logo-o{letter-spacing:0;margin-right:-.045em}
+.logo-o{display:inline-grid}
+.logo-o::after{display:none}
+.logo-o > *{grid-area:1/1}
+.logo-o > i{place-self:center;width:.19em;height:.19em;margin-top:.14em;background:var(--foco);border-radius:1px}
+.reloj .fase{display:block;width:100%;text-align:center}
 </style>
 </head>
 <body>
@@ -2399,7 +2822,19 @@ const IC = {
   arrowL:'<path d="M19 12H5M12 19l-7-7 7-7"/>',
   shield:'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>'
 };
+// Iconos «Claridad cotidiana»: lineales y técnicos. La racha se cuenta con marcas, no con fuego.
+Object.assign(IC, {
+  focus:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3"/>',
+  bars:'<path d="M6 20v-6M12 20V8M18 20V4"/>',
+  flame:'<path d="M5 5v14M9 5v14M13 5v14M17 5v14M3 16 21 8"/>',
+  cal:'<rect x="3.5" y="5" width="17" height="15.5" rx="1.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+  inbox:'<path d="M3.5 13.5h5l1.5 2.5h4l1.5-2.5h5"/><path d="M3.5 13.5 6 5.5h12l2.5 8v5a1.5 1.5 0 0 1-1.5 1.5H5a1.5 1.5 0 0 1-1.5-1.5z"/>'
+});
 const ic = (n, cls = '') => `<svg class="i ${cls}" viewBox="0 0 24 24" aria-hidden="true">${IC[n] || ''}</svg>`;
+// Logotipo tipográfico: «foco» en minúsculas con el marcador naranja dentro de la primera «o».
+const LOGO = '<span class="logo" aria-label="foco">f<span class="logo-o"><span>o</span><i></i></span>co</span>';
+// Lista de Enfoque: deliberadamente pequeña, las tres primeras tareas de hoy en su orden de ejecución.
+const listaEnfoque = () => tareasDelDia('hoy').filter(t => t.estado !== 'hecho').slice(0, 3);
 
 /* ================= Estado y almacenamiento local ================= */
 const LS = 'foco.v1';
@@ -2835,7 +3270,7 @@ const avisosOn = () => !!pref.v('avisos') && avisosSoportados() && Notification.
 const esIOS = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const enPantallaInicio = () => !!navigator.standalone || matchMedia('(display-mode: standalone)').matches;
 async function mostrarAviso(titulo, cuerpo, tag) {
-  const op = { body:cuerpo, tag, renotify:true, icon:'icon-180-v3.png', badge:'icon-180-v3.png', data:{ url:location.href.split('?')[0] } };
+  const op = { body:cuerpo, tag, renotify:true, icon:'icon-180-v4.png', badge:'icon-180-v4.png', data:{ url:location.href.split('?')[0] } };
   try { const r = 'serviceWorker' in navigator && await navigator.serviceWorker.getRegistration(); if (r) { await r.showNotification(titulo, op); return true; } } catch (e) {}
   try { new Notification(titulo, op); return true; } catch (e) { return false; }
 }
@@ -2875,7 +3310,7 @@ function programarAvisosYa() {
     const hm = hm2min(c.planHora || '20:00');
     [hoy(), manana()].forEach(d => en(parseYmd(d).getTime() + hm * 60000, () => {
       if (mananaPlaneada(d) || aLaVista()) return;
-      mostrarAviso('Planea tu siguiente día', 'Toca «Cerrar el día» en Acción: acomoda lo pendiente y elige con qué empiezas mañana.', 'foco-plan-' + d);
+      mostrarAviso('Planea tu siguiente día', 'Toca «Cerrar el día» en Hoy: acomoda lo pendiente y elige con qué empiezas mañana.', 'foco-plan-' + d);
     }));
   }
   [hoy(), manana()].forEach(d => {
@@ -3798,19 +4233,20 @@ const VISTAS = [
     if (ui.bModo === 'mente') { const n = mnAbiertos().length; return n ? `${n} por aclarar` : ''; }
     return '';
   } },
-  { k:'tablero', n:'Tablero', ic:'kanban', sub:() => '' },
+  { k:'tablero', n:'Plan', ic:'kanban', sub:() => '' },
   { k:'rutinas', n:'Hábitos', ic:'repeat', sub:() => { const hs = habDeDia(hoy()), ok = hs.filter(h => habCumplido(h, hoy())).length; return hs.length ? `${ok} de ${hs.length} cumplidos hoy` : ''; } },
-  { k:'hoy', n:'Acción', ic:'sun', sub:() => { const d = ui.accDia === 'manana' ? parseYmd(manana()) : new Date(), st = stats(), r = ui.accDia !== 'manana' && st.racha > 0 ? ` · Racha ${st.racha}d` : ''; return `${ui.accDia === 'manana' ? 'Mañana · ' : ''}${DIAS3[d.getDay()]} ${d.getDate()} ${MESES[d.getMonth()].slice(0, 3)}${r}`; } },
-  { k:'enfoque', n:'Enfoque', ic:'timer', sub:() => '' },
+  { k:'hoy', n:'Hoy', ic:'cal', sub:() => { const d = ui.accDia === 'manana' ? parseYmd(manana()) : new Date(), st = stats(), r = ui.accDia !== 'manana' && st.racha > 0 ? ` · Racha ${st.racha}d` : ''; return `${ui.accDia === 'manana' ? 'Mañana · ' : ''}${DIAS3[d.getDay()]} ${d.getDate()} ${MESES[d.getMonth()].slice(0, 3)}${r}`; } },
+  { k:'enfoque', n:'Enfoque', ic:'focus', sub:() => { const ls = listaEnfoque(), m = ls.reduce((a, t) => a + (+t.dur || 0), 0); return ls.length ? `${ls.length} ${ls.length === 1 ? 'tarea' : 'tareas'}${m ? ' · ' + txtHM(m) : ''}` : ''; } },
   { k:'progreso', n:'Progreso', ic:'chart', sub:() => { const st = stats(), lvl = nivelDe(st.xp); return `Nivel ${lvl} · ${nombreNivel(lvl)}${st.racha > 1 ? ` · ${st.racha} días seguidos` : ''}`; } }
 ];
-// Cuatro secciones: Bandeja (incluye Ideas y Vacía tu mente), Acción (con Enfoque y Hábitos del día), Plan (Tablero y Hábitos) y Progreso.
+// Cuatro secciones: Hoy (con Plan), Bandeja (incluye Ideas y Vacía tu mente), Enfoque (lista y temporizador) y Hábitos (con Progreso).
 // «ocultas» son vistas del grupo que no aparecen como subpestaña.
+// Barra «Claridad cotidiana»: Hoy · Bandeja · Capturar · Enfoque · Hábitos. Plan vive junto a Hoy y Progreso junto a Hábitos.
 const GRUPOS = [
+  { k:'hoy', n:'Hoy', ic:'cal', vs:['hoy', 'tablero'] },
   { k:'bandeja', n:'Bandeja', ic:'inbox', vs:['bandeja'] },
-  { k:'hoy', n:'Acción', ic:'sun', vs:['hoy', 'enfoque'], ocultas:['enfoque'] },
-  { k:'planifica', n:'Plan', ic:'kanban', vs:['tablero', 'rutinas'] },
-  { k:'progreso', n:'Progreso', ic:'chart', vs:['progreso'] }
+  { k:'enfoque', n:'Enfoque', ic:'focus', vs:['enfoque'] },
+  { k:'progreso', n:'Hábitos', ic:'bars', vs:['rutinas', 'progreso'] }
 ];
 const subVistas = g => g.vs.filter(v => !(g.ocultas || []).includes(v));
 const grupoDe = v => GRUPOS.find(g => g.vs.includes(v));
@@ -4020,7 +4456,7 @@ function pintarTabs() {
     <div class="side-lvl-r"><span class="side-lvl-n">Niv. ${lvl} · ${esc(nombreNivel(lvl))}</span>${st.racha ? `<span class="side-lvl-f">${ic('flame')}${st.racha}d</span>` : ''}</div>
     <div class="side-lvl-b"><i style="width:${lPct}%"></i></div>
   </button>` : '';
-  const html = `<div class="brand"><svg class="marca" viewBox="0 0 28 28" width="28" height="28" aria-hidden="true"><path d="M6.5 10.5V9A2.5 2.5 0 0 1 9 6.5h1.5M17.5 6.5H19A2.5 2.5 0 0 1 21.5 9v1.5M21.5 17.5V19a2.5 2.5 0 0 1-2.5 2.5h-1.5M10.5 21.5H9A2.5 2.5 0 0 1 6.5 19v-1.5"/><circle cx="14" cy="14" r="2.6"/></svg>Foco</div>` + sideGam + grupos
+  const html = `<div class="brand">${LOGO}</div>` + sideGam + grupos
     + `<button class="tcap" data-a="capFab" aria-label="Capturar tarea o idea"><span class="tp">${ic('plus')}</span><span class="tl">Capturar</span><kbd>N</kbd></button>`
     + (dk ? `<div class="side-p"><details class="sp-sec" data-k="sp" ${pref.v('ab-sp') === 0 ? '' : 'open'}><summary>Proyectos${ic('chevD', 'chev')}</summary><div class="sp-l">${htmlProyectos()}</div></details></div>` : '')
     + `<div class="side-f"><button data-a="ajustes">${ic('gear')}Ajustes</button><details><summary>${ic('info')}Atajos de teclado</summary><span><kbd>N</kbd>Capturar</span><span><kbd>1</kbd>–<kbd>4</kbd>Cambiar de sección</span><span><kbd>H</kbd>Hábitos</span><span><kbd>M</kbd>Vacía tu mente</span><span><kbd>F</kbd>Enfoque</span><span><kbd>Espacio</kbd>Pausar o seguir</span><span><kbd>Esc</kbd>Cerrar</span></details></div>`;
@@ -4058,11 +4494,11 @@ function ir(v) {
 function encabezado() {
   const V = VISTAS.find(x => x.k === ui.view);
   $('#hTitle').textContent = ui.view === 'enfoque' ? 'Enfoque' : desk() ? V.n : grupoDe(ui.view).n; const sub = V.sub(); $('#hSub').textContent = sub; $('#hSub').classList.toggle('hide', !sub);
-  $('#backBtn').classList.toggle('hide', ui.view !== 'enfoque');
+  $('#backBtn').classList.toggle('hide', !(ui.view === 'enfoque' && enMarcha()));
 }
 function render() {
   encabezado(); pintarTabs(); pintarSync();
-  document.body.classList.toggle('inmersivo', ui.view === 'enfoque');
+  document.body.classList.toggle('inmersivo', ui.view === 'enfoque' && enMarcha());
   pintarMini(); renderVista();
   const pr = proyectosGuardados();
   $('#proyectos').innerHTML = pr.map(p => `<option value="${esc(p)}">`).join('');
@@ -4955,10 +5391,36 @@ function renderAccionManana(v) {
       <div class="mt">${metaCorta(enf, 3, { area:true })}</div></div>`;
     cuerpo = `<div class="hoy-a">${hero}${desk() ? bloqueHabs : ''}</div><div class="hoy-b">${htmlCabPlaneadas(resto.length, 'manana')}
        <div class="group" data-list="manana" data-hero="${enf.id}">${resto.map((t, i) => filaHoy(t, i + 2, { sinCk:true })).join('')}${resto.length ? '' : '<div class="empty">Nada más planeado para mañana.</div>'}</div>
-       ${desk() ? '' : bloqueHabs}${bloqueVirt}
+       ${htmlAgenda(ts, false)}${desk() ? '' : bloqueHabs}${bloqueVirt}
        ${est ? `<p class="hint">Estimado: ${txtHM(est)}${ts.some(t => !t.dur) ? ' · hay tareas sin estimar' : ''}</p>` : ''}</div>`;
   }
-  v.innerHTML = `<div class="hoy-top">${htmlAccSwitch()}</div><div class="hoy-g hoy-man">${cuerpo}</div>`;
+  v.innerHTML = `${htmlSemana()}<div class="hoy-top">${htmlAccSwitch()}</div><div class="hoy-g hoy-man">${cuerpo}</div>`;
+}
+/* Selector semanal: la línea de enfoque marca el día que estás viendo; un punto indica que ese día ya tiene tareas. */
+function htmlSemana() {
+  const sem = diasSemanaActual(), h = hoy(), m = manana(), sel = ui.accDia === 'manana' ? m : h;
+  const conT = new Set(vivas().filter(t => t.estado !== 'hecho' && t.fecha).map(t => t.fecha));
+  return `<div class="semana ${parseYmd(h).getDay() === 0 ? 'dom' : ''}" role="group" aria-label="Semana">${sem.map((d, i) => {
+    const D = parseYmd(d), on = d === sel, pas = d < h, ir = d === h ? 'hoy' : d === m ? 'manana' : '';
+    const cls = `sd ${on ? 'on' : ''} ${d === h ? 'es-hoy' : ''} ${pas ? 'pas' : ''} ${conT.has(d) && !pas ? 'con' : ''}`;
+    const txt = `<small>${'LMMJVSD'[i]}</small><b>${D.getDate()}</b>`;
+    return ir ? `<button class="${cls}" data-a="accDia" data-v="${ir}" aria-pressed="${on}" aria-label="${ir === 'hoy' ? 'Hoy' : 'Mañana'}, ${DIAS[D.getDay()]} ${D.getDate()}">${txt}</button>`
+      : `<span class="${cls}" aria-hidden="true">${txt}</span>`;
+  }).join('')}</div>`;
+}
+/* Agenda del día: horarios monoespaciados y la línea de enfoque en la hora actual. */
+function htmlAgenda(ts, esHoy) {
+  const conHora = ts.filter(t => t.hora).sort((a, b) => hm2min(a.hora) - hm2min(b.hora));
+  if (!conHora.length) return '';
+  const d = new Date(), ahora = d.getHours() * 60 + d.getMinutes(), fin = t => { const x = hm2min(t.hora) + (+t.dur || 0); return `${pad(Math.floor(x / 60) % 24)}:${pad(x % 60)}`; };
+  let puesta = !esHoy, html = '';
+  const linea = () => `<div class="ag-now" aria-label="Ahora, ${pad(d.getHours())}:${pad(d.getMinutes())}"><time>${pad(d.getHours())}:${pad(d.getMinutes())}</time><i></i></div>`;
+  conHora.forEach(t => {
+    if (!puesta && hm2min(t.hora) > ahora) { html += linea(); puesta = true; }
+    html += `<button class="ag-r ${t.estado === 'hecho' ? 'hecha' : ''} ${esHoy && hm2min(t.hora) <= ahora && ahora < hm2min(t.hora) + (+t.dur || 0) ? 'act' : ''}" data-a="abrir" data-id="${t.id}"><time>${t.hora}</time><span class="ag-t"><span class="tt">${esc(t.titulo)}</span>${t.dur ? `<small>${t.hora} – ${fin(t)}</small>` : ''}</span></button>`;
+  });
+  if (!puesta) html += linea();
+  return `<div class="sec-t">Agenda <span class="n">${conHora.length}</span></div><div class="agenda">${html}</div>`;
 }
 function renderHoy() {
   const v = $('#v-hoy');
@@ -4997,8 +5459,8 @@ function renderHoy() {
       <button class="ck" data-a="ck" data-id="${enf.id}" aria-label="Marcar como hecha: ${esc(enf.titulo)}">${ic('check')}</button></div>
       <div class="mt">${metaCorta(enf, 2, { area:true })}</div>
       ${run || desc ? `<div class="hero-tmbox ${desc ? 'desc' : ''}">
-        <div class="hero-ring"><svg class="hr-svg" viewBox="0 0 54 54" aria-hidden="true"><circle class="hr-bg" cx="27" cy="27" r="22"/><circle class="hr-fg" id="heroRing" cx="27" cy="27" r="22" stroke-dasharray="${hC.toFixed(2)}" stroke-dashoffset="${(hC * (1 - hFrac)).toFixed(2)}"/></svg></div>
         <div class="hero-tmcol"><div class="hero-tm" id="heroTm">${fmt(r)}</div><div class="hero-tmsub"><span id="heroFin">${tiempo}</span>${bloqueInfo}</div></div>
+        <div class="hero-esc" aria-hidden="true"><i id="heroBar" style="width:${((1 - hFrac) * 100).toFixed(1)}%"></i></div>
       </div>` : ''}
       <div class="hero-b">${run || desc
         ? `<button class="btn ${desc ? 'pri' : 'foco'} grow" data-a="${t.corriendo ? 'pausar' : 'iniciar'}">${t.corriendo ? ic('pause') + 'Pausar' : ic('play', 'fill') + 'Reanudar'}</button>
@@ -5017,6 +5479,7 @@ function renderHoy() {
   const zonas = !!(enf || ant.length || hechas.length);
   if (zonas) zB += `${htmlCabPlaneadas(resto.length, 'hoy')}
     <div class="group" data-list="hoy" data-hero="${enf ? enf.id : ''}">${resto.map((x, i) => filaHoy(x, i + 2, { curso:x.estado === 'proceso' })).join('')}${resto.length ? '' : '<div class="empty">Nada más planeado hoy.</div>'}</div>`;
+  zB += htmlAgenda([...orden, ...hechas], true);
   if (!desk()) zB += htmlHabitosHoy(modoTrab);
 
   // ----- Atrasadas (días anteriores sin completar) y Completadas (solo las de hoy) -----
@@ -5033,7 +5496,7 @@ function renderHoy() {
   const faltan = orden.reduce((n, x) => n + (+x.dur || 0), 0), sinDur = orden.some(x => !x.dur);
   const avance = total > 1 ? `<div class="dia"><div class="dia-t"><span><b>${hechas.length} de ${total}</b> tareas hechas</span>${faltan ? `<span>${sinDur ? 'Faltan al menos' : 'Faltan'} <b>${txtHM(faltan)}</b></span>` : ''}</div>
     <div class="dia-b ${total > 12 ? 'cont' : ''}" aria-hidden="true">${total > 12 ? `<i class="on" style="width:${hechas.length / total * 100}%"></i>` : Array.from({ length:total }, (_, i) => `<i class="${i < hechas.length ? 'on' : ''}"></i>`).join('')}</div></div>` : '';
-  v.innerHTML = `<div class="hoy-top">${htmlAccSwitch()}<div class="hoy-top-r">${barraModo}</div></div><div class="hoy-g"><div class="hoy-a">${avance}${zA}</div><div class="hoy-b">${zB}</div></div>`;
+  v.innerHTML = `${htmlSemana()}<div class="hoy-top">${htmlAccSwitch()}<div class="hoy-top-r">${barraModo}</div></div><div class="hoy-g"><div class="hoy-a">${avance}${zA}</div><div class="hoy-b">${zB}</div></div>`;
 }
 const hCorta = m => !m ? '0m' : m < 60 ? `${m}m` : `${Math.floor(m / 60)}h${m % 60 ? ' ' + (m % 60) + 'm' : ''}`;
 // Momento de una tarea con hora respecto a ahora: 'pronto' (menos de 1 h), 'ahora' o 'tarde'.
@@ -5263,7 +5726,7 @@ function renderRutinas() {
     const celdas = sem.map((d, i) => {
       const ok = habCumplido(h, d), fut = d > hoyS, toca = coincideRec(h.rec || 'diaria', d);
       const cls = [ok ? 'on' : '', fut ? 'fut' : '', !toca ? 'off' : '', d === hoyS ? 'hoy' : ''].filter(Boolean).join(' ');
-      return `<button type="button" class="hab-d ${cls}" data-a="habCk" data-id="${h.id}" data-d="${d}" ${fut ? 'disabled' : ''} aria-label="${DIAS[parseYmd(d).getDay()]} ${parseYmd(d).getDate()}: ${ok ? 'Cumplido' : toca ? 'Sin marcar' : 'Día libre'}" title="${cap1(fechaCorta(d))}">${ok ? ic('check') : `<span>${dNombres[i]}</span>`}</button>`;
+      return `<button type="button" class="hab-d ${cls}" data-a="habCk" data-id="${h.id}" data-d="${d}" ${fut ? 'disabled' : ''} aria-label="${DIAS[parseYmd(d).getDay()]} ${parseYmd(d).getDate()}: ${ok ? 'Cumplido' : toca ? 'Sin marcar' : 'Día libre'}" title="${cap1(fechaCorta(d))}">${ok ? ic('check') : ''}</button>`;
     }).join('');
     return `<div class="hab-card" style="--a:${colorA(h.area)}">
       <div class="hab-card-top" data-a="habAbrir" data-id="${h.id}" role="button" tabindex="0" aria-label="Abrir análisis de ${esc(h.titulo)}">
@@ -5277,7 +5740,7 @@ function renderRutinas() {
           </div>
         </div>
         <div class="hab-kpis">
-          <span class="hab-streak ${sh.racha > 0 ? 'on' : ''}" title="Racha actual">${ic('flame')}<b>${sh.racha}</b><small>d</small></span>
+          <span class="hab-streak ${sh.racha > 0 ? 'on' : ''}" title="Racha actual"><b>${sh.racha}</b><small>d</small></span>
           <span class="hab-pct" title="Cumplimiento histórico">${sh.pct}%</span>
         </div>
       </div>
@@ -5290,10 +5753,15 @@ function renderRutinas() {
     return n ? `<button type="button" class="chip area ${R.filtro === a.id ? 'on' : ''}" style="--a:${a.c}" data-a="rutFiltro" data-v="${a.id}"><i class="dot"></i>${esc(a.n)} (${n})</button>` : '';
   }).join('')}</div>`;
 
+  // Racha y puntos como contador mecánico: una marca por día seguido (hasta 30) y el total en monoespaciada.
+  const st = stats(), marcas = Math.min(st.racha, 30);
+  const contador = todos.length ? `<div class="hab-cont"><div class="hc-r"><b>${st.racha} ${st.racha === 1 ? 'día' : 'días'}</b><span>Racha actual</span></div>
+    <div class="hc-marcas" aria-hidden="true">${Array.from({ length:30 }, (_, i) => `<i class="${i < marcas ? 'on' : ''}"></i>`).join('')}</div>
+    <div class="hc-pts"><b>${st.xp.toLocaleString('es-MX')}</b> puntos</div></div>` : '';
   const lista = `<div>
     <div class="sec-t u-mt0">Tus hábitos <span class="n">${vis.length}</span><span class="sp"></span>${todos.length ? `<button class="lnk2" data-a="irAnalisisHab">Análisis anual${ic('arrowR')}</button>` : ''}${ui.rutAb || !todos.length ? '' : `<button class="lnk2 rut-nueva u-ml2" data-a="rutForm">${ic('plus')}Nuevo</button>`}</div>
     ${filtros}
-    ${vis.length ? `${cabSem}<div class="hab-list">${vis.map(fila).join('')}</div>` : `<div class="panel zero"><h3>${todos.length ? 'Sin hábitos en este asunto' : 'Construye tus hábitos diarios'}</h3><p>${todos.length ? 'Cambia el filtro para ver los demás.' : 'Registra rutinas o límites diarios (dormir temprano, solo 1 café, redes después de la 1 pm) y mide tu constancia día, semana, mes y año.'}</p></div>`}
+    ${vis.length ? `${cabSem}<div class="hab-list">${vis.map(fila).join('')}</div>${contador}` : `<div class="panel zero"><h3>${todos.length ? 'Sin hábitos en este asunto' : 'Construye tus hábitos diarios'}</h3><p>${todos.length ? 'Cambia el filtro para ver los demás.' : 'Registra rutinas o límites diarios (dormir temprano, solo 1 café, redes después de la 1 pm) y mide tu constancia día, semana, mes y año.'}</p></div>`}
   </div>`;
   v.innerHTML = `<div class="rut-grid ${ui.rutAb || !todos.length ? 'abierto' : ''}">${form}${lista}</div>`;
 }
@@ -5426,9 +5894,8 @@ function actualizarReloj() {
   const el = $('#tmTime');
   if (el) {
     el.textContent = t.fase === 'listo' ? '00:00' : fmt(r);
-    const pr = $('#ringPr'), C = 2 * Math.PI * RING_R, frac = t.fase === 'listo' ? 1 : r / t.total;
-    // Con el arco casi completo o casi vacío, la punta redondeada dejaría una muesca visible.
-    if (pr) { pr.style.strokeDashoffset = C * (1 - frac); pr.setAttribute('stroke-linecap', frac > .985 || frac < .015 ? 'butt' : 'round'); }
+    const frac = t.fase === 'listo' ? 0 : r / t.total, esc = $('#escala');
+    if (esc) esc.style.setProperty('--p', ((1 - frac) * 100).toFixed(2) + '%');
     const sub = $('#tmSub');
     if (sub) { const fin = new Date(Date.now() + r * 1000); sub.textContent = t.corriendo ? `Termina a las ${fin.getHours()}:${pad(fin.getMinutes())}` : (t.fase === 'listo' ? '' : (t.restante < t.total ? 'En pausa' : 'Listo para empezar')); }
   }
@@ -5459,21 +5926,24 @@ function renderEnfoque() {
         ${x && x.estado !== 'hecho' ? `<button class="btn pri" data-a="enfCompletar">Marcar tarea como hecha</button>` : ''}
         <button class="btn" data-a="otroBloque">Otro bloque</button><button class="btn" data-a="descansar">Descanso de ${a.corto} min</button></div></div>`
     : `<div class="ctl-ini"><button class="btn pri grow" data-a="${t.corriendo ? 'pausar' : 'iniciar'}">${t.corriendo ? ic('pause') + 'Pausar' : ic('play', 'fill') + (marcha ? 'Reanudar' : 'Empezar')}</button>
-        ${marcha ? `<button class="btn" data-a="detener" aria-label="Terminar sesión">Terminar</button>` : ''}${descanso ? `<button class="btn" data-a="saltar" aria-label="Saltar descanso">Saltar</button>` : ''}</div>`;
-  v.innerHTML = `<div class="enf fase-${t.fase} ${t.corriendo ? 'running' : ''}">
+        ${marcha ? `<button class="btn ghost-t" data-a="detener" aria-label="Terminar sesión">Finalizar</button>` : ''}${descanso ? `<button class="btn" data-a="saltar" aria-label="Saltar descanso">Saltar</button>` : ''}</div>`;
+  const lista = listaEnfoque(), totalL = lista.reduce((n, y) => n + (+y.dur || 0), 0);
+  const htmlLista = !marcha && lista.length ? `<div class="enf-lista"><div class="sec-t u-mt0">Tu lista <span class="n">${lista.length} ${lista.length === 1 ? 'tarea' : 'tareas'}${totalL ? ' · ' + txtHM(totalL) : ''}</span></div>
+    <ol>${lista.map((y, i) => `<li class="${i === 0 ? 'on' : ''}"><span class="el-n">${pad(i + 1)}</span><div class="el-b" data-a="abrir" data-id="${y.id}" role="button" tabindex="0"><b>${esc(y.titulo)}</b>${y.dur ? `<small>${y.dur} min</small>` : ''}</div>${i === 0 ? `<button class="btn pri el-go" data-a="play" data-id="${y.id}">Comenzar a trabajar${ic('arrowR')}</button>` : ''}</li>`).join('')}</ol></div>` : '';
+  document.body.classList.toggle('inmersivo', ui.view === 'enfoque' && marcha);
+  $('#backBtn').classList.toggle('hide', !(ui.view === 'enfoque' && marcha));
+  v.innerHTML = `<div class="enf fase-${t.fase} ${t.corriendo ? 'running' : ''} ${marcha ? 'marcha' : ''}">${htmlLista}
     <div class="panel enf-task" data-a="elegirTarea" role="button" tabindex="0" style="--a:${x ? colorA(x.area) : 'var(--mut2)'}" aria-label="${x ? 'Cambiar tarea: ' + esc(x.titulo) : 'Elegir tarea'}">
       <div class="tb"><div class="enf-l">${x ? (marcha && t.fase === 'foco' ? 'Trabajando en' : esc(area(x.area)?.n || 'Tarea elegida')) : 'Sin tarea'}</div>
         <div class="enf-tt">${x ? esc(x.titulo) : 'Elige en qué vas a trabajar'}</div></div>
       ${x && x.estado !== 'hecho' ? `<button class="ck" data-a="enfCompletar" aria-label="Marcar tarea como hecha">${ic('check')}</button>` : `<span class="ib-s">${ic('chevR')}</span>`}
     </div>
     <div class="modes ${marcha ? 'hide' : ''}"><div class="seg" role="radiogroup" aria-label="Modo">${[['pomo', `Pomodoro ${a.pomo} min`], ['bloque', 'Bloque de tiempo']].map(([k, n]) => `<button class="${t.modo === k ? 'on' : ''}" data-a="modo" data-v="${k}" role="radio" aria-checked="${t.modo === k}" ${marcha && t.modo !== k ? 'disabled' : ''}>${n}</button>`).join('')}</div></div>
-    <div class="ring-wrap"><svg viewBox="0 0 280 280" aria-hidden="true">
-      <circle cx="140" cy="140" r="${RING_R}" fill="none" stroke-width="13" style="stroke:var(--tinta)"/>
-      <circle cx="140" cy="140" r="${RING_R}" fill="none" stroke-width="10" style="stroke:var(--sf3)"/>
-      ${Array.from({ length:60 }, (_, i) => { const g = i * Math.PI / 30, m = i % 5 === 0, a0 = m ? 109 : 113; return `<line class="tk ${m ? 'm' : ''}" x1="${(140 + a0 * Math.cos(g)).toFixed(1)}" y1="${(140 + a0 * Math.sin(g)).toFixed(1)}" x2="${(140 + 116 * Math.cos(g)).toFixed(1)}" y2="${(140 + 116 * Math.sin(g)).toFixed(1)}"/>`; }).join('')}
-      <circle id="ringPr" cx="140" cy="140" r="${RING_R}" fill="none" stroke-width="10" stroke-linecap="${frac > .985 || frac < .015 ? 'butt' : 'round'}" style="stroke:${t.fase === 'foco' ? 'var(--ac)' : 'var(--ok-f)'};transition:stroke-dashoffset .5s linear" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - frac)}"/></svg>
-      <div class="ring-in"><div class="fase">${FASES[t.fase]}${t.modo === 'pomo' && t.fase === 'foco' ? ` ${hechosCiclo + 1}/${a.cada}` : ''}</div>
-        <div class="tm" id="tmTime" role="timer">${t.fase === 'listo' ? '00:00' : fmt(r)}</div><div class="tm-sub" id="tmSub"></div></div></div>
+    <div class="reloj ${descanso ? 'desc' : ''}">
+      <div class="tm" id="tmTime" role="timer">${t.fase === 'listo' ? '00:00' : fmt(r)}</div>
+      <div class="escala" id="escala" style="--p:${((1 - frac) * 100).toFixed(2)}%" aria-hidden="true"><i class="esc-hecho"></i><i class="esc-m"></i></div>
+      <div class="fase">${t.modo === 'pomo' && t.fase === 'foco' ? `Sesión ${hechosCiclo + 1} de ${a.cada}` : FASES[t.fase]}</div>
+      <div class="tm-sub" id="tmSub"></div></div>
 
     ${durs}${controles}
     <div class="tomrow ${marcha ? 'hide' : ''}" >${meta <= 10 ? `<span class="pomos" aria-hidden="true">${Array.from({ length:meta }, (_, i) => `<i class="${i < ph ? 'on' : ''}"></i>`).join('')}</span>` : ''}<span>${ph} de ${meta} pomodoros hoy${fm ? ` · ${txtHM(fm)}` : ''}</span></div>
@@ -5850,8 +6320,8 @@ function ayuda(k) {
 }
 const ONB = [
   { ic:'inbox', paso:'Bandeja', t:'Tareas ligeras y desechables', d:'Captura rápido, vacía tu mente sin acumular historiales y deja que las tareas hechas se limpien solas a los 5 días.' },
-  { ic:'repeat', paso:'Plan › Hábitos', t:'Forja hábitos y límites diarios', d:'Programa rutinas o reglas (como dormir temprano o solo 1 café) y síguelos día a día.' },
-  { ic:'trophy', paso:'Acción y Progreso', t:'Sube de nivel con tu constancia', d:'Enfócate en una tarea a la vez, cumple tus hábitos diarios y analiza tu progreso semana, mes y año.' }
+  { ic:'repeat', paso:'Hábitos', t:'Forja hábitos y límites diarios', d:'Programa rutinas o reglas (como dormir temprano o solo 1 café) y síguelos día a día.' },
+  { ic:'trophy', paso:'Hoy, Enfoque y Hábitos', t:'Sube de nivel con tu constancia', d:'Enfócate en una tarea a la vez, cumple tus hábitos diarios y analiza tu progreso semana, mes y año.' }
 ];
 function abrirOnb() { ui.onb = 0; $('#onb').classList.add('on'); document.documentElement.classList.add('lock'); pintarOnb(); }
 function pintarOnb() {
@@ -6083,7 +6553,7 @@ function htmlFiltro() {
   const n = base.filter(t => pasaFiltro(t)).length;
   const grupo = (k, titulo, ops) => `<div class="f-sec"><span class="f-l">${titulo}</span><div class="chips" role="radiogroup" aria-label="${titulo}">${ops.map(([v, nm, c]) => `<button class="chip ${f[k] === v ? 'on' : ''}" data-a="filtroSet" data-k="${k}" data-v="${esc(v)}" role="radio" aria-checked="${f[k] === v}">${c ? `<i class="dot" style="--a:${c}"></i>` : ''}${esc(nm)}</button>`).join('')}</div></div>`;
   const proys = proyectosGuardados();
-  return cab('<h2>Filtrar</h2>') + `<p class="hint u-m02">Se aplica al Tablero. Acción y Bandeja no cambian.</p>
+  return cab('<h2>Filtrar</h2>') + `<p class="hint u-m02">Se aplica al Tablero. Hoy y Bandeja no cambian.</p>
     ${grupo('area', 'Asunto', [['todas', 'Todos'], ...areas().filter(a => !a.cerrado || f.area === a.id).map(a => [a.id, a.n, a.c]), ['sin', 'Sin asunto', 'var(--mut2)']])}
     ${grupo('proyecto', 'Proyecto', [['', 'Todos'], ...proys.map(p => [p, p]), ['-', 'Sin proyecto']])}
     ${ui.view === 'tablero' ? '' : grupo('estado', 'Estado', [['', 'Todos'], ...Object.entries(EST_F)])}
@@ -6223,7 +6693,7 @@ function htmlAjustes() {
       <span class="f-l u-mt4">Densidad de listas y tablero</span>
       <div class="seg" role="radiogroup" aria-label="Densidad">${[['comoda', 'Cómoda'], ['compacta', 'Compacta']].map(([k, n]) => `<button class="${(pref.v('densidad') || 'comoda') === k ? 'on' : ''}" data-a="densidad" data-v="${k}" role="radio" aria-checked="${(pref.v('densidad') || 'comoda') === k}">${n}</button>`).join('')}</div>
       <span class="f-l u-mt4">Al abrir Foco</span>
-      <div class="seg" role="radiogroup" aria-label="Pantalla inicial">${[['hoy', 'Mostrar Acción'], ['ultima', 'Última vista']].map(([k, n]) => `<button class="${(pref.v('inicio') || 'hoy') === k ? 'on' : ''}" data-a="inicio" data-v="${k}" role="radio" aria-checked="${(pref.v('inicio') || 'hoy') === k}">${n}</button>`).join('')}</div>
+      <div class="seg" role="radiogroup" aria-label="Pantalla inicial">${[['hoy', 'Mostrar Hoy'], ['ultima', 'Última vista']].map(([k, n]) => `<button class="${(pref.v('inicio') || 'hoy') === k ? 'on' : ''}" data-a="inicio" data-v="${k}" role="radio" aria-checked="${(pref.v('inicio') || 'hoy') === k}">${n}</button>`).join('')}</div>
       <div class="group u-mt4"><div class="set-r"><span class="sl">Modo calma<small>Sin animaciones ni vibración</small></span><button class="sw ${pref.v('calma') ? 'on' : ''}" data-a="calma" role="switch" aria-checked="${!!pref.v('calma')}" aria-label="Modo calma"></button></div></div></div>`)}
     ${sec('asun', 'folder', 'Asuntos', `${nAb} ${nAb === 1 ? 'abierto' : 'abiertos'}${cerrados.length ? ` · ${cerrados.length} ${cerrados.length === 1 ? 'cerrado' : 'cerrados'}` : ''}`, () => `<div class="f-sec"><p class="hint u-m02">Agrupan tareas de un mismo tema. Un asunto sigue abierto aunque termines sus tareas, hasta que tú lo cierres.</p><div class="group">
       ${abiertos.map(filaAsunto).join('')}
@@ -6294,7 +6764,7 @@ function aplicarTema(t) {
   pref.set('tema', t);
   const oscuro = t === 'dark' || (t === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
   r.dataset.theme = oscuro ? 'dark' : 'light';
-  $$('meta[name="theme-color"]').forEach(m => { m.content = oscuro ? '#1A1815' : '#F7F3EB'; });
+  $$('meta[name="theme-color"]').forEach(m => { m.content = oscuro ? '#191A17' : '#F5F4EF'; });
 }
 
 /* ================= Acciones (toques) ================= */
@@ -6342,7 +6812,7 @@ const ACT = {
   avisoPlanHora:el => { const c = avisoCfg(); c.planHora = el.dataset.v; pref.set('avisoCfg', c); programarAvisos(); refrescarSheet(); },
   planRutina:() => {
     if (rutinaPlanear()) { toast('Ya tienes el hábito «Planear mañana»'); return; }
-    nuevoHabito('Planear mañana', { tipo:'accion', rec:'diaria', hora:avisoCfg().planHora || '20:00', regla:'Elegir prioridades en Acción' });
+    nuevoHabito('Planear mañana', { tipo:'accion', rec:'diaria', hora:avisoCfg().planHora || '20:00', regla:'Elegir prioridades en Hoy' });
     refrescarSheet(); renderVista(); pintarTabs(); toast('Creado: hábito «Planear mañana» todos los días');
   },
   accDia:el => { ui.accDia = el.dataset.v; renderVista(); encabezado(); },
@@ -6665,9 +7135,9 @@ const ACT = {
   procPlan:() => { const p = new Date().getHours() >= 17 ? 'manana' : 'hoy'; cerrarProc(); ui.accDia = p; ir('hoy'); render(); },
   pQa:el => { proc.qa = el.dataset.v === proc.qa ? '' : el.dataset.v; const z = $('#procQa'); if (z) z.innerHTML = htmlChipsAsunto(proc.qa, 'pQa'); },
   pHoy:() => { guardarTituloProc(); if (!procArea()) return; const t = tActualProc(); t.orden = sigOrden('hoy'); t.estado = 'hoy'; t.fecha = hoy(); upsertT(t); pulsarTab('hoy'); volarProc('right'); },
-  pProx:() => { guardarTituloProc(); if (!procArea()) return; const t = tActualProc(); t.estado = 'prox'; t.fecha = ''; t.hora = ''; upsertT(t); pulsarTab('planifica'); volarProc('right'); },
+  pProx:() => { guardarTituloProc(); if (!procArea()) return; const t = tActualProc(); t.estado = 'prox'; t.fecha = ''; t.hora = ''; upsertT(t); pulsarTab('hoy'); volarProc('right'); },
   pManana:() => { guardarTituloProc(); if (!procArea()) return; const t = tActualProc(); t.orden = sigOrden('manana'); t.estado = 'prox'; t.fecha = manana(); upsertT(t); pulsarTab('hoy'); volarProc('right'); },
-  pAlgun:() => { guardarTituloProc(); if (!procArea()) return; const t = tActualProc(); setEstado(t, 'algun'); upsertT(t); pulsarTab('planifica'); volarProc('right'); },
+  pAlgun:() => { guardarTituloProc(); if (!procArea()) return; const t = tActualProc(); setEstado(t, 'algun'); upsertT(t); pulsarTab('hoy'); volarProc('right'); },
   pBorrar:() => { const t = tActualProc(); if (!t) return; t.borrado = true; upsertT(t); volarProc('left'); toast('Tarea eliminada', 'Deshacer', () => { t.borrado = false; upsertT(t); if (proc) { proc.ids.splice(proc.i, 0, t.id); renderProc(); } else renderVista(); }); },
   // Hábitos y Planear
   modoTrabajo:() => {
@@ -6746,7 +7216,7 @@ const ACT = {
     const t = byId(el.dataset.id), dest = el.dataset.v; if (!t || t.estado !== 'bandeja') return;
     const prev = [t.estado, t.fecha, t.hora, t.orden];
     if (dest === 'hoy') { t.orden = sigOrden('hoy'); setEstado(t, 'hoy'); } else setEstado(t, 'algun');
-    sonidoTick(); renderVista(); pintarTabs(); pulsarTab(dest === 'hoy' ? 'hoy' : 'planifica');
+    sonidoTick(); renderVista(); pintarTabs(); pulsarTab('hoy');
     const deshacer = () => { [t.estado, t.fecha, t.hora, t.orden] = prev; upsertT(t); renderVista(); pintarTabs(); };
     if (dest === 'hoy') toast(`En Hoy: «${t.titulo}»`, 'Deshacer', deshacer, 'sun', 'Ver', () => ir('hoy'));
     else toast(`En Algún día: «${t.titulo}»`, 'Deshacer', deshacer, 'bulb');

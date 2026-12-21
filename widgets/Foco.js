@@ -1,6 +1,6 @@
 // Variables used by Scriptable.
 // These must be at the very top of the file. Do not edit.
-// icon-color: deep-purple; icon-glyph: bullseye;
+// icon-color: deep-orange; icon-glyph: ruler;
 
 /* =====================================================================
    Foco · widgets, registro rápido y avisos para iPhone (Scriptable)
@@ -36,20 +36,21 @@ const RUTA_COLA = fm.joinPath(fm.documentsDirectory(), 'foco-cola.json');
 const REUSAR_MS = 60 * 1000; // varios widgets a la vez comparten una sola consulta
 const SCRIPT_NOM = (typeof Script !== 'undefined' && Script.name && Script.name()) || 'Foco';
 
-/* ---------- Colores: sistema «Calma» + Terracota (claro / oscuro) ---------- */
+/* ---------- Colores: «Claridad cotidiana» (claro / oscuro) ----------
+   Papel, tinta carbón, bermellón solo para el «ahora» y oliva para lo hecho. */
 const dyn = (l, d) => Color.dynamic(new Color(l), new Color(d));
 const C = {
-  bg:dyn('#FAF8F5', '#151412'), card:dyn('#FFFFFF', '#1E1D1B'), card2:dyn('#F3EFEA', '#292825'),
-  track:dyn('#E9E4DD', '#34322E'), ln:dyn('#ECE7DF', '#2E2C28'),
-  ink:dyn('#201F1E', '#EEEAE4'), mut:dyn('#5C5955', '#ABA59C'), mut2:dyn('#6B6761', '#969087'),
-  ac:dyn('#3E5C52', '#8DB5A5'), acS:dyn('#EAF1ED', '#1D2C26'), onAc:dyn('#FFFFFF', '#10201A'),
-  foco:dyn('#B85D38', '#E08A67'), focoS:dyn('#FBF0EB', '#2D1D17'), onFoco:dyn('#FFFFFF', '#2A1208'),
-  ok:dyn('#2F5D4C', '#9CCBB6'), okf:dyn('#4E7F6C', '#6FA48F'), okS:dyn('#E8F1EC', '#1C2B24'),
-  warn:dyn('#80531F', '#E9B67C'), warnS:dyn('#FAF3EA', '#2B2218'),
-  hot:dyn('#A8332A', '#F2A29A'),
-  vio:dyn('#4A5371', '#BAC2E3'), vioS:dyn('#EEF0F6', '#212430'),
-  azul:dyn('#3B668C', '#8AB4D8'), azulS:dyn('#EDF3F8', '#1A2632'),
-  h1:dyn('#CFDCD5', '#2E4039'), h2:dyn('#9AB6AA', '#4C6C60'), h3:dyn('#68897C', '#6B9283')
+  bg:dyn('#F5F4EF', '#191A17'), card:dyn('#FCFBF8', '#232420'), card2:dyn('#ECEBE4', '#2B2C27'),
+  track:dyn('#DADAD2', '#34352F'), ln:dyn('#DADAD2', '#34352F'),
+  ink:dyn('#222320', '#F0EFE8'), mut:dyn('#686963', '#A2A39A'), mut2:dyn('#7A7B74', '#8C8D85'),
+  ac:dyn('#222320', '#F0EFE8'), acS:dyn('#ECEBE4', '#2B2C27'), onAc:dyn('#FCFBF8', '#191A17'),
+  foco:dyn('#F45124', '#FF6337'), focoS:dyn('#FDE7DF', '#3A2219'), onFoco:dyn('#222320', '#191A17'),
+  ok:dyn('#607653', '#9DB38E'), okf:dyn('#607653', '#9DB38E'), okS:dyn('#E6EBE1', '#262D22'),
+  warn:dyn('#7A5A14', '#D9B36A'), warnS:dyn('#F3ECD9', '#332B1B'),
+  hot:dyn('#B93412', '#FF8A66'),
+  vio:dyn('#222320', '#F0EFE8'), vioS:dyn('#ECEBE4', '#2B2C27'),
+  azul:dyn('#686963', '#A2A39A'), azulS:dyn('#ECEBE4', '#2B2C27'),
+  h1:dyn('#D3DBCB', '#2E3828'), h2:dyn('#9DAE91', '#4F6143'), h3:dyn('#607653', '#7E9670')
 };
 // Misma paleta serena que la app: los colores vivos de áreas antiguas se muestran con su par tranquilo.
 const VIVA = ['#5856D6','#007AFF','#32ADE6','#30B0C7','#34C759','#A2845E','#FF9500','#FF6B22','#FF3B30','#FF2D55','#AF52DE','#8E8E93'];
@@ -308,16 +309,16 @@ function calcular(snap, now = new Date()) {
 /* ---------- Piezas visuales ---------- */
 function texto(st, s, font, color, lineas = 1) { const t = st.addText(s); t.font = font; t.textColor = color; t.lineLimit = lineas; return t; }
 function barra(st, frac, w, h, color) {
-  const s = st.addStack(); s.size = new Size(w, h); s.cornerRadius = h / 2; s.backgroundColor = C.track; s.layoutHorizontally();
+  const s = st.addStack(); s.size = new Size(w, h); s.cornerRadius = 1; s.backgroundColor = C.track; s.layoutHorizontally();
   const f = Math.max(0, Math.min(1, frac || 0));
-  if (f > 0.005) { const i = s.addStack(); i.size = new Size(Math.max(h, w * f), h); i.cornerRadius = h / 2; i.backgroundColor = color; }
+  if (f > 0.005) { const i = s.addStack(); i.size = new Size(Math.max(h, w * f), h); i.cornerRadius = 1; i.backgroundColor = color; }
   s.addSpacer();
 }
 function segmentos(st, hechas, total, w) {
   if (!total) return;
   if (total > 12) { barra(st, hechas / total, w, 6, C.okf); return; }
   const gap = 3, sw = (w - gap * (total - 1)) / total, s = st.addStack(); s.spacing = gap;
-  for (let i = 0; i < total; i++) { const x = s.addStack(); x.size = new Size(sw, 6); x.cornerRadius = 3; x.backgroundColor = i < hechas ? C.okf : C.track; }
+  for (let i = 0; i < total; i++) { const x = s.addStack(); x.size = new Size(sw, 6); x.cornerRadius = 1; x.backgroundColor = i < hechas ? C.okf : C.track; }
 }
 function simbolo(st, nombre, size, color) {
   const sf = SFSymbol.named(nombre) || SFSymbol.named('circle'); sf.applyFont(Font.boldSystemFont(size));
@@ -325,16 +326,16 @@ function simbolo(st, nombre, size, color) {
 }
 function pill(st, txt, bg, fg, sym, url) {
   const p = st.addStack(); p.centerAlignContent(); p.spacing = 3;
-  p.backgroundColor = bg; p.cornerRadius = 9; p.setPadding(3, 7, 3, 7);
+  p.backgroundColor = bg; p.cornerRadius = 4; p.setPadding(3, 7, 3, 7);
   if (url) p.url = url;
   if (sym) simbolo(p, sym, 9, fg);
   if (txt) texto(p, txt, Font.boldSystemFont(10), fg);
   return p;
 }
 function btnMas(st, destino = '') {
-  const b = st.addStack(); b.centerAlignContent(); b.size = new Size(24, 24); b.cornerRadius = 12;
-  b.backgroundColor = C.ac; b.url = urlAccion({ accion:'captura', destino });
-  b.addSpacer(); simbolo(b, 'plus', 11, C.onAc); b.addSpacer();
+  const b = st.addStack(); b.centerAlignContent(); b.size = new Size(24, 24); b.cornerRadius = 6;
+  b.backgroundColor = C.foco; b.url = urlAccion({ accion:'captura', destino });
+  b.addSpacer(); simbolo(b, 'plus', 11, C.onFoco); b.addSpacer();
   return b;
 }
 // Cuenta regresiva que iOS avanza sola. Ojo: al llegar a 0 iOS sigue contando hacia arriba,
@@ -367,11 +368,11 @@ function bloqueAhora(st, d, w, grande) {
   texto(st, a.titulo, Font.boldSystemFont(grande ? 17 : 14), C.ink, grande ? 2 : 3);
   if (grande) st.addSpacer(8); else st.addSpacer();
   if (a.k === 'timer' || a.k === 'bloque') {
-    cuenta(st, a.fin, Font.boldRoundedSystemFont(grande ? 34 : 28), enFoco ? C.foco : C.ink);
+    cuenta(st, a.fin, Font.mediumMonospacedSystemFont(grande ? 34 : 28), enFoco ? C.foco : C.ink);
     st.addSpacer(4); barra(st, d.prog, w, 6, a.desc ? C.okf : enFoco ? C.foco : a.c); st.addSpacer(4);
     texto(st, `quedan · termina ${horaDe(a.fin)}`, Font.mediumSystemFont(10), C.mut);
   } else if (a.k === 'pausa') {
-    texto(st, mmss(a.restante), Font.boldRoundedSystemFont(grande ? 34 : 28), C.mut);
+    texto(st, mmss(a.restante), Font.mediumMonospacedSystemFont(grande ? 34 : 28), C.mut);
     st.addSpacer(4); barra(st, d.prog, w, 6, C.mut2); st.addSpacer(4);
     texto(st, 'en pausa · reanuda en Foco', Font.mediumSystemFont(10), C.mut);
   } else if (d.siguiente) {
@@ -407,7 +408,7 @@ function filaItem(st, x, base, ancho, nm, conUrl = true) {
   if (x.rec) simbolo(r, 'repeat', 9, C.mut2);
   r.addSpacer();
   // La actividad que ya empezó muestra lo que le queda; las demás, su duración.
-  if (x.s != null && nm != null && x.s <= nm && nm < x.e) cuenta(r, base + x.e * 60000, Font.semiboldRoundedSystemFont(12), C.foco).rightAlignText();
+  if (x.s != null && nm != null && x.s <= nm && nm < x.e) cuenta(r, base + x.e * 60000, Font.mediumMonospacedSystemFont(12), C.foco).rightAlignText();
   else if (x.s != null) texto(r, durTxt(x.e - x.s), Font.systemFont(11), C.mut2);
 }
 function wHoy(w, d) {
@@ -415,7 +416,7 @@ function wHoy(w, d) {
   const fila = w.addStack(); fila.layoutHorizontally(); fila.spacing = 12;
   // Tarjeta izquierda «Ahora»
   const izq = fila.addStack(); izq.layoutVertically(); izq.size = new Size(col, 0);
-  izq.backgroundColor = enFoco ? C.focoS : C.card; izq.cornerRadius = 14; izq.setPadding(10, 11, 10, 11);
+  izq.backgroundColor = enFoco ? C.focoS : C.card; izq.cornerRadius = 8; izq.setPadding(10, 11, 10, 11);
   izq.url = urlAccion(d.ahora.id ? { accion:'tarea', id:d.ahora.id, titulo:corta(d.ahora.titulo, 60) } : { accion:'captura' });
   bloqueAhora(izq, d, col - 22, false);
   // Columna derecha «Hoy» + acceso rápido «+»
@@ -458,7 +459,7 @@ function wAgenda(w, d) {
   w.addSpacer(9);
   if (grande) {
     const card = w.addStack(); card.layoutVertically(); card.backgroundColor = enFoco ? C.focoS : C.card;
-    card.cornerRadius = 14; card.setPadding(10, 12, 10, 12); card.size = new Size(W, 0);
+    card.cornerRadius = 8; card.setPadding(10, 12, 10, 12); card.size = new Size(W, 0);
     card.url = urlAccion(d.ahora.id ? { accion:'tarea', id:d.ahora.id, titulo:corta(d.ahora.titulo, 60) } : { accion:'captura' });
     bloqueAhora(card, d, W - 24, false);
     w.addSpacer(10);
@@ -470,7 +471,7 @@ function wAgenda(w, d) {
     if (d.ahora.id) r.url = urlAccion({ accion:'tarea', id:d.ahora.id, titulo:corta(d.ahora.titulo, 60) });
     const p = r.addStack(); p.size = new Size(4, 16); p.cornerRadius = 2; p.backgroundColor = d.ahora.c;
     texto(r, d.ahora.titulo, Font.boldSystemFont(13), C.ink, 1); r.addSpacer();
-    cuenta(r, d.ahora.fin, Font.boldRoundedSystemFont(13), enFoco ? C.foco : C.ac).rightAlignText();
+    cuenta(r, d.ahora.fin, Font.mediumMonospacedSystemFont(13), enFoco ? C.foco : C.ac).rightAlignText();
     w.addSpacer(6);
   }
   const mostrados = items.slice(0, !grande && d.ahora.fin ? max - 1 : max);
@@ -494,7 +495,7 @@ function wAgenda(w, d) {
 /* ---------- Widget «Captura / Registro rápido» ---------- */
 function btnCaptura(st, destino, titulo, sub, sym, bg, fg, ancho, alto) {
   const b = st.addStack(); b.layoutHorizontally(); b.centerAlignContent(); b.spacing = 8;
-  b.backgroundColor = bg; b.cornerRadius = 13; b.setPadding(8, 10, 8, 10);
+  b.backgroundColor = bg; b.cornerRadius = 6; b.setPadding(8, 10, 8, 10);
   if (ancho) b.size = new Size(ancho, alto || 46);
   b.url = urlAccion({ accion:'captura', destino });
   simbolo(b, sym, 15, fg);
@@ -509,8 +510,8 @@ function wCaptura(w, d) {
   if (fam === 'small') {
     w.url = urlAccion({ accion:'captura' });
     const top = w.addStack(); top.centerAlignContent();
-    const ic = top.addStack(); ic.size = new Size(36, 36); ic.cornerRadius = 18; ic.backgroundColor = C.ac; ic.centerAlignContent();
-    ic.addSpacer(); simbolo(ic, 'plus', 17, C.onAc); ic.addSpacer();
+    const ic = top.addStack(); ic.size = new Size(36, 36); ic.cornerRadius = 6; ic.backgroundColor = C.foco; ic.centerAlignContent();
+    ic.addSpacer(); simbolo(ic, 'plus', 17, C.onFoco); ic.addSpacer();
     top.addSpacer();
     if (d.bandeja) pill(top, String(d.bandeja), C.card2, C.mut, 'tray');
     w.addSpacer(10);
@@ -584,7 +585,7 @@ function accCaptura(w, d, fam) {
     const r = w.addStack(); r.addSpacer();
     const c = r.addStack(); c.layoutVertically(); c.centerAlignContent(); c.spacing = 1;
     simbolo(c, 'plus', 20, Color.white());
-    texto(c, d && d.bandeja ? String(d.bandeja) : 'Foco', Font.boldRoundedSystemFont(10), Color.white()).centerAlignText();
+    texto(c, d && d.bandeja ? String(d.bandeja) : 'Foco', Font.mediumMonospacedSystemFont(10), Color.white()).centerAlignText();
     r.addSpacer(); w.addSpacer();
     return;
   }
@@ -616,9 +617,9 @@ function wCircular(w, d) {
   w.backgroundImage = anillo(frac);
   w.addSpacer();
   const r = w.addStack(); r.addSpacer();
-  if (a.fin) cuenta(r, a.fin, Font.boldRoundedSystemFont(12), Color.white()).centerAlignText();
-  else if (a.k === 'pausa') texto(r, mmss(a.restante), Font.boldRoundedSystemFont(12), Color.white()).centerAlignText();
-  else texto(r, d.avance ? `${d.avance.hechas}/${d.avance.total}` : '—', Font.boldRoundedSystemFont(15), Color.white()).centerAlignText();
+  if (a.fin) cuenta(r, a.fin, Font.mediumMonospacedSystemFont(12), Color.white()).centerAlignText();
+  else if (a.k === 'pausa') texto(r, mmss(a.restante), Font.mediumMonospacedSystemFont(12), Color.white()).centerAlignText();
+  else texto(r, d.avance ? `${d.avance.hechas}/${d.avance.total}` : '—', Font.mediumMonospacedSystemFont(15), Color.white()).centerAlignText();
   r.addSpacer(); w.addSpacer();
 }
 function wRectangular(w, d) {
@@ -629,7 +630,7 @@ function wRectangular(w, d) {
   texto(l1, a.etiqueta, Font.semiboldSystemFont(12), Color.white());
   texto(w, a.titulo, Font.boldSystemFont(14), Color.white(), 1);
   const l3 = w.addStack(); l3.centerAlignContent(); l3.spacing = 4;
-  if (a.fin) { cuenta(l3, a.fin, Font.boldRoundedSystemFont(13), Color.white()); texto(l3, `· ${horaDe(a.fin)}`, Font.mediumSystemFont(12), new Color('#ffffff', 0.7)); }
+  if (a.fin) { cuenta(l3, a.fin, Font.mediumMonospacedSystemFont(13), Color.white()); texto(l3, `· ${horaDe(a.fin)}`, Font.mediumSystemFont(12), new Color('#ffffff', 0.7)); }
   else if (a.k === 'pausa') texto(l3, `${mmss(a.restante)} en pausa`, Font.mediumSystemFont(12), Color.white());
   else if (d.siguiente) texto(l3, `Sigue ${hm(d.siguiente.s)} · ${d.siguiente.t}`, Font.mediumSystemFont(12), new Color('#ffffff', 0.8));
   else if (d.avance) texto(l3, `${d.avance.hechas} de ${d.avance.total} hechas hoy`, Font.mediumSystemFont(12), new Color('#ffffff', 0.8));
@@ -655,7 +656,7 @@ function resumenPend(st, sp, grande) {
   simbolo(r, 'square.stack.3d.up', 10, C.ac); texto(r, 'SIN PLAN', Font.boldSystemFont(10.5), C.ac);
   st.addSpacer(2);
   const n = st.addStack(); n.bottomAlignContent(); n.spacing = 5;
-  texto(n, String(sp.total), Font.boldRoundedSystemFont(grande ? 42 : 36), C.ink);
+  texto(n, String(sp.total), Font.mediumMonospacedSystemFont(grande ? 42 : 36), C.ink);
   texto(n, sp.total === 1 ? 'tarea' : 'tareas', Font.mediumSystemFont(11.5), C.mut);
   st.addSpacer();
   if (sp.olvidadas) texto(st, `${sp.olvidadas} ${sp.olvidadas === 1 ? 'olvidado' : 'olvidados'} · +${sp.umbral || 14}d`, Font.semiboldSystemFont(11), C.warn);
@@ -686,7 +687,7 @@ function wPendientes(w, sp, fam) {
   if (fam === 'medium') {
     const col = (an.mediano - 12) / 2, f = w.addStack(); f.spacing = 12;
     const izq = f.addStack(); izq.layoutVertically(); izq.size = new Size(col * 0.85, 0);
-    izq.backgroundColor = C.card; izq.cornerRadius = 14; izq.setPadding(10, 10, 10, 10);
+    izq.backgroundColor = C.card; izq.cornerRadius = 8; izq.setPadding(10, 10, 10, 10);
     resumenPend(izq, sp, false);
     const der = f.addStack(); der.layoutVertically(); der.size = new Size(col * 1.15, 0);
     const cab = der.addStack(); cab.centerAlignContent();
@@ -724,7 +725,7 @@ function accPendientes(w, sp, fam) {
   if (fam === 'accessoryCircular') {
     w.addAccessoryWidgetBackground = true; w.backgroundImage = anillo(n ? o / n : 0);
     w.addSpacer(); const r = w.addStack(); r.addSpacer(); const c = r.addStack(); c.layoutVertically(); c.centerAlignContent();
-    texto(c, String(n), Font.boldRoundedSystemFont(18), Color.white()).centerAlignText();
+    texto(c, String(n), Font.mediumMonospacedSystemFont(18), Color.white()).centerAlignText();
     texto(c, 'sin plan', Font.mediumSystemFont(9), Color.white()).centerAlignText(); r.addSpacer(); w.addSpacer(); return;
   }
   const l1 = w.addStack(); l1.centerAlignContent(); l1.spacing = 4;
