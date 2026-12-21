@@ -76,9 +76,9 @@ const parseDia = s => {
 };
 const masDias = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
 const inicioDia = d => { const x = new Date(d); x.setHours(0, 0, 0, 0); return x; };
-const hm = m => `${Math.floor(m / 60)}:${pad(Math.round(m % 60))}`;
+const hm = m => { const n = Math.max(0, Math.round(m)); return `${Math.floor(n / 60)}:${pad(n % 60)}`; };
 const horaDe = ms => { const d = new Date(ms); return `${d.getHours()}:${pad(d.getMinutes())}`; };
-const mmss = s => `${pad(Math.floor(s / 60))}:${pad(Math.round(s % 60))}`;
+const mmss = s => { const n = Math.max(0, Math.round(s)); return `${pad(Math.floor(n / 60))}:${pad(n % 60)}`; };
 const durTxt = m => m >= 60 ? `${Math.floor(m / 60)} h${m % 60 ? ' ' + (m % 60) + ' min' : ''}` : `${m} min`;
 const isTrue = v => v === true || v === 'sí' || v === 'si' || v === 'true' || v === 'TRUE' || v === '1' || v === 1;
 const DIAS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];

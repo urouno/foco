@@ -2040,9 +2040,12 @@ main .sec-t.u-mt0{margin-top:0}
   .dt-ck::after{content:"";position:absolute;inset:-12.5px}
   .b-act::after,.qk::after,.chip::after,.areasel::after,.btn.sm::after{inset:-7.5px 0}
   .b-act.del::after,.tr.b-item .b-del::after,.tr.b-item.bl-item .b-acts .del::after{inset:-7.5px -6px}
-  .fbtn,.dt-add-chip,.col-add,.xmini,#toast button,.enf-lista .el-b{position:relative}
+  .fbtn,.dt-add-chip,.col-add,.xmini,#toast button,.enf-lista .el-b,.hab-cal-c,.mn-add{position:relative}
   .fbtn::after,.dt-add-chip::after{content:"";position:absolute;inset:-7.5px 0}
   .enf-lista .el-b::after{content:"";position:absolute;inset:-9px 0}
+  .hab-cal-c::after{content:"";position:absolute;inset:-4px 0}
+  .mn-add::after{content:"";position:absolute;inset:-6px 0}
+  .dt-grp .dr-h{min-height:44px}
   .col-add::after,.mn-del::after{content:"";position:absolute;inset:-6px}
   .xmini::after{content:"";position:absolute;inset:-10px}
   #toast button::after{content:"";position:absolute;inset:-8px -6px}
@@ -5805,25 +5808,30 @@ async function pantallaActiva(on) {
   } catch (e) {}
 }
 async function iniciar() {
-  const t = T(); audioListo();
-  // Validación: si no hay tarea elegida, propone la siguiente de Hoy antes de arrancar.
-  if (t.fase === 'foco' && !t.tareaId && !enMarcha()) {
-    const sig = trabajoDeHoy().orden[0];
-    if (sig) {
-      const r = await dialogo({ titulo:'¿En qué te vas a enfocar?', texto:`Tu siguiente tarea es «${sig.titulo}».`, ok:'Enfocarme en ella', alt:'Enfoque libre, sin tarea', cancelar:'Cancelar' });
-      if (r === 0) return;
-      if (r === 1) t.tareaId = sig.id;
+  const t = T();
+  if (t.corriendo || ui.iniciando) return;
+  ui.iniciando = true;
+  try {
+    audioListo();
+    // Validación: si no hay tarea elegida, propone la siguiente de Hoy antes de arrancar.
+    if (t.fase === 'foco' && !t.tareaId && !enMarcha()) {
+      const sig = trabajoDeHoy().orden[0];
+      if (sig) {
+        const r = await dialogo({ titulo:'¿En qué te vas a enfocar?', texto:`Tu siguiente tarea es «${sig.titulo}».`, ok:'Enfocarme en ella', alt:'Enfoque libre, sin tarea', cancelar:'Cancelar' });
+        if (r === 0 || t.corriendo) return;
+        if (r === 1) t.tareaId = sig.id;
+      }
     }
-  }
-  if (t.fase === 'listo') { t.fase = 'foco'; t.total = t.restante = segFase('foco'); }
-  if (t.fase === 'foco' && t.tareaId) { const x = byId(t.tareaId); if (x && x.estado !== 'proceso' && x.estado !== 'hecho') setEstado(x, 'proceso'); }
-  if (!t.inicio) t.inicio = new Date(Date.now() - (t.total - t.restante) * 1000).toISOString();
-  t.fin = Date.now() + t.restante * 1000; t.corriendo = true; t.dia = hoy();
-  save(); pantallaActiva(true); pushTimer(); avisoScriptable();
-  if (ui.view === 'enfoque') renderEnfoque(); else renderVista();
-  pintarMini(); pintarTabs(); actualizarReloj();
+    if (t.fase === 'listo') { t.fase = 'foco'; t.total = t.restante = segFase('foco'); }
+    if (t.fase === 'foco' && t.tareaId) { const x = byId(t.tareaId); if (x && x.estado !== 'proceso' && x.estado !== 'hecho') setEstado(x, 'proceso'); }
+    if (!t.inicio) t.inicio = new Date(Date.now() - (t.total - t.restante) * 1000).toISOString();
+    t.fin = Date.now() + t.restante * 1000; t.corriendo = true; t.dia = hoy();
+    save(); pantallaActiva(true); pushTimer(); avisoScriptable();
+    if (ui.view === 'enfoque') renderEnfoque(); else renderVista();
+    pintarMini(); pintarTabs(); actualizarReloj();
+  } finally { ui.iniciando = false; }
 }
-function pausar() { const t = T(); t.restante = restante(); t.corriendo = false; save(); pantallaActiva(false); pushTimer(); if (ui.view === 'enfoque') renderEnfoque(); else renderVista(); pintarMini(); pintarTabs(); actualizarReloj(); }
+function pausar() { const t = T(); if (!t.corriendo) return; t.restante = restante(); t.corriendo = false; save(); pantallaActiva(false); pushTimer(); if (ui.view === 'enfoque') renderEnfoque(); else renderVista(); pintarMini(); pintarTabs(); actualizarReloj(); }
 // Regla única para cerrar un tramo de enfoque (terminar, completar, cambiar o eliminar la tarea):
 // se registra desde 5 minutos; si es menor, se avisa que no se registró. Devuelve los minutos registrados.
 const MIN_TRAMO = 300;
@@ -5861,7 +5869,8 @@ function registrarSesion(completa, min, finTs) {
 // Varias pestañas en este dispositivo comparten el mismo reloj: solo una cierra cada fase (marca por fin de fase).
 const FIN_LOCK = LS + '.finFase';
 function finFase() {
-  const t = T(), finTs = t.fin, reciente = Date.now() - finTs < 8000;
+  const t = T(); if (!t.corriendo || !t.fin) return;
+  const finTs = t.fin, reciente = Date.now() - finTs < 8000;
   try {
     if (localStorage.getItem(FIN_LOCK) === String(finTs)) { adoptarDeOtraPestana(); return; }
     localStorage.setItem(FIN_LOCK, String(finTs));
@@ -7164,11 +7173,11 @@ const ACT = {
   cerrarProc:() => cerrarProc(),
   procPlan:() => { const p = new Date().getHours() >= 17 ? 'manana' : 'hoy'; cerrarProc(); ui.accDia = p; ir('hoy'); render(); },
   pQa:el => { proc.qa = el.dataset.v === proc.qa ? '' : el.dataset.v; const z = $('#procQa'); if (z) z.innerHTML = htmlChipsAsunto(proc.qa, 'pQa'); },
-  pHoy:() => { guardarTituloProc(); if (!procArea()) return; const t = tActualProc(); t.orden = sigOrden('hoy'); t.estado = 'hoy'; t.fecha = hoy(); upsertT(t); pulsarTab('hoy'); volarProc('right'); },
-  pProx:() => { guardarTituloProc(); if (!procArea()) return; const t = tActualProc(); t.estado = 'prox'; t.fecha = ''; t.hora = ''; upsertT(t); pulsarTab('hoy'); volarProc('right'); },
-  pManana:() => { guardarTituloProc(); if (!procArea()) return; const t = tActualProc(); t.orden = sigOrden('manana'); t.estado = 'prox'; t.fecha = manana(); upsertT(t); pulsarTab('hoy'); volarProc('right'); },
-  pAlgun:() => { guardarTituloProc(); if (!procArea()) return; const t = tActualProc(); setEstado(t, 'algun'); upsertT(t); pulsarTab('hoy'); volarProc('right'); },
-  pBorrar:() => { const t = tActualProc(); if (!t) return; if (T().tareaId === t.id) { cerrarTramo(); T().tareaId = ''; save(); pushTimer(); } t.borrado = true; upsertT(t); volarProc('left'); toast('Tarea eliminada', 'Deshacer', () => { t.borrado = false; upsertT(t); if (proc) { proc.ids.splice(proc.i, 0, t.id); renderProc(); } else renderVista(); }); },
+  pHoy:() => { if (!proc || proc.ocupado) return; guardarTituloProc(); if (!procArea()) return; const t = tActualProc(); if (!t) return; t.orden = sigOrden('hoy'); t.estado = 'hoy'; t.fecha = hoy(); upsertT(t); pulsarTab('hoy'); volarProc('right'); },
+  pProx:() => { if (!proc || proc.ocupado) return; guardarTituloProc(); if (!procArea()) return; const t = tActualProc(); if (!t) return; t.estado = 'prox'; t.fecha = ''; t.hora = ''; upsertT(t); pulsarTab('hoy'); volarProc('right'); },
+  pManana:() => { if (!proc || proc.ocupado) return; guardarTituloProc(); if (!procArea()) return; const t = tActualProc(); if (!t) return; t.orden = sigOrden('manana'); t.estado = 'prox'; t.fecha = manana(); upsertT(t); pulsarTab('hoy'); volarProc('right'); },
+  pAlgun:() => { if (!proc || proc.ocupado) return; guardarTituloProc(); if (!procArea()) return; const t = tActualProc(); if (!t) return; setEstado(t, 'algun'); upsertT(t); pulsarTab('hoy'); volarProc('right'); },
+  pBorrar:() => { if (!proc || proc.ocupado) return; const t = tActualProc(); if (!t) return; if (T().tareaId === t.id) { cerrarTramo(); T().tareaId = ''; save(); pushTimer(); } t.borrado = true; upsertT(t); volarProc('left'); toast('Tarea eliminada', 'Deshacer', () => { t.borrado = false; upsertT(t); if (proc) { proc.ids.splice(proc.i, 0, t.id); renderProc(); } else renderVista(); }); },
   // Hábitos y Planear
   modoTrabajo:() => {
     const on = !pref.v('modoTrabajo');
