@@ -14,7 +14,7 @@
 <meta name="theme-color" content="#F5F4EF" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#191A17" media="(prefers-color-scheme: dark)">
 <script>/* Aplica el tema elegido antes de pintar, sin parpadeo */try{var t=(JSON.parse(localStorage.getItem("foco.pref"))||{}).tema;var d=t==="dark"||(t!=="light"&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.dataset.theme=d?"dark":"light";document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.content=d?"#191A17":"#F5F4EF"})}catch(e){}</script>
-<link rel="manifest" href="manifest.json?v=85">
+<link rel="manifest" href="manifest.json?v=86">
 <link rel="apple-touch-icon" sizes="180x180" href="icon-180-v4.png">
 <link rel="icon" type="image/png" sizes="512x512" href="icon-512-v4.png">
 <title>Foco</title>
@@ -2787,19 +2787,15 @@ main .group.bandeja-lista > .tr.b-item{background:transparent;border:0;border-bo
   .coltabs b{font-size:11px}
 }
 @media (max-width:379px){.coltabs button{font-size:11.5px;letter-spacing:-.03em}.coltabs b{font-size:10.5px}}
-/* ----- Hábitos: resumen de la semana y rachas ----- */
-.hab-res{padding:16px}
-.hr-t b{display:block;color:var(--ink);font-family:var(--ff-e);font-weight:500;font-size:34px;line-height:1.05;letter-spacing:-.02em}
-.hr-t b small{font-size:18px;color:var(--mut)}
-.hr-t span,.hr-r span{display:block;margin-top:4px;font-size:14px;color:var(--mut)}
-.hr-d{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin:16px 0}
-.hr-d > span{display:flex;flex-direction:column;align-items:center;gap:6px;font-family:var(--ff-m);font-size:12px;color:var(--mut)}
-.hr-d > .hoy{color:var(--ink);font-weight:600}
-.hr-d i{position:relative;display:block;width:100%;height:36px;background:var(--sf2);border-radius:2px;overflow:hidden}
-.hr-d .fut i{background:transparent;border:1px dashed var(--ln)}
-.hr-d u{position:absolute;left:0;right:0;bottom:0;background:var(--ok)}
-.hr-r{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding-top:14px;border-top:1px solid var(--ln)}
-.hr-r b{font-family:var(--ff-m);font-weight:500;font-size:18px}
+/* ----- Tablero en el teléfono: la barra de columnas queda fija bajo el título al bajar ----- */
+@media (max-width:1023px){
+  .coltabs{position:sticky;top:calc(var(--hdr,64px) - 1px);z-index:calc(var(--z-base) + 4);background:var(--bg);margin-left:calc(-1 * var(--gut));margin-right:calc(-1 * var(--gut));padding:0 var(--gut)}
+}
+/* ----- Hábitos: resumen al pie ----- */
+.hc-sem{display:flex;flex-wrap:wrap;gap:4px 20px;font-size:14px;color:var(--mut)}
+.hc-sem b{font-weight:500;color:var(--ink)}
+#v-rutinas .hab-card-top .tt{-webkit-line-clamp:4;line-clamp:4}
+@media (max-width:379px){#v-rutinas .hab-card-top .tt{font-size:14px;letter-spacing:-.01em}}
 /* ----- Captura: versión más clara (opcional) ----- */
 .capf-clar small{display:block;margin-top:2px;font-size:12px;color:var(--mut)}
 </style>
@@ -5866,10 +5862,17 @@ function colActiva() {
   const b = $('#board'); if (!b) return;
   let best = null, dmin = 1e9;
   $$('.col', b).forEach(c => { const x = Math.abs(c.offsetLeft - 16 - b.scrollLeft); if (x < dmin) { dmin = x; best = c.dataset.col; } });
-  if (best && best !== ui.col) { ui.col = best; $$('#coltabs button').forEach(x => x.classList.toggle('on', x.dataset.v === best)); }
+  if (best && best !== ui.col) { ui.col = best; colInicio(); $$('#coltabs button').forEach(x => x.classList.toggle('on', x.dataset.v === best)); }
+}
+// Al cambiar de columna estando abajo, la nueva se muestra desde su inicio, justo debajo de la barra fija.
+function colInicio() {
+  const b = $('#board'), ct = $('#coltabs'); if (!b || !ct || desk() || D.st) return;
+  const y = Math.max(0, Math.round(b.getBoundingClientRect().top + scrollY - $('#hdr').offsetHeight - ct.offsetHeight - 8));
+  if (scrollY > y) scrollTo(0, y);
 }
 function ajustarBoard() {
   const b = $('#board'); if (!b) return;
+  document.documentElement.style.setProperty('--hdr', $('#hdr').offsetHeight + 'px');
   const top = b.getBoundingClientRect().top + scrollY;
   const extra = document.body.classList.contains('has-mini') ? ($('#mini')?.offsetHeight || 56) : 0;
   const libre = innerHeight - top - (desk() ? 32 : ($('#tabs')?.offsetHeight || 64) + 20) - extra;
@@ -5964,17 +5967,16 @@ function renderRutinas() {
     return n ? `<button type="button" class="chip area ${R.filtro === a.id ? 'on' : ''}" style="--a:${a.c}" data-a="rutFiltro" data-v="${a.id}"><i class="dot"></i>${esc(a.n)} (${n})</button>` : '';
   }).join('')}</div>`;
 
-  // Resumen de la semana (lunes a domingo, hasta hoy) y rachas.
-  const st = stats(), AS = analisisHabitos(todos, sem);
-  const resumen = todos.length ? `<div class="panel hab-res">
-    <div class="hr-t"><div><b>${AS.ok}<small> de ${AS.prog}</small></b><span>Cumplidos esta semana${AS.prog ? ` · ${AS.pct}%` : ''}</span></div></div>
-    <div class="hr-d" role="img" aria-label="Por día: ${sem.filter(d => d <= hoyS).map(d => `${DIAS[parseYmd(d).getDay()]} ${AS.porDia[d].ok} de ${AS.porDia[d].prog}`).join(', ')}">${sem.map((d, i) => { const x = AS.porDia[d]; return `<span class="${d === hoyS ? 'hoy' : ''} ${d > hoyS ? 'fut' : ''}"><i><u style="height:${x.pct}%"></u></i>${dNombres[i]}</span>`; }).join('')}</div>
-    <div class="hr-r"><div><b>${st.racha} ${st.racha === 1 ? 'día' : 'días'}</b><span>Racha actual</span></div><div><b>${st.rachaMax} ${st.rachaMax === 1 ? 'día' : 'días'}</b><span>Mejor racha</span></div></div>
-  </div>` : '';
-  const lista = `<div>${resumen}
-    <div class="sec-t ${resumen ? '' : 'u-mt0'}">Tus hábitos <span class="n">${vis.length}</span><span class="sp"></span>${ui.rutAb || !todos.length ? '' : `<button class="lnk2 rut-nueva" data-a="rutForm">${ic('plus')}Nuevo</button>`}</div>
+  // Primero los hábitos con su semana; hasta abajo, la racha (una marca por día seguido, hasta 30) y el resumen de la semana en una línea.
+  const st = stats(), AS = analisisHabitos(todos, sem), marcas = Math.min(st.racha, 30), dd = n => `${n} ${n === 1 ? 'día' : 'días'}`;
+  const contador = todos.length ? `<div class="hab-cont"><div class="hc-r"><b>${dd(st.racha)}</b><span>Racha actual</span></div>
+    <div class="hc-marcas" aria-hidden="true">${Array.from({ length:30 }, (_, i) => `<i class="${i < marcas ? 'on' : ''}"></i>`).join('')}</div>
+    <div class="hc-sem"><span>Mejor racha <b>${dd(st.rachaMax)}</b></span>${AS.prog ? `<span>Esta semana <b>${AS.ok} de ${AS.prog}</b> · ${AS.pct}%</span>` : ''}</div></div>` : '';
+  const lista = `<div>
+    <div class="sec-t u-mt0">Tus hábitos <span class="n">${vis.length}</span><span class="sp"></span>${ui.rutAb || !todos.length ? '' : `<button class="lnk2 rut-nueva" data-a="rutForm">${ic('plus')}Nuevo</button>`}</div>
     ${filtros}
     ${vis.length ? `${cabSem}<div class="hab-list">${vis.map(fila).join('')}</div>` : `<div class="panel zero"><h3>${todos.length ? 'Sin hábitos en este asunto' : 'Construye tus hábitos diarios'}</h3><p>${todos.length ? 'Cambia el filtro para ver los demás.' : 'Registra rutinas o límites diarios (dormir temprano, solo 1 café, redes después de la 1 pm) y mide tu constancia día a día.'}</p></div>`}
+    ${contador}
   </div>`;
   v.innerHTML = `<div class="rut-grid ${ui.rutAb || !todos.length ? 'abierto' : ''}">${form}${lista}</div>`;
 }
@@ -7305,7 +7307,7 @@ const ACT = {
     const a = area(L.area);
     toast(`${ts.length} ${ts.length === 1 ? 'tarea' : 'tareas'} ${a ? `en «${a.n}»` : 'sin asunto'}`, 'Deshacer', () => { antes.forEach(([t, v]) => { t.area = v; upsertT(t); }); render(); });
   },
-  colGo:el => { const b = $('#board'), c = $(`.col[data-col="${el.dataset.v}"]`); if (!b || !c) return; ui.col = el.dataset.v; $$('#coltabs button').forEach(x => x.classList.toggle('on', x === el)); b.scrollTo({ left:c.offsetLeft - 16, behavior:'smooth' }); },
+  colGo:el => { const b = $('#board'), c = $(`.col[data-col="${el.dataset.v}"]`); if (!b || !c) return; if (ui.col !== el.dataset.v) colInicio(); ui.col = el.dataset.v; $$('#coltabs button').forEach(x => x.classList.toggle('on', x === el)); b.scrollTo({ left:c.offsetLeft - 16, behavior:'smooth' }); },
   mover:el => {
     const t = byId(el.dataset.id), dest = el.dataset.v; if (!t || !DEST_N[dest]) return;
     if (ui.sheet && ui.sheet.k === 'mover') cerrarSheet(true, true);
@@ -7951,7 +7953,7 @@ function bucle(st) {
     const r = list.getBoundingClientRect();
     if (st.y < r.top + 44) { list.scrollTop -= 8; movio = true; } else if (st.y > r.bottom - 44) { list.scrollTop += 8; movio = true; }
   } else {
-    if (st.y < 110) { scrollBy(0, -9); movio = true; } else if (st.y > innerHeight - 150) { scrollBy(0, 9); movio = true; }
+    if (st.y < (st.enBoard ? 170 : 110)) { scrollBy(0, -9); movio = true; } else if (st.y > innerHeight - 150) { scrollBy(0, 9); movio = true; }
   }
   if (movio) mover(st);
   st.raf = requestAnimationFrame(() => bucle(st));
