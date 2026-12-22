@@ -14,7 +14,7 @@
 <meta name="theme-color" content="#F5F4EF" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#191A17" media="(prefers-color-scheme: dark)">
 <script>/* Aplica el tema elegido antes de pintar, sin parpadeo */try{var t=(JSON.parse(localStorage.getItem("foco.pref"))||{}).tema;var d=t==="dark"||(t!=="light"&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.dataset.theme=d?"dark":"light";document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.content=d?"#191A17":"#F5F4EF"})}catch(e){}</script>
-<link rel="manifest" href="manifest.json?v=83">
+<link rel="manifest" href="manifest.json?v=84">
 <link rel="apple-touch-icon" sizes="180x180" href="icon-180-v4.png">
 <link rel="icon" type="image/png" sizes="512x512" href="icon-512-v4.png">
 <title>Foco</title>
@@ -2972,6 +2972,11 @@ const suavizarAreas = aj => {
     if (!aj.areas.some(a => a.id === 'personal')) aj.areas.push({ id:'personal', n:'Personal', c:'#B57F86' });
     if (!aj.hobbies) { aj.hobbies = 1; if (!aj.areas.some(a => a.id === 'hobbies')) aj.areas.push({ id:'hobbies', c:'#B8935A', n:'Hobbies' }); }
   }
+  // Asunto agregado después. La marca se guarda con tus ajustes: si lo borras, no vuelve. (No va en defAjustes para que llegue a quien ya usa Foco.)
+  if (!aj.appsIni) {
+    aj.appsIni = 1;
+    if (aj.areas.length < MAX_ASUNTOS && !aj.areas.some(a => a.id === 'apps' || a.n === 'Apps y proyectos propios')) aj.areas.push({ id:'apps', n:'Apps y proyectos propios', c:'#6F8F80' });
+  }
   return aj;
 };
 function defAjustes() {
@@ -3704,7 +3709,8 @@ function parsearCaptura(txt) {
 const AREA_CLAVES = {
   personal:/\b(?:casa|cuarto|hogar|mama|papa|abuel[oa]s?|famil\w*|hij[oa]s?|espos[oa]|novi[oa]|pareja|herman[oa]s?|tio|tia|prim[oa]|amig[oa]s?|cumple\w*|regalo|fiesta|medic[oa]|doctor\w*|dentista|dientes|optica|lentes|farmacia|medicina\w*|salud|terapia|gym|gimnasio|ejercicio|correr|yoga|super|mercado|despensa|cocin\w+|comida|cena|desayuno|facial|rasurar\w*|crema|ropa|zapatos|tenis|playera|chamarra|pantalon\w*|lavar|planchar|barrer|mascota|perro|gato|veterinari\w*|viaje|vacaciones|vuelo|hotel|boletos?|renta|luz|gas|predial|escuela|colegio|peluquer\w*|cine|cita|jardin|plantas?|auto|coche|carro|gasolina|verificacion|tenencia|pasaporte|licencia|ahorro|meditar|dormir|descansar)\b/,
   trabajo:/\b(?:reunion|junta|clientes?|proveedor\w*|cotizacion\w*|cotizar|facturas?|facturar|contratos?|propuesta|informe|reportes?|equipo|jef[ea]|colega|oficina|empresa|ventas?|leads?|campanas?|marketing|anuncios?|nomina|emplead[oa]s?|vacante|entregables?|kpis?|metricas|contador|contabilidad|crm|cobrar|cobranza|inventario|ordenes|orden de (?:compra|pago)|almacen|muestras|etiquetas?|mockups?|capacitacion|fichas? tecnicas?|requerimientos?)\b/,
-  hobbies:/\b(?:guitarra|piano|bateria|cancion\w*|musica|tocar|dibuj\w*|acuarela|videojuegos?|jugar|fotografia|leer|novela|coleccion\w*|tejer|ajedrez|podcast|hobby|hobbies|pasatiempo|maqueta|lego)\b/
+  hobbies:/\b(?:guitarra|piano|bateria|cancion\w*|musica|tocar|dibuj\w*|acuarela|videojuegos?|jugar|fotografia|leer|novela|coleccion\w*|tejer|ajedrez|podcast|hobby|hobbies|pasatiempo|maqueta|lego)\b/,
+  apps:/\b(?:apps?|widgets?|github|repositorio|scriptable|apps script|programar|codigo|bugs?)\b/
 };
 const AREA_STOP = new Set('para como esto esta este esos esas pero porque sobre entre hacer tengo tener cada desde hasta cuando donde todo toda todos todas algo mas muy con sin una uno unos unas del los las que por sus ese esa son hay'.split(' '));
 // Palabras útiles de un título, sin plurales, para que «factura» y «facturas» cuenten como la misma.
