@@ -15,7 +15,7 @@
 <meta name="theme-color" content="#F5F4EF" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#191A17" media="(prefers-color-scheme: dark)">
 <script>/* Aplica el tema elegido antes de pintar, sin parpadeo */try{var t=(JSON.parse(localStorage.getItem("foco.pref"))||{}).tema;var d=t==="dark"||(t!=="light"&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.dataset.theme=d?"dark":"light";document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.content=d?"#191A17":"#F5F4EF"})}catch(e){}</script>
-<link rel="manifest" href="manifest.json?v=88">
+<link rel="manifest" href="manifest.json?v=89">
 <link rel="apple-touch-icon" sizes="180x180" href="icon-180-v4.png">
 <link rel="icon" type="image/png" sizes="512x512" href="icon-512-v4.png">
 <title>Foco</title>
@@ -2597,7 +2597,7 @@ main .group.bandeja-lista > .tr.b-item{background:transparent;border:0;border-bo
 .kc-f .kc-b .qk{margin-left:0}
 @media (min-width:1024px){
   .board{gap:12px}
-  .col{min-width:180px}
+  .col{min-width:176px}
   .col + .col{padding-left:12px}
   .kc-b{gap:6px}
   .kc-f .kc-b .qk{padding:0 9px}
@@ -2629,6 +2629,21 @@ main .group.bandeja-lista > .tr.b-item{background:transparent;border:0;border-bo
 .hc-sem b{font-weight:500;color:var(--ink)}
 #v-rutinas .hab-card-top .tt{-webkit-line-clamp:4;line-clamp:4}
 @media (max-width:379px){#v-rutinas .hab-card-top .tt{font-size:14px;letter-spacing:-.01em}}
+/* ----- Escritorio: título alineado con el contenido, Tablero sin doble desplazamiento, ventanas bajas ----- */
+@media (min-width:1024px){
+  #hdr{padding-left:32px;padding-right:max(20px,calc(100% - 1660px))}
+  body:has(#v-tablero.on) main{padding-bottom:24px}
+  body.has-mini:has(#v-tablero.on) main{padding-bottom:calc(var(--mini) + 24px)}
+  #tabs .side-p{min-height:96px}
+  .mn-zero{padding:44px 0 0}
+}
+@media (min-width:1024px) and (max-width:1279px){#hdr{padding-left:24px;padding-right:12px}}
+/* iPad y pantallas táctiles anchas: mismo diseño de escritorio, con botones para el dedo */
+@media (min-width:1024px) and (pointer:coarse){
+  .btn.sm,.b-act,.areasel,.lnk2,.chip,.qk,.fbtn,.capf .btn,.rut-form .seg button,.side-f > button,.side-f summary,#tabs > button,#tabs .sub button,.sp-av button,.sp-b button{min-height:44px!important}
+  .b-act.del,.col-add{min-width:44px!important;min-height:44px!important}
+}
+
 /* ----- Captura desde el encabezado, orden sin arrastrar y listas largas ----- */
 #hdr #capBtn{color:var(--ac-t)}
 #procCard:focus{outline:none}
@@ -4596,7 +4611,7 @@ function pintarTabs() {
   const html = `<div class="brand">${LOGO}</div>` + sideGam + grupos
     + (!dk ? '' : `<button class="tcap" data-a="capFab"><span class="tp">${ic('plus')}</span><span class="tl">Capturar</span><kbd aria-hidden="true">N</kbd></button>`)
     + (dk ? `<div class="side-p"><details class="sp-sec" data-k="sp" ${pref.v('ab-sp') === 0 ? '' : 'open'}><summary>Proyectos${ic('chevD', 'chev')}</summary><div class="sp-l">${htmlProyectos()}</div></details></div>` : '')
-    + `<div class="side-f"><button data-a="ajustes">${ic('gear')}Ajustes</button><details><summary>${ic('info')}Atajos de teclado</summary><span><kbd>N</kbd>Capturar</span><span><kbd>1</kbd>–<kbd>4</kbd>Cambiar de sección</span><span><kbd>H</kbd>Hábitos</span><span><kbd>M</kbd>Vacía tu mente</span><span><kbd>F</kbd>Enfoque</span><span><kbd>Espacio</kbd>Pausar o seguir</span><span><kbd>Esc</kbd>Cerrar</span></details></div>`;
+    + `<div class="side-f"><button data-a="ajustes">${ic('gear')}Ajustes</button><details><summary>${ic('info')}Atajos de teclado</summary><span><kbd>N</kbd>Capturar</span><span><kbd>1</kbd>–<kbd>4</kbd>Cambiar de sección</span><span><kbd>H</kbd>Hábitos</span><span><kbd>M</kbd>Vacía tu mente</span><span><kbd>F</kbd>Enfoque</span><span><kbd>Espacio</kbd>Pausar o seguir</span><span><kbd>Esc</kbd>Cerrar o volver</span><span><kbd>?</kbd>Ver esta lista</span></details></div>`;
   // Solo se repinta si algo cambió: el panel conserva su desplazamiento y lo que se esté escribiendo.
   if (html !== tabsHtml) {
     const nav = $('#tabs'), sp0 = $('.side-p', nav), y = sp0 ? sp0.scrollTop : 0, a = document.activeElement;
@@ -4630,7 +4645,7 @@ function ir(v) {
 }
 function encabezado() {
   const V = VISTAS.find(x => x.k === ui.view);
-  $('#hTitle').textContent = V.n; const sub = V.sub(); $('#hSub').textContent = sub; $('#hSub').classList.toggle('hide', !sub);
+  $('#hTitle').textContent = desk() && ui.view === 'bandeja' && ui.bModo === 'mente' ? 'Mente' : V.n; const sub = V.sub(); $('#hSub').textContent = sub; $('#hSub').classList.toggle('hide', !sub);
   $('#backBtn').classList.toggle('hide', !CON_VOLVER.includes(ui.view));
   $('#capBtn').classList.toggle('hide', desk() || ['bandeja', 'enfoque'].includes(ui.view));
   programarHist();
@@ -5087,7 +5102,7 @@ function pintarMnZona(nuevos = []) {
   v.classList.toggle('con', ab.length > 0);
   let h = '';
   if (!ab.length) {
-    h = `<p class="hint">Al tocar Ordenar, Foco separa tareas, problemas, preocupaciones, dudas e ideas.</p>`;
+    h = desk() ? `<div class="zero mn-zero"><h3 role="heading" aria-level="2">Aquí verás tus ideas ordenadas</h3><p>Escribe a la izquierda y toca «Ordenar»: Foco separa tareas, problemas, preocupaciones, dudas e ideas.</p></div>` : `<p class="hint">Al tocar Ordenar, Foco separa tareas, problemas, preocupaciones, dudas e ideas.</p>`;
   } else {
     const cuenta = {}; ab.forEach(m => { cuenta[m.tipo] = (cuenta[m.tipo] || 0) + 1; });
     const ver = ui.mnVer || pref.v('mnVer') || 'tipo', lead = ab.length >= 3 ? mnEmpezar(ab) : null;
@@ -5758,7 +5773,7 @@ function renderTablero() {
   ajustarBoard();
   if (prevLeft == null) ui.colIr = true; // al entrar, la columna activa queda a la vista
   else b.scrollLeft = prevLeft;
-  if (ui.colIr) requestAnimationFrame(() => { ui.colIr = false; const c = $(`.col[data-col="${ui.col}"]`, b); if (c) b.scrollLeft = Math.max(0, c.offsetLeft - 16); });
+  if (ui.colIr) requestAnimationFrame(() => { ui.colIr = false; const c = $(`.col[data-col="${ui.col}"]`, b); if (c) b.scrollLeft = desk() ? 0 : Math.max(0, c.offsetLeft - 16); });
   // En el teléfono el alto sigue a la columna visible (también al abrir «Mañana» o mientras arrastras).
   if (ui._ro) ui._ro.disconnect();
   if (window.ResizeObserver) { ui._ro = new ResizeObserver(() => ajustarBoard()); $$('.col', b).forEach(c => ui._ro.observe(c)); }
@@ -5781,7 +5796,7 @@ function ajustarBoard() {
   document.documentElement.style.setProperty('--hdr', $('#hdr').offsetHeight + 'px');
   const top = b.getBoundingClientRect().top + scrollY;
   const extra = document.body.classList.contains('has-mini') ? ($('#mini')?.offsetHeight || 56) : 0;
-  const libre = innerHeight - top - (desk() ? 32 : ($('#tabs')?.offsetHeight || 64) + 20) - extra;
+  const libre = innerHeight - top - (desk() ? parseFloat(getComputedStyle($('main')).paddingBottom) : ($('#tabs')?.offsetHeight || 64) + 20 + extra);
   if (desk()) { b.style.height = Math.max(340, libre) + 'px'; return; }
   // Antes el tablero medía lo que la columna más larga y las cortas dejaban un gran espacio vacío. Ahora cuenta solo lo que se ve.
   const r = b.getBoundingClientRect(), vis = $$('.col', b).filter(c => { const x = c.getBoundingClientRect(); return x.right > r.left + 4 && x.left < r.right - 4; });
@@ -6410,7 +6425,7 @@ function htmlHabitoDetalle(h) {
       <div class="pkpi"><b>${sh.pct}%</b><span>Total (${sh.totalOk}/${sh.totalProg})</span></div>
     </div>
     <div class="f-sec u-mt3"><span class="f-l">Últimas 4 semanas (toca un día para marcar/corregir)</span>
-      <div class="hab-cal-dow" aria-hidden="true"><span>L</span><span>M</span><span>X</span><span>J</span><span>V</span><span>S</span><span>D</span></div>
+      <div class="hab-cal-dow" aria-hidden="true"><span>Lu</span><span>Ma</span><span>Mi</span><span>Ju</span><span>Vi</span><span>Sá</span><span>Do</span></div>
       <div class="hab-cal-grid">${celdas28.join('')}</div>
     </div>
     <details class="sec-d u-mt3" data-k="habEd" ${abierto('habEd') ? 'open' : ''}><summary class="sec-t">Editar hábito<span class="sp"></span><small class="hab-res">${esc(recCorto(h.rec) || 'Diaria')}${h.hora ? ' · ' + h.hora : ''}</small>${ic('chevD', 'chev')}</summary>
@@ -6521,7 +6536,7 @@ function abrirSheet(ctx) {
   sh.setAttribute('aria-label', { detalle:'Detalle de la tarea', habito:'Seguimiento del hábito', top:'Tareas principales', mover:'Mover tarea', backlog:'Detalle de la idea', plan:'Agregar tareas', cierre:'Cerrar el día', ajustes:'Ajustes', captura:'Capturar', picker:'Elegir tarea', filtro:'Filtrar', menu:'Opciones', proyectos:'Proyectos', lote:'Reasignar asunto', sync:'Sincronización', ayuda:'Ayuda', verbo:'Elegir verbo', areaSel:'Asunto', dividir:'Dividir en pasos', widgets:'Widgets', programar:'Programar', revision:'Revisión de tareas', mente:'Aclarar pensamiento', mnIA:'Inteligencia artificial' }[ctx.k] || '');
   $('#sheetBg').classList.add('on'); sh.classList.add('on');
   actualizarLock();
-  if (ctx.k === 'captura') setTimeout(() => { if (ui.sheet && ui.sheet.k === 'captura') $('#capSheetIn')?.focus(); }, 320);
+  if (ctx.k === 'captura') setTimeout(() => { if (ui.sheet && ui.sheet.k === 'captura') $('#capSheetIn')?.focus(); }, desk() ? 0 : 320);
   else setTimeout(() => { if (ui.sheet && !sh.contains(document.activeElement)) { const x = $('#sheet .ib.x'); if (x) x.focus({ preventScroll:true }); } }, 320);
 }
 function cerrarSheet(silencioso, sinVolver) {
@@ -6535,7 +6550,8 @@ function cerrarSheet(silencioso, sinVolver) {
   const a = document.activeElement; if (a && a.blur && $('#sheet').contains(a)) a.blur();
   if (!silencioso) render();
   const o = ui.focoOrigen; ui.focoOrigen = null;
-  if (o) setTimeout(() => { const el = o.el && document.contains(o.el) ? o.el : o.sel ? $(o.sel) : null; if (el && el.focus) el.focus({ preventScroll:true }); }, 30);
+  if (o) setTimeout(() => { // La fila y su texto comparten la misma acción: se busca el que sí puede recibir el foco.
+    const el = o.el && document.contains(o.el) ? o.el : o.sel ? $$(o.sel).find(x => x.tabIndex >= 0 && x.offsetParent) : null; if (el && el.focus) el.focus({ preventScroll:true }); }, 30);
 }
 function refrescarSi(kinds) {
   if (!ui.sheet || !kinds.includes(ui.sheet.k)) return;
@@ -7736,6 +7752,14 @@ document.addEventListener('input', e => {
   if (el.id === 'areaNuevaN' && ui.areaNueva) { ui.areaNueva.n = el.value; if (ui.areaNueva.err) { ui.areaNueva.err = ''; el.classList.remove('bad'); el.removeAttribute('aria-invalid'); const n = el.nextElementSibling; if (n && n.classList.contains('err')) n.remove(); } }
   if (el.id === 'cfgUrl' || el.id === 'cfgClave') { ui.cfgDraft = { url:$('#cfgUrl').value, clave:$('#cfgClave').value }; el.classList.remove('bad'); el.removeAttribute('aria-invalid'); }
 });
+// Con ratón: los botones de solo ícono dicen qué hacen y los textos cortados se leen completos al pasar el cursor.
+if (matchMedia('(hover:hover)').matches) document.addEventListener('mouseover', e => {
+  if (!e.target.closest) return;
+  const b = e.target.closest('button[aria-label]');
+  if (b && !b.title && !b.innerText.trim()) b.title = b.getAttribute('aria-label');
+  const x = e.target.closest('.tt,.kc-t,.sp-n,.sp-tt,.tag,.ag-t');
+  if (x && !x.title && (x.scrollHeight > x.clientHeight + 2 || x.scrollWidth > x.clientWidth + 1)) x.title = x.textContent.trim();
+});
 // Al pegar más de lo que cabe en un campo, el navegador recorta sin decir nada: aquí se avisa.
 document.addEventListener('paste', e => {
   const el = e.target; if (!el || !(el.maxLength > 0) || !e.clipboardData) return;
@@ -7749,7 +7773,10 @@ document.addEventListener('toggle', e => {
 }, true);
 document.addEventListener('keydown', e => {
   const el = e.target;
-  if (e.key === 'Escape') { if ($('#dlg').classList.contains('on')) return; if (ui.sheet) cerrarSheet(); else if ($('#proc').classList.contains('on')) cerrarProc(); else if ($('#onb').classList.contains('on')) cerrarOnb(); return; }
+  if (e.key === 'Escape') { if ($('#dlg').classList.contains('on')) return; if (ui.sheet) cerrarSheet(); else if ($('#proc').classList.contains('on')) cerrarProc(); else if ($('#onb').classList.contains('on')) cerrarOnb();
+    else if (/INPUT|TEXTAREA/.test(el.tagName)) el.blur();
+    else if (CON_VOLVER.includes(ui.view)) ACT.enfVolver();
+    return; }
   if ((e.key === 'Enter' || e.key === ' ') && el.getAttribute && el.getAttribute('role') === 'button' && el.dataset.a && !/INPUT|TEXTAREA|BUTTON/.test(el.tagName)) { e.preventDefault(); el.click(); return; }
   // Con una hoja abierta, el tabulador recorre solo sus controles.
   if (e.key === 'Tab' && ui.sheet) {
@@ -7766,7 +7793,8 @@ document.addEventListener('keydown', e => {
     if (k === 'h') { e.preventDefault(); ir('rutinas'); return; }
     if (k === 'm') { e.preventDefault(); ACT.irMente(); return; }
     if (k === 'n') { e.preventDefault(); if (ui.view === 'bandeja') $('#capIn')?.focus(); else abrirSheet({ k:'captura' }); return; }
-    if (k === ' ' && el.tagName !== 'BUTTON' && (enMarcha() || ui.view === 'enfoque')) { e.preventDefault(); if (T().corriendo) pausar(); else iniciar(); return; }
+    if (e.key === '?') { const d = $('.side-f details'); if (d) { e.preventDefault(); d.open = !d.open; if (d.open) d.scrollIntoView({ block:'nearest' }); } return; }
+    if (k === ' ' && !['BUTTON', 'SUMMARY', 'A'].includes(el.tagName) && (enMarcha() || ui.view === 'enfoque')) { e.preventDefault(); if (T().corriendo) pausar(); else iniciar(); return; }
   }
   if (e.key !== 'Enter' || e.shiftKey || e.isComposing) return;
   if (el.id === 'mnIn') { if (e.metaKey || e.ctrlKey) { e.preventDefault(); ACT.mnOrdenar(); } return; }
