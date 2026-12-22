@@ -15,7 +15,7 @@
 <meta name="theme-color" content="#F5F4EF" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#191A17" media="(prefers-color-scheme: dark)">
 <script>/* Aplica el tema elegido antes de pintar, sin parpadeo */try{var t=(JSON.parse(localStorage.getItem("foco.pref"))||{}).tema;var d=t==="dark"||(t!=="light"&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.dataset.theme=d?"dark":"light";document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.content=d?"#191A17":"#F5F4EF"})}catch(e){}</script>
-<link rel="manifest" href="manifest.json?v=90">
+<link rel="manifest" href="manifest.json?v=91">
 <link rel="apple-touch-icon" sizes="180x180" href="icon-180-v4.png">
 <link rel="icon" type="image/png" sizes="512x512" href="icon-512-v4.png">
 <title>Foco</title>
@@ -2669,25 +2669,29 @@ main .group.bandeja-lista > .tr.b-item{background:transparent;border:0;border-bo
 .ec-d{font-weight:400;font-size:12px;color:var(--mut)}
 @media (hover:hover) and (min-width:1024px){.board .kc{cursor:grab}}
 @media (max-width:599px){.top-t.uno .tt{font-size:18px}}
+.kc.m{display:flex;align-items:center;gap:0;padding:6px 0;background:var(--bg);border:0;border-bottom:1px solid var(--ln);border-radius:0;min-height:56px}
+.kc.m .ck{margin:0 12px 0 2px}
+.kc.m .kc-x{flex:1;min-width:0}
+.kc.m .kc-t{font-size:14.5px;line-height:1.3;-webkit-line-clamp:2;line-clamp:2;padding:0}
+.kc.m .kc-m{display:flex;flex-wrap:wrap;align-items:center;gap:0 9px;margin-top:2px;font-size:12px;line-height:1.4;color:var(--mut)}
+.kc.m .kc-m .tag,.kc.m .kc-m .pq{font-size:12px;padding:0;margin:0;background:none;border:0;min-height:0;line-height:1.4}
+.kc.m .kc-m .dot{width:7px;height:7px;margin-right:4px}
+.kc.m .kc-pr{display:block;max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kc-fl{flex:none;width:44px;height:44px;display:grid;place-items:center;background:none;border:0;color:var(--ink)}
+.kc-fl + .kc-fl{margin-left:-6px;margin-right:-10px}
+.kc-fl svg.i{width:20px;height:20px}
+.kc-fl:active{color:var(--ac-t)}
+.kc.m.drag-ghost{background:var(--card);border:1px solid var(--ln2);border-radius:var(--r-s);padding:6px 8px}
 @media (max-width:1023px){
-  .board{gap:10px}
-  .col{flex:0 0 calc((100% - 20px) / 2.2);min-width:0}
-  .col-h{display:block;padding:4px 0}
-  .col-h div{font-size:14px;gap:4px;min-height:44px}
-  .col-h .cnt{display:none}
-  .col-h small{font-size:12px}
-  .col .list{padding:0 0 12px;gap:8px}
-  .kc{padding:10px}
-  .kc-h{gap:8px}
-  .board .kc-t{font-size:14px;-webkit-line-clamp:5;line-clamp:5;padding-right:0}
-  .board .kc-f{gap:6px;margin-top:8px}
-  .board .kc-et .et{max-width:100%}
-  .board .kc-f .mt{min-width:0}
-  .board .kc-f .tag{white-space:normal;min-width:0;max-width:100%}
-  .col .qadd input{min-width:0;width:100%}
+  .col .list,.ec-l{gap:0}
+  .col > .list:not(.ec-c){border-top:0}
+  .board{margin-top:4px}
+  #v-tablero .fbar{margin-top:-14px}
+  #v-tablero .coltabs{margin-top:2px}
+  .ec{margin-bottom:0;border-bottom:0}
+  .ec summary{border-bottom:1px solid var(--ln)}
+  .ec-l{padding-bottom:8px}
 }
-@media (max-width:359px){.col{flex-basis:calc((100% - 10px) / 2)}}
-@media (min-width:600px) and (max-width:1023px){.col{flex-basis:calc((100% - 30px) / 3.3)}}
 /* ----- Captura desde el encabezado, orden sin arrastrar y listas largas ----- */
 #hdr #capBtn{color:var(--ac-t)}
 #procCard:focus{outline:none}
@@ -5618,7 +5622,9 @@ function htmlTopSheet() {
 const PARTES_DIA = [[0, 'Madrugada'], [300, 'Por la mañana'], [720, 'Por la tarde'], [1140, 'Por la noche']];
 const parteDia = m => PARTES_DIA.reduce((a, [ini], i) => m >= ini ? i : a, 0);
 function htmlAgenda(ts, habs) {
-  const it = [...ts.filter(t => t.hora).map(t => ({ t, h:t.hora, d:+t.dur || 0, ok:t.estado === 'hecho' })), ...habs.filter(h => h.hora).map(h => ({ hb:h, h:h.hora, d:0, ok:habCumplido(h) }))].sort((a, b) => hm2min(a.h) - hm2min(b.h));
+  // Lo que ya es hábito hoy no sale otra vez como tarea de la misma serie.
+  const esHab = t => { const h = habById('h_' + (t.serie || t.id)); return !!h && habToca(h, hoy()); };
+  const it = [...ts.filter(t => t.hora && !esHab(t)).map(t => ({ t, h:t.hora, d:+t.dur || 0, ok:t.estado === 'hecho' })), ...habs.filter(h => h.hora).map(h => ({ hb:h, h:h.hora, d:0, ok:habCumplido(h) }))].sort((a, b) => hm2min(a.h) - hm2min(b.h));
   const sueltos = habs.filter(h => !h.hora).map(h => ({ hb:h, h:'', d:0, ok:habCumplido(h) }));
   const todo = [...it, ...sueltos];
   if (!todo.length) return '';
@@ -5798,7 +5804,30 @@ function tareasCol(k) {
   const rango = t => t.fecha ? 0 : 1;
   return ts.sort((a, b) => rango(a) - rango(b) || (a.fecha || '').localeCompare(b.fecha || '') || (a.hora || '99').localeCompare(b.hora || '99') || byOrden(a, b));
 }
+/* En el teléfono el Tablero es una lista por columna: renglones compactos, casilla a la izquierda y dos flechas para pasar la tarea
+   a la etapa anterior o siguiente. El escritorio conserva sus columnas y tarjetas. */
+const PASOS = { algun:['', 'prox'], prox:['algun', 'hoy'], manana:['prox', 'hoy'], hoy:['prox', 'hecho'], hecho:['hoy', ''], pausa:['', 'reanudar'] };
+function cardM(t) {
+  const k = destinoDe(t), [atras, sig] = PASOS[k] || ['', ''], A = area(t.area), tm = T(), suyo = tm.tareaId === t.id && t.estado === 'proceso' && enMarcha() && tm.fase !== 'listo', run = suyo && tm.corriendo;
+  const fl = (d, i, txt) => !d ? '<span class="kc-fl" aria-hidden="true"></span>' : `<button class="kc-fl" data-a="${d === 'reanudar' ? 'reanudar' : 'mover'}" data-id="${t.id}" data-v="${d}" aria-label="${d === 'reanudar' ? 'Reanudar' : `${txt} a ${DEST_N[d]}`}: ${esc(t.titulo)}">${ic(i)}</button>`;
+  const m = [];
+  if (k === 'hecho') m.push(`<span class="tag">${fechaCorta(diaDeISO(t.hecho))} ${horaDe(t.hecho)}</span>`);
+  else {
+    if (t.fecha && t.fecha !== hoy() && k !== 'manana') m.push(`<span class="tag ${t.fecha < hoy() ? 'f-vencida' : ''}">${fechaDia(t.fecha)}</span>`);
+    if (t.hora) m.push(`<span class="tag">${t.hora}</span>`);
+  }
+  if (suyo) m.push(`<span class="tag f-ahora"><b id="kcTm">${fmt(restante())}</b>${run ? '' : '&nbsp;en pausa'}</span>`);
+  if (t.rec) m.push(recBadge(t, true));
+  if (A) m.push(`<span class="tag"><i class="dot" style="--a:${A.c}"></i>${esc(A.n)}</span>`);
+  if ((t.proyecto || '').trim()) m.push(`<span class="tag kc-pr">${esc(t.proyecto)}</span>`);
+  m.push(`<span class="tag kc-ed">${edadT(t)}</span>`);
+  return `<div class="kc m ${k === 'hecho' ? 'hecha' : ''} ${run ? 'run' : ''}" data-id="${t.id}" data-a="abrir" data-drag>
+    ${k === 'hecho' ? `<span class="ck on" aria-hidden="true">${ic('check')}</span>` : `<button class="ck" data-a="ck" data-id="${t.id}" aria-label="Marcar como hecha: ${esc(t.titulo)}">${ic('check')}</button>`}
+    <div class="kc-x"><div class="kc-t" data-a="abrir" data-id="${t.id}" role="button" tabindex="0" aria-label="${esc(t.titulo)}. Abrir detalle">${esc(t.titulo)}</div><div class="kc-m">${m.join('')}</div></div>
+    ${fl(atras, 'chevL', 'Regresar')}${fl(sig, 'chevR', 'Pasar')}</div>`;
+}
 function cardK(t, col) {
+  if (!desk()) return cardM(t);
   const out = [];
   // La tarjeta se comporta según su estado real, aunque la columna agrupe varios.
   const k = col === 'algun' ? 'algun' : col === 'proceso' ? (t.estado === 'proceso' ? 'proceso' : destinoDe(t)) : col === 'prox' ? 'prox' : col;
@@ -5840,7 +5869,7 @@ function renderTablero() {
   html += `<div class="coltabs" id="coltabs" role="tablist" aria-label="Columnas">${datos.map(({ c, ts }) => `<button class="${ui.col === c.k ? 'on' : ''}" data-a="colGo" data-v="${c.k}" role="tab"><span>${c.n}</span><b class="${c.lim && ts.length >= c.lim ? 'full' : ''}">${ts.length}${c.lim ? '/' + c.lim : ''}</b></button>`).join('')}</div>`;
   html += `<div class="board" id="board">${datos.map(({ c, ts }) => `<section class="col" style="--c:${c.c}" data-col="${c.k}" aria-label="${c.n}">
       <div class="col-h"><div>${c.n}<span class="cnt">${ts.length}</span>${c.k !== 'hecho' ? `<button class="col-add" data-a="colAdd" data-v="${c.k}" title="Agregar tarea en ${c.n}" aria-label="Agregar tarea en ${c.n}">${ic('plus')}</button>` : ''}</div>${c.d ? `<small>${c.d}</small>` : ''}</div>
-      ${c.k === 'proceso' ? enCurso(ts) : `<div class="list" data-list="${c.k}">${visibles(c.k, ts).map(t => cardK(t, c.k)).join('')}<div class="empty">${{ algun:'Sin tareas', prox:'Sin tareas', hecho:'Nada terminado en los últimos 5 días', pausa:'Nada en pausa. Arrastra aquí una tarea para dejarla en pausa.' }[c.k]}</div></div>${htmlVerMas(c.k, ts)}`}
+      ${c.k === 'proceso' ? enCurso(ts) : `<div class="list" data-list="${c.k}">${visibles(c.k, ts).map(t => cardK(t, c.k)).join('')}<div class="empty">${{ algun:'Sin tareas', prox:'Sin tareas', hecho:'Nada terminado en los últimos 5 días', pausa:'Nada en pausa. Arrastra aquí una tarea, o ábrela y elige «Pausadas».' }[c.k]}</div></div>${htmlVerMas(c.k, ts)}`}
       ${c.k === 'prox' ? `<div class="qadd"><input id="qaddIn" maxlength="${MN_MAX}" placeholder="${esc(phCaptura())}" enterkeyhint="done" autocomplete="off" aria-label="${esc(phCaptura().slice(2))}"></div>` : ''}
     </section>`).join('')}</div>`;
   v.innerHTML = html;
@@ -5848,7 +5877,7 @@ function renderTablero() {
   ajustarBoard();
   if (prevLeft == null) ui.colIr = true; // al entrar, la columna activa queda a la vista
   else b.scrollLeft = prevLeft;
-  if (ui.colIr) requestAnimationFrame(() => { ui.colIr = false; const c = $(`.col[data-col="${ui.col}"]`, b); if (c) b.scrollLeft = desk() ? 0 : c.offsetLeft; marcarCols(); });
+  if (ui.colIr) requestAnimationFrame(() => { ui.colIr = false; const c = $(`.col[data-col="${ui.col}"]`, b); if (c) b.scrollLeft = desk() ? 0 : c.offsetLeft; });
   // En el teléfono el alto sigue a la columna visible (también al abrir «Mañana» o mientras arrastras).
   if (ui._ro) ui._ro.disconnect();
   if (window.ResizeObserver) { ui._ro = new ResizeObserver(() => ajustarBoard()); $$('.col', b).forEach(c => ui._ro.observe(c)); }
@@ -5856,17 +5885,11 @@ function renderTablero() {
 }
 function colActiva() {
   const b = $('#board'); if (!b) return;
-  marcarCols();
   let best = null, dmin = 1e9;
   $$('.col', b).forEach(c => { const x = Math.abs(c.offsetLeft - b.scrollLeft); if (x < dmin) { dmin = x; best = c.dataset.col; } });
-  if (best && best !== ui.col) { ui.col = best; }
+  if (best && best !== ui.col) { ui.col = best; colInicio(); marcarCol(); }
 }
-// En la barra quedan marcadas todas las columnas que se ven, porque caben varias a la vez.
-function marcarCols() {
-  const b = $('#board'); if (!b) return;
-  const r = b.getBoundingClientRect();
-  $$('.col', b).forEach(c => { const x = c.getBoundingClientRect(), v = Math.min(x.right, r.right) - Math.max(x.left, r.left), t = $(`#coltabs [data-v="${c.dataset.col}"]`); if (t) t.classList.toggle('on', v > x.width * .6); });
-}
+const marcarCol = () => $$('#coltabs button').forEach(x => x.classList.toggle('on', x.dataset.v === ui.col));
 // Al cambiar de columna estando abajo, la nueva se muestra desde su inicio, justo debajo de la barra fija.
 function colInicio() {
   const b = $('#board'), ct = $('#coltabs'); if (!b || !ct || desk() || D.st) return;
@@ -6558,7 +6581,7 @@ function ayuda(k) {
       ['repeat', 'Hábitos', 'Están solo en la Agenda, con la marca «Hábito». Al marcarlos aquí cuentan para tu semana y tu racha.'],
       ['cal', 'Agenda', 'Tus tareas con hora y todos tus hábitos de hoy. Una línea indica la hora actual.'],
       ['check', 'Cerrar el día', 'Acomoda lo pendiente y elige con qué tarea empiezas mañana.']] },
-    tablero:{ d:'Todas tus tareas en cinco columnas. Para mover una, arrástrala con el mouse; en el teléfono, mantenla presionada y luego arrástrala. También puedes abrirla y cambiar «Cuándo».', p:[
+    tablero:{ d:'Todas tus tareas en cinco columnas. Para mover una, arrástrala con el mouse; en el teléfono, usa las flechas ‹ › o mantenla presionada y arrástrala. También puedes abrirla y cambiar «Cuándo».', p:[
       ['bulb', 'Algún día', 'Tareas sin prisa ni fecha definida.'],
       ['list', 'Próximas', 'Lo que viene después: sin día, atrasado o con fecha futura.'],
       ['timer', 'En curso', 'Agrupa lo de Hoy y lo de Mañana.'],
@@ -7353,7 +7376,7 @@ const ACT = {
     const a = area(L.area);
     toast(`${ts.length} ${ts.length === 1 ? 'tarea' : 'tareas'} ${a ? `en «${a.n}»` : 'sin asunto'}`, 'Deshacer', () => { antes.forEach(([t, v]) => { t.area = v; upsertT(t); }); render(); });
   },
-  colGo:el => { const b = $('#board'), c = $(`.col[data-col="${el.dataset.v}"]`); if (!b || !c) return; if (ui.col !== el.dataset.v) colInicio(); ui.col = el.dataset.v; b.scrollTo({ left:c.offsetLeft, behavior:'smooth' }); },
+  colGo:el => { const b = $('#board'), c = $(`.col[data-col="${el.dataset.v}"]`); if (!b || !c) return; if (ui.col !== el.dataset.v) colInicio(); ui.col = el.dataset.v; marcarCol(); b.scrollTo({ left:c.offsetLeft, behavior:'smooth' }); },
   mover:el => {
     const t = byId(el.dataset.id), dest = el.dataset.v; if (!t || !DEST_N[dest]) return;
     if (dest === 'hoy') ui.ab.ecHoy = true; else if (dest === 'manana') ui.ab.ecManana = true;
