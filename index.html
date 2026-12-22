@@ -15,7 +15,7 @@
 <meta name="theme-color" content="#F5F4EF" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#191A17" media="(prefers-color-scheme: dark)">
 <script>/* Aplica el tema elegido antes de pintar, sin parpadeo */try{var t=(JSON.parse(localStorage.getItem("foco.pref"))||{}).tema;var d=t==="dark"||(t!=="light"&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.dataset.theme=d?"dark":"light";document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.content=d?"#191A17":"#F5F4EF"})}catch(e){}</script>
-<link rel="manifest" href="manifest.json?v=89">
+<link rel="manifest" href="manifest.json?v=90">
 <link rel="apple-touch-icon" sizes="180x180" href="icon-180-v4.png">
 <link rel="icon" type="image/png" sizes="512x512" href="icon-512-v4.png">
 <title>Foco</title>
@@ -2592,7 +2592,7 @@ main .group.bandeja-lista > .tr.b-item{background:transparent;border:0;border-bo
 .agenda > .ag-now:first-child{margin:4px 0 -4px}
 .agenda > .ag-now:last-child{margin:-11px 0 0}
 .cerrar-dia{margin-top:24px}
-/* ----- Tablero: en curso agrupado y botón Mover ----- */
+/* ----- Tablero: en curso agrupado ----- */
 .kc-b{display:inline-flex;gap:8px;margin-left:auto;flex:none}
 .kc-f .kc-b .qk{margin-left:0}
 @media (min-width:1024px){
@@ -2644,6 +2644,50 @@ main .group.bandeja-lista > .tr.b-item{background:transparent;border:0;border-bo
   .b-act.del,.col-add{min-width:44px!important;min-height:44px!important}
 }
 
+/* ----- v90 · Hoy: títulos completos y agenda como línea del día ----- */
+.top-l .top-t .tt{-webkit-line-clamp:3;line-clamp:3}
+.agd{background:var(--sf2);border-radius:12px;padding:6px 14px 10px}
+.ag-h{display:flex;align-items:center;gap:8px;padding:12px 0 4px;font-size:13px;color:var(--mut)}
+.ag-h b{font-weight:500;color:var(--ink)}
+.ag-h b::before{content:"";display:inline-block;width:7px;height:7px;margin-right:6px;border-radius:50%;background:var(--foco);vertical-align:1px}
+.ag-p.es .ag-h{color:var(--ink);font-weight:500}
+.agd .agenda{position:relative;border-top:0}
+.agd .agenda:not(.suel)::before{content:"";position:absolute;left:59px;top:4px;bottom:4px;width:2px;background:var(--ln2);opacity:.6}
+.agd .ag-r{grid-template-columns:46px minmax(0,1fr) auto;gap:28px;padding:9px 0;border-bottom:0;position:relative}
+.agd .ag-r .ck{margin-left:-16px;border-radius:50%}
+.agd .ag-r .tt{font-size:15px}
+.agd .ag-r:not(.sh)::before{content:"";position:absolute;left:55px;top:50%;width:10px;height:10px;transform:translateY(-50%);border:2px solid var(--mut);border-radius:50%;background:var(--sf2)}
+.agd .ag-r.pas:not(.sh)::before,.agd .ag-r.hecha:not(.sh)::before{background:var(--mut)}
+.agd .ag-r.act{border-left:0;padding-left:0;margin-left:0;width:100%}
+.agd .ag-r.act:not(.sh)::before{border-color:var(--foco);background:var(--foco)}
+.agd .ag-r.sh{grid-template-columns:minmax(0,1fr) auto}
+.agd .ag-now,.agd .agenda > .ag-now:first-child,.agd .agenda > .ag-now:last-child{grid-template-columns:60px minmax(0,1fr);margin:0}
+.agd .ag-now time{background:none}
+/* ----- v90 · Tablero: arrastrar en lugar de botones, antigüedad y varias columnas en el teléfono ----- */
+.kc-ed{margin-top:6px;font-size:12px;line-height:1.3;color:var(--mut)}
+.kc-f:not(:has(.kc-b)):has(.mt:empty){display:none}
+.ec-d{font-weight:400;font-size:12px;color:var(--mut)}
+@media (hover:hover) and (min-width:1024px){.board .kc{cursor:grab}}
+@media (max-width:599px){.top-t.uno .tt{font-size:18px}}
+@media (max-width:1023px){
+  .board{gap:10px}
+  .col{flex:0 0 calc((100% - 20px) / 2.2);min-width:0}
+  .col-h{display:block;padding:4px 0}
+  .col-h div{font-size:14px;gap:4px;min-height:44px}
+  .col-h .cnt{display:none}
+  .col-h small{font-size:12px}
+  .col .list{padding:0 0 12px;gap:8px}
+  .kc{padding:10px}
+  .kc-h{gap:8px}
+  .board .kc-t{font-size:14px;-webkit-line-clamp:5;line-clamp:5;padding-right:0}
+  .board .kc-f{gap:6px;margin-top:8px}
+  .board .kc-et .et{max-width:100%}
+  .board .kc-f .mt{min-width:0}
+  .board .kc-f .tag{white-space:normal;min-width:0;max-width:100%}
+  .col .qadd input{min-width:0;width:100%}
+}
+@media (max-width:359px){.col{flex-basis:calc((100% - 10px) / 2)}}
+@media (min-width:600px) and (max-width:1023px){.col{flex-basis:calc((100% - 30px) / 3.3)}}
 /* ----- Captura desde el encabezado, orden sin arrastrar y listas largas ----- */
 #hdr #capBtn{color:var(--ac-t)}
 #procCard:focus{outline:none}
@@ -2726,6 +2770,23 @@ function fechaCorta(s) {
   if (s === addDays(hoy(), -1)) return 'Ayer';
   const d = parseYmd(s);
   return `${DIAS3[d.getDay()]} ${d.getDate()} ${MES3[d.getMonth()]}`;
+}
+// Día planeado de una tarea: siempre con día y número («lunes 28», «Mañana, martes 22»). El mes solo si no es el actual.
+function fechaDia(s) {
+  if (!s) return '';
+  const d = parseYmd(s), h = parseYmd(hoy()), rel = s === hoy() ? 'Hoy' : s === manana() ? 'Mañana' : s === addDays(hoy(), -1) ? 'Ayer' : '';
+  const mes = d.getMonth() !== h.getMonth() || d.getFullYear() !== h.getFullYear() ? ' ' + MES3[d.getMonth()] : '';
+  return `${rel ? rel + ', ' : ''}${DIAS[d.getDay()]} ${d.getDate()}${mes}`;
+}
+// Antigüedad desde que se creó. Sin fecha de creación no se inventa: se dice.
+function edadT(t) {
+  const c = t.creado ? new Date(t.creado) : null;
+  if (!c || isNaN(c)) return 'sin fecha de creación';
+  const n = Math.max(0, diasEntre(ymd(c), hoy()));
+  if (!n) return 'creada hoy';
+  if (n < 60) return `hace ${n} ${n === 1 ? 'día' : 'días'}`;
+  const m = Math.floor(n / 30);
+  return m < 24 ? `hace ${m} meses` : `hace ${Math.floor(n / 365)} años`;
 }
 function fechaLarga(s) { const d = parseYmd(s); return `${DIAS[d.getDay()]} ${d.getDate()} de ${MESES[d.getMonth()]}`; }
 function haceCuanto(iso) {
@@ -3114,7 +3175,7 @@ function fromRowT(r) {
     id:r.id, titulo:String(r.titulo || ''), estado:Object.hasOwn(ESTADOS, r.estado) ? r.estado : 'bandeja', area:r.area || '', proyecto:String(r.proyecto || ''),
     urgente:isTrue(r.urgente), importante:isTrue(r.importante), dur:+r.dur || 0, fecha:r.fecha || '', hora:r.hora || '',
     rec:r.rec || '', orden:+r.orden || 0, espera:r.espera || '', notas, serie:r.serie || '', pomos:+r.pomos || 0, resultado:r.resultado || '',
-    creado:r.creado || nowISO(), actualizado:r.actualizado || '', hecho:r.hecho || '', borrado:isTrue(r.borrado),
+    creado:r.creado || '', actualizado:r.actualizado || '', hecho:r.hecho || '', borrado:isTrue(r.borrado),
     limite:r.limite || '', seg:'', solOk:'', pausa:null, reprog:{ h:[] }, ...metaDeRow(r.pospuestas)
   };
 }
@@ -3408,6 +3469,7 @@ function fusionar(j) {
   (j.tareas || []).forEach(r => {
     if (!r.id) return;
     const t = fromRowT(r), l = mapa.get(t.id);
+    if (l && !t.creado) t.creado = l.creado || '';
     if (!l) { if (t.borrado) return; S.tareas.push(t); mapa.set(t.id, t); cambio = true; }
     else if (!pendT.has(t.id) && t.actualizado > (l.actualizado || '')) { Object.assign(l, t); cambio = true; }
   });
@@ -4441,7 +4503,7 @@ function metaProy(t) {
   if (t.estado === 'algun') return 'Algún día';
   if (t.estado === 'pausa') return 'Pausada';
   if (!t.fecha) return 'Sin día';
-  return [t.fecha < hoy() ? 'Atrasada' : fechaCorta(t.fecha), t.hora].filter(Boolean).join(' · ');
+  return [t.fecha < hoy() ? 'Atrasada' : fechaDia(t.fecha), t.hora].filter(Boolean).join(' · ');
 }
 function htmlProyectos() {
   const ps = listaProyectos();
@@ -4508,7 +4570,7 @@ function leerRespaldo(o) {
   const tareas = rLista(o.tareas).filter(vivo).map(t => {
     const r = t.reprog && typeof t.reprog === 'object' ? t.reprog : {}, hecho = rIso(t.hecho);
     const estado = t.estado === 'hecho' && !hecho ? 'bandeja' : Object.hasOwn(ESTADOS, t.estado) ? t.estado : 'bandeja';
-    return { ...base(t), titulo:rTxt(t.titulo, MAX_TITULO).trim(), estado, hecho:estado === 'hecho' ? hecho : '',
+    return { ...base(t), creado:rIso(t.creado), titulo:rTxt(t.titulo, MAX_TITULO).trim(), estado, hecho:estado === 'hecho' ? hecho : '',
       area:rId(t.area), proyecto:rTxt(t.proyecto, 60), urgente:!!t.urgente, importante:!!t.importante, dur:rNum(t.dur, 1440), fecha:rDia(t.fecha), hora:rHora(t.hora), rec:rRec(t.rec),
       orden:+t.orden || 0, espera:rTxt(t.espera, 200), notas:rLista(t.notas).map(n => ({ t:rIso(n.t) || nowISO(), x:rTxt(n.x, MAX_NOTA) })).filter(n => n.x), serie:rId(t.serie), pomos:rNum(t.pomos, 9999),
       resultado:rTxt(t.resultado, 1000), pausa:estado === 'pausa' && t.pausa && typeof t.pausa === 'object' ? { f:rDia(t.pausa.f), h:rHora(t.pausa.h), e:Object.hasOwn(ESTADOS, t.pausa.e) ? t.pausa.e : 'prox' } : null, limite:rDia(t.limite), seg:rDia(t.seg), solOk:'',
@@ -4844,7 +4906,7 @@ const etiquetas = t => etqAsunto(t.area) + etqProyecto((t.proyecto || '').trim()
 function metaCorta(t, max = 2, op = {}) {
   const it = [], add = (html, must) => it.push({ html, must, i:it.length });
   if (t.hora) { const f = franja(t); add(`<span class="tag ${f ? 'f-' + f.k : ''}">${t.hora}${f ? ' · ' + f.txt : ''}</span>`, true); }
-  if (t.fecha && t.fecha !== hoy() && t.estado !== 'hecho') add(`<span class="tag ${t.fecha < hoy() ? 'f-vencida' : ''}">${ic('cal')}${fechaCorta(t.fecha)}</span>`, t.fecha < hoy());
+  if (t.fecha && t.fecha !== hoy() && t.estado !== 'hecho') add(`<span class="tag ${t.fecha < hoy() ? 'f-vencida' : ''}">${ic('cal')}${fechaDia(t.fecha)}</span>`, true);
   if (t.limite && t.estado !== 'hecho') add(`<span class="tag ${t.limite < hoy() ? 'f-vencida' : t.limite === hoy() ? 'f-tarde' : ''}">${ic('flag')}${t.limite < hoy() ? 'Venció ' : 'Vence '}${t.limite === hoy() ? 'hoy' : fechaCorta(t.limite).toLowerCase()}</span>`, t.limite <= addDays(hoy(), 2));
   if (t.dur) add(`<span class="tag">${txtHM(t.dur)}</span>`, true);
   if (t.rec && t.estado !== 'hecho') add(recBadge(t), true);
@@ -5314,7 +5376,7 @@ function renderProc() {
     <div class="proc-card ${P.anim}" id="procCard" tabindex="-1">
       <div class="proc-row"><button class="b-act del proc-del" data-a="pBorrar" title="Eliminar" aria-label="Eliminar: ${esc(t.titulo)}">${ic('trash')}</button>
       <div class="edit-wrap proc-ew"><textarea class="proc-tt" id="procTt" rows="2" maxlength="${MAX_TITULO}" aria-label="Título de la tarea">${esc(t.titulo)}</textarea><span class="edit-ico" aria-hidden="true">${ic('pencil')}</span></div></div>
-      <div class="proc-meta">Capturada ${haceCuanto(t.creado).toLowerCase()}</div></div>
+      <div class="proc-meta">${t.creado ? `Capturada ${haceCuanto(t.creado).toLowerCase()}` : 'Sin fecha de creación'}</div></div>
     <div class="u-col u-f1" id="procBody">${cuerpoProc(t)}</div>`;
   P.anim = '';
   autoAlto($('#procTt'));
@@ -5551,25 +5613,39 @@ function htmlTopSheet() {
     ${!grupos.length && !top.length ? '<div class="zero"><h3>No hay tareas para elegir</h3><p>Anota una en la Bandeja y vuelve aquí.</p><button class="btn pri u-mt4" data-a="irBandeja">Ir a la Bandeja</button></div>' : ''}
     <div class="sh-foot"><button class="btn pri full" data-a="cerrarSheet">Listo</button></div>`;
 }
-/* Agenda del día: tareas con hora y todos los hábitos de hoy. Lo que tiene hora va en una línea de tiempo con la hora actual
-   marcada; debajo, los hábitos sin hora. Los cumplidos se quedan en su lugar, tachados. */
+/* Agenda del día: no ordena prioridades, acompaña el día. Una línea de tiempo por partes (mañana, tarde, noche) con las tareas
+   con hora y los hábitos; la parte en la que vas queda marcada y todo se puede marcar a cualquier hora. */
+const PARTES_DIA = [[0, 'Madrugada'], [300, 'Por la mañana'], [720, 'Por la tarde'], [1140, 'Por la noche']];
+const parteDia = m => PARTES_DIA.reduce((a, [ini], i) => m >= ini ? i : a, 0);
 function htmlAgenda(ts, habs) {
   const it = [...ts.filter(t => t.hora).map(t => ({ t, h:t.hora, d:+t.dur || 0, ok:t.estado === 'hecho' })), ...habs.filter(h => h.hora).map(h => ({ hb:h, h:h.hora, d:0, ok:habCumplido(h) }))].sort((a, b) => hm2min(a.h) - hm2min(b.h));
   const sueltos = habs.filter(h => !h.hora).map(h => ({ hb:h, h:'', d:0, ok:habCumplido(h) }));
-  if (!it.length && !sueltos.length) return '';
+  const todo = [...it, ...sueltos];
+  if (!todo.length) return '';
   const d = new Date(), ahora = d.getHours() * 60 + d.getMinutes(), hm = m => `${pad(Math.floor(m / 60) % 24)}:${pad(m % 60)}`;
   const linea = `<div class="ag-now" aria-label="Ahora, ${hm(ahora)}"><time>${hm(ahora)}</time><i></i></div>`;
   const fila = ({ t, hb, h, d:dur, ok }) => {
     const x = t || hb, s = h ? hm2min(h) : 0, abre = `data-a="${t ? 'abrir' : 'habAbrir'}" data-id="${x.id}"`;
     const ck = hb ? `data-a="habCk" data-d="${hoy()}"` : `data-a="${ok ? 'reabrir' : 'ck'}"`, racha = hb ? statsHabito(hb).racha : 0;
     const pie = hb ? `<small class="mt">${marcaHabito()}${etqAsunto(hb.area)}${hb.regla ? `<span>${esc(hb.regla)}</span>` : ''}${racha > 1 ? `<span>Racha ${racha}d</span>` : ''}</small>` : dur ? `<small>${hm(s)} – ${hm(s + dur)}</small>` : '';
-    return `<div class="ag-r ${h ? '' : 'sh'} ${ok ? 'hecha' : ''} ${h && !ok && s <= ahora && ahora < s + dur ? 'act' : ''}" ${abre}>${h ? `<time>${hm(s)}</time>` : ''}<div class="ag-t" ${abre} role="button" tabindex="0"><span class="tt">${esc(x.titulo)}</span>${pie}</div>
+    return `<div class="ag-r ${h ? '' : 'sh'} ${ok ? 'hecha' : ''} ${h && s <= ahora ? 'pas' : ''} ${h && !ok && s <= ahora && ahora < s + dur ? 'act' : ''}" ${abre}>${h ? `<time>${hm(s)}</time>` : ''}<div class="ag-t" ${abre} role="button" tabindex="0"><span class="tt">${esc(x.titulo)}</span>${pie}</div>
       <button class="ck ${ok ? 'on' : 'hint'}" ${ck} data-id="${x.id}" aria-label="${ok ? 'Desmarcar' : hb ? 'Cumplir hábito' : 'Marcar como hecha'}: ${esc(x.titulo)}">${ic('check')}</button></div>`;
   };
-  const n = it.filter(x => hm2min(x.h) <= ahora).length;
-  const tiempo = it.length ? `<div class="agenda">${it.slice(0, n).map(fila).join('')}${linea}${it.slice(n).map(fila).join('')}</div>` : '';
-  const dia = sueltos.length ? `<div class="ag-sub">Hábitos sin hora</div><div class="agenda">${sueltos.map(fila).join('')}</div>` : '';
-  return `<div class="sec-t">Agenda <span class="n">${it.length + sueltos.length}</span></div>${tiempo}${dia}`;
+  const act = parteDia(ahora);
+  const partes = PARTES_DIA.map(([, n], i) => {
+    const xs = it.filter(x => parteDia(hm2min(x.h)) === i), es = i === act;
+    if (!xs.length && !es) return '';
+    const k = xs.filter(x => hm2min(x.h) <= ahora).length;
+    return `<div class="ag-p ${es ? 'es' : ''}"><div class="ag-h">${n}${es ? '<b>Vas aquí</b>' : ''}</div><div class="agenda">${es ? xs.slice(0, k).map(fila).join('') + linea + xs.slice(k).map(fila).join('') : xs.map(fila).join('')}</div></div>`;
+  }).join('');
+  const dia = sueltos.length ? `<div class="ag-p"><div class="ag-h">A cualquier hora</div><div class="agenda suel">${sueltos.map(fila).join('')}</div></div>` : '';
+  return `<div class="sec-t">Agenda <span class="n">${todo.filter(x => x.ok).length} de ${todo.length}</span></div><div class="agd">${partes}${dia}</div>`;
+}
+// La hora de la agenda avanza sola, sin volver a dibujar el resto de Hoy.
+function moverHora() {
+  const z = $('#agZona'), n = z && $('.ag-now time', z), d = new Date();
+  if (!n || !ui._ag || ui.view !== 'hoy' || D.st || z.contains(document.activeElement) || $('.out', z) || n.textContent === `${pad(d.getHours())}:${pad(d.getMinutes())}`) return;
+  z.innerHTML = ui._ag();
 }
 function renderHoy() {
   const v = $('#v-hoy'), modoTrab = !!pref.v('modoTrabajo');
@@ -5599,7 +5675,8 @@ function renderHoy() {
   // ----- Completadas hoy: siempre empieza cerrada -----
   const zOk = !hechas.length ? '' : `<details class="sec-d" data-m="hechas" ${ui.ab.hechas ? 'open' : ''}><summary class="sec-t">Completadas hoy <span class="n">${hechas.length}</span><span class="sp"></span>${ic('chevD', 'chev')}</summary><div class="group">${hechas.map(filaHecha).join('')}</div></details>`;
   const zCierre = top.length || raw.length || hechas.length ? `<button class="btn full cerrar-dia" data-a="cierre">${ic('check')}Cerrar el día</button>` : '';
-  v.innerHTML = `<div class="hoy-g"><div class="hoy-a">${htmlTop()}${barraModo}${zResto}</div><div class="hoy-b">${htmlAgenda([...top, ...resto, ...hechas], habs)}${zAnt}${zOk}${zCierre}</div></div>`;
+  ui._ag = () => htmlAgenda([...top, ...resto, ...hechas], habs);
+  v.innerHTML = `<div class="hoy-g"><div class="hoy-a">${htmlTop()}${barraModo}${zResto}</div><div class="hoy-b"><div id="agZona">${ui._ag()}</div>${zAnt}${zOk}${zCierre}</div></div>`;
 }
 const hCorta = m => !m ? '0m' : m < 60 ? `${m}m` : `${Math.floor(m / 60)}h${m % 60 ? ' ' + (m % 60) + 'm' : ''}`;
 // Momento de una tarea con hora respecto a ahora: 'pronto' (menos de 1 h), 'ahora' o 'tarde'.
@@ -5727,9 +5804,9 @@ function cardK(t, col) {
   const k = col === 'algun' ? 'algun' : col === 'proceso' ? (t.estado === 'proceso' ? 'proceso' : destinoDe(t)) : col === 'prox' ? 'prox' : col;
   if (k === 'hecho') { out.push(`<span class="tag">${fechaCorta(diaDeISO(t.hecho))} ${horaDe(t.hecho)}</span>`); if (t.rec) out.push(recBadge(t, true)); }
   else {
-    if (t.rec) out.push(recBadge(t, true));
     if (t.hora && col === 'proceso') out.push(`<span class="tag">${ic('clock')}${t.hora}</span>`);
-    if (t.fecha && t.fecha !== hoy() && k !== 'manana') out.push(`<span class="tag ${t.fecha < hoy() ? 'f-vencida' : ''}">${ic('cal')}${fechaCorta(t.fecha)}</span>`);
+    if (t.fecha && t.fecha !== hoy() && k !== 'manana') out.push(`<span class="tag ${t.fecha < hoy() ? 'f-vencida' : ''}">${ic('cal')}${fechaDia(t.fecha)}</span>`);
+    if (t.rec) out.push(recBadge(t, true));
     if (t.dur) out.push(`<span class="tag">${ic('timer')}${t.dur} min</span>`);
   }
   const tm = T(), suyo = tm.tareaId === t.id && k === 'proceso' && enMarcha() && tm.fase !== 'listo', run = suyo && tm.corriendo;
@@ -5742,12 +5819,10 @@ function cardK(t, col) {
     pausa:`<button class="qk pri" data-a="reanudar" data-id="${t.id}" aria-label="Reanudar: ${esc(t.titulo)}">${ic('play', 'fill')}Reanudar</button>`,
     prox:`<button class="qk" data-a="mover" data-id="${t.id}" data-v="hoy" aria-label="Mover a Hoy">Hoy${ic('arrowR')}</button>`,
     hoy:`<button class="qk pri" data-a="play" data-id="${t.id}">${ic('play', 'fill')}Empezar</button>`,
-    proceso:`${suyo ? `<button class="qk pri" data-a="${run ? 'pausar' : 'iniciar'}" aria-label="${run ? 'Pausar' : 'Reanudar'} enfoque">${run ? ic('pause') : ic('play', 'fill')}</button>` : `<button class="qk pri" data-a="play" data-id="${t.id}" aria-label="Empezar enfoque">${ic('play', 'fill')}</button>`}`,
-    algun:`<button class="qk" data-a="mover" data-id="${t.id}" data-v="prox" aria-label="Mover a Próximas">Próximas${ic('arrowR')}</button>`
+    proceso:`${suyo ? `<button class="qk pri" data-a="${run ? 'pausar' : 'iniciar'}" aria-label="${run ? 'Pausar' : 'Reanudar'} enfoque">${run ? ic('pause') : ic('play', 'fill')}</button>` : `<button class="qk pri" data-a="play" data-id="${t.id}" aria-label="Empezar enfoque">${ic('play', 'fill')}</button>`}`
   }[k] || '';
-  const mv = `<button class="qk kc-mv" data-a="moverA" data-id="${t.id}" aria-label="Mover a otra columna: ${esc(t.titulo)}">Mover</button>`;
   return `<div class="kc ${k === 'hecho' ? 'hecha' : ''} ${run ? 'run' : ''} ${area(t.area) ? 'ca' : ''}" style="--a:${colorA(t.area)}" data-id="${t.id}" data-a="abrir" data-drag>
-    <div class="kc-h"><div class="kc-t" data-a="abrir" data-id="${t.id}" role="button" tabindex="0" aria-label="${esc(t.titulo)}. Abrir detalle">${esc(t.titulo)}</div>${k === 'hecho' ? `<span class="ck on" aria-hidden="true">${ic('check')}</span>` : `<button class="ck" data-a="ck" data-id="${t.id}" aria-label="Marcar como hecha: ${esc(t.titulo)}">${ic('check')}</button>`}</div>${(e => e ? `<div class="kc-et">${e}</div>` : '')(etiquetas(t))}${enf}<div class="kc-f ${k === 'proceso' ? 'pr' : ''}"><div class="mt">${out.slice(0, 2).join('')}</div><span class="kc-b">${mv}${qk}</span></div></div>`;
+    <div class="kc-h"><div class="kc-t" data-a="abrir" data-id="${t.id}" role="button" tabindex="0" aria-label="${esc(t.titulo)}. Abrir detalle">${esc(t.titulo)}</div>${k === 'hecho' ? `<span class="ck on" aria-hidden="true">${ic('check')}</span>` : `<button class="ck" data-a="ck" data-id="${t.id}" aria-label="Marcar como hecha: ${esc(t.titulo)}">${ic('check')}</button>`}</div>${(e => e ? `<div class="kc-et">${e}</div>` : '')(etiquetas(t))}${enf}<div class="kc-f ${k === 'proceso' ? 'pr' : ''}"><div class="mt">${out.slice(0, 2).join('')}</div>${qk ? `<span class="kc-b">${qk}</span>` : ''}</div><div class="kc-ed">${edadT(t)}</div></div>`;
 }
 function renderTablero() {
   const v = $('#v-tablero');
@@ -5760,12 +5835,12 @@ function renderTablero() {
   const enCurso = ts => {
     const rep = proyeccionesDia(manana()).filter(t => pasaFiltro(t));
     const g = (m, lista, n, xs, vacio, extra = '') => `<details class="ec" data-m="${m}" ${ui.ab[m] ? 'open' : ''}><summary>${n}<span class="cnt">${xs.length}</span><span class="sp"></span>${ic('chevD', 'chev')}</summary><div class="ec-l" data-list="${lista}">${visibles(m, xs).map(t => cardK(t, 'proceso')).join('')}<div class="empty">${vacio}</div></div>${htmlVerMas(m, xs)}${extra}</details>`;
-    return `<div class="list ec-c">${g('ecHoy', 'hoy', 'Hoy', ts.filter(t => destinoDe(t) === 'hoy'), 'Sin tareas para hoy')}${g('ecManana', 'manana', 'Mañana', ts.filter(t => destinoDe(t) === 'manana'), 'Sin tareas para mañana', rep.length ? `<p class="hint ec-rep">También se repite mañana: ${rep.map(t => esc(t.titulo)).join(', ')}</p>` : '')}</div>`;
+    return `<div class="list ec-c">${g('ecHoy', 'hoy', 'Hoy', ts.filter(t => destinoDe(t) === 'hoy'), 'Sin tareas para hoy')}${g('ecManana', 'manana', `Mañana<small class="ec-d">${DIAS3[parseYmd(manana()).getDay()]} ${parseYmd(manana()).getDate()}</small>`, ts.filter(t => destinoDe(t) === 'manana'), 'Sin tareas para mañana', rep.length ? `<p class="hint ec-rep">También se repite mañana: ${rep.map(t => esc(t.titulo)).join(', ')}</p>` : '')}</div>`;
   };
   html += `<div class="coltabs" id="coltabs" role="tablist" aria-label="Columnas">${datos.map(({ c, ts }) => `<button class="${ui.col === c.k ? 'on' : ''}" data-a="colGo" data-v="${c.k}" role="tab"><span>${c.n}</span><b class="${c.lim && ts.length >= c.lim ? 'full' : ''}">${ts.length}${c.lim ? '/' + c.lim : ''}</b></button>`).join('')}</div>`;
   html += `<div class="board" id="board">${datos.map(({ c, ts }) => `<section class="col" style="--c:${c.c}" data-col="${c.k}" aria-label="${c.n}">
       <div class="col-h"><div>${c.n}<span class="cnt">${ts.length}</span>${c.k !== 'hecho' ? `<button class="col-add" data-a="colAdd" data-v="${c.k}" title="Agregar tarea en ${c.n}" aria-label="Agregar tarea en ${c.n}">${ic('plus')}</button>` : ''}</div>${c.d ? `<small>${c.d}</small>` : ''}</div>
-      ${c.k === 'proceso' ? enCurso(ts) : `<div class="list" data-list="${c.k}">${visibles(c.k, ts).map(t => cardK(t, c.k)).join('')}<div class="empty">${{ algun:'Sin tareas', prox:'Sin tareas', hecho:'Nada terminado en los últimos 5 días', pausa:'Nada en pausa. Toca «Mover» en una tarea para dejarla aquí.' }[c.k]}</div></div>${htmlVerMas(c.k, ts)}`}
+      ${c.k === 'proceso' ? enCurso(ts) : `<div class="list" data-list="${c.k}">${visibles(c.k, ts).map(t => cardK(t, c.k)).join('')}<div class="empty">${{ algun:'Sin tareas', prox:'Sin tareas', hecho:'Nada terminado en los últimos 5 días', pausa:'Nada en pausa. Arrastra aquí una tarea para dejarla en pausa.' }[c.k]}</div></div>${htmlVerMas(c.k, ts)}`}
       ${c.k === 'prox' ? `<div class="qadd"><input id="qaddIn" maxlength="${MN_MAX}" placeholder="${esc(phCaptura())}" enterkeyhint="done" autocomplete="off" aria-label="${esc(phCaptura().slice(2))}"></div>` : ''}
     </section>`).join('')}</div>`;
   v.innerHTML = html;
@@ -5773,7 +5848,7 @@ function renderTablero() {
   ajustarBoard();
   if (prevLeft == null) ui.colIr = true; // al entrar, la columna activa queda a la vista
   else b.scrollLeft = prevLeft;
-  if (ui.colIr) requestAnimationFrame(() => { ui.colIr = false; const c = $(`.col[data-col="${ui.col}"]`, b); if (c) b.scrollLeft = desk() ? 0 : Math.max(0, c.offsetLeft - 16); });
+  if (ui.colIr) requestAnimationFrame(() => { ui.colIr = false; const c = $(`.col[data-col="${ui.col}"]`, b); if (c) b.scrollLeft = desk() ? 0 : c.offsetLeft; marcarCols(); });
   // En el teléfono el alto sigue a la columna visible (también al abrir «Mañana» o mientras arrastras).
   if (ui._ro) ui._ro.disconnect();
   if (window.ResizeObserver) { ui._ro = new ResizeObserver(() => ajustarBoard()); $$('.col', b).forEach(c => ui._ro.observe(c)); }
@@ -5781,9 +5856,16 @@ function renderTablero() {
 }
 function colActiva() {
   const b = $('#board'); if (!b) return;
+  marcarCols();
   let best = null, dmin = 1e9;
-  $$('.col', b).forEach(c => { const x = Math.abs(c.offsetLeft - 16 - b.scrollLeft); if (x < dmin) { dmin = x; best = c.dataset.col; } });
-  if (best && best !== ui.col) { ui.col = best; colInicio(); $$('#coltabs button').forEach(x => x.classList.toggle('on', x.dataset.v === best)); }
+  $$('.col', b).forEach(c => { const x = Math.abs(c.offsetLeft - b.scrollLeft); if (x < dmin) { dmin = x; best = c.dataset.col; } });
+  if (best && best !== ui.col) { ui.col = best; }
+}
+// En la barra quedan marcadas todas las columnas que se ven, porque caben varias a la vez.
+function marcarCols() {
+  const b = $('#board'); if (!b) return;
+  const r = b.getBoundingClientRect();
+  $$('.col', b).forEach(c => { const x = c.getBoundingClientRect(), v = Math.min(x.right, r.right) - Math.max(x.left, r.left), t = $(`#coltabs [data-v="${c.dataset.col}"]`); if (t) t.classList.toggle('on', v > x.width * .6); });
 }
 // Al cambiar de columna estando abajo, la nueva se muestra desde su inicio, justo debajo de la barra fija.
 function colInicio() {
@@ -6476,7 +6558,7 @@ function ayuda(k) {
       ['repeat', 'Hábitos', 'Están solo en la Agenda, con la marca «Hábito». Al marcarlos aquí cuentan para tu semana y tu racha.'],
       ['cal', 'Agenda', 'Tus tareas con hora y todos tus hábitos de hoy. Una línea indica la hora actual.'],
       ['check', 'Cerrar el día', 'Acomoda lo pendiente y elige con qué tarea empiezas mañana.']] },
-    tablero:{ d:'Todas tus tareas en cinco columnas. Para mover una, toca «Mover» o mantenla presionada y arrástrala.', p:[
+    tablero:{ d:'Todas tus tareas en cinco columnas. Para mover una, arrástrala con el mouse; en el teléfono, mantenla presionada y luego arrástrala. También puedes abrirla y cambiar «Cuándo».', p:[
       ['bulb', 'Algún día', 'Tareas sin prisa ni fecha definida.'],
       ['list', 'Próximas', 'Lo que viene después: sin día, atrasado o con fecha futura.'],
       ['timer', 'En curso', 'Agrupa lo de Hoy y lo de Mañana.'],
@@ -6576,7 +6658,6 @@ function refrescarSheet(inicio) {
   else if (c.k === 'filtro') html = htmlFiltro();
   else if (c.k === 'menu') html = htmlMenu();
   else if (c.k === 'top') html = htmlTopSheet();
-  else if (c.k === 'mover') { const t = byId(c.id); if (!t || t.borrado) return cerrarSheet(); html = htmlMover(t); }
   else if (c.k === 'proyectos') html = htmlProyectosSheet();
   else if (c.k === 'lote') html = htmlLote();
   else if (c.k === 'sync') html = htmlSync();
@@ -6754,12 +6835,6 @@ function htmlLote() {
     <div class="group">${asuntosAbiertos().map(a => fila(a.id, a.n, a.c)).join('')}${fila('', 'Sin asunto', 'var(--sf3)')}</div>
     <div class="sh-foot"><button class="btn" data-a="cerrarSheet">Cancelar</button><button class="btn pri" data-a="loteAplicar" ${L.area === undefined ? 'disabled' : ''}>Aplicar a ${n}</button></div>`;
 }
-// Hoja «Mover»: los mismos destinos que las columnas del Tablero.
-function htmlMover(t) {
-  const act = destinoDe(t);
-  return cab('<h2>Mover a</h2>') + `<p class="hint u-m04">${esc(t.titulo)}</p>
-    <div class="group">${DESTINOS.map(([k, n, i]) => `<button class="tr opt" data-a="mover" data-id="${t.id}" data-v="${k}" ${k === act ? 'disabled aria-current="true"' : ''}><span class="mi">${ic(i)}</span><span class="tb"><span class="tt">${n}</span></span>${k === act ? '<small class="mut">Está aquí</small>' : ''}</button>`).join('')}</div><div class="sh-end"></div>`;
-}
 function htmlMenu() {
   const V = VISTAS.find(x => x.k === ui.view), e = estadoSyncInfo();
   const fila = (a, icono, t, sub = '', kbd = '') => `<button class="tr opt" data-a="${a}"><span class="mi">${ic(icono)}</span><span class="tb"><span class="tt">${t}</span>${sub ? `<span class="mt"><span class="tag">${esc(sub)}</span></span>` : ''}</span>${kbd ? `<kbd class="mk">${kbd}</kbd>` : ''}</button>`;
@@ -6783,13 +6858,13 @@ function htmlDetalle(t) {
     : (t.estado === 'prox' && t.fecha === manana()) ? 'manana'
     : t.estado === 'prox' ? 'prox'
     : ['algun', 'pausa'].includes(t.estado) ? t.estado : '';
-  const fechaTxt = t.fecha ? `${fechaCorta(t.fecha)}${t.fecha === hoy() || t.fecha === manana() ? ' · ' + DIAS3[parseYmd(t.fecha).getDay()] : ''}` : 'Sin fecha';
+  const fechaTxt = t.fecha ? fechaDia(t.fecha) : 'Sin fecha';
   const horaVal = t.hora ? `${pad(Math.floor(hm2min(t.hora) / 60))}:${pad(hm2min(t.hora) % 60)}` : '';
   const F = {
     area: fila('area', 'layers', 'teal', 'Asunto', A ? `<i class="dot" style="--a:${A.c}"></i>${esc(A.n)}${A.cerrado ? ' · cerrado' : ''}` : 'Sin asunto',
       `<div class="chips" role="radiogroup" aria-label="Asunto">${htmlChipsAsunto(t.area, 'dtArea')}</div>`, !A),
     fecha: fila('fecha', 'cal', 'hot', 'Día planeado', fechaTxt,
-      `<div class="chips">${[['hoy', 'Hoy'], ['manana', 'Mañana'], ['lunes', 'Próximo lunes'], ['semana', 'En una semana'], ['', 'Sin fecha']].map(([v, n]) => `<button class="chip ${(v === 'hoy' && t.fecha === hoy()) || (v === 'manana' && t.fecha === manana()) || (v === '' && !t.fecha) ? 'on' : ''}" data-a="dtCuando" data-v="${v}">${n}</button>`).join('')}</div>
+      `<div class="chips">${[['hoy', 'Hoy'], ['manana', 'Mañana'], ['lunes', cap1(fechaDia(proxLunes()))], ['semana', `En una semana, ${fechaDia(addDays(hoy(), 7))}`], ['', 'Sin fecha']].map(([v, n]) => `<button class="chip ${(v === 'hoy' && t.fecha === hoy()) || (v === 'manana' && t.fecha === manana()) || (v === '' && !t.fecha) ? 'on' : ''}" data-a="dtCuando" data-v="${v}">${n}</button>`).join('')}</div>
        <label class="f-l u-mt3" for="dtFechaIn">Otra fecha</label><input type="date" class="in" id="dtFechaIn" data-in="dtFecha" value="${t.fecha}" ${!hecha ? `min="${hoy()}"` : ''}>`, !t.fecha),
     hora: fila('hora', 'clock', 'blue', 'Hora', t.hora || 'Sin hora',
       `<div class="row2"><input type="time" class="in" data-in="dtHora" value="${horaVal}" step="900" aria-label="Hora">${t.hora ? `<button class="btn" data-a="dtSinHora">Quitar hora</button>` : '<span></span>'}</div>`, !t.hora),
@@ -6830,7 +6905,7 @@ function htmlDetalle(t) {
     ${reprogramaciones(t) ? `<p class="hint dt-rep">Reprogramada ${reprogramaciones(t)} ${reprogramaciones(t) === 1 ? 'vez' : 'veces'}${t.reprog.o ? ` · día original: ${fechaCorta(t.reprog.o).toLowerCase()}` : ''}</p>` : ''}
     ${faltan.length ? `<div class="dt-sec-l">Agregar</div><div class="dt-add-grid">${faltan.map(([k, lbl]) => `<button class="dt-add-chip" data-a="dtFila" data-v="${k}">${lbl}</button>`).join('')}</div>` : ''}
     <div class="sh-foot dt-foot">
-      <div class="dt-meta">Creada ${fechaCorta(diaDeISO(t.creado)).toLowerCase()}${t.pomos ? ` · ${t.pomos} ${+t.pomos === 1 ? 'pomodoro' : 'pomodoros'}` : ''}${t.hecho ? ' · hecha ' + fechaCorta(diaDeISO(t.hecho)).toLowerCase() + ' ' + horaDe(t.hecho) : ''}</div>
+      <div class="dt-meta">${t.creado ? `Creada ${fechaCorta(diaDeISO(t.creado)).toLowerCase()} · ${edadT(t)}`.replace(/hoy · creada hoy$/, 'hoy') : 'Sin fecha de creación'}${t.pomos ? ` · ${t.pomos} ${+t.pomos === 1 ? 'pomodoro' : 'pomodoros'}` : ''}${t.hecho ? ' · hecha ' + fechaCorta(diaDeISO(t.hecho)).toLowerCase() + ' ' + horaDe(t.hecho) : ''}</div>
       ${t.estado === 'pausa' ? `<button class="btn pri full" data-a="reanudar" data-id="${t.id}">${ic('play', 'fill')}Reanudar tarea</button>` : !hecha ? `<button class="btn pri full" data-a="play" data-id="${t.id}">${ic('play', 'fill')}Enfocar</button>` : `<button class="btn pri full" data-a="dtEstado" data-v="hoy">Reabrir para hoy</button>`}
     </div>`;
 }
@@ -7278,15 +7353,13 @@ const ACT = {
     const a = area(L.area);
     toast(`${ts.length} ${ts.length === 1 ? 'tarea' : 'tareas'} ${a ? `en «${a.n}»` : 'sin asunto'}`, 'Deshacer', () => { antes.forEach(([t, v]) => { t.area = v; upsertT(t); }); render(); });
   },
-  colGo:el => { const b = $('#board'), c = $(`.col[data-col="${el.dataset.v}"]`); if (!b || !c) return; if (ui.col !== el.dataset.v) colInicio(); ui.col = el.dataset.v; $$('#coltabs button').forEach(x => x.classList.toggle('on', x === el)); b.scrollTo({ left:c.offsetLeft - 16, behavior:'smooth' }); },
+  colGo:el => { const b = $('#board'), c = $(`.col[data-col="${el.dataset.v}"]`); if (!b || !c) return; if (ui.col !== el.dataset.v) colInicio(); ui.col = el.dataset.v; b.scrollTo({ left:c.offsetLeft, behavior:'smooth' }); },
   mover:el => {
     const t = byId(el.dataset.id), dest = el.dataset.v; if (!t || !DEST_N[dest]) return;
-    if (ui.sheet && ui.sheet.k === 'mover') cerrarSheet(true, true);
     if (dest === 'hoy') ui.ab.ecHoy = true; else if (dest === 'manana') ui.ab.ecManana = true;
     moverConAviso(t, dest);
     if (dest === 'hoy' && ui.view !== 'hoy') pulsarTab('hoy');
   },
-  moverA:el => abrirSheet({ k:'mover', id:el.dataset.id }),
   reanudar:el => { const t = byId(el.dataset.id); if (t && t.estado === 'pausa') reanudarTarea(t); },
   bModo:el => { const m = el.dataset.v === 'mente' ? 'mente' : 'capturar'; if (ui.bModo === m) return; ui.bModo = m; encabezado(); renderBandeja(); },
   pPer:el => { ui.pPer = el.dataset.v; ui.pDia = ''; renderVista(); },
@@ -7910,7 +7983,8 @@ function colocar(st) {
   const el = document.elementFromPoint(st.x, st.y); if (!el) return;
   // Soltar sobre el título de un grupo («Hoy» o «Mañana») cuenta como soltar en su lista.
   // En el espacio vacío de una columna, cuenta la columna.
-  const zona = el.closest('details.ec') || el.closest('.col:not([data-col="proceso"])'), list = el.closest('[data-list]') || (zona && $('[data-list]', zona));
+  const bajo = st.enBoard && el.id === 'board' && $$('.col:not([data-col="proceso"])', el).find(c => { const r = c.getBoundingClientRect(); return st.x >= r.left && st.x <= r.right; });
+  const zona = bajo || el.closest('details.ec') || el.closest('.col:not([data-col="proceso"])'), list = el.closest('[data-list]') || (zona && $('[data-list]', zona));
   if (!list) return;
   if (!st.enBoard && list.dataset.list !== st.origen) return; // fuera del Tablero cada lista se ordena por separado
   $$('.dz.over').forEach(c => c.classList.remove('over')); if (list.dataset.list !== st.origen) list.classList.add('dz', 'over');
@@ -8200,6 +8274,7 @@ function arrancar() {
   if (!pref.v('onb')) abrirOnb();
   else if (q.get('capturar')) abrirSheet({ k:'captura' });
   setInterval(tic, 500);
+  setInterval(() => { if (document.visibilityState === 'visible') moverHora(); }, 10000);
   setInterval(() => { if (document.visibilityState === 'visible' && !syncing) sincronizar(false); }, 60000);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { tic(); sincronizar(false); if (T().corriendo) pantallaActiva(true); programarAvisos(); } else alSalir(); });
   addEventListener('online', () => sincronizar(false));
