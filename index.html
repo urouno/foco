@@ -2113,15 +2113,11 @@ main .group > .tr,main .group > .rut-item{padding-top:6px;padding-bottom:6px}
 .aj-b > .f-sec:first-child{margin-top:0}
 .aj-b > .f-sec:last-child{margin-bottom:0}
 .ar-ops{display:flex;gap:8px;padding:4px 14px 12px}
-.sp-adm,.sp-ren{display:flex;align-items:center;gap:4px;padding:6px 0 2px}
-.sp-adm button,.sp-ren button{min-height:32px;padding:0 8px;border-radius:var(--r-s);font-size:13px;font-weight:600;color:var(--mut)}
-.sp-adm .del{color:var(--hot)}
-.sp-ren{flex-wrap:wrap;justify-content:flex-end}
-.sp-ren .in{flex:1 1 100%;min-width:0}
-.sp-ren .pri{color:var(--ac-t)}
+.sp-adm{display:flex;align-items:center;gap:4px;padding:6px 0 2px}
+.sp-adm button{min-height:32px;padding:0 8px;border-radius:var(--r-s);font-size:13px;font-weight:600;color:var(--mut)}
 .hab-res{font-size:13px;font-weight:400;color:var(--mut)}
 @media (max-width:1023px){
-  .sp-adm button,.sp-ren button,.sp-sheet .sp-av button{min-height:44px}
+  .sp-adm button,.sp-sheet .sp-av button{min-height:44px}
   .stp{gap:6px}
   .stp button{position:relative;width:42px;height:42px}
   .stp button::after{content:"";position:absolute;inset:-3px}
@@ -2783,6 +2779,17 @@ main .group.bandeja-lista > .tr.b-item{background:transparent;border:0;border-bo
 .hd-t.linea{display:flex;flex-wrap:nowrap;align-items:baseline;gap:12px}
 .hd-t.linea #hSub{margin:0;min-width:0;color:var(--mut)}
 .pr-mas .pkpis{grid-template-columns:1fr 1fr}
+.sp-p > summary .sp-i{width:16px;height:16px;flex:none;color:var(--mut)}
+.as-h .as-i{width:18px;height:18px;flex:none;color:var(--ink)}
+.as + .ar-new{padding-top:14px}
+.py-n{display:flex;gap:8px;align-items:stretch}
+.py-n .in{flex:1;min-width:0}
+.py-n .btn{flex:none}
+.py-i{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;padding:8px 0 4px}
+.py-i button{display:flex;align-items:center;justify-content:center;height:44px;border:1px solid transparent;border-radius:var(--r-s);color:var(--mut)}
+.py-i button svg.i{width:22px;height:22px}
+.py-i button.on{border-color:var(--ink);background:var(--sf2);color:var(--ink)}
+@media (hover:hover){.py-i button:hover{background:var(--sf2);color:var(--ink)}}
 </style>
 </head>
 <body>
@@ -2943,6 +2950,31 @@ Object.assign(IC, {
   cal:'<rect x="3.5" y="5" width="17" height="15.5" rx="1.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
   inbox:'<path d="M3.5 13.5h5l1.5 2.5h4l1.5-2.5h5"/><path d="M3.5 13.5 6 5.5h12l2.5 8v5a1.5 1.5 0 0 1-1.5 1.5H5a1.5 1.5 0 0 1-1.5-1.5z"/>'
 });
+Object.assign(IC, {
+  tag:'<path d="M12.6 3H4a1 1 0 0 0-1 1v8.6a2 2 0 0 0 .6 1.4l6.9 6.9a2 2 0 0 0 2.8 0l7.6-7.6a2 2 0 0 0 0-2.8L14 3.6A2 2 0 0 0 12.6 3z"/><path d="M7.5 7.5h.01"/>',
+  casa:'<path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-6h4v6"/>',
+  edificio:'<rect x="5" y="3" width="14" height="18" rx="1.5"/><path d="M9 7.5h.01M15 7.5h.01M9 11.5h.01M15 11.5h.01M10 21v-5h4v5"/>',
+  llave:'<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94z"/>',
+  gota:'<path d="M12 3s6.5 7 6.5 11.5a6.5 6.5 0 0 1-13 0C5.5 10 12 3 12 3z"/>',
+  auto:'<path d="M5 17.5h14a1.5 1.5 0 0 0 1.5-1.5v-4l-2-5.3A2 2 0 0 0 16.6 5.5H7.4a2 2 0 0 0-1.9 1.2L3.5 12v4A1.5 1.5 0 0 0 5 17.5z"/><path d="M3.5 12h17M6 17.5V20M18 17.5V20M7.5 14.8h.01M16.5 14.8h.01"/>',
+  carrito:'<circle cx="9" cy="20" r="1.3"/><circle cx="18" cy="20" r="1.3"/><path d="M2.5 3.5h2.6l2.4 12h11l2-8.5H5.9"/>',
+  camion:'<path d="M5 17.500H2.500V6h11v11.500H9M13.500 10h4l4 3.500v4H19M15 17.500h-1.500"/><circle cx="7" cy="17.500" r="2"/><circle cx="17" cy="17.500" r="2"/>',
+  caja:'<path d="m12 3 8.5 4.5v9L12 21l-8.5-4.5v-9z"/><path d="M3.5 7.5 12 12l8.5-4.5M12 12v9"/>',
+  megafono:'<path d="m3 11 17-5v12L3 14z"/><path d="M11.5 16.6a3 3 0 0 1-5.8-1.7"/>',
+  video:'<rect x="2.5" y="6" width="13" height="12" rx="2"/><path d="m15.5 10.5 6-3.5v10l-6-3.5"/>',
+  camara:'<path d="M3 8.5A1.5 1.5 0 0 1 4.5 7H8l1.5-2.5h5L16 7h3.5A1.5 1.5 0 0 1 21 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/><circle cx="12" cy="13" r="3.5"/>',
+  musica:'<path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/>',
+  codigo:'<path d="m8 7-5 5 5 5M16 7l5 5-5 5M13.5 5l-3 14"/>',
+  chat:'<path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+  gente:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.8a3.5 3.5 0 0 1 0 6.4M18 14.2a6.5 6.5 0 0 1 3.5 5.8"/>',
+  doc:'<path d="M14 3H6.5A1.5 1.5 0 0 0 5 4.500v15A1.5 1.5 0 0 0 6.500 21h11a1.5 1.5 0 0 0 1.5-1.5V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>',
+  dinero:'<rect x="2.5" y="6" width="19" height="12" rx="1.5"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/>',
+  corazon:'<path d="M12 20.500S3.500 15.500 3.500 9.300A4.700 4.700 0 0 1 12 6.600a4.700 4.700 0 0 1 8.500 2.700c0 6.200-8.500 11.200-8.500 11.200z"/>',
+  libro:'<path d="M12 6.500C10 5 7 4.500 3 4.500v14c4 0 7 .5 9 2 2-1.500 5-2 9-2v-14c-4 0-7 .5-9 2zM12 6.500v14"/>',
+  ropa:'<path d="M8.500 3.500 3 6.500l1.700 4.500 2.300-.8V20.500h10V10.200l2.300.8L21 6.500l-5.500-3a3.500 3.500 0 0 1-7 0z"/>',
+  avion:'<path d="M21.500 2.500 2.500 10l7.500 4 4 7.500z"/><path d="m10 14 5-5"/>',
+  mapa:'<path d="M12 21.500s7-6.300 7-11.800a7 7 0 0 0-14 0c0 5.500 7 11.800 7 11.800z"/><circle cx="12" cy="9.700" r="2.500"/>'
+});
 const ic = (n, cls = '') => `<svg class="i ${cls}" viewBox="0 0 24 24" aria-hidden="true">${IC[n] || ''}</svg>`;
 // Logotipo tipográfico: «foco» en minúsculas con el marcador naranja dentro de la primera «o».
 const LOGO = '<span class="logo" aria-label="foco">f<span class="logo-o"><span>o</span><i></i></span>co</span>';
@@ -2954,13 +2986,14 @@ const DIAS_TAREAS_HECHAS = 5;
 const ESTADOS = { bandeja:'Por organizar', prox:'Próximas', hoy:'Hoy', proceso:'En curso', espera:'Por organizar', algun:'Algún día', pausa:'Pausadas', hecho:'Completada' };
 // Estados que no ocupan un día en el calendario: ni se programan solos ni aparecen en la agenda.
 const SIN_DIA = ['bandeja', 'algun', 'pausa'];
-// Paleta corta y apagada para áreas (salvia, ocre, azul grisáceo suave, rosa polvo) pensada para convivir con el verde principal.
-const PALETA = ['#6F8F80','#B8935A','#6E8599','#B57F86'];
+// Colores apagados para los asuntos, pensados para convivir con el verde principal.
+const COLORES = [['#6F8F80', 'Salvia'], ['#B8935A', 'Ocre'], ['#6E8599', 'Azul gris'], ['#B57F86', 'Rosa'], ['#A9604C', 'Terracota'], ['#D08B5B', 'Durazno'], ['#8D9150', 'Oliva'], ['#4E8C93', 'Turquesa'], ['#4F6FA5', 'Azul'], ['#7F6FA8', 'Lavanda'], ['#8F4F73', 'Ciruela'], ['#7B6656', 'Café']];
+const PALETA = COLORES.map(c => c[0]);
 const PALETA_VIVA = ['#5856D6','#007AFF','#32ADE6','#30B0C7','#34C759','#A2845E','#FF9500','#FF6B22','#FF3B30','#FF2D55','#AF52DE','#8E8E93'];
 const tono = c => {
   const u = String(c || '').toUpperCase();
   const i = PALETA_VIVA.indexOf(u);
-  if (i >= 0) return PALETA[i % PALETA.length];
+  if (i >= 0) return PALETA[i % 4]; // los colores antiguos pasan siempre a los cuatro primeros
   if (u === '#5B7FA3') return '#6E8599';
   if (u === '#8A6BA8') return '#B57F86';
   if (u === '#C08A4E') return '#B8935A';
@@ -3989,7 +4022,7 @@ function capChips(L) {
   else if (L.fecha) out.push(['fecha', 'cal', cap1(capFechaTxt(L.fecha))]);
   if (L.hora) out.push(['hora', 'clock', horaTxt(L.hora) + (L.dur ? ` · ${txtHM(L.dur)}` : '')]);
   if (L.limite) out.push(['limite', 'flag', `Vence ${fechaCorta(L.limite).toLowerCase()}`]);
-  if (ui.capProy) out.push(['proy', 'folder', ui.capProy]);
+  if (ui.capProy) out.push(['proy', icoProy(ui.capProy), ui.capProy]);
   return out;
 }
 // Sugerencia para lo que estás capturando (una a la vez).
@@ -4892,6 +4925,23 @@ function proyectosGuardados() {
   const set = new Set([...(S.ajustes.proyectos || []), ...vivas().map(t => t.proyecto)].map(x => (x || '').trim()).filter(Boolean));
   return [...set].sort((a, b) => a.localeCompare(b, 'es'));
 }
+// Íconos de proyecto: [ícono, nombre, palabras con las que se propone solo].
+const ICONOS_P = [
+  ['folder', 'Carpeta', ''], ['briefcase', 'Trabajo', 'trabajo|negocio'], ['casa', 'Casa', 'casa|hogar|mudanza|inmueble|bienes raices|terreno|fraccionamiento|renta|departamento'],
+  ['edificio', 'Edificio', 'oficina|edificio|obra|construc'], ['llave', 'Refacciones', 'refaccion|taller|repara|manten|transmision|herramienta|kits?\\b|afinacion'], ['gota', 'Aceite', 'aceite|lubricante|resina|agua'],
+  ['auto', 'Auto', 'autos?\\b|coche|carro|motor'], ['layers', 'Materiales', 'fibra|carbono|material'], ['carrito', 'Ventas', 'mercado|amazon|tienda|venta|compra|canal'],
+  ['camion', 'Envíos', 'envio|logistica|entrega|paquet'], ['caja', 'Productos', 'producto|inventario|almacen|catalogo|empaque|stock'], ['megafono', 'Campañas', 'campana|marketing|mercadotecnia|anuncio|publicidad|lanzamiento|promo'],
+  ['video', 'Video', 'video|reel|tiktok|youtube|graba'], ['camara', 'Fotos y contenido', 'foto|contenido|instagram|redes'], ['musica', 'Música', 'music|cancion|audio|podcast'],
+  ['pencil', 'Diseño', 'disen|redisen|marca|logo|etiqueta|branding'], ['codigo', 'Apps y web', 'apps?\\b|web|sitio|pagina|codigo|hub\\b|plataforma|software'], ['chat', 'Mensajes', 'atencion|whatsapp|mensaje|seguimiento'],
+  ['gente', 'Personas', 'equipo|cliente|leads?\\b|junta|contratacion|proveedor'], ['doc', 'Documentos', 'documento|blog|guia|manual|contrato|legal|tramite|proceso'], ['chart', 'Reportes', 'reporte|datos|kpi|analisis|q[1-4]\\b|metas?\\b'],
+  ['dinero', 'Dinero', 'finanza|pago|dinero|presupuesto|factura|banco|ahorro|nomina|cotiza|precio'], ['corazon', 'Salud', 'salud|medic|gym|gimnasio|ejercicio|bienestar'], ['libro', 'Aprender', 'curso|estudi|escuela|libro|aprend|capacitacion'],
+  ['ropa', 'Ropa', 'closet|ropa|moda'], ['avion', 'Viajes', 'viaje|vacacion|vuelo'], ['mapa', 'Lugares', 'mapa|ruta|visita'], ['cal', 'Eventos', 'evento|fiesta|boda|cumple|expo'], ['bulb', 'Ideas', 'idea'], ['star', 'Favorito', '']
+].map(([k, n, re]) => ({ k, n, re:re ? new RegExp('\\b(?:' + re + ')') : null }));
+// El que elegiste; si no has elegido, uno según el nombre; si nada coincide, la carpeta.
+const icoElegido = p => { const q = norm(p), x = (S.ajustes.proyIc || []).find(x => x && norm(x.n) === q); return x && ICONOS_P.some(i => i.k === x.i) ? x.i : ''; };
+const icoAuto = p => { const q = norm(p), x = ICONOS_P.find(i => i.re && i.re.test(q)); return x ? x.k : 'folder'; };
+const icoProy = p => icoElegido(p) || icoAuto(p);
+const icoPoner = (p, i) => { const q = norm(p); S.ajustes.proyIc = [...(S.ajustes.proyIc || []).filter(x => x && norm(x.n) !== q), ...(i ? [{ n:p, i }] : [])]; };
 function registrarProyecto(nombre) {
   const n = (nombre || '').trim().slice(0, 60); if (!n) return '';
   S.ajustes.proyectos = S.ajustes.proyectos || [];
@@ -4909,7 +4959,7 @@ function htmlProyMenu(actual, q, actSel, actAdd) {
   const existe = qn && ps.some(p => norm(p) === qn);
   let h = '';
   if (qt && !existe) h += `<button type="button" class="proy-opt add" data-a="${actAdd}" data-v="${esc(qt)}">${ic('plus')}<span>Guardar «${esc(qt)}» como proyecto</span></button>`;
-  h += filt.map(p => `<button type="button" class="proy-opt ${actual === p ? 'on' : ''}" data-a="${actSel}" data-v="${esc(p)}">${ic(actual === p ? 'check' : 'folder')}<span>${esc(p)}</span></button>`).join('');
+  h += filt.map(p => `<button type="button" class="proy-opt ${actual === p ? 'on' : ''}" data-a="${actSel}" data-v="${esc(p)}">${ic(actual === p ? 'check' : icoProy(p))}<span>${esc(p)}</span></button>`).join('');
   if (actual) h += `<button type="button" class="proy-opt clr" data-a="${actSel}" data-v="">${ic('x')}<span>Quitar proyecto</span></button>`;
   if (!h) h = `<div class="empty u-empty-sm">Escribe un nombre para crear tu primer proyecto.</div>`;
   return h;
@@ -4941,42 +4991,41 @@ function htmlProyectos() {
   return ps.map(p => {
     const k = 'sp-' + p.n, tot = p.pend.length + p.hechas.length, pct = tot ? Math.round(p.hechas.length / tot * 100) : 0;
     const hechas = p.hechas.slice().sort((a, b) => (b.hecho || '').localeCompare(a.hecho || ''));
-    return `<details class="sp-p" data-k="${esc(k)}" ${abierto(k) ? 'open' : ''}><summary>${ic('chevR', 'chev')}<span class="sp-n">${esc(p.n)}</span><span class="sp-c ${p.pend.length || !tot ? '' : 'ok'}" aria-label="${p.pend.length} por hacer de ${tot}">${p.pend.length || (tot ? ic('check') : 0)}</span></summary>
+    return `<details class="sp-p" data-k="${esc(k)}" ${abierto(k) ? 'open' : ''}><summary>${ic('chevR', 'chev')}${ic(icoProy(p.n), 'sp-i')}<span class="sp-n">${esc(p.n)}</span><span class="sp-c ${p.pend.length || !tot ? '' : 'ok'}" aria-label="${p.pend.length} por hacer de ${tot}">${p.pend.length || (tot ? ic('check') : 0)}</span></summary>
       <div class="sp-b">
         <div class="sp-av"><span class="sp-bar"><i style="width:${pct}%"></i></span><span>${tot ? `${p.hechas.length} de ${tot} ${tot === 1 ? 'hecha' : 'hechas'}` : 'Sin tareas'}</span>${tot ? `<button data-a="spVer" data-p="${esc(p.n)}">${desk() ? 'Ver en Tablero' : 'Ver en columnas'}</button>` : ''}</div>
         ${p.pend.sort(ordProy).map(t => fila(t)).join('')}
         <input class="sp-in" data-p="${esc(p.n)}" maxlength="${MAX_TITULO}" placeholder="+ Agregar tarea" enterkeyhint="done" autocomplete="off" aria-label="Agregar tarea a ${esc(p.n)}">
         ${hechas.length ? `<details class="sp-h" data-k="${esc(k)}-h" ${abierto(k + '-h') ? 'open' : ''}><summary>${ic('chevR', 'chev')}Completadas (últimos 5d)<span>${hechas.length}</span></summary>${hechas.slice(0, 30).map(t => fila(t, true)).join('')}</details>` : ''}
-        ${ui.proyRen === p.n
-          ? `<div class="sp-ren"><input class="in" data-ren="${esc(p.n)}" maxlength="60" value="${esc(p.n)}" enterkeyhint="done" autocomplete="off" aria-label="Nuevo nombre de ${esc(p.n)}"><button data-a="proyRenNo">Cancelar</button><button class="pri" data-a="proyRenOk">Guardar</button></div>`
-          : `<div class="sp-adm"><button data-a="proyRen" data-p="${esc(p.n)}">Renombrar</button><button class="del" data-a="proyDel" data-p="${esc(p.n)}">Eliminar proyecto</button></div>`}
+        <div class="sp-adm"><button data-a="proyEditar" data-p="${esc(p.n)}">Editar nombre o ícono</button></div>
       </div></details>`;
   }).join('');
 }
 // Cambia el proyecto de sus tareas («nuevo» vacío = sin proyecto) y la lista guardada. Devuelve cómo deshacerlo.
 function cambiarProyecto(viejo, nuevo) {
-  const ts = vivas().filter(t => (t.proyecto || '').trim() === viejo), lista = (S.ajustes.proyectos || []).slice();
+  const ts = vivas().filter(t => (t.proyecto || '').trim() === viejo), lista = (S.ajustes.proyectos || []).slice(), icos = (S.ajustes.proyIc || []).slice(), ico = icoElegido(viejo);
   ts.forEach(t => { t.proyecto = nuevo; upsertT(t); });
   S.ajustes.proyectos = lista.filter(x => x.trim() !== viejo);
   if (nuevo && !S.ajustes.proyectos.some(x => norm(x) === norm(nuevo))) S.ajustes.proyectos.push(nuevo);
+  icoPoner(viejo, ''); if (nuevo && ico && !icoElegido(nuevo)) icoPoner(nuevo, ico);
   guardarAjustes();
   const filtrado = ui.f.proyecto === viejo; if (filtrado) ui.f.proyecto = nuevo;
   if (nuevo && abierto('sp-' + viejo)) pref.set('ab-sp-' + nuevo, 1);
   return () => {
     ts.forEach(t => { if (t.proyecto === nuevo) { t.proyecto = viejo; upsertT(t); } });
-    S.ajustes.proyectos = lista; guardarAjustes(); if (filtrado) ui.f.proyecto = viejo; spRefrescar();
+    S.ajustes.proyectos = lista; S.ajustes.proyIc = icos; if (ui.proyMenu === nuevo) ui.proyMenu = viejo; guardarAjustes(); if (filtrado) ui.f.proyecto = viejo; spRefrescar();
   };
 }
 async function renombrarProyecto(inp) {
   const viejo = inp.dataset.ren, n = inp.value.trim().replace(/\s+/g, ' ').slice(0, 60);
   if (!n) { sacudir(inp, 'Escribe un nombre para el proyecto'); return; }
-  if (n === viejo) { ui.proyRen = ''; spRefrescar(); return; }
+  if (n === viejo) { toast('El nombre ya es ese', null, null, 'info'); return; }
   const ya = proyectosGuardados().find(x => x !== viejo && norm(x) === norm(n));
   if (ya && await dialogo({ titulo:`Ya tienes «${ya}»`, texto:`¿Quieres unir los dos? Las tareas de «${viejo}» pasarán a «${ya}».`, ok:'Unir proyectos', cancelar:'Cancelar' }) !== 1) return;
-  const deshacer = cambiarProyecto(viejo, ya || n); ui.proyRen = ''; spRefrescar();
+  const deshacer = cambiarProyecto(viejo, ya || n); ui.proyMenu = ya || n; spRefrescar();
   toast(ya ? `Proyectos unidos en «${ya}»` : `Proyecto renombrado: «${n}»`, 'Deshacer', deshacer, 'check');
 }
-function spRefrescar() { renderVista(); }
+function spRefrescar() { renderVista(); if (ui.sheet && ui.sheet.k === 'ajustes') refrescarSheet(); }
 /* Restaurar un respaldo: recupera lo que falte o se haya eliminado y, si algo existe en ambos lados, conserva lo más reciente.
    Nunca borra nada. El archivo viene de fuera, así que cada campo se revisa antes de usarlo. */
 const RE_ID = /^[\w.:-]{1,80}$/, RE_DIA = /^\d{4}-\d{2}-\d{2}$/;
@@ -5012,6 +5061,7 @@ function leerRespaldo(o) {
   Object.entries(o.hist && typeof o.hist === 'object' ? o.hist : {}).forEach(([d, ids]) => { if (rDia(d) && Array.isArray(ids)) hist[d] = ids.map(rId).filter(Boolean); });
   const ajustes = { actualizado:rIso(aj.actualizado), areas:rLista(aj.areas).map(a => ({ id:rId(a.id), n:rTxt(a.n, 30).trim(), c:rColor(a.c), ...(a.cerrado ? { cerrado:1 } : {}) })).filter(a => a.id && a.n),
     proyectos:(Array.isArray(aj.proyectos) ? aj.proyectos : []).map(x => rTxt(x, 60).trim()).filter(Boolean),
+    proyIc:rLista(aj.proyIc).map(x => ({ n:rTxt(x.n, 60).trim(), i:rTxt(x.i, 20) })).filter(x => x.n && ICONOS_P.some(i => i.k === x.i)),
     num:Object.fromEntries([['pomo', 5, 90], ['corto', 1, 30], ['largo', 5, 60], ['cada', 2, 8], ['meta', 1, 16]].filter(([k]) => +aj[k]).map(([k, a, b]) => [k, clamp(+aj[k], a, b)])), sonido:aj.sonido };
   // Planes del día y tareas principales: solo ids y fechas válidas.
   const porDia = (x, f) => Object.fromEntries(Object.entries(x && typeof x === 'object' ? x : {}).filter(([d, v]) => rDia(d) && v && typeof v === 'object').map(([d, v]) => [d, f(v)]));
@@ -5045,7 +5095,8 @@ function aplicarRespaldo(R, C) {
   if (C.config) { Object.assign(S.ajustes, R.ajustes.num); if (typeof R.ajustes.sonido === 'boolean') S.ajustes.sonido = R.ajustes.sonido; }
   S.ajustes.areas.push(...C.areasN.slice(0, Math.max(0, MAX_ASUNTOS - areas().length)));
   if (C.proyN.length) S.ajustes.proyectos = [...(S.ajustes.proyectos || []), ...C.proyN];
-  if (C.config || C.areasN.length || C.proyN.length) guardarAjustes();
+  const icN = R.ajustes.proyIc.filter(x => !icoElegido(x.n)); icN.forEach(x => icoPoner(x.n, x.i));
+  if (C.config || C.areasN.length || C.proyN.length || icN.length) guardarAjustes();
   // Un asunto con el mismo nombre pero otro id se une al que ya tienes.
   const areaDe = id => { if (!id || area(id)) return id; const a = R.ajustes.areas.find(x => x.id === id), y = a && areas().find(x => norm(x.n) === norm(a.n)); return y ? y.id : ''; };
   listas.forEach(([k, guardar]) => [...C.D[k].faltan, ...C.D[k].nuevos].forEach(x => {
@@ -5103,10 +5154,10 @@ function pintarTabs() {
   // Solo se repinta si algo cambió: el panel conserva su desplazamiento y lo que se esté escribiendo.
   if (html !== tabsHtml) {
     const nav = $('#tabs'), sp0 = $('.side-p', nav), y = sp0 ? sp0.scrollTop : 0, a = document.activeElement;
-    const inP = a && a.dataset && nav.contains(a) && (a.classList.contains('sp-in') || a.dataset.ren) ? { p:a.dataset.p, ren:a.dataset.ren, v:a.value } : null;
+    const inP = a && a.dataset && nav.contains(a) && a.classList.contains('sp-in') ? { p:a.dataset.p, v:a.value } : null;
     nav.innerHTML = tabsHtml = html;
     const sp1 = $('.side-p', nav); if (sp1) sp1.scrollTop = y;
-    if (inP) { const i = inP.ren ? $$('[data-ren]', nav).find(x => x.dataset.ren === inP.ren) : $$('.sp-in', nav).find(x => x.dataset.p === inP.p); if (i) { i.value = inP.v; i.focus({ preventScroll:true }); } }
+    if (inP) { const i = $$('.sp-in', nav).find(x => x.dataset.p === inP.p); if (i) { i.value = inP.v; i.focus({ preventScroll:true }); } }
   }
   const sn = $('#subnav');
   const sv = subVistas(g0);
@@ -5327,7 +5378,7 @@ const recBadge = (t, corto) => t.rec ? `<span class="pq rec${corto ? ' sm' : ''}
 // el resto llena el espacio que quede. El orden y los iconos son siempre los mismos.
 // Etiquetas de asunto (con su color) y de proyecto (con carpeta). Van siempre, además de los datos de la tarea.
 const etqAsunto = id => { const a = area(id); return a ? `<span class="et" style="--a:${a.c}"><span>${esc(a.n)}</span></span>` : ''; };
-const etqProyecto = p => p ? `<span class="et pr">${ic('folder')}<span>${esc(p)}</span></span>` : '';
+const etqProyecto = p => p ? `<span class="et pr">${ic(icoProy(p))}<span>${esc(p)}</span></span>` : '';
 const etiquetas = t => etqAsunto(t.area) + etqProyecto((t.proyecto || '').trim());
 function metaCorta(t, max = 2, op = {}) {
   const it = [], add = (html, must) => it.push({ html, must, i:it.length });
@@ -6866,7 +6917,7 @@ function ayuda(k) {
       ['plus', 'Anota', 'Escribe una tarea y tócala después para darle más detalles. Si pegas una lista, cada línea se guarda por separado.'],
       ['cal', 'Con fecha y hora', 'Escribe «mañana a las 5», «el 15», «antes del viernes» o «cada lunes». Verás lo que entendió y puedes quitarlo con un toque.'],
       ['bolt', 'Avisos', 'Te dice si una hora se encima con otra tarea, si ya pasó o si el día va muy lleno.'],
-      ['folder', 'Asunto sugerido', 'Foco lo propone según tus tareas anteriores. Puedes cambiarlo o dejarlo sin asunto.'],
+      ['tag', 'Asunto sugerido', 'Foco lo propone según tus tareas anteriores. Puedes cambiarlo o dejarlo sin asunto.'],
       ['pencil', 'Versión más clara', 'A veces te propone una forma más corta de escribirlo. Tu texto solo cambia si tocas «Usar».'],
       ['sparkle', 'Organiza tus tareas', 'Manda una tarea directo a Hoy o Algún día, o toca «Organizar» para decidir una por una.']] },
     mente:{ d:'Tu espacio para sacar lo que te hace ruido. Una vez aclarado o soltado, desaparece sin dejar historial innecesario.', p:[
@@ -6902,7 +6953,8 @@ function ayuda(k) {
       ['chart', 'Día, Semana, Mes y Año', 'Analiza qué tanto cumples tus hábitos en cualquier escala de tiempo y compara año tras año.']] },
     opciones:{ d:'Se abre con los tres puntos de arriba.', p:[
       ['bell', 'Avisos', 'Elige cuáles recibir, cambia lo que dicen o crea los tuyos con hora y días. Si pones tu nombre, algunos te hablan por él.'],
-      ['folder', 'Asuntos', 'Los temas de tus tareas, con su nombre y color.'],
+      ['tag', 'Asuntos', 'Los temas de tus tareas, con su nombre y color.'],
+      ['folder', 'Proyectos', 'Cambia su nombre y elige el ícono con el que los reconoces.'],
       ['cloud', 'Respaldo', 'Conecta tu hoja de Google para respaldar y ver lo mismo en todos tus equipos.']] }
   })[k];
 }
@@ -7028,7 +7080,7 @@ function pintarVerbos() {
     + (propios.length && !nq ? `<div class="sec-t">Tus verbos</div><div class="chips">${propios.map(v => `<span class="chip">${esc(v)}<button class="xmini" data-a="verboQuitar" data-v="${esc(v)}" aria-label="Quitar ${esc(v)} de tus verbos">${ic('x')}</button></span>`).join('')}</div>` : '');
 }
 function paletaHtml(sel, act, id = '') {
-  return `<div class="pal" role="radiogroup" aria-label="Color">${PALETA.map(c => `<button class="${c.toLowerCase() === (sel || '').toLowerCase() ? 'on' : ''}" style="--c:${c}" data-a="${act}" data-v="${c}" ${id ? `data-id="${id}"` : ''} role="radio" aria-checked="${c === sel}" aria-label="Color ${c}"></button>`).join('')}</div>`;
+  return `<div class="pal" role="radiogroup" aria-label="Color">${COLORES.map(([c, n]) => { const on = c.toLowerCase() === (sel || '').toLowerCase(); return `<button class="${on ? 'on' : ''}" style="--c:${c}" data-a="${act}" data-v="${c}" ${id ? `data-id="${id}"` : ''} role="radio" aria-checked="${on}" aria-label="${n}"></button>`; }).join('')}</div>`;
 }
 function htmlAreaNueva(an) {
   return `<div class="ar-new"><label class="f-l" for="areaNuevaN">Nombre del nuevo asunto</label>
@@ -7177,7 +7229,7 @@ function htmlDetalle(t) {
        <label class="f-l u-mt3" for="dtFechaIn">Otra fecha</label><input type="date" class="in" id="dtFechaIn" data-in="dtFecha" value="${t.fecha}" ${!hecha ? `min="${hoy()}"` : ''}>`, !t.fecha),
     hora: fila('hora', 'clock', 'blue', 'Hora', t.hora || 'Sin hora',
       `<div class="row2"><input type="time" class="in" data-in="dtHora" value="${horaVal}" step="900" aria-label="Hora">${t.hora ? `<button class="btn" data-a="dtSinHora">Quitar hora</button>` : '<span></span>'}</div>`, !t.hora),
-    proy: fila('proy', 'folder', 'gray', 'Proyecto', t.proyecto ? esc(t.proyecto) : 'Ninguno',
+    proy: fila('proy', t.proyecto ? icoProy(t.proyecto) : 'folder', 'gray', 'Proyecto', t.proyecto ? esc(t.proyecto) : 'Ninguno',
       `<input class="in" id="dtProyIn" data-in="dtProyecto" maxlength="60" value="${esc(t.proyecto)}" placeholder="Elige o escribe un proyecto" autocomplete="off" aria-label="Proyecto"><div class="proy-dd" id="dtProyDd">${htmlProyMenu(t.proyecto, '', 'dtProySel', 'dtProyAdd')}</div>`, !t.proyecto),
     lim: fila('lim', 'flag', 'hot', 'Fecha límite', t.limite ? `${fechaCorta(t.limite)}${t.limite < hoy() && !hecha ? ' · vencida' : ''}` : 'Opcional',
       `<input type="date" class="in" data-in="dtLimite" value="${t.limite || ''}" aria-label="Fecha límite">${t.limite ? `<button class="btn full u-mt2" data-a="dtLimQuitar">Quitar fecha límite</button>` : ''}`, !t.limite),
@@ -7253,10 +7305,14 @@ function htmlAjustes() {
   const a = S.ajustes;
   const stp = (k, n, sub, min, max, st = 1) => `<div class="set-r"><span class="sl">${n}${sub ? `<small>${sub}</small>` : ''}</span><div class="stp"><button data-a="step" data-k="${k}" data-d="-${st}" data-min="${min}" data-max="${max}" aria-label="Menos ${n}" ${a[k] <= min ? 'disabled' : ''}>−</button><b>${a[k]}</b><button data-a="step" data-k="${k}" data-d="${st}" data-min="${min}" data-max="${max}" aria-label="Más ${n}" ${a[k] >= max ? 'disabled' : ''}>+</button></div></div>`;
   const info = estadoSyncInfo(), tema = pref.v('tema') || 'auto', an = ui.areaNueva;
-  const paleta = (sel, act, id = '') => `<div class="pal" role="radiogroup" aria-label="Color">${PALETA.map(c => `<button class="${c.toLowerCase() === (sel || '').toLowerCase() ? 'on' : ''}" style="--c:${c}" data-a="${act}" data-v="${c}" ${id ? `data-id="${id}"` : ''} role="radio" aria-checked="${c === sel}" aria-label="Color ${c}"></button>`).join('')}</div>`;
+  const paleta = paletaHtml;
   const activasDe = id => vivas().filter(t => t.area === id && t.estado !== 'hecho').length;
   // Cada asunto se ve como color y nombre; al tocarlo se abre todo lo que puedes cambiarle.
   const filaAsunto = x => { const n = activasDe(x.id), ab = ui.areaMenu === x.id; return `<div class="as ${ab ? 'on' : ''}"><button class="set-r as-h ${x.cerrado ? 'cerrado' : ''}" data-a="areaMenu" data-id="${x.id}" aria-expanded="${ab}"><i class="dot" style="--a:${x.c}"></i><span class="sl">${esc(x.n)}</span><span class="cnt">${n ? `${n} ${n === 1 ? 'tarea' : 'tareas'}` : 'Sin tareas'}</span>${ic('chevD', 'chev')}</button>${ab ? `<div class="as-b"><label class="f-l" for="asN">Nombre</label><input type="text" class="in" id="asN" value="${esc(x.n)}" maxlength="30" data-in="areaN" data-id="${x.id}" autocomplete="off"><span class="f-l u-mt3">Color</span>${paleta(x.c, 'areaColorSel', x.id)}<div class="ar-ops"><button class="btn sm" data-a="areaCerrar" data-id="${x.id}">${x.cerrado ? 'Reabrir asunto' : 'Cerrar asunto'}</button><button class="btn sm danger" data-a="areaDel" data-id="${x.id}">Eliminar</button></div></div>` : ''}</div>`; };
+  const pys = proyectosGuardados(), pn = ui.proyNuevo;
+  const filaProy = p => { const n = vivas().filter(t => (t.proyecto || '').trim() === p && t.estado !== 'hecho').length, ab = ui.proyMenu === p, act = icoProy(p); return `<div class="as ${ab ? 'on' : ''}"><button class="set-r as-h" data-a="proyMenu" data-id="${esc(p)}" aria-expanded="${ab}">${ic(act, 'as-i')}<span class="sl">${esc(p)}</span><span class="cnt">${n ? `${n} ${n === 1 ? 'tarea' : 'tareas'}` : 'Sin tareas'}</span>${ic('chevD', 'chev')}</button>${ab ? `<div class="as-b"><label class="f-l" for="pyN">Nombre</label><div class="py-n"><input type="text" class="in" id="pyN" value="${esc(p)}" maxlength="60" data-ren="${esc(p)}" enterkeyhint="done" autocomplete="off"><button class="btn" data-a="proyRenOk">Guardar</button></div>
+      <span class="f-l u-mt3">Ícono</span><div class="py-i" role="radiogroup" aria-label="Ícono">${ICONOS_P.map(i => `<button class="${i.k === act ? 'on' : ''}" data-a="proyIco" data-id="${esc(p)}" data-v="${i.k}" role="radio" aria-checked="${i.k === act}" aria-label="${i.n}" title="${i.n}">${ic(i.k)}</button>`).join('')}</div>
+      <div class="ar-ops"><button class="btn sm danger" data-a="proyDel" data-p="${esc(p)}">Eliminar proyecto</button></div></div>` : ''}</div>`; };
   const abiertos = a.areas.filter(x => !x.cerrado), cerrados = a.areas.filter(x => x.cerrado);
   const nAb = abiertos.length;
   // Una sección abierta a la vez: se ve todo lo que hay sin recorrer varias pantallas.
@@ -7274,7 +7330,7 @@ function htmlAjustes() {
       ${seg2('densidad', 'Listas', [['comoda', 'Cómodas'], ['compacta', 'Compactas']], dens)}
       ${seg2('inicio', 'Al abrir', [['hoy', 'Hoy'], ['ultima', 'Última vista']], ini)}
       <div class="set-r"><span class="sl">Modo calma<small>Sin animaciones ni vibración</small></span><button class="sw ${pref.v('calma') ? 'on' : ''}" data-a="calma" role="switch" aria-checked="${!!pref.v('calma')}" aria-label="Modo calma"></button></div></div>`)}
-    ${sec('asun', 'folder', 'Asuntos', `${nAb} ${nAb === 1 ? 'abierto' : 'abiertos'}${cerrados.length ? ` · ${cerrados.length} ${cerrados.length === 1 ? 'cerrado' : 'cerrados'}` : ''}`, () => `<div class="f-sec"><p class="hint u-m02">Agrupan tareas de un mismo tema. Un asunto sigue abierto aunque termines sus tareas, hasta que tú lo cierres.</p><div class="group">
+    ${sec('asun', 'tag', 'Asuntos', `${nAb} ${nAb === 1 ? 'abierto' : 'abiertos'}${cerrados.length ? ` · ${cerrados.length} ${cerrados.length === 1 ? 'cerrado' : 'cerrados'}` : ''}`, () => `<div class="f-sec"><p class="hint u-m02">Agrupan tareas de un mismo tema. Un asunto sigue abierto aunque termines sus tareas, hasta que tú lo cierres.</p><div class="group">
       ${abiertos.map(filaAsunto).join('')}
       ${an ? `<div class="ar-new"><label class="f-l" for="areaNuevaN">Nombre del nuevo asunto</label>
           <input class="in ${an.err ? 'bad' : ''}" id="areaNuevaN" ${an.err ? 'aria-invalid="true" aria-describedby="areaErr"' : ''} maxlength="30" placeholder="Ej. Mudanza, Salud, Curso de producción" value="${esc(an.n)}" enterkeyhint="done" autocomplete="off">
@@ -7283,6 +7339,14 @@ function htmlAjustes() {
           <div class="row"><button class="btn" data-a="areaNuevaNo">Cancelar</button><button class="btn pri" data-a="areaNuevaOk">Agregar</button></div></div>`
         : `<div class="ar-r"><button class="btn full u-lnk-ac" data-a="areaAdd" ${a.areas.length >= MAX_ASUNTOS ? 'disabled' : ''}>${ic('plus')}${a.areas.length >= MAX_ASUNTOS ? `Llegaste al máximo de ${MAX_ASUNTOS} asuntos` : 'Agregar asunto'}</button></div>`}
       </div>${cerrados.length ? `<details class="sec-d u-mt3" data-k="asCerrados" ${abierto('asCerrados') ? 'open' : ''}><summary class="sec-t">Asuntos cerrados <span class="n">${cerrados.length}</span><span class="sp"></span>${ic('chevD', 'chev')}</summary><div class="group">${cerrados.map(filaAsunto).join('')}</div></details>` : ''}</div>`)}
+    ${sec('proy', 'folder', 'Proyectos', pys.length ? `${pys.length} ${pys.length === 1 ? 'proyecto' : 'proyectos'} · nombre e ícono` : 'Aún no tienes proyectos', () => `<div class="f-sec"><p class="hint u-m02">Juntan las tareas de una misma meta. El color lo da el asunto; el ícono te ayuda a reconocer el proyecto.</p><div class="group">
+      ${pys.map(filaProy).join('')}
+      ${pn ? `<div class="ar-new"><label class="f-l" for="proyNuevoN">Nombre del nuevo proyecto</label>
+          <input class="in ${pn.err ? 'bad' : ''}" id="proyNuevoN" ${pn.err ? 'aria-invalid="true" aria-describedby="proyErr"' : ''} maxlength="60" placeholder="Ej. Catálogo de productos" value="${esc(pn.n)}" enterkeyhint="done" autocomplete="off">
+          ${pn.err ? `<div class="err" id="proyErr" role="alert">${esc(pn.err)}</div>` : ''}
+          <div class="row"><button class="btn" data-a="proyNuevoNo">Cancelar</button><button class="btn pri" data-a="proyNuevoOk">Agregar</button></div></div>`
+        : `<div class="ar-r"><button class="btn full u-lnk-ac" data-a="proyAdd">${ic('plus')}Agregar proyecto</button></div>`}
+      </div></div>`)}
     ${sec('enf', 'timer', 'Enfoque', `${a.pomo} min y ${a.corto} de descanso · meta de ${a.meta}`, () => `<div class="f-sec"><div class="group">
       ${stp('pomo', 'Enfoque', 'Minutos por pomodoro', 5, 90)}${stp('corto', 'Descanso corto', 'Minutos', 1, 30)}${stp('largo', 'Descanso largo', 'Minutos', 5, 60)}${stp('cada', 'Descanso largo cada', 'Pomodoros', 2, 8)}${stp('meta', 'Meta diaria', 'Pomodoros por día', 1, 16)}
       <div class="set-r"><span class="sl">Sonido al terminar</span><button class="sw ${a.sonido ? 'on' : ''}" data-a="cfgSonido" role="switch" aria-checked="${a.sonido}" aria-label="Sonido al terminar"></button></div></div></div>`)}
@@ -7384,9 +7448,9 @@ const ACT = {
   onbSig:() => { ui.onb = Math.min(ui.onb + 1, ONB.length - 1); pintarOnb(); },
   onbAtras:() => { ui.onb = Math.max(ui.onb - 1, 0); pintarOnb(); },
   onbFin:() => cerrarOnb(),
-  ajustes:() => { ui.ajSec = ''; ui.areaMenu = ''; abrirSheet({ k:'ajustes' }); },
+  ajustes:() => { ui.ajSec = ''; ui.areaMenu = ''; ui.proyMenu = ''; ui.proyNuevo = null; abrirSheet({ k:'ajustes' }); },
   ajSec:el => {
-    const k = el.dataset.v; ui.ajSec = ui.ajSec === k ? '' : k; ui.areaMenu = ''; ui.areaNueva = null; refrescarSheet();
+    const k = el.dataset.v; ui.ajSec = ui.ajSec === k ? '' : k; ui.areaMenu = ''; ui.areaNueva = null; ui.proyMenu = ''; ui.proyNuevo = null; refrescarSheet();
     const c = $(`#sheet .aj[data-sec="${k}"]`), h = $('#sheet .sh-top'); if (c && h) { $('#sheetBody').scrollTop += c.getBoundingClientRect().top - h.getBoundingClientRect().bottom - 8; $('.aj-h', c).focus({ preventScroll:true }); }
   },
   avisos:async () => {
@@ -7685,9 +7749,17 @@ const ACT = {
   // Abre Enfoque con la tarea puesta; el reloj arranca cuando toques «Empezar».
   comenzar:el => { const t = T(); if (t.tareaId === el.dataset.id && enMarcha()) ir('enfoque'); else enfocar(el.dataset.id, false); },
   reabrir:el => { const t = byId(el.dataset.id); if (!t || t.estado !== 'hecho') return; setEstado(t, 'hoy'); spRefrescar(); toast(`De vuelta en Hoy: «${t.titulo}»`); },
-  proyRen:el => { ui.proyRen = el.dataset.p; spRefrescar(); setTimeout(() => { const i = $(desk() ? '#tabs [data-ren]' : '#v-tablero [data-ren]'); if (i) { i.focus(); i.select(); } }, 30); },
-  proyRenNo:() => { ui.proyRen = ''; spRefrescar(); },
+  proyEditar:el => { const p = el.dataset.p; ACT.ajustes(); ACT.ajSec({ dataset:{ v:'proy' } }); ui.proyMenu = p; refrescarSheet(); setTimeout(() => $('#sheet .as.on')?.scrollIntoView({ block:'start' }), 60); },
+  proyMenu:el => { ui.proyMenu = ui.proyMenu === el.dataset.id ? '' : el.dataset.id; ui.proyNuevo = null; refrescarSheet(); },
   proyRenOk:el => renombrarProyecto($('[data-ren]', el.parentElement)),
+  proyIco:el => { icoPoner(el.dataset.id, el.dataset.v); guardarAjustes(); spRefrescar(); },
+  proyAdd:() => { ui.proyMenu = ''; ui.proyNuevo = { n:'', err:'' }; refrescarSheet(); setTimeout(() => { const i = $('#proyNuevoN'); if (i) { i.focus(); i.scrollIntoView({ block:'center' }); } }, 80); },
+  proyNuevoNo:() => { ui.proyNuevo = null; refrescarSheet(); },
+  proyNuevoOk:() => {
+    const n = $('#proyNuevoN').value.trim().replace(/\s+/g, ' ').slice(0, 60), ya = proyectosGuardados().find(x => norm(x) === norm(n));
+    if (!n || ya) { ui.proyNuevo = { n, err:n ? `Ya tienes «${ya}».` : 'Escribe un nombre para el proyecto.' }; refrescarSheet(); sacudir($('#proyNuevoN')); $('#proyNuevoN').focus(); return; }
+    registrarProyecto(n); ui.proyNuevo = null; ui.proyMenu = n; spRefrescar(); toast(`Proyecto agregado: «${n}»`, null, null, 'check');
+  },
   proyDel:async el => {
     const p = el.dataset.p, n = vivas().filter(t => (t.proyecto || '').trim() === p).length;
     if (n && await dialogo({ titulo:`Eliminar proyecto «${p}»`, texto:`${n} ${n === 1 ? 'tarea quedará' : 'tareas quedarán'} sin proyecto. Las tareas no se borran.`, ok:'Eliminar proyecto', peligro:true }) !== 1) return;
@@ -7732,7 +7804,7 @@ const ACT = {
     const a = area(L.area);
     toast(`${ts.length} ${ts.length === 1 ? 'tarea' : 'tareas'} ${a ? `en «${a.n}»` : 'sin asunto'}`, 'Deshacer', () => { antes.forEach(([t, v]) => { t.area = v; upsertT(t); }); render(); });
   },
-  tabVer:el => { ui.tabVer = el.dataset.v; ui.proyRen = ''; ui.colIr = true; renderVista(); window.scrollTo(0, 0); },
+  tabVer:el => { ui.tabVer = el.dataset.v; ui.colIr = true; renderVista(); window.scrollTo(0, 0); },
   colGo:el => { const b = $('#board'), c = $(`.col[data-col="${el.dataset.v}"]`); if (!b || !c) return; if (ui.col !== el.dataset.v) colInicio(); ui.col = el.dataset.v; marcarCol(); b.scrollTo({ left:c.offsetLeft, behavior:'smooth' }); },
   mover:el => {
     const t = byId(el.dataset.id), dest = el.dataset.v; if (!t || !DEST_N[dest]) return;
@@ -8285,6 +8357,7 @@ document.addEventListener('keydown', e => {
     const ex = verbosTodos().find(v => norm(v) === q) || (verbosTodos().filter(v => norm(v).includes(q)).length === 1 && verbosTodos().find(v => norm(v).includes(q)));
     if (ex) ACT.verboSel({ dataset:{ v:ex } }); else ACT.verboNuevo();
   }
+  else if (el.id === 'proyNuevoN') { e.preventDefault(); ACT.proyNuevoOk(); }
   else if (el.dataset.ren) { e.preventDefault(); renombrarProyecto(el); }
   else if (el.classList.contains('sp-in')) {
     e.preventDefault();
