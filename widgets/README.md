@@ -11,7 +11,7 @@ Foco (app web) ◀──al cambiar algo y al salir──▶ Hoja de Google (Tare
                           Scriptable (widget) ◀───────┘
                                 │
                                 ├─▶ dibuja los widgets (cuentas regresivas que avanza iOS)
-                                ├─▶ captura tareas o ideas al instante (con cola sin conexión)
+                                ├─▶ captura tareas al instante (con cola sin conexión)
                                 └─▶ programa avisos locales en el iPhone
 ```
 
