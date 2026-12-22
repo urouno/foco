@@ -15,7 +15,7 @@
 <meta name="theme-color" content="#F5F4EF" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#191A17" media="(prefers-color-scheme: dark)">
 <script>/* Aplica el tema elegido antes de pintar, sin parpadeo */try{var t=(JSON.parse(localStorage.getItem("foco.pref"))||{}).tema;var d=t==="dark"||(t!=="light"&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.dataset.theme=d?"dark":"light";document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.content=d?"#191A17":"#F5F4EF"})}catch(e){}</script>
-<link rel="manifest" href="manifest.json?v=92">
+<link rel="manifest" href="manifest.json?v=93">
 <link rel="apple-touch-icon" sizes="180x180" href="icon-180-v4.png">
 <link rel="icon" type="image/png" sizes="512x512" href="icon-512-v4.png">
 <title>Foco</title>
@@ -2673,11 +2673,20 @@ main .group.bandeja-lista > .tr.b-item{background:transparent;border:0;border-bo
 .kc.m .ck{margin:0 12px 0 2px}
 .kc.m .kc-x{flex:1;min-width:0}
 .kc.m .kc-t{font-size:14.5px;line-height:1.3;-webkit-line-clamp:2;line-clamp:2;padding:0}
-.kc.m .kc-m{display:flex;flex-wrap:wrap;align-items:center;gap:0 9px;margin-top:2px;font-size:12px;line-height:1.4;color:var(--mut)}
+.kc.m .kc-m{display:flex;flex-wrap:wrap;align-items:center;gap:3px 8px;margin-top:4px;font-size:12px;line-height:1.4;color:var(--mut)}
 .kc.m .kc-m .tag,.kc.m .kc-m .pq{font-size:12px;padding:0;margin:0;background:none;border:0;min-height:0;line-height:1.4}
 .kc.m .kc-m .tag{gap:5px}
 .kc.m .kc-m .dot{width:7px;height:7px;margin:0}
-.kc.m .kc-pr{display:block;max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kc.m .kc-m .et{max-width:130px}
+/* Cada etapa tiene su color: raya en la barra (teléfono) y sobre la columna (escritorio); la que estás viendo se rellena. */
+:root{--et-algun:#7C6FA6;--et-prox:#3F7CAC;--et-curso:var(--foco);--et-hecho:#4F8A5B;--et-pausa:#B58A2B}
+#coltabs button,#coltabs button.on{border-bottom:3px solid var(--c)}
+#coltabs button{border-bottom-color:color-mix(in srgb,var(--c) 45%,var(--bg))}
+#coltabs button.on{border-bottom-color:var(--c);background:color-mix(in srgb,var(--c) 20%,var(--bg));color:var(--ink);border-radius:8px 8px 0 0}
+#coltabs{gap:3px}
+#coltabs button{flex:1 1 0;flex-direction:column;gap:0;padding:4px 0 3px;line-height:1.25}
+#coltabs button span{overflow:visible}
+@media (min-width:1024px){.col-h{border-top:3px solid var(--c)}}
 .kc-fl{flex:none;width:44px;height:44px;display:grid;place-items:center;background:none;border:0;color:var(--ink)}
 .kc-fl + .kc-fl{margin-left:-6px;margin-right:-10px}
 .kc-fl svg.i{width:20px;height:20px}
@@ -2688,7 +2697,7 @@ main .group.bandeja-lista > .tr.b-item{background:transparent;border:0;border-bo
   .col > .list:not(.ec-c){border-top:0}
   .board{margin-top:4px}
   #v-tablero .fbar{margin-top:0}
-  #v-tablero .coltabs{margin-top:2px}
+  #v-tablero .coltabs{margin-top:8px}
   .ec{margin-bottom:0;border-bottom:0}
   .ec summary{border-bottom:1px solid var(--ln)}
   .ec-l{padding-bottom:8px}
@@ -5735,11 +5744,11 @@ const pendientesSinPlan = () => vivas().map(infoPend).filter(Boolean).sort((a, b
 
 /* ================= Vista: Tablero ================= */
 const COLS = [
-  { k:'algun', n:'Algún día', c:'var(--ac)', d:'' },
-  { k:'prox', n:'Próximas', c:'var(--ac)', d:'' },
-  { k:'proceso', n:'En curso', c:'var(--ac)', d:'' },
-  { k:'hecho', n:'Hecho', c:'var(--ac)', d:'Últimos 5 días' },
-  { k:'pausa', n:'Pausadas', c:'var(--ac)', d:'' }
+  { k:'algun', n:'Algún día', c:'var(--et-algun)', d:'' },
+  { k:'prox', n:'Próximas', c:'var(--et-prox)', d:'' },
+  { k:'proceso', n:'En curso', c:'var(--et-curso)', d:'' },
+  { k:'hecho', n:'Hecho', c:'var(--et-hecho)', d:'Últimos 5 días' },
+  { k:'pausa', n:'Pausadas', c:'var(--et-pausa)', d:'' }
 ];
 // Listas muy largas: se muestran de 50 en 50 para que la pantalla responda igual de rápido.
 const POR_VEZ = 50;
@@ -5809,7 +5818,7 @@ function tareasCol(k) {
    a la etapa anterior o siguiente. El escritorio conserva sus columnas y tarjetas. */
 const PASOS = { algun:['', 'prox'], prox:['algun', 'hoy'], manana:['prox', 'hoy'], hoy:['prox', 'hecho'], hecho:['hoy', ''], pausa:['', 'reanudar'] };
 function cardM(t) {
-  const k = destinoDe(t), [atras, sig] = PASOS[k] || ['', ''], A = area(t.area), tm = T(), suyo = tm.tareaId === t.id && t.estado === 'proceso' && enMarcha() && tm.fase !== 'listo', run = suyo && tm.corriendo;
+  const k = destinoDe(t), [atras, sig] = PASOS[k] || ['', ''], tm = T(), suyo = tm.tareaId === t.id && t.estado === 'proceso' && enMarcha() && tm.fase !== 'listo', run = suyo && tm.corriendo;
   const fl = (d, i, txt) => !d ? '<span class="kc-fl" aria-hidden="true"></span>' : `<button class="kc-fl" data-a="${d === 'reanudar' ? 'reanudar' : 'mover'}" data-id="${t.id}" data-v="${d}" aria-label="${d === 'reanudar' ? 'Reanudar' : `${txt} a ${DEST_N[d]}`}: ${esc(t.titulo)}">${ic(i)}</button>`;
   const m = [];
   if (k === 'hecho') m.push(`<span class="tag">${fechaCorta(diaDeISO(t.hecho))} ${horaDe(t.hecho)}</span>`);
@@ -5819,8 +5828,7 @@ function cardM(t) {
   }
   if (suyo) m.push(`<span class="tag f-ahora"><b id="kcTm">${fmt(restante())}</b>${run ? '' : '&nbsp;en pausa'}</span>`);
   if (t.rec) m.push(recBadge(t, true));
-  if (A) m.push(`<span class="tag"><i class="dot" style="--a:${A.c}"></i>${esc(A.n)}</span>`);
-  if ((t.proyecto || '').trim()) m.push(`<span class="tag kc-pr">${esc(t.proyecto)}</span>`);
+  m.unshift(etiquetas(t));
   m.push(`<span class="tag kc-ed">${edadT(t)}</span>`);
   return `<div class="kc m ${k === 'hecho' ? 'hecha' : ''} ${run ? 'run' : ''}" data-id="${t.id}" data-a="abrir" data-drag>
     ${k === 'hecho' ? `<span class="ck on" aria-hidden="true">${ic('check')}</span>` : `<button class="ck" data-a="ck" data-id="${t.id}" aria-label="Marcar como hecha: ${esc(t.titulo)}">${ic('check')}</button>`}
@@ -5867,7 +5875,7 @@ function renderTablero() {
     const g = (m, lista, n, xs, vacio, extra = '') => `<details class="ec" data-m="${m}" ${ui.ab[m] ? 'open' : ''}><summary>${n}<span class="cnt">${xs.length}</span><span class="sp"></span>${ic('chevD', 'chev')}</summary><div class="ec-l" data-list="${lista}">${visibles(m, xs).map(t => cardK(t, 'proceso')).join('')}<div class="empty">${vacio}</div></div>${htmlVerMas(m, xs)}${extra}</details>`;
     return `<div class="list ec-c">${g('ecHoy', 'hoy', 'Hoy', ts.filter(t => destinoDe(t) === 'hoy'), 'Sin tareas para hoy')}${g('ecManana', 'manana', `Mañana<small class="ec-d">${DIAS3[parseYmd(manana()).getDay()]} ${parseYmd(manana()).getDate()}</small>`, ts.filter(t => destinoDe(t) === 'manana'), 'Sin tareas para mañana', rep.length ? `<p class="hint ec-rep">También se repite mañana: ${rep.map(t => esc(t.titulo)).join(', ')}</p>` : '')}</div>`;
   };
-  html += `<div class="coltabs" id="coltabs" role="tablist" aria-label="Columnas">${datos.map(({ c, ts }) => `<button class="${ui.col === c.k ? 'on' : ''}" data-a="colGo" data-v="${c.k}" role="tab"><span>${c.n}</span><b class="${c.lim && ts.length >= c.lim ? 'full' : ''}">${ts.length}${c.lim ? '/' + c.lim : ''}</b></button>`).join('')}</div>`;
+  html += `<div class="coltabs" id="coltabs" role="tablist" aria-label="Columnas">${datos.map(({ c, ts }) => `<button class="${ui.col === c.k ? 'on' : ''}" style="--c:${c.c}" data-a="colGo" data-v="${c.k}" role="tab"><span>${c.n}</span><b class="${c.lim && ts.length >= c.lim ? 'full' : ''}">${ts.length}${c.lim ? '/' + c.lim : ''}</b></button>`).join('')}</div>`;
   html += `<div class="board" id="board">${datos.map(({ c, ts }) => `<section class="col" style="--c:${c.c}" data-col="${c.k}" aria-label="${c.n}">
       <div class="col-h"><div>${c.n}<span class="cnt">${ts.length}</span>${c.k !== 'hecho' ? `<button class="col-add" data-a="colAdd" data-v="${c.k}" title="Agregar tarea en ${c.n}" aria-label="Agregar tarea en ${c.n}">${ic('plus')}</button>` : ''}</div>${c.d ? `<small>${c.d}</small>` : ''}</div>
       ${c.k === 'proceso' ? enCurso(ts) : `<div class="list" data-list="${c.k}">${visibles(c.k, ts).map(t => cardK(t, c.k)).join('')}<div class="empty">${{ algun:'Sin tareas', prox:'Sin tareas', hecho:'Nada terminado en los últimos 5 días', pausa:'Nada en pausa. Arrastra aquí una tarea, o ábrela y elige «Pausadas».' }[c.k]}</div></div>${htmlVerMas(c.k, ts)}`}
