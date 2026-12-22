@@ -2730,6 +2730,13 @@ main .group.bandeja-lista > .tr.b-item{background:transparent;border:0;border-bo
 
 /* ----- Captura: versión más clara (opcional) ----- */
 .capf-clar small{display:block;margin-top:2px;font-size:12px;color:var(--mut)}
+/* Semana de hábitos: cuadro = toca ese día; punto = no toca; guion = tocaba y no se cumplió */
+.hab-d.off:not(.on){border-color:transparent;background:transparent}
+.hab-d.off:not(.on)::before{content:"";width:4px;height:4px;border-radius:50%;background:var(--mut2)}
+.hab-d.falto::before{content:"";width:10px;height:2px;background:var(--mut)}
+.hab-d.fut.off:not(.on){opacity:.8}
+.hab-fr{font-size:13px;color:var(--mut)}
+@media (min-width:1024px){.hab-fr{display:none}}
 </style>
 </head>
 <body>
@@ -4776,7 +4783,7 @@ const VISTAS = [
     return '';
   } },
   { k:'tablero', n:'Tablero', ic:'kanban', sub:() => '' },
-  { k:'rutinas', n:'Hábitos', ic:'repeat', sub:() => { const hs = habDeDia(hoy()), ok = hs.filter(h => habCumplido(h, hoy())).length; return hs.length ? `${ok} de ${hs.length} cumplidos hoy` : ''; } },
+  { k:'rutinas', n:'Hábitos', ic:'repeat', sub:() => { const hs = habDeDia(hoy()), ok = hs.filter(h => habCumplido(h, hoy())).length, libres = habVivos().length - hs.length; return hs.length ? `${ok} de ${hs.length} ${hs.length === 1 ? 'cumplido' : 'cumplidos'} hoy${libres ? ` · ${libres} no ${libres === 1 ? 'toca' : 'tocan'} hoy` : ''}` : libres ? 'Hoy no toca ninguno' : ''; } },
   { k:'hoy', n:'Hoy', ic:'cal', sub:() => {
     const d = new Date(), st = stats(), h = hechasEl(hoy()).length, tot = h + tareasDeHoy().length;
     return `${cap1(DIAS3[d.getDay()])} ${d.getDate()} ${MESES[d.getMonth()].slice(0, 3)}${tot ? ` · ${h} de ${tot} ${tot === 1 ? 'hecha' : 'hechas'}` : ''}${st.racha > 0 ? ` · Racha ${st.racha}d` : ''}`;
@@ -5050,7 +5057,8 @@ function encabezado() {
   const V = VISTAS.find(x => x.k === ui.view);
   $('#hTitle').textContent = desk() && ui.view === 'bandeja' && ui.bModo === 'mente' ? 'Mente' : V.n; const sub = V.sub(); $('#hSub').textContent = sub; $('#hSub').classList.toggle('hide', !sub);
   $('#backBtn').classList.toggle('hide', !CON_VOLVER.includes(ui.view));
-  $('#capBtn').classList.toggle('hide', desk() || ['bandeja', 'enfoque'].includes(ui.view));
+  // «+» solo en Hoy: Hábitos tiene «Nuevo» y las tareas se anotan en la Bandeja.
+  $('#capBtn').classList.toggle('hide', desk() || ui.view !== 'hoy');
   programarHist();
 }
 function render() {
@@ -6316,8 +6324,9 @@ function renderRutinas() {
     const sh = statsHabito(h), ar = area(h.area), esLim = h.tipo === 'limite';
     const celdas = sem.map((d, i) => {
       const ok = habCumplido(h, d), fut = d > hoyS, toca = coincideRec(h.rec || 'diaria', d);
-      const cls = [ok ? 'on' : '', fut ? 'fut' : '', !toca ? 'off' : '', d === hoyS ? 'hoy' : ''].filter(Boolean).join(' ');
-      return `<button type="button" class="hab-d ${cls}" data-a="habCk" data-id="${h.id}" data-d="${d}" ${fut ? 'disabled' : ''} aria-label="${DIAS[parseYmd(d).getDay()]} ${parseYmd(d).getDate()}: ${ok ? 'Cumplido' : toca ? 'Sin marcar' : 'Día libre'}" title="${cap1(fechaCorta(d))}">${ok ? ic('check') : ''}</button>`;
+      const falto = !ok && d < hoyS && habToca(h, d);
+      const cls = [ok ? 'on' : '', fut ? 'fut' : '', !toca ? 'off' : '', falto ? 'falto' : '', d === hoyS ? 'hoy' : ''].filter(Boolean).join(' ');
+      return `<button type="button" class="hab-d ${cls}" data-a="habCk" data-id="${h.id}" data-d="${d}" ${fut ? 'disabled' : ''} aria-label="${DIAS[parseYmd(d).getDay()]} ${parseYmd(d).getDate()}: ${ok ? 'Cumplido' : falto ? 'No cumplido' : toca ? 'Sin marcar' : 'No toca'}" title="${cap1(fechaCorta(d))}">${ok ? ic('check') : ''}</button>`;
     }).join('');
     return `<div class="hab-card" style="--a:${colorA(h.area)}">
       <div class="hab-card-top" data-a="habAbrir" data-id="${h.id}" role="button" tabindex="0">
@@ -6332,6 +6341,7 @@ function renderRutinas() {
         </div>
         <div class="hab-kpis">
           <span class="hab-streak ${sh.racha > 0 ? 'on' : ''}" title="Racha actual"><b>${sh.racha}</b><small>d</small></span>
+          ${(h.rec || 'diaria') === 'diaria' ? '' : `<span class="hab-fr">${esc(recCorto(h.rec))}</span>`}
           <span class="hab-pct" title="Cumplimiento histórico">${sh.pct}%</span>
         </div>
       </div>
