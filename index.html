@@ -14,7 +14,7 @@
 <meta name="theme-color" content="#F5F4EF" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#191A17" media="(prefers-color-scheme: dark)">
 <script>/* Aplica el tema elegido antes de pintar, sin parpadeo */try{var t=(JSON.parse(localStorage.getItem("foco.pref"))||{}).tema;var d=t==="dark"||(t!=="light"&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.dataset.theme=d?"dark":"light";document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.content=d?"#191A17":"#F5F4EF"})}catch(e){}</script>
-<link rel="manifest" href="manifest.json?v=86">
+<link rel="manifest" href="manifest.json?v=87">
 <link rel="apple-touch-icon" sizes="180x180" href="icon-180-v4.png">
 <link rel="icon" type="image/png" sizes="512x512" href="icon-512-v4.png">
 <title>Foco</title>
@@ -2756,6 +2756,9 @@ main .group.bandeja-lista > .tr.b-item{background:transparent;border:0;border-bo
 .ag-r.hecha .tt{display:inline}
 .ag-r .ck{margin-right:2px}
 .ag-r.out{opacity:0}
+.ag-r.sh{grid-template-columns:minmax(0,1fr) auto}
+.ag-r small.mt{display:flex;flex-wrap:wrap;gap:5px 8px;margin-top:5px;font-family:var(--ff)}
+.ag-sub{margin:18px 0 8px;font-size:13px;color:var(--mut)}
 .agenda > .ag-now:first-child{margin:4px 0 -4px}
 .agenda > .ag-now:last-child{margin:-11px 0 0}
 .cerrar-dia{margin-top:24px}
@@ -4934,7 +4937,7 @@ function metaCorta(t, max = 2, op = {}) {
   const must = it.filter(x => x.must), resto = it.filter(x => !x.must).slice(0, Math.max(0, max - must.length));
   return etiquetas(t) + [...must, ...resto].sort((a, b) => a.i - b.i).map(x => x.html).join('');
 }
-// Hábitos y tareas comparten lista en Hoy: los hábitos llevan esta marca para distinguirlos.
+// En la agenda, los hábitos llevan esta marca para distinguirlos de las tareas.
 const marcaHabito = () => `<span class="pq hab">${ic('bars')}Hábito</span>`;
 // Fila de Hoy: nombre y datos a la izquierda, casilla a la derecha.
 const asa = () => `<span class="grip" data-grip aria-hidden="true">${ic('grip', 'fill')}</span>`;
@@ -4943,13 +4946,6 @@ function filaHoy(t, mv) {
     <div class="tb" data-a="abrir" data-id="${t.id}" role="button" tabindex="0" aria-label="Tarea: ${esc(t.titulo)}. Abrir detalle"><div class="tt">${esc(t.titulo)}</div><div class="mt">${t.estado === 'proceso' ? `<span class="pq cur">En curso</span>` : ''}${metaCorta(t, 2)}</div></div>
     <button class="ck hint" data-a="ck" data-id="${t.id}" aria-label="Marcar como hecha: ${esc(t.titulo)}">${ic('check')}</button>
   </div>`;
-}
-function filaHabito(h, d = hoy(), mv = false) {
-  const ok = habCumplido(h, d), racha = statsHabito(h, d).racha;
-  return `<div class="tr hab-tr ${ok ? 'hecha' : ''}" data-a="habAbrir" data-id="${h.id}" ${mv ? 'data-drag="grip"' : ''}>${mv ? asa() : ''}
-    <div class="tb" data-a="habAbrir" data-id="${h.id}" role="button" tabindex="0" aria-label="Hábito: ${esc(h.titulo)}. Abrir seguimiento"><div class="tt">${esc(h.titulo)}</div>
-      <div class="mt">${marcaHabito()}${etqAsunto(h.area)}${h.hora ? `<span class="tag">${h.hora}</span>` : ''}${h.regla ? `<span class="tag">${esc(h.regla)}</span>` : ''}${racha > 1 ? `<span class="tag">Racha ${racha}d</span>` : ''}</div></div>
-    <button class="ck ${ok ? 'on' : 'hint'}" data-a="habCk" data-id="${h.id}" data-d="${d}" aria-label="${ok ? 'Desmarcar' : 'Cumplir'} hábito: ${esc(h.titulo)}">${ic('check')}</button></div>`;
 }
 function filaHecha(t) {
   return `<div class="tr hecha ${area(t.area) ? 'ca' : ''}" style="--a:${colorA(t.area)}" data-a="abrir" data-id="${t.id}">
@@ -5455,12 +5451,10 @@ const diaDe = para => para === 'manana' ? manana() : hoy();
 // Tareas planeadas de un día, sin completar, en su orden de ejecución.
 function tareasDeHoy() { return [...tareasEn('proceso'), ...tareasEn('hoy')].filter(t => !t.fecha || t.fecha >= hoy() || t.estado === 'proceso'); }
 function tareasManana() { const d = manana(); return vivas().filter(t => t.estado === 'prox' && t.fecha === d); }
-/* «Demás de hoy»: tareas y hábitos pendientes en una sola lista. Empieza por hora (y luego lo que no tiene hora);
+/* «Demás de hoy»: solo tareas (los hábitos viven en la agenda). Empieza por hora (y luego lo que no tiene hora);
    si arrastras algo, ese día manda tu orden, guardado junto a las principales. Lo que llega después entra en su lugar por hora. */
 function listaHoy() {
-  const top = topDe(), ts = ordenarDia(tareasDeHoy().filter(t => !top.includes(t))), habs = habDeDia(hoy()).filter(h => !habCumplido(h));
-  const xs = [...ts.map(t => ({ id:t.id, h:t.hora, t })), ...habs.map(h => ({ id:h.id, h:h.hora, hb:h }))]
-    .map((x, i) => ({ ...x, i })).sort((a, b) => (a.h ? 0 : 1) - (b.h ? 0 : 1) || (a.h ? hm2min(a.h) - hm2min(b.h) : 0) || a.i - b.i);
+  const top = topDe(), xs = ordenarDia(tareasDeHoy().filter(t => !top.includes(t)));
   const o = (S.tops[hoy()] || {}).orden; if (!Array.isArray(o) || !o.length) return xs;
   const pos = new Map(o.map((id, i) => [id, i])), r = xs.filter(x => pos.has(x.id)).sort((a, b) => pos.get(a.id) - pos.get(b.id));
   xs.forEach((x, i) => { if (!pos.has(x.id)) r.splice(i ? r.indexOf(xs[i - 1]) + 1 : 0, 0, x); });
@@ -5474,7 +5468,7 @@ function guardarOrdenHoy(ids) {
 // Primero las principales, en el orden que elegiste; después el resto en el orden de su lista.
 function tareasDelDia(para) {
   const top = topDe(para);
-  return [...top, ...(para === 'manana' ? ordenarDia(tareasManana().filter(t => !top.includes(t))) : listaHoy().filter(x => x.t).map(x => x.t))];
+  return [...top, ...(para === 'manana' ? ordenarDia(tareasManana().filter(t => !top.includes(t))) : listaHoy())];
 }
 // Siguiente posición libre al final del día (las nuevas se agregan al final, nunca en medio).
 const sigOrden = para => tareasDelDia(para).reduce((m, t) => Math.max(m, +t.orden || 0), 0) + 1;
@@ -5636,22 +5630,25 @@ function htmlTopSheet() {
     ${!grupos.length && !top.length ? '<div class="zero"><h3>No hay tareas para elegir</h3><p>Anota una en la Bandeja y vuelve aquí.</p><button class="btn pri u-mt4" data-a="irBandeja">Ir a la Bandeja</button></div>' : ''}
     <div class="sh-foot"><button class="btn pri full" data-a="cerrarSheet">Listo</button></div>`;
 }
-/* Agenda del día: tareas y hábitos con hora, en una línea de tiempo con la hora actual marcada. */
+/* Agenda del día: tareas con hora y todos los hábitos de hoy. Lo que tiene hora va en una línea de tiempo con la hora actual
+   marcada; debajo, los hábitos sin hora. Los cumplidos se quedan en su lugar, tachados. */
 function htmlAgenda(ts, habs) {
   const it = [...ts.filter(t => t.hora).map(t => ({ t, h:t.hora, d:+t.dur || 0, ok:t.estado === 'hecho' })), ...habs.filter(h => h.hora).map(h => ({ hb:h, h:h.hora, d:0, ok:habCumplido(h) }))].sort((a, b) => hm2min(a.h) - hm2min(b.h));
-  if (!it.length) return '';
+  const sueltos = habs.filter(h => !h.hora).map(h => ({ hb:h, h:'', d:0, ok:habCumplido(h) }));
+  if (!it.length && !sueltos.length) return '';
   const d = new Date(), ahora = d.getHours() * 60 + d.getMinutes(), hm = m => `${pad(Math.floor(m / 60) % 24)}:${pad(m % 60)}`;
-  let puesta = false, html = '';
-  const linea = () => `<div class="ag-now" aria-label="Ahora, ${hm(ahora)}"><time>${hm(ahora)}</time><i></i></div>`;
-  it.forEach(({ t, hb, h, d:dur, ok }) => {
-    const x = t || hb, s = hm2min(h), abre = `data-a="${t ? 'abrir' : 'habAbrir'}" data-id="${x.id}"`;
-    if (!puesta && s > ahora) { html += linea(); puesta = true; }
-    const ck = hb ? `data-a="habCk" data-d="${hoy()}"` : `data-a="${ok ? 'reabrir' : 'ck'}"`;
-    html += `<div class="ag-r ${ok ? 'hecha' : ''} ${!ok && s <= ahora && ahora < s + dur ? 'act' : ''}" ${abre}><time>${hm(s)}</time><div class="ag-t" ${abre} role="button" tabindex="0" aria-label="${hb ? 'Hábito' : 'Tarea'}: ${esc(x.titulo)}, ${hm(s)}. Abrir detalle"><span class="tt">${esc(x.titulo)}</span>${hb ? `<small class="mt">${marcaHabito()}</small>` : dur ? `<small>${hm(s)} – ${hm(s + dur)}</small>` : ''}</div>
+  const linea = `<div class="ag-now" aria-label="Ahora, ${hm(ahora)}"><time>${hm(ahora)}</time><i></i></div>`;
+  const fila = ({ t, hb, h, d:dur, ok }) => {
+    const x = t || hb, s = h ? hm2min(h) : 0, abre = `data-a="${t ? 'abrir' : 'habAbrir'}" data-id="${x.id}"`;
+    const ck = hb ? `data-a="habCk" data-d="${hoy()}"` : `data-a="${ok ? 'reabrir' : 'ck'}"`, racha = hb ? statsHabito(hb).racha : 0;
+    const pie = hb ? `<small class="mt">${marcaHabito()}${etqAsunto(hb.area)}${hb.regla ? `<span>${esc(hb.regla)}</span>` : ''}${racha > 1 ? `<span>Racha ${racha}d</span>` : ''}</small>` : dur ? `<small>${hm(s)} – ${hm(s + dur)}</small>` : '';
+    return `<div class="ag-r ${h ? '' : 'sh'} ${ok ? 'hecha' : ''} ${h && !ok && s <= ahora && ahora < s + dur ? 'act' : ''}" ${abre}>${h ? `<time>${hm(s)}</time>` : ''}<div class="ag-t" ${abre} role="button" tabindex="0" aria-label="${hb ? 'Hábito' : 'Tarea'}: ${esc(x.titulo)}${h ? `, ${hm(s)}` : ''}. Abrir detalle"><span class="tt">${esc(x.titulo)}</span>${pie}</div>
       <button class="ck ${ok ? 'on' : 'hint'}" ${ck} data-id="${x.id}" aria-label="${ok ? 'Desmarcar' : hb ? 'Cumplir hábito' : 'Marcar como hecha'}: ${esc(x.titulo)}">${ic('check')}</button></div>`;
-  });
-  if (!puesta) html += linea();
-  return `<div class="sec-t">Agenda <span class="n">${it.length}</span></div><div class="agenda">${html}</div>`;
+  };
+  const n = it.filter(x => hm2min(x.h) <= ahora).length;
+  const tiempo = it.length ? `<div class="agenda">${it.slice(0, n).map(fila).join('')}${linea}${it.slice(n).map(fila).join('')}</div>` : '';
+  const dia = sueltos.length ? `<div class="ag-sub">Hábitos sin hora</div><div class="agenda">${sueltos.map(fila).join('')}</div>` : '';
+  return `<div class="sec-t">Agenda <span class="n">${it.length + sueltos.length}</span></div>${tiempo}${dia}`;
 }
 function renderHoy() {
   const v = $('#v-hoy'), modoTrab = !!pref.v('modoTrabajo');
@@ -5659,17 +5656,17 @@ function renderHoy() {
   const top = topDe(), raw = trabajoDeHoy().orden.filter(t => !top.includes(t)), resto = fil(raw);
   const hechas = fil(hechasEl(hoy()).sort((a, b) => b.hecho.localeCompare(a.hecho)));
   const antRaw = pendientesAnteriores(), ant = fil(antRaw);
-  const habRaw = habDeDia(hoy()), habs = fil(habRaw), habPend = habs.filter(h => !habCumplido(h)), habOk = habs.filter(h => habCumplido(h));
+  const habRaw = habDeDia(hoy()), habs = fil(habRaw), habPend = habs.filter(h => !habCumplido(h));
   const ocultas = (raw.length - resto.length) + (antRaw.length - ant.length) + (habRaw.filter(h => !habCumplido(h)).length - habPend.length);
 
   // ----- Solo trabajo: filtra lo que sigue, no las principales que elegiste -----
   const barraModo = `<div class="hoy-top"><button class="chip hoy-modo ${modoTrab ? 'on' : ''}" data-a="modoTrabajo" role="switch" aria-checked="${modoTrab}" aria-label="Mostrar solo Trabajo${modoTrab && ocultas ? `. ${ocultas} ${ocultas === 1 ? 'oculta' : 'ocultas'}` : ''}">${ic(modoTrab ? 'check' : 'briefcase')}Solo trabajo${modoTrab && ocultas ? `<small>+${ocultas}</small>` : ''}</button></div>`;
 
-  // ----- Demás tareas y hábitos de hoy, con puntos a la izquierda para arrastrarlos -----
-  const filas = listaHoy().filter(x => fil([x.t || x.hb]).length), mv = filas.length > 1;
-  const nada = modoTrab && ocultas ? 'Nada más de Trabajo por ahora.' : top.length || hechas.length || habOk.length ? 'Nada más para hoy.' : hayParaAgregar() ? 'Agrega tareas de Próximas o Algún día.' : 'Anota tus tareas en la Bandeja y elige cuáles son para hoy.';
+  // ----- Demás tareas de hoy, con puntos a la izquierda para arrastrarlas -----
+  const filas = fil(listaHoy()), mv = filas.length > 1;
+  const nada = modoTrab && ocultas ? 'Nada más de Trabajo por ahora.' : top.length || hechas.length ? 'Nada más para hoy.' : hayParaAgregar() ? 'Agrega tareas de Próximas o Algún día.' : 'Anota tus tareas en la Bandeja y elige cuáles son para hoy.';
   const zResto = `<div class="sec-t">Demás de hoy <span class="n">${filas.length}</span><span class="sp"></span><button class="lnk2" data-a="plan" data-v="hoy">${ic('plus')}Agregar</button></div>
-    <div class="group" data-list="resto">${filas.map(x => x.t ? filaHoy(x.t, mv) : filaHabito(x.hb, hoy(), mv)).join('') || `<div class="empty">${nada}</div>`}</div>`;
+    <div class="group" data-list="resto">${filas.map(t => filaHoy(t, mv)).join('') || `<div class="empty">${nada}</div>`}</div>`;
 
   // ----- Atrasadas (días anteriores sin completar): se ven 3 y el resto al pedirlo -----
   const filaDec = x => `<div class="tr dec ${area(x.area) ? 'ca' : ''}" style="--a:${colorA(x.area)}" data-a="abrir" data-id="${x.id}"><div class="tb" data-a="abrir" data-id="${x.id}" role="button" tabindex="0" aria-label="${esc(x.titulo)}. Abrir detalle"><div class="tt">${esc(x.titulo)}</div><div class="mt">${metaCorta(x, 2)}</div></div><button class="qk pri" data-a="pendDest" data-v="hoy" data-id="${x.id}" aria-label="Pasar a hoy: ${esc(x.titulo)}">Hoy</button><button class="ck" data-a="ck" data-id="${x.id}" aria-label="Marcar como hecha: ${esc(x.titulo)}">${ic('check')}</button></div>`;
@@ -5679,8 +5676,7 @@ function renderHoy() {
     ${ant.length > ANT_VIS ? `<button class="btn full ant-mas" data-a="antTodas" aria-expanded="${!!ui.antTodas}">${ui.antTodas ? 'Ver menos' : `Ver todas (${ant.length})`}</button>` : ''}`;
 
   // ----- Completadas hoy: siempre empieza cerrada -----
-  const nOk = hechas.length + habOk.length;
-  const zOk = !nOk ? '' : `<details class="sec-d" data-m="hechas" ${ui.ab.hechas ? 'open' : ''}><summary class="sec-t">Completadas hoy <span class="n">${nOk}</span><span class="sp"></span>${ic('chevD', 'chev')}</summary><div class="group">${hechas.map(filaHecha).join('')}${habOk.map(h => filaHabito(h)).join('')}</div></details>`;
+  const zOk = !hechas.length ? '' : `<details class="sec-d" data-m="hechas" ${ui.ab.hechas ? 'open' : ''}><summary class="sec-t">Completadas hoy <span class="n">${hechas.length}</span><span class="sp"></span>${ic('chevD', 'chev')}</summary><div class="group">${hechas.map(filaHecha).join('')}</div></details>`;
   const zCierre = top.length || raw.length || hechas.length ? `<button class="btn full cerrar-dia" data-a="cierre">${ic('check')}Cerrar el día</button>` : '';
   v.innerHTML = `<div class="hoy-g"><div class="hoy-a">${htmlTop()}${barraModo}${zResto}</div><div class="hoy-b">${htmlAgenda([...top, ...resto, ...hechas], habs)}${zAnt}${zOk}${zCierre}</div></div>`;
 }
@@ -6518,8 +6514,8 @@ function ayuda(k) {
       ['play', 'Comenzar a trabajar', 'Abre el enfoque con tu tarea principal. El reloj empieza cuando tocas «Empezar».'],
       ['list', 'Demás de hoy', 'Va por hora. Arrastra desde los puntos de la izquierda si prefieres otro orden.'],
       ['briefcase', 'Solo trabajo', 'Muestra solo lo de Trabajo en el resto de la pantalla.'],
-      ['repeat', 'Hábitos', 'Aparecen con la marca «Hábito». Al marcarlos aquí cuentan para tu semana y tu racha.'],
-      ['cal', 'Agenda', 'Lo que tiene hora, en orden, con una línea que indica la hora actual.'],
+      ['repeat', 'Hábitos', 'Están solo en la Agenda, con la marca «Hábito». Al marcarlos aquí cuentan para tu semana y tu racha.'],
+      ['cal', 'Agenda', 'Tus tareas con hora y todos tus hábitos de hoy. Una línea indica la hora actual.'],
       ['check', 'Cerrar el día', 'Acomoda lo pendiente y elige con qué tarea empiezas mañana.']] },
     tablero:{ d:'Todas tus tareas en cinco columnas. Para mover una, toca «Mover» o mantenla presionada y arrástrala.', p:[
       ['bulb', 'Algún día', 'Tareas sin prisa ni fecha definida.'],
