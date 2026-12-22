@@ -2707,7 +2707,6 @@ main .group.bandeja-lista > .tr.b-item{background:transparent;border:0;border-bo
   .ec-l{padding-bottom:8px}
 }
 /* ----- Captura desde el encabezado, orden sin arrastrar y listas largas ----- */
-#hdr #capBtn{color:var(--ac-t)}
 #procCard:focus{outline:none}
 .dt-ord{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:var(--fs-s);color:var(--mut)}
 .dt-ord > span{flex:1}
@@ -2781,6 +2780,8 @@ main .group.bandeja-lista > .tr.b-item{background:transparent;border:0;border-bo
 .pr-h b{font-family:var(--ff-m);font-weight:500;font-size:14px}
 .pr-h .hab-mini-bar{grid-column:1/-1;display:block;max-width:none;margin:0;height:3px}
 .pr-mas{margin-top:20px}
+.hd-t.linea{display:flex;flex-wrap:nowrap;align-items:baseline;gap:12px}
+.hd-t.linea #hSub{margin:0;min-width:0;color:var(--mut)}
 .pr-mas .pkpis{grid-template-columns:1fr 1fr}
 </style>
 </head>
@@ -2790,7 +2791,6 @@ main .group.bandeja-lista > .tr.b-item{background:transparent;border:0;border-bo
   <button class="ib hide" data-a="enfVolver" id="backBtn" aria-label="Volver"></button>
   <div class="hd-t"><div class="hd-r"><h1 id="hTitle">Foco</h1></div><p id="hSub"></p></div>
   <button class="ib" data-a="sync" id="syncBtn" aria-label="Sincronización"></button>
-  <button class="ib hide" data-a="capFab" id="capBtn" aria-label="Capturar tarea"></button>
   <button class="ib" data-a="menu" id="menuBtn" aria-label="Más opciones" aria-haspopup="dialog"></button>
 </header>
 <main>
@@ -3412,20 +3412,20 @@ function alSalir() { guardarYa(); programarWidget(true); if (S.cola.length && S.
 const avisos = { ts:[] };
 // Tipos de aviso: qué datos puede llevar su texto, un ejemplo para la vista previa y su texto en cada estilo [título, mensaje].
 const AVISO_TIPOS = {
-  tarea:{ n:'Empieza una tarea', v:['nombre', 'hora'], ej:{ nombre:'Enviar propuesta', hora:'10:00–10:45' },
-    directo:['Es hora: {nombre}', '{hora}'], amable:['Toca «{nombre}»', 'Empieza con un paso pequeño · {hora}'], motivador:['¡Vamos con «{nombre}»!', 'Los primeros 5 minutos son los más difíciles · {hora}'] },
-  antes:{ n:'Antes de empezar una tarea', v:['nombre', 'minutos', 'hora'], ej:{ nombre:'Enviar propuesta', minutos:'5', hora:'10:00–10:45' },
-    directo:['En {minutos} min: {nombre}', '{hora}'], amable:['Ya casi: {nombre}', 'En {minutos} min. Cierra lo que tengas abierto con calma'], motivador:['Prepárate: {nombre}', 'Arrancas en {minutos} min · {hora}'] },
-  habito:{ n:'Toca un hábito', v:['nombre', 'hora', 'regla'], ej:{ nombre:'Leer', hora:'21:00', regla:'15 minutos' },
-    directo:['Hábito: {nombre}', '{regla} · {hora}'], amable:['Un momento para ti: {nombre}', '{regla} · Aunque sea poquito, cuenta'], motivador:['¡Suma otro día de «{nombre}»!', '{regla} · +15 XP al cumplir'] },
-  foco:{ n:'Termina el enfoque', v:['nombre', 'descanso'], ej:{ nombre:'Enviar propuesta', descanso:'5 min' },
-    directo:['Terminó el enfoque', '{nombre} · Descanso: {descanso}'], amable:['Buen trabajo, respira', '{nombre} · Descansa {descanso}'], motivador:['¡Lo lograste!', '{nombre} · Te ganaste {descanso} de descanso'] },
-  descanso:{ n:'Termina el descanso', v:['nombre'], ej:{ nombre:'Enviar propuesta' },
-    directo:['Fin del descanso', 'Sigue: {nombre}'], amable:['¿Listo para volver?', 'Cuando quieras, retoma «{nombre}»'], motivador:['¡Otra ronda!', 'Vuelve con todo a «{nombre}»'] },
-  fin:{ n:'Se acaba el tiempo de una tarea', v:['nombre', 'hora'], ej:{ nombre:'Enviar propuesta', hora:'10:00–10:45' },
-    directo:['Terminó el tiempo de «{nombre}»', '¿La marcas como hecha o le das más tiempo?'], amable:['¿Cómo vas con «{nombre}»?', 'Si te falta, dale más tiempo sin culpa'], motivador:['¡Cierra «{nombre}»!', 'Márcala como hecha o dale el último empujón'] },
-  planear:{ n:'Planear el siguiente día', v:[], ej:{},
-    directo:['Planea tu siguiente día', 'Toca «Cerrar el día» en Hoy y elige con qué empiezas mañana.'], amable:['Deja listo el día de mañana', 'Dos minutos ahora y duermes con la mente despejada.'], motivador:['Mañana empieza hoy', 'Elige tus tareas principales y arranca con ventaja.'] }
+  tarea:{ n:'Empieza una tarea', v:['nombre', 'tarea', 'hora'], ej:{ tarea:'Enviar propuesta', hora:'10:00–10:45' },
+    directo:['Es hora: {tarea}', '{hora}'], amable:['Toca «{tarea}»', 'Empieza con un paso pequeño · {hora}'], motivador:['¡Vamos, {nombre}! {tarea}', 'Los primeros 5 minutos son los más difíciles · {hora}'] },
+  antes:{ n:'Antes de empezar una tarea', v:['nombre', 'tarea', 'minutos', 'hora'], ej:{ tarea:'Enviar propuesta', minutos:'5', hora:'10:00–10:45' },
+    directo:['En {minutos} min: {tarea}', '{hora}'], amable:['Ya casi: {tarea}', 'En {minutos} min. Cierra lo que tengas abierto con calma'], motivador:['Prepárate: {tarea}', 'Arrancas en {minutos} min · {hora}'] },
+  habito:{ n:'Toca un hábito', v:['nombre', 'habito', 'hora', 'regla'], ej:{ habito:'Leer', hora:'21:00', regla:'15 minutos' },
+    directo:['Hábito: {habito}', '{regla} · {hora}'], amable:['Un momento para ti, {nombre}: {habito}', '{regla} · Aunque sea poquito, cuenta'], motivador:['¡Suma otro día de «{habito}»!', '{regla} · +15 XP al cumplir'] },
+  foco:{ n:'Termina el enfoque', v:['nombre', 'tarea', 'descanso'], ej:{ tarea:'Enviar propuesta', descanso:'5 min' },
+    directo:['Terminó el enfoque', '{tarea} · Descanso: {descanso}'], amable:['Buen trabajo, {nombre}', '{tarea} · Descansa {descanso}'], motivador:['¡Lo lograste, {nombre}!', '{tarea} · Te ganaste {descanso} de descanso'] },
+  descanso:{ n:'Termina el descanso', v:['nombre', 'tarea'], ej:{ tarea:'Enviar propuesta' },
+    directo:['Fin del descanso', 'Sigue: {tarea}'], amable:['¿Volvemos, {nombre}?', 'Cuando quieras, retoma «{tarea}»'], motivador:['¡Otra ronda!', 'Vuelve con todo a «{tarea}»'] },
+  fin:{ n:'Se acaba el tiempo de una tarea', v:['nombre', 'tarea', 'hora'], ej:{ tarea:'Enviar propuesta', hora:'10:00–10:45' },
+    directo:['Terminó el tiempo de «{tarea}»', '¿La marcas como hecha o le das más tiempo?'], amable:['¿Cómo vas con «{tarea}»?', 'Si te falta, dale más tiempo sin culpa'], motivador:['¡Cierra «{tarea}»!', 'Márcala como hecha o dale el último empujón'] },
+  planear:{ n:'Planear el siguiente día', v:['nombre'], ej:{},
+    directo:['Planea tu siguiente día', 'Toca «Cerrar el día» en Hoy y elige con qué empiezas mañana.'], amable:['Deja listo el día de mañana, {nombre}', 'Dos minutos ahora y duermes con la mente despejada.'], motivador:['Mañana empieza hoy', 'Elige tus tareas principales y arranca con ventaja.'] }
 };
 const AVISO_TONOS = [['directo', 'Directo'], ['amable', 'Amable'], ['motivador', 'Motivador']];
 // Qué opción prende cada tipo. Los textos y horarios viajan con tus ajustes; el permiso es de cada dispositivo.
@@ -3438,13 +3438,19 @@ function avisoCfg() {
   if (g.descanso === undefined) c.descanso = c.fase;
   if (!AVISO_TONOS.some(t => t[0] === c.tono)) c.tono = 'directo';
   c.txt = c.txt && typeof c.txt === 'object' && !Array.isArray(c.txt) ? { ...c.txt } : {};
+  // Antes {nombre} era el de la tarea o el hábito; ahora es el tuyo.
+  if (c.v !== 2) { Object.keys(c.txt).forEach(k => { const x = c.txt[k], q = k === 'habito' ? '{habito}' : '{tarea}'; if (x) c.txt[k] = { titulo:String(x.titulo || '').replace(/\{nombre\}/g, q), texto:String(x.texto ?? '').replace(/\{nombre\}/g, q) }; }); c.v = 2; }
   c.propios = Array.isArray(c.propios) ? c.propios.filter(x => x && x.id).map(x => ({ ...x, dias:Array.isArray(x.dias) ? x.dias.map(Number) : [] })) : [];
   return c;
 }
 function avisoGuardar(c) { S.ajustes.avisos = c; guardarAjustes(); programarAvisos(); }
 // Pone los datos en el texto. Un tramo entre « · » cuyo dato falta se omite, para que no quede a medias.
-function avisoLlenar(txt, d) {
-  return String(txt || '').split(' · ').filter(p => !(p.match(/\{(\w+)\}/g) || []).some(m => { const k = m.slice(1, -1); return k in d && !d[k]; }))
+const miNombre = () => (S.ajustes.nombre || '').trim();
+function avisoLlenar(txt, d = {}) {
+  d = { ...d, nombre:miNombre() }; txt = String(txt || '');
+  // Sin nombre guardado, se quita junto con su coma: «¡Vamos, {nombre}!» queda «¡Vamos!».
+  if (!d.nombre) txt = txt.replace(/^([¡¿]?)\{nombre\}[,:]?\s*(\S)/, (m, a, c) => a + c.toUpperCase()).replace(/,?\s*\{nombre\}/g, '');
+  return txt.split(' · ').filter(p => !(p.match(/\{(\w+)\}/g) || []).some(m => { const k = m.slice(1, -1); return k in d && !d[k]; }))
     .join(' · ').replace(/\{(\w+)\}/g, (m, k) => k in d ? d[k] : m).trim();
 }
 function avisoPlantilla(tipo, c = avisoCfg()) {
@@ -3489,8 +3495,8 @@ function programarAvisosYa() {
     fasesTimer().forEach((p, i, arr) => en(p.fin, () => {
       if (aLaVista()) return;
       const sig = arr[i + 1];
-      if (p.f === 'foco') { if (c.fase) avisar('foco', { nombre, descanso:sig ? `${Math.round((sig.fin - sig.ini) / 60000)} min` : '' }, 'foco-fase'); }
-      else if (c.descanso) avisar('descanso', { nombre }, 'foco-fase');
+      if (p.f === 'foco') { if (c.fase) avisar('foco', { tarea:nombre, descanso:sig ? `${Math.round((sig.fin - sig.ini) / 60000)} min` : '' }, 'foco-fase'); }
+      else if (c.descanso) avisar('descanso', { tarea:nombre }, 'foco-fase');
     }));
   }
   if (c.planear) {
@@ -3504,18 +3510,18 @@ function programarAvisosYa() {
     const base = parseYmd(d).getTime();
     bloquesDe(d).filter(b => !b.ok).forEach(b => {
       const ini = base + b.s * 60000, fin = base + b.e * 60000, rango = `${min2hm(b.s)}–${min2hm(b.e)}${b.a ? ' · ' + b.a : ''}`;
-      if (c.antes) en(ini - c.antes * 60000, () => avisar('antes', { nombre:b.t, minutos:String(c.antes), hora:rango }, 'foco-t-' + b.id));
-      if (c.inicio) en(ini, () => { if (!aLaVista()) avisar('tarea', { nombre:b.t, hora:rango }, 'foco-t-' + b.id); });
-      if (c.fin) en(fin, () => { const t = byId(b.id); if (t && t.estado !== 'hecho' && !aLaVista()) avisar('fin', { nombre:b.t, hora:rango }, 'foco-t-' + b.id); });
+      if (c.antes) en(ini - c.antes * 60000, () => avisar('antes', { tarea:b.t, minutos:String(c.antes), hora:rango }, 'foco-t-' + b.id));
+      if (c.inicio) en(ini, () => { if (!aLaVista()) avisar('tarea', { tarea:b.t, hora:rango }, 'foco-t-' + b.id); });
+      if (c.fin) en(fin, () => { const t = byId(b.id); if (t && t.estado !== 'hecho' && !aLaVista()) avisar('fin', { tarea:b.t, hora:rango }, 'foco-t-' + b.id); });
     });
     if (c.habito) {
       habDeDia(d).filter(h => h.hora && !habCumplido(h, d)).forEach(h => {
         const ini = base + hm2min(h.hora) * 60000;
-        en(ini, () => { if (!habCumplido(h, d) && !aLaVista()) avisar('habito', { nombre:h.titulo, hora:h.hora, regla:h.regla || '' }, 'foco-h-' + h.id); });
+        en(ini, () => { if (!habCumplido(h, d) && !aLaVista()) avisar('habito', { habito:h.titulo, hora:h.hora, regla:h.regla || '' }, 'foco-h-' + h.id); });
       });
     }
     // Los que tú creas: se muestran aunque tengas Foco a la vista.
-    c.propios.filter(x => x.on && (x.titulo || '').trim() && x.dias.includes(parseYmd(d).getDay())).forEach(x => en(base + hm2min(x.hora || '9:00') * 60000, () => mostrarAviso(x.titulo.trim(), (x.texto || '').trim(), 'foco-p-' + x.id)));
+    c.propios.filter(x => x.on && (x.titulo || '').trim() && x.dias.includes(parseYmd(d).getDay())).forEach(x => en(base + hm2min(x.hora || '9:00') * 60000, () => mostrarAviso(avisoLlenar(x.titulo) || 'Foco', avisoLlenar(x.texto), 'foco-p-' + x.id)));
   });
 }
 // ¿El día siguiente a d ya tiene plan o tareas asignadas?
@@ -4860,10 +4866,7 @@ const VISTAS = [
   } },
   { k:'tablero', n:'Tablero', ic:'kanban', sub:() => '' },
   { k:'rutinas', n:'Hábitos', ic:'repeat', sub:() => { const hs = habDeDia(hoy()), ok = hs.filter(h => habCumplido(h, hoy())).length, libres = habVivos().length - hs.length; return hs.length ? `${ok} de ${hs.length} ${hs.length === 1 ? 'cumplido' : 'cumplidos'} hoy${libres ? ` · ${libres} no ${libres === 1 ? 'toca' : 'tocan'} hoy` : ''}` : libres ? 'Hoy no toca ninguno' : ''; } },
-  { k:'hoy', n:'Hoy', ic:'cal', sub:() => {
-    const d = new Date(), st = stats(), h = hechasEl(hoy()).length, tot = h + tareasDeHoy().length;
-    return `${cap1(DIAS3[d.getDay()])} ${d.getDate()} ${MESES[d.getMonth()].slice(0, 3)}${tot ? ` · ${h} de ${tot} ${tot === 1 ? 'hecha' : 'hechas'}` : ''}${st.racha > 0 ? ` · Racha ${st.racha}d` : ''}`;
-  } },
+  { k:'hoy', n:'Hoy', ic:'cal', sub:() => { const d = new Date(); return `${cap1(DIAS[d.getDay()])} ${d.getDate()} de ${MESES[d.getMonth()]}`; } },
   { k:'enfoque', n:'Enfoque', ic:'focus', sub:() => '' },
   { k:'progreso', n:'Progreso', ic:'chart', sub:() => '' }
 ];
@@ -5131,9 +5134,8 @@ function ir(v) {
 function encabezado() {
   const V = VISTAS.find(x => x.k === ui.view);
   $('#hTitle').textContent = desk() && ui.view === 'bandeja' && ui.bModo === 'mente' ? 'Mente' : V.n; const sub = V.sub(); $('#hSub').textContent = sub; $('#hSub').classList.toggle('hide', !sub);
+  $('.hd-t').classList.toggle('linea', ui.view === 'hoy'); // en Hoy la fecha va al lado del título
   $('#backBtn').classList.toggle('hide', !CON_VOLVER.includes(ui.view));
-  // «+» solo en Hoy: Hábitos tiene «Nuevo» y las tareas se anotan en la Bandeja.
-  $('#capBtn').classList.toggle('hide', desk() || ui.view !== 'hoy');
   programarHist();
 }
 function render() {
@@ -6899,7 +6901,7 @@ function ayuda(k) {
       ['shield', 'Escudos de racha', 'Cada 14 hábitos cumplidos ganas 1 escudo que protege tu racha si un día se te complica.'],
       ['chart', 'Día, Semana, Mes y Año', 'Analiza qué tanto cumples tus hábitos en cualquier escala de tiempo y compara año tras año.']] },
     opciones:{ d:'Se abre con los tres puntos de arriba.', p:[
-      ['bell', 'Avisos', 'Elige cuáles recibir, cambia lo que dicen o crea los tuyos con hora y días.'],
+      ['bell', 'Avisos', 'Elige cuáles recibir, cambia lo que dicen o crea los tuyos con hora y días. Si pones tu nombre, algunos te hablan por él.'],
       ['folder', 'Asuntos', 'Los temas de tus tareas, con su nombre y color.'],
       ['cloud', 'Respaldo', 'Conecta tu hoja de Google para respaldar y ver lo mismo en todos tus equipos.']] }
   })[k];
@@ -7266,6 +7268,7 @@ function htmlAjustes() {
     ${ui.view === 'progreso' ? '' : ir1('irProgreso', 'chart', 'Progreso', `Nivel ${nLv} · ${esc(nombreNivel(nLv))}`)}
     ${ir1('ayuda', 'info', 'Cómo funciona Foco', 'Guía breve de cada sección')}</div>
     <div class="sec-t">Ajustes</div><div class="aj-l">
+    ${sec('nom', 'pencil', 'Tu nombre', esc(miNombre() || 'Para que tus avisos te hablen por tu nombre'), () => `<div class="f-sec"><label class="f-l" for="nomIn">¿Cómo quieres que te llame Foco?</label><input class="in" id="nomIn" data-in="miNombre" maxlength="30" value="${esc(miNombre())}" placeholder="Ej. Ana" autocomplete="given-name" autocapitalize="words" enterkeyhint="done"><p class="hint">Se usa solo en algunos avisos. Puedes dejarlo vacío.</p></div>`)}
     ${sec('apar', 'sun', 'Apariencia', { auto:'Tema automático', light:'Tema claro', dark:'Tema oscuro' }[tema] + (pref.v('calma') ? ' · modo calma' : ''), () => `<div class="group">
       ${seg2('tema', 'Tema', [['auto', 'Auto'], ['light', 'Claro'], ['dark', 'Oscuro']], tema)}
       ${seg2('densidad', 'Listas', [['comoda', 'Cómodas'], ['compacta', 'Compactas']], dens)}
@@ -7319,6 +7322,7 @@ function htmlAvisosCfg() {
   const c = avisoCfg(), on = avisosOn(), ab = ui.avAb || '';
   const sw = (acc, k, v, n) => `<button class="sw ${v ? 'on' : ''}" data-a="${acc}" data-k="${k}" role="switch" aria-checked="${!!v}" aria-label="${esc(n)}"></button>`;
   const cabeza = (id, n, sub, inter) => `<div class="av-r"><button class="av-h" data-a="avAbrir" data-v="${id}" aria-expanded="${ab === id}"><span class="sl">${esc(n)}<small>${esc(sub)}</small></span>${ic('chevD', 'chev')}</button>${inter}</div>`;
+  const datos = vs => `<div class="chips u-mt2" role="group" aria-label="Agregar un dato al texto">${vs.map(v => `<button class="chip" data-a="avDato" data-v="${v}">${ic('plus')}${{ nombre:'tu nombre', habito:'hábito' }[v] || v}</button>`).join('')}</div>`;
   const tipo = k => {
     const A = AVISO_TIPOS[k], act = c[AVISO_LLAVE[k]], [t, b] = avisoTexto(k, A.ej, c), P = avisoPlantilla(k, c), propio = !!c.txt[k];
     const extra = k === 'antes' ? `<span class="f-l">¿Cuánto antes?</span><div class="chips">${[5, 10, 15, 30].map(m => `<button class="chip ${c.antes === m ? 'on' : ''}" data-a="avisoAntes" data-v="${m}" aria-pressed="${c.antes === m}">${m} min</button>`).join('')}</div>`
@@ -7328,23 +7332,25 @@ function htmlAvisosCfg() {
       <div id="avPv">${avPrev(t, b)}</div>
       <label class="f-l" for="avT">Título</label><input class="in" id="avT" data-in="avTxt" data-k="${k}" maxlength="80" value="${esc(P.titulo)}" autocomplete="off">
       <label class="f-l u-mt3" for="avB">Mensaje</label><textarea class="in" id="avB" data-in="avTxt" data-k="${k}" rows="2" maxlength="160">${esc(P.texto)}</textarea>
-      ${A.v.length ? `<div class="chips u-mt2" role="group" aria-label="Agregar un dato al texto">${A.v.map(v => `<button class="chip" data-a="avDato" data-v="${v}">${ic('plus')}${v}</button>`).join('')}</div><p class="hint">Lo que va entre llaves, como {${A.v[0]}}, se cambia por el dato real.</p>` : ''}
+      ${datos(A.v)}<p class="hint">Lo que va entre llaves, como {nombre}, se cambia por el dato real.</p>
       <div class="ar-ops"><button class="btn sm" data-a="avisoProbar" data-k="${k}">Probar</button><button class="btn sm" id="avOrig" data-a="avOriginal" data-k="${k}" ${propio ? '' : 'disabled'}>Usar texto del estilo</button></div>
       ${k === 'planear' && !rutinaPlanear() ? `<button class="lnk2" data-a="planRutina">${ic('plus')}Crear también el hábito «Planear mañana»</button>` : ''}
     </div>` : ''}</div>`;
   };
   const cuando = x => `${x.hora} · ${x.dias.length === 7 ? 'todos los días' : x.dias.length ? [1, 2, 3, 4, 5, 6, 0].filter(d => x.dias.includes(d)).map(d => DIAS3[d]).join(', ') : 'sin días'}`;
-  const propio = x => `<div class="avi ${ab === x.id ? 'on' : ''}">${cabeza(x.id, x.titulo || 'Aviso nuevo', cuando(x), sw('avPropioOn', x.id, x.on, x.titulo || 'Aviso nuevo'))}${ab === x.id ? `<div class="avi-b">
-      <div id="avPv">${avPrev(x.titulo, x.texto)}</div>
+  const propio = x => `<div class="avi ${ab === x.id ? 'on' : ''}">${cabeza(x.id, avisoLlenar(x.titulo) || 'Aviso nuevo', cuando(x), sw('avPropioOn', x.id, x.on, x.titulo || 'Aviso nuevo'))}${ab === x.id ? `<div class="avi-b">
+      <div id="avPv">${avPrev(avisoLlenar(x.titulo), avisoLlenar(x.texto))}</div>
       <label class="f-l" for="avT">Título</label><input class="in" id="avT" data-in="avPropio" data-k="${x.id}" data-c="titulo" maxlength="80" value="${esc(x.titulo)}" placeholder="Ej. Tomar agua" autocomplete="off">
       <label class="f-l u-mt3" for="avB">Mensaje (opcional)</label><textarea class="in" id="avB" data-in="avPropio" data-k="${x.id}" data-c="texto" rows="2" maxlength="160" placeholder="Ej. Un vaso y sigues">${esc(x.texto)}</textarea>
+      ${datos(['nombre'])}
       <label class="f-l u-mt3" for="avH">Hora</label><input type="time" class="in" id="avH" data-in="avPropio" data-k="${x.id}" data-c="hora" value="${x.hora}">
       <span class="f-l u-mt3">Días</span><div class="days" role="group" aria-label="Días">${[1, 2, 3, 4, 5, 6, 0].map(d => `<button type="button" class="${x.dias.includes(d) ? 'on' : ''}" data-a="avDia" data-k="${x.id}" data-v="${d}" aria-label="${DIAS[d]}" aria-pressed="${x.dias.includes(d)}">${DIAS1[d]}</button>`).join('')}</div>
       <div class="ar-ops"><button class="btn sm" data-a="avisoProbar" data-k="${x.id}">Probar</button><button class="btn sm danger" data-a="avBorrar" data-k="${x.id}">Eliminar</button></div>
     </div>` : ''}</div>`;
   return cab('<h2>Avisos</h2>') + `
     <div class="group"><div class="set-r"><span class="sl">Recibir avisos<small>${esc(estadoAvisos())}</small></span>${sw('avisos', '', on, 'Recibir avisos')}</div></div>
-    <div class="f-sec u-mt4"><span class="f-l">Estilo de los textos</span><div class="seg" role="radiogroup" aria-label="Estilo de los textos">${AVISO_TONOS.map(([k, n]) => `<button class="${c.tono === k ? 'on' : ''}" data-a="avTono" data-v="${k}" role="radio" aria-checked="${c.tono === k}">${n}</button>`).join('')}</div></div>
+    <div class="f-sec u-mt4"><span class="f-l">Estilo de los textos</span><div class="seg" role="radiogroup" aria-label="Estilo de los textos">${AVISO_TONOS.map(([k, n]) => `<button class="${c.tono === k ? 'on' : ''}" data-a="avTono" data-v="${k}" role="radio" aria-checked="${c.tono === k}">${n}</button>`).join('')}</div>
+      <p class="hint">${miNombre() ? `Algunos avisos te llaman ${esc(miNombre())}.` : 'Algunos avisos pueden llevar tu nombre.'} <button class="lnk2" data-a="nombreAbrir">${miNombre() ? 'Cambiar' : 'Agregar mi nombre'}</button></p></div>
     <div class="sec-t">Tus avisos <span class="n">${c.propios.length}</span></div>
     <div class="av-l">${c.propios.map(propio).join('')}</div>
     <button class="btn full u-mt2" data-a="avNuevo">${ic('plus')}Crear un aviso</button>
@@ -7401,10 +7407,11 @@ const ACT = {
     if (!avisosOn()) { toast('Primero activa «Recibir avisos»'); return; }
     const k = el.dataset.k, c = avisoCfg(), x = c.propios.find(p => p.id === k);
     if (x && !x.titulo.trim()) { sacudir($('#avT'), 'Escribe el título del aviso'); return; }
-    const ok = await (x ? mostrarAviso(x.titulo.trim(), x.texto.trim(), 'foco-prueba') : avisar(k, AVISO_TIPOS[k].ej, 'foco-prueba'));
+    const ok = await (x ? mostrarAviso(avisoLlenar(x.titulo) || 'Foco', avisoLlenar(x.texto), 'foco-prueba') : avisar(k, AVISO_TIPOS[k].ej, 'foco-prueba'));
     if (!ok) toast('No se pudo mostrar el aviso');
   },
   avAbrir:el => { ui.avAb = ui.avAb === el.dataset.v ? '' : el.dataset.v; refrescarSheet(); },
+  nombreAbrir:() => { ACT.ajustes(); ACT.ajSec({ dataset:{ v:'nom' } }); setTimeout(() => $('#nomIn')?.focus(), 60); },
   avTono:el => { const c = avisoCfg(); c.tono = el.dataset.v; avisoGuardar(c); refrescarSheet(); },
   avTipo:el => { const c = avisoCfg(), k = AVISO_LLAVE[el.dataset.k]; c[k] = c[k] ? 0 : k === 'antes' ? 5 : 1; avisoGuardar(c); refrescarSheet(); },
   avOriginal:el => { const c = avisoCfg(); delete c.txt[el.dataset.k]; avisoGuardar(c); refrescarSheet(); },
@@ -7413,7 +7420,7 @@ const ACT = {
     const i = $(ui.avCampo === 'avT' ? '#avT' : '#avB'); if (!i) return;
     const d = `{${el.dataset.v}}`, p = i.selectionStart ?? i.value.length, v = i.value.slice(0, p) + d + i.value.slice(i.selectionEnd ?? p);
     if (v.length > i.maxLength) { toast('Ya no cabe en el texto'); return; }
-    i.value = v; i.focus(); i.setSelectionRange(p + d.length, p + d.length); IN.avTxt(i);
+    i.value = v; i.focus(); i.setSelectionRange(p + d.length, p + d.length); IN[i.dataset.in](i);
   },
   avNuevo:() => {
     const c = avisoCfg(); if (c.propios.length >= MAX_AVISOS) { toast(`Máximo ${MAX_AVISOS} avisos propios`); return; }
@@ -8161,6 +8168,11 @@ const IN = {
     if (areas().some(x => x.id !== a.id && norm(x.n) === norm(n))) { toast('Ya tienes un asunto con ese nombre'); return; }
     a.n = n; guardarAjustes(); const h = $(`#sheet .as-h[data-id="${a.id}"] .sl`); if (h) h.textContent = n;
   }, 600),
+  miNombre:el => {
+    S.ajustes.nombre = el.value.replace(/[<>"'`&{}]/g, '').replace(/\s+/g, ' ').slice(0, 30);
+    const z = $('#sheet .aj[data-sec="nom"] .sl small'); if (z) z.textContent = miNombre() || 'Para que tus avisos te hablen por tu nombre';
+    deb('miNombre', () => { guardarAjustes(); programarAvisos(); }, 500);
+  },
   avTxt:el => {
     ui.avCampo = el.id; const k = el.dataset.k, c = avisoCfg(), x = { titulo:$('#avT').value, texto:$('#avB').value }, b = AVISO_TIPOS[k][c.tono];
     if (x.titulo === b[0] && x.texto === b[1]) delete c.txt[k]; else c.txt[k] = x;
@@ -8169,8 +8181,9 @@ const IN = {
   },
   avPropio:el => {
     const c = avisoCfg(), x = c.propios.find(p => p.id === el.dataset.k); if (!x || (el.dataset.c === 'hora' && !el.value)) return;
-    x[el.dataset.c] = el.value; S.ajustes.avisos = c; avPintar(x.titulo, x.texto);
-    const n = $('.avi.on .av-h .sl'); if (n && n.firstChild) n.firstChild.textContent = x.titulo || 'Aviso nuevo';
+    if (el.dataset.c !== 'hora') ui.avCampo = el.id;
+    x[el.dataset.c] = el.value; S.ajustes.avisos = c; avPintar(avisoLlenar(x.titulo), avisoLlenar(x.texto));
+    const n = $('.avi.on .av-h .sl'); if (n && n.firstChild) n.firstChild.textContent = avisoLlenar(x.titulo) || 'Aviso nuevo';
     deb('avTxt', () => avisoGuardar(avisoCfg()), 500);
   },
   avPlanHora:el => { if (!el.value) return; const c = avisoCfg(); c.planHora = el.value; avisoGuardar(c); },
@@ -8651,7 +8664,7 @@ function arrancar() {
   $$('.view').forEach(s => s.classList.toggle('on', s.id === 'v-' + ui.view));
   hist.base = ui.view;
   estadoS = S.conn.url ? (S.cola.length ? 'pend' : 'ok') : 'sin';
-  $('#capBtn').innerHTML = ic('plus'); $('#menuBtn').innerHTML = ic('more'); $('#backBtn').innerHTML = ic('chevL');
+  $('#menuBtn').innerHTML = ic('more'); $('#backBtn').innerHTML = ic('chevL');
   aplicarCalma();
   render();
   if (datosDanados) setTimeout(() => dialogo({ titulo:'Tus datos guardados estaban dañados', texto:`No se borraron: quedaron apartados en este dispositivo (${datosDanados}). Si tienes tu hoja de Google conectada, vuelve a conectarla para recuperarlos.`, ok:'Entendido', cancelar:'' }), 600);
