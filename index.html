@@ -15,7 +15,7 @@
 <meta name="theme-color" content="#F5F4EF" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#191A17" media="(prefers-color-scheme: dark)">
 <script>/* Aplica el tema elegido antes de pintar, sin parpadeo */try{var t=(JSON.parse(localStorage.getItem("foco.pref"))||{}).tema;var d=t==="dark"||(t!=="light"&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.dataset.theme=d?"dark":"light";document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.content=d?"#191A17":"#F5F4EF"})}catch(e){}</script>
-<link rel="manifest" href="manifest.json?v=91">
+<link rel="manifest" href="manifest.json?v=92">
 <link rel="apple-touch-icon" sizes="180x180" href="icon-180-v4.png">
 <link rel="icon" type="image/png" sizes="512x512" href="icon-512-v4.png">
 <title>Foco</title>
@@ -2675,7 +2675,8 @@ main .group.bandeja-lista > .tr.b-item{background:transparent;border:0;border-bo
 .kc.m .kc-t{font-size:14.5px;line-height:1.3;-webkit-line-clamp:2;line-clamp:2;padding:0}
 .kc.m .kc-m{display:flex;flex-wrap:wrap;align-items:center;gap:0 9px;margin-top:2px;font-size:12px;line-height:1.4;color:var(--mut)}
 .kc.m .kc-m .tag,.kc.m .kc-m .pq{font-size:12px;padding:0;margin:0;background:none;border:0;min-height:0;line-height:1.4}
-.kc.m .kc-m .dot{width:7px;height:7px;margin-right:4px}
+.kc.m .kc-m .tag{gap:5px}
+.kc.m .kc-m .dot{width:7px;height:7px;margin:0}
 .kc.m .kc-pr{display:block;max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .kc-fl{flex:none;width:44px;height:44px;display:grid;place-items:center;background:none;border:0;color:var(--ink)}
 .kc-fl + .kc-fl{margin-left:-6px;margin-right:-10px}
@@ -2686,7 +2687,7 @@ main .group.bandeja-lista > .tr.b-item{background:transparent;border:0;border-bo
   .col .list,.ec-l{gap:0}
   .col > .list:not(.ec-c){border-top:0}
   .board{margin-top:4px}
-  #v-tablero .fbar{margin-top:-14px}
+  #v-tablero .fbar{margin-top:0}
   #v-tablero .coltabs{margin-top:2px}
   .ec{margin-bottom:0;border-bottom:0}
   .ec summary{border-bottom:1px solid var(--ln)}
