@@ -1,4 +1,5 @@
 {
+  "id": "/foco/",
   "name": "Foco",
   "short_name": "Foco",
   "description": "Ingresa, planifica y ejecuta tus pendientes",
@@ -11,6 +12,10 @@
   "theme_color": "#F5F4EF",
   "shortcuts": [
     { "name": "Vaciar la mente", "short_name": "Mente", "description": "Escribe lo que traes en la cabeza", "url": "./?v=mente", "icons": [{ "src": "icon-180-v4.png", "sizes": "180x180", "type": "image/png" }] }
+  ],
+  "screenshots": [
+    { "src": "captura-movil.png", "sizes": "780x1688", "type": "image/png", "form_factor": "narrow", "label": "Hoy: tus tareas principales y las demás del día" },
+    { "src": "captura-escritorio.png", "sizes": "1280x800", "type": "image/png", "form_factor": "wide", "label": "Hoy en la computadora, con la agenda al lado" }
   ],
   "icons": [
     {

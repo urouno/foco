@@ -1,11 +1,10 @@
 // Foco: funciona sin conexión. Cambia la versión cuando subas cambios para forzar la actualización.
 const PREFIJO = 'foco-';
-const CACHE = PREFIJO + 'v87';
+const CACHE = PREFIJO + 'v88';
 const ARCHIVOS = ['./', './index.html', './fonts/instrument-sans.woff2', './fonts/newsreader.woff2', './fonts/ibm-plex-mono-400.woff2', './fonts/ibm-plex-mono-500.woff2', './manifest.json', './icon-180-v4.png', './icon-512-v4.png', './icon-maskable-512-v4.png'];
-const ESPERA_RED = 3500; // con red lenta, después de esto se usa la copia guardada
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(ARCHIVOS)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(ARCHIVOS.map(a => new Request(a, { cache:'reload' })))).then(() => self.skipWaiting()));
 });
 
 // Solo se limpian las cachés antiguas de Foco; las de otras apps del mismo dominio no se tocan.
@@ -28,18 +27,11 @@ self.addEventListener('fetch', e => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return; // Google Apps Script y demás: siempre a la red
 
-  // Documento: primero la red para recibir actualizaciones, pero sin esperar indefinidamente.
+  // Documento: abre al instante con la copia guardada, haya buena señal, mala o ninguna. La versión nueva llega cuando
+  // cambia este archivo (al subir CACHE): se descarga completa detrás y la app avisa. Sin copia, va a la red.
   if (req.mode === 'navigate') {
-    e.respondWith(new Promise(resolve => {
-      let listo = false;
-      const usarCopia = () => caches.match(req, { ignoreSearch:true })
-        .then(r => r || caches.match('./index.html'))
-        .then(r => { if (!listo && r) { listo = true; resolve(r); } return r; });
-      const t = setTimeout(usarCopia, ESPERA_RED);
-      fetch(req)
-        .then(r => { clearTimeout(t); guardar(req, r); if (!listo) { listo = true; resolve(r); } })
-        .catch(() => { clearTimeout(t); usarCopia().then(r => { if (!listo) { listo = true; resolve(r || Response.error()); } }); });
-    }));
+    const esApp = url.href.split(/[?#]/)[0] === self.registration.scope || url.pathname.endsWith('/index.html');
+    e.respondWith((esApp ? caches.open(CACHE).then(c => c.match('./index.html')) : Promise.resolve()).then(r => r || fetch(req)).catch(() => caches.match('./index.html').then(r => r || Response.error())));
     return;
   }
 
