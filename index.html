@@ -14,7 +14,7 @@
 <meta name="theme-color" content="#F5F4EF" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#191A17" media="(prefers-color-scheme: dark)">
 <script>/* Aplica el tema elegido antes de pintar, sin parpadeo */try{var t=(JSON.parse(localStorage.getItem("foco.pref"))||{}).tema;var d=t==="dark"||(t!=="light"&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.dataset.theme=d?"dark":"light";document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.content=d?"#191A17":"#F5F4EF"})}catch(e){}</script>
-<link rel="manifest" href="manifest.json?v=84">
+<link rel="manifest" href="manifest.json?v=85">
 <link rel="apple-touch-icon" sizes="180x180" href="icon-180-v4.png">
 <link rel="icon" type="image/png" sizes="512x512" href="icon-512-v4.png">
 <title>Foco</title>
@@ -1541,7 +1541,7 @@ main .group > .tr .grip{width:22px;margin:-4px -2px -4px -6px}
 @media (max-width:1023px){
 
   .coltabs button{font-size:13.5px}
-  .board{margin:8px calc(-1 * var(--gut)) 0;padding:0 var(--gut);height:auto!important}
+  .board{margin:8px calc(-1 * var(--gut)) 0;padding:0 var(--gut)}
   .col{padding-bottom:4px}
   .col-h{display:none}
   .col .list{flex:none;overflow:visible}
@@ -2736,6 +2736,18 @@ main .group.bandeja-lista > .tr.b-item{background:transparent;border:0;border-bo
 .top-c .opt:disabled{opacity:.45}
 .opt:disabled{opacity:.55;cursor:default}
 .hoy-a > .hoy-top{margin:18px 0 0}
+#v-hoy [data-list="resto"] .grip{position:relative;width:16px;height:44px;margin:-6px 0;opacity:.55}
+#v-hoy [data-list="resto"] .grip::after{content:"";position:absolute;inset:0 -8px 0 -14px}
+#v-hoy [data-list="resto"] .grip svg.i{width:14px;height:14px}
+.et{display:inline-flex;align-items:center;gap:4px;min-width:0;max-width:200px;height:20px;padding:0 7px;border-radius:var(--r-s);font-size:12px;font-weight:500;line-height:20px;white-space:nowrap;color:var(--ink);background:var(--sf2);background:color-mix(in srgb,var(--a) 38%,var(--card))}
+.et > span{overflow:hidden;text-overflow:ellipsis}
+.et.pr{background:transparent;box-shadow:inset 0 0 0 1px var(--ln2)}
+.et.pr svg.i{width:12px;height:12px;flex:none;color:var(--mut)}
+.tr .mt{row-gap:5px;column-gap:8px}
+.tr .mt:has(.et){margin-top:5px!important}
+.tr.b-item .mt{flex-wrap:wrap}
+.kc-et{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+@media (max-width:1023px){.board{align-items:flex-start;overflow-y:hidden}}
 .pq.hab{padding:1px 7px 1px 5px;border:1px solid var(--ln2);border-radius:var(--r-s);font-size:12px;color:var(--ink)}
 .pq.hab svg.i{width:12px;height:12px}
 .ag-r{grid-template-columns:52px minmax(0,1fr) auto;align-items:center;cursor:pointer;transition:opacity var(--t-slow)}
@@ -3297,7 +3309,10 @@ function topDe(para = 'hoy') {
 const topHechas = () => topGuardadas(hoy()).map(byId).filter(t => t && !t.borrado && t.estado === 'hecho');
 function guardarTop(d, ids) {
   const hechas = topGuardadas(d).filter(id => { const t = byId(id); return t && !t.borrado && t.estado === 'hecho' && !ids.includes(id); });
-  const x = S.tops[d] = { ids:[...new Set([...hechas, ...ids])], actualizado:nowISO() };
+  escribirTop(d, { ids:[...new Set([...hechas, ...ids])] });
+}
+function escribirTop(d, cambios) {
+  const x = S.tops[d] = { ids:topGuardadas(d), ...S.tops[d], ...cambios, actualizado:nowISO() };
   encolar('Ajustes', { clave:'top:' + d, valor:JSON.stringify(x), actualizado:x.actualizado });
 }
 function guardarAjustes() {
@@ -4908,9 +4923,12 @@ const recBadge = (t, corto) => t.rec ? `<span class="pq rec${corto ? ' sm' : ''}
 // Máximo 2 o 3 datos por tarjeta: lo que sirve para decidir. El resto vive en el detalle.
 // Datos por relevancia: lo comprometido (hora, duración, seguimiento, límite cercano) siempre se ve;
 // el resto llena el espacio que quede. El orden y los iconos son siempre los mismos.
+// Etiquetas de asunto (con su color) y de proyecto (con carpeta). Van siempre, además de los datos de la tarea.
+const etqAsunto = id => { const a = area(id); return a ? `<span class="et" style="--a:${a.c}"><span>${esc(a.n)}</span></span>` : ''; };
+const etqProyecto = p => p ? `<span class="et pr">${ic('folder')}<span>${esc(p)}</span></span>` : '';
+const etiquetas = t => etqAsunto(t.area) + etqProyecto((t.proyecto || '').trim());
 function metaCorta(t, max = 2, op = {}) {
   const it = [], add = (html, must) => it.push({ html, must, i:it.length });
-  if (op.area) { const a = area(t.area); if (a) add(`<span class="tag"><i class="dot" style="--a:${a.c}"></i>${esc(a.n)}</span>`); }
   if (t.hora) { const f = franja(t); add(`<span class="tag ${f ? 'f-' + f.k : ''}">${t.hora}${f ? ' · ' + f.txt : ''}</span>`, true); }
   if (t.fecha && t.fecha !== hoy() && t.estado !== 'hecho') add(`<span class="tag ${t.fecha < hoy() ? 'f-vencida' : ''}">${ic('cal')}${fechaCorta(t.fecha)}</span>`, t.fecha < hoy());
   if (t.limite && t.estado !== 'hecho') add(`<span class="tag ${t.limite < hoy() ? 'f-vencida' : t.limite === hoy() ? 'f-tarde' : ''}">${ic('flag')}${t.limite < hoy() ? 'Venció ' : 'Vence '}${t.limite === hoy() ? 'hoy' : fechaCorta(t.limite).toLowerCase()}</span>`, t.limite <= addDays(hoy(), 2));
@@ -4918,27 +4936,28 @@ function metaCorta(t, max = 2, op = {}) {
   if (t.rec && t.estado !== 'hecho') add(recBadge(t), true);
   if (op.pomos && t.pomos) add(`<span class="tag">${ic('tomato')}${t.pomos}</span>`);
   const must = it.filter(x => x.must), resto = it.filter(x => !x.must).slice(0, Math.max(0, max - must.length));
-  return [...must, ...resto].sort((a, b) => a.i - b.i).map(x => x.html).join('');
+  return etiquetas(t) + [...must, ...resto].sort((a, b) => a.i - b.i).map(x => x.html).join('');
 }
 // Hábitos y tareas comparten lista en Hoy: los hábitos llevan esta marca para distinguirlos.
 const marcaHabito = () => `<span class="pq hab">${ic('bars')}Hábito</span>`;
 // Fila de Hoy: nombre y datos a la izquierda, casilla a la derecha.
-function filaHoy(t) {
-  return `<div class="tr ${area(t.area) ? 'ca' : ''}" style="--a:${colorA(t.area)}" data-id="${t.id}" data-a="abrir" data-swipe="1">
-    <div class="tb" data-a="abrir" data-id="${t.id}" role="button" tabindex="0" aria-label="Tarea: ${esc(t.titulo)}. Abrir detalle"><div class="tt">${esc(t.titulo)}</div><div class="mt">${t.estado === 'proceso' ? `<span class="pq cur">En curso</span>` : ''}${metaCorta(t, 2, { area:true })}</div></div>
+const asa = () => `<span class="grip" data-grip aria-hidden="true">${ic('grip', 'fill')}</span>`;
+function filaHoy(t, mv) {
+  return `<div class="tr ${area(t.area) ? 'ca' : ''}" style="--a:${colorA(t.area)}" data-id="${t.id}" data-a="abrir" data-swipe="1" ${mv ? 'data-drag="grip"' : ''}>${mv ? asa() : ''}
+    <div class="tb" data-a="abrir" data-id="${t.id}" role="button" tabindex="0" aria-label="Tarea: ${esc(t.titulo)}. Abrir detalle"><div class="tt">${esc(t.titulo)}</div><div class="mt">${t.estado === 'proceso' ? `<span class="pq cur">En curso</span>` : ''}${metaCorta(t, 2)}</div></div>
     <button class="ck hint" data-a="ck" data-id="${t.id}" aria-label="Marcar como hecha: ${esc(t.titulo)}">${ic('check')}</button>
   </div>`;
 }
-function filaHabito(h, d = hoy()) {
+function filaHabito(h, d = hoy(), mv = false) {
   const ok = habCumplido(h, d), racha = statsHabito(h, d).racha;
-  return `<div class="tr hab-tr ${ok ? 'hecha' : ''}" data-a="habAbrir" data-id="${h.id}">
+  return `<div class="tr hab-tr ${ok ? 'hecha' : ''}" data-a="habAbrir" data-id="${h.id}" ${mv ? 'data-drag="grip"' : ''}>${mv ? asa() : ''}
     <div class="tb" data-a="habAbrir" data-id="${h.id}" role="button" tabindex="0" aria-label="Hábito: ${esc(h.titulo)}. Abrir seguimiento"><div class="tt">${esc(h.titulo)}</div>
-      <div class="mt">${marcaHabito()}${h.hora ? `<span class="tag">${h.hora}</span>` : ''}${h.regla ? `<span class="tag">${esc(h.regla)}</span>` : ''}${racha > 1 ? `<span class="tag">Racha ${racha}d</span>` : ''}</div></div>
+      <div class="mt">${marcaHabito()}${etqAsunto(h.area)}${h.hora ? `<span class="tag">${h.hora}</span>` : ''}${h.regla ? `<span class="tag">${esc(h.regla)}</span>` : ''}${racha > 1 ? `<span class="tag">Racha ${racha}d</span>` : ''}</div></div>
     <button class="ck ${ok ? 'on' : 'hint'}" data-a="habCk" data-id="${h.id}" data-d="${d}" aria-label="${ok ? 'Desmarcar' : 'Cumplir'} hábito: ${esc(h.titulo)}">${ic('check')}</button></div>`;
 }
 function filaHecha(t) {
   return `<div class="tr hecha ${area(t.area) ? 'ca' : ''}" style="--a:${colorA(t.area)}" data-a="abrir" data-id="${t.id}">
-    <div class="tb" data-a="abrir" data-id="${t.id}" role="button" tabindex="0" aria-label="Hecha: ${esc(t.titulo)}. Abrir detalle"><div class="tt">${esc(t.titulo)}</div><div class="mt"><span class="tag">${horaDe(t.hecho)}</span>${t.rec ? recBadge(t, true) : ''}${t.pomos ? `<span class="tag">${ic('tomato')}${t.pomos}</span>` : ''}</div></div>
+    <div class="tb" data-a="abrir" data-id="${t.id}" role="button" tabindex="0" aria-label="Hecha: ${esc(t.titulo)}. Abrir detalle"><div class="tt">${esc(t.titulo)}</div><div class="mt">${etiquetas(t)}<span class="tag">${horaDe(t.hecho)}</span>${t.rec ? recBadge(t, true) : ''}${t.pomos ? `<span class="tag">${ic('tomato')}${t.pomos}</span>` : ''}</div></div>
     <button class="ck on" data-a="reabrir" data-id="${t.id}" aria-label="Desmarcar: ${esc(t.titulo)}">${ic('check')}</button></div>`;
 }
 
@@ -5058,10 +5077,10 @@ function pintarBandejaLista(nuevos = [], nuevosBl = []) {
     html += `<div class="sec-t">Por organizar <span class="n">${items.length}</span><span class="sp"></span><span class="sec-acts">${items.length > 1 ? `<button class="lnk2" data-a="bSelModo">${ui.bSel ? 'Cancelar' : 'Seleccionar'}</button>` : ''}${ui.bSel ? '' : `<button class="btn sm pri" data-a="procesar">Organizar${ic('arrowR')}</button>`}</span></div>
       ${ui.bSel ? `<div class="lote-bar"><button class="chip" data-a="bSelTodos">${items.every(t => ui.bSel.has(t.id)) ? 'Ninguno' : 'Todos'}</button><b>${ui.bSel.size} ${ui.bSel.size === 1 ? 'seleccionada' : 'seleccionadas'}</b><button class="btn sm danger" data-a="loteBorrar" ${ui.bSel.size ? '' : 'disabled'} aria-label="Eliminar seleccionadas" title="Eliminar seleccionadas">${ic('trash')}</button><button class="btn sm pri" data-a="loteAbrir" ${ui.bSel.size ? '' : 'disabled'} aria-label="Reasignar asunto a las seleccionadas">Asunto</button></div>` : ''}
       <div class="group ${ui.bSel ? '' : 'bandeja-lista'}">${items.map(t => ui.bSel ? `<button class="tr pl ${ui.bSel.has(t.id) ? 'on' : ''}" style="--a:${t.area ? colorA(t.area) : 'transparent'}" data-a="bSelTog" data-id="${t.id}" aria-pressed="${ui.bSel.has(t.id)}"><span class="ck">${ui.bSel.has(t.id) ? ic('check') : ''}</span>
-        <span class="tb"><span class="tt">${esc(t.titulo)}</span><span class="mt">${metaCorta(t, 2, { area:true })}</span></span></button>`
+        <span class="tb"><span class="tt">${esc(t.titulo)}</span><span class="mt">${metaCorta(t, 2)}</span></span></button>`
         : `<div class="tr b-item ${area(t.area) ? 'ca' : ''} ${nuevos.includes(t.id) ? 'in-anim' : ''}" style="--a:${t.area ? colorA(t.area) : 'transparent'}" data-a="abrir" data-id="${t.id}" data-swipe="1">
         <button class="b-act del b-del" data-a="quitar" data-id="${t.id}" title="Eliminar" aria-label="Eliminar: ${esc(t.titulo)}">${ic('trash')}</button>
-        <div class="tb" data-a="abrir" data-id="${t.id}" role="button" tabindex="0" aria-label="${esc(t.titulo)}. Abrir detalle"><div class="tt">${esc(t.titulo)}</div><div class="mt">${metaCorta(t, 2, { area:true })}</div></div>
+        <div class="tb" data-a="abrir" data-id="${t.id}" role="button" tabindex="0" aria-label="${esc(t.titulo)}. Abrir detalle"><div class="tt">${esc(t.titulo)}</div><div class="mt">${metaCorta(t, 2)}</div></div>
         <div class="b-acts"><button class="b-act" data-a="bDest" data-v="hoy" data-id="${t.id}" aria-label="Pasar a Hoy: ${esc(t.titulo)}">Hoy</button><button class="b-act" data-a="bDest" data-v="algun" data-id="${t.id}" aria-label="Pasar a Algún día: ${esc(t.titulo)}">Algún día</button></div></div>`).join('')}</div>`;
   }
   if (blTodos.length) {
@@ -5069,7 +5088,7 @@ function pintarBandejaLista(nuevos = [], nuevosBl = []) {
       <div class="group bandeja-lista">${blTodos.map(b => {
         const ar = area(b.area);
         return `<div class="tr b-item bl-item ${ar ? 'ca' : ''} ${nuevosBl.includes(b.id) ? 'in-anim' : ''}" style="--a:${ar ? ar.c : 'transparent'}" data-a="blAbrir" data-id="${b.id}">
-          <div class="tb" data-a="blAbrir" data-id="${b.id}" role="button" tabindex="0" aria-label="Idea: ${esc(b.texto)}. Abrir detalle"><div class="tt">${esc(b.texto)}</div>${b.detalle ? `<div class="bl-det">${esc(b.detalle)}</div>` : ''}<div class="mt">${ar ? `<span class="tag"><i class="dot" style="--a:${ar.c}"></i>${esc(ar.n)}</span>` : ''}</div></div>
+          <div class="tb" data-a="blAbrir" data-id="${b.id}" role="button" tabindex="0" aria-label="Idea: ${esc(b.texto)}. Abrir detalle"><div class="tt">${esc(b.texto)}</div>${b.detalle ? `<div class="bl-det">${esc(b.detalle)}</div>` : ''}<div class="mt">${etqAsunto(b.area)}</div></div>
           <div class="b-acts"><button class="b-act conv" data-a="blConvertir" data-id="${b.id}" title="Convertir en tarea" aria-label="Convertir en tarea: ${esc(b.texto)}">Convertir</button><button class="b-act del" data-a="blQuitar" data-id="${b.id}" title="Eliminar" aria-label="Eliminar: ${esc(b.texto)}">${ic('trash')}</button></div>
         </div>`;
       }).join('')}</div>`;
@@ -5152,7 +5171,7 @@ function mnCard(m, nuevos, conTipo) {
     conTipo ? `<span class="mn-tp" style="--c:${T.c}">${ic(T.ic)}${T.n}</span>` : '',
     m.fecha ? `<span class="tag">${ic('cal')}${fechaCorta(m.fecha)}</span>` : '',
     m.retomar ? `<span class="tag f-ahora">${ic('refresh')}Para retomar</span>` : '',
-    showArea ? `<span class="tag"><i class="dot" style="--a:${colorA(m.area)}"></i>${esc(ar.n)}</span>` : '',
+    showArea ? etqAsunto(m.area) : '',
     !conTipo && m.tema ? `<span class="tag">${esc(m.tema)}</span>` : '',
     m.por === 'ia' ? `<span class="tag" title="Afinado con IA">IA</span>` : ''
   ].filter(Boolean).join('');
@@ -5440,10 +5459,26 @@ const diaDe = para => para === 'manana' ? manana() : hoy();
 // Tareas planeadas de un día, sin completar, en su orden de ejecución.
 function tareasDeHoy() { return [...tareasEn('proceso'), ...tareasEn('hoy')].filter(t => !t.fecha || t.fecha >= hoy() || t.estado === 'proceso'); }
 function tareasManana() { const d = manana(); return vivas().filter(t => t.estado === 'prox' && t.fecha === d); }
-// Primero las principales, en el orden que elegiste; después el resto por hora.
+/* «Demás de hoy»: tareas y hábitos pendientes en una sola lista. Empieza por hora (y luego lo que no tiene hora);
+   si arrastras algo, ese día manda tu orden, guardado junto a las principales. Lo que llega después entra en su lugar por hora. */
+function listaHoy() {
+  const top = topDe(), ts = ordenarDia(tareasDeHoy().filter(t => !top.includes(t))), habs = habDeDia(hoy()).filter(h => !habCumplido(h));
+  const xs = [...ts.map(t => ({ id:t.id, h:t.hora, t })), ...habs.map(h => ({ id:h.id, h:h.hora, hb:h }))]
+    .map((x, i) => ({ ...x, i })).sort((a, b) => (a.h ? 0 : 1) - (b.h ? 0 : 1) || (a.h ? hm2min(a.h) - hm2min(b.h) : 0) || a.i - b.i);
+  const o = (S.tops[hoy()] || {}).orden; if (!Array.isArray(o) || !o.length) return xs;
+  const pos = new Map(o.map((id, i) => [id, i])), r = xs.filter(x => pos.has(x.id)).sort((a, b) => pos.get(a.id) - pos.get(b.id));
+  xs.forEach((x, i) => { if (!pos.has(x.id)) r.splice(i ? r.indexOf(xs[i - 1]) + 1 : 0, 0, x); });
+  return r;
+}
+// «ids» puede ser solo una parte (con «Solo trabajo» o desde el Tablero): lo que no se ve conserva su lugar.
+function guardarOrdenHoy(ids) {
+  const todo = listaHoy().map(x => x.id), sub = ids.filter(id => todo.includes(id)); let i = 0;
+  escribirTop(hoy(), { orden:todo.map(id => sub.includes(id) ? sub[i++] : id) });
+}
+// Primero las principales, en el orden que elegiste; después el resto en el orden de su lista.
 function tareasDelDia(para) {
-  const top = topDe(para), ts = para === 'manana' ? tareasManana() : tareasDeHoy();
-  return [...top, ...ordenarDia(ts.filter(t => !top.includes(t)))];
+  const top = topDe(para);
+  return [...top, ...(para === 'manana' ? ordenarDia(tareasManana().filter(t => !top.includes(t))) : listaHoy().filter(x => x.t).map(x => x.t))];
 }
 // Siguiente posición libre al final del día (las nuevas se agregan al final, nunca en medio).
 const sigOrden = para => tareasDelDia(para).reduce((m, t) => Math.max(m, +t.orden || 0), 0) + 1;
@@ -5495,7 +5530,7 @@ function htmlCierre(c) {
   const cand = cierreCand(c), prim = cand.some(t => t.id === c.prim) ? c.prim : (cand[0] || {}).id;
   return cab('<h2>Cerrar el día</h2>') + (cand.length
     ? `<p class="hint cie-h">¿Con qué tarea empiezas mañana? Será tu tarea principal 1.</p>
-    <div class="group" role="radiogroup" aria-label="Primera tarea de mañana">${cand.map(t => `<button class="tr pl ${t.id === prim ? 'on' : ''}" data-a="ciePrim" data-id="${t.id}" style="--a:${colorA(t.area)}" role="radio" aria-checked="${t.id === prim}"><span class="ck">${t.id === prim ? ic('check') : ''}</span><span class="tb"><span class="tt">${esc(t.titulo)}</span><span class="mt">${metaCorta(t, 2, { area:true })}</span></span></button>`).join('')}</div>`
+    <div class="group" role="radiogroup" aria-label="Primera tarea de mañana">${cand.map(t => `<button class="tr pl ${t.id === prim ? 'on' : ''}" data-a="ciePrim" data-id="${t.id}" style="--a:${colorA(t.area)}" role="radio" aria-checked="${t.id === prim}"><span class="ck">${t.id === prim ? ic('check') : ''}</span><span class="tb"><span class="tt">${esc(t.titulo)}</span><span class="mt">${metaCorta(t, 2)}</span></span></button>`).join('')}</div>`
     : '<div class="zero"><h3>Mañana está libre</h3><p>Puedes cerrar así o agregar tareas para mañana.</p><button class="btn u-mt4" data-a="plan" data-v="manana">Agregar tareas</button></div>')
     + `<div class="sh-foot">${pend.length ? '<button class="btn" data-a="ciePaso" data-v="1">Atrás</button>' : '<button class="btn" data-a="cerrarSheet">Cancelar</button>'}<button class="btn pri" data-a="cieFin">Cerrar el día</button></div>`;
 }
@@ -5533,7 +5568,7 @@ function htmlPlan() {
   const { prox, algun } = candidatosPlan(), dia = plan.para === 'manana' ? 'Mañana' : 'Hoy';
   const fila = t => {
     const on = plan.sel.includes(t.id);
-    return `<button class="tr pl ${on ? 'on' : ''}" data-a="plSel" data-id="${t.id}" style="--a:${colorA(t.area)}" aria-pressed="${on}"><span class="ck">${on ? ic('check') : ''}</span><span class="tb"><span class="tt">${esc(t.titulo)}</span><span class="mt">${metaCorta(t, 2, { area:true })}</span></span></button>`;
+    return `<button class="tr pl ${on ? 'on' : ''}" data-a="plSel" data-id="${t.id}" style="--a:${colorA(t.area)}" aria-pressed="${on}"><span class="ck">${on ? ic('check') : ''}</span><span class="tb"><span class="tt">${esc(t.titulo)}</span><span class="mt">${metaCorta(t, 2)}</span></span></button>`;
   };
   const nada = !prox.length && !algun.length, n = plan.sel.length;
   return cab(`<h2>Agregar a ${dia}</h2>`, `<span class="pl-cnt">${n} ${n === 1 ? 'elegida' : 'elegidas'}</span>`) + `
@@ -5581,7 +5616,7 @@ function htmlTop() {
     const corre = t.tareaId === x.id && enMarcha();
     return `<div class="tr top-t ${i ? '' : 'uno'} ${area(x.area) ? 'ca' : ''}" style="--a:${colorA(x.area)}" data-id="${x.id}" data-a="abrir" ${top.length > 1 ? 'data-drag="grip"' : ''}>
       <span class="top-n" ${top.length > 1 ? 'data-grip' : ''} aria-hidden="true">${i + 1}${top.length > 1 ? ic('grip', 'fill') : ''}</span>
-      <div class="tb" data-a="abrir" data-id="${x.id}" role="button" tabindex="0" aria-label="Tarea principal ${i + 1}: ${esc(x.titulo)}. Abrir detalle"><div class="tt">${esc(x.titulo)}</div><div class="mt">${metaCorta(x, 2, { area:true })}</div></div>
+      <div class="tb" data-a="abrir" data-id="${x.id}" role="button" tabindex="0" aria-label="Tarea principal ${i + 1}: ${esc(x.titulo)}. Abrir detalle"><div class="tt">${esc(x.titulo)}</div><div class="mt">${metaCorta(x, 2)}</div></div>
       <button class="ck" data-a="ck" data-id="${x.id}" aria-label="Marcar como hecha: ${esc(x.titulo)}">${ic('check')}</button>
       ${i ? '' : `<button class="btn ${corre ? 'foco' : 'pri'} top-go" data-a="comenzar" data-id="${x.id}">${corre ? 'Volver al enfoque' : 'Comenzar a trabajar'}${ic('arrowR')}</button>`}
     </div>`;
@@ -5595,7 +5630,7 @@ function htmlTopSheet() {
   const top = topDe(), llena = top.length >= MAX_TOP, ids = top.map(t => t.id), libre = t => !ids.includes(t.id);
   const elegida = (t, i) => `<div class="tr" style="--a:${colorA(t.area)}"><span class="top-n" aria-hidden="true">${i + 1}</span><div class="tb"><div class="tt">${esc(t.titulo)}</div></div>
     <span class="top-b"><button class="ib" data-a="topMover" data-id="${t.id}" data-v="-1" ${i ? '' : 'disabled'} aria-label="Subir: ${esc(t.titulo)}">${ic('arrowUp')}</button><button class="ib baja" data-a="topMover" data-id="${t.id}" data-v="1" ${i < top.length - 1 ? '' : 'disabled'} aria-label="Bajar: ${esc(t.titulo)}">${ic('arrowUp')}</button><button class="ib" data-a="topQuitar" data-id="${t.id}" aria-label="Quitar de principales: ${esc(t.titulo)}">${ic('x')}</button></span></div>`;
-  const cand = t => `<button class="tr opt" data-a="topPoner" data-id="${t.id}" style="--a:${colorA(t.area)}" ${llena ? 'disabled' : ''}><span class="tb"><span class="tt">${esc(t.titulo)}</span><span class="mt">${metaCorta(t, 2, { area:true })}</span></span>${ic('plus')}</button>`;
+  const cand = t => `<button class="tr opt" data-a="topPoner" data-id="${t.id}" style="--a:${colorA(t.area)}" ${llena ? 'disabled' : ''}><span class="tb"><span class="tt">${esc(t.titulo)}</span><span class="mt">${metaCorta(t, 2)}</span></span>${ic('plus')}</button>`;
   const { prox } = candidatosPlan();
   const grupos = [['De hoy', tareasDelDia('hoy').filter(libre)], ['Atrasadas', pendientesAnteriores().filter(libre)], ['Mañana', tareasDelDia('manana')], ['Próximas', prox], ['Por organizar', tareasEn('bandeja')]].filter(([, ts]) => ts.length);
   return cab('<h2>Tareas principales</h2>', `<span class="pl-cnt">${top.length} de ${MAX_TOP}</span>`) + `
@@ -5634,15 +5669,14 @@ function renderHoy() {
   // ----- Solo trabajo: filtra lo que sigue, no las principales que elegiste -----
   const barraModo = `<div class="hoy-top"><button class="chip hoy-modo ${modoTrab ? 'on' : ''}" data-a="modoTrabajo" role="switch" aria-checked="${modoTrab}" aria-label="Mostrar solo Trabajo${modoTrab && ocultas ? `. ${ocultas} ${ocultas === 1 ? 'oculta' : 'ocultas'}` : ''}">${ic(modoTrab ? 'check' : 'briefcase')}Solo trabajo${modoTrab && ocultas ? `<small>+${ocultas}</small>` : ''}</button></div>`;
 
-  // ----- Demás tareas y hábitos de hoy: con hora primero (de temprano a tarde), luego sin hora -----
-  const filas = [...resto.map(t => ({ h:t.hora, k:0, html:filaHoy(t) })), ...habPend.map(h => ({ h:h.hora, k:1, html:filaHabito(h) }))]
-    .map((x, i) => ({ ...x, i })).sort((a, b) => (a.h ? 0 : 1) - (b.h ? 0 : 1) || (a.h ? hm2min(a.h) - hm2min(b.h) : 0) || a.k - b.k || a.i - b.i);
+  // ----- Demás tareas y hábitos de hoy, con puntos a la izquierda para arrastrarlos -----
+  const filas = listaHoy().filter(x => fil([x.t || x.hb]).length), mv = filas.length > 1;
   const nada = modoTrab && ocultas ? 'Nada más de Trabajo por ahora.' : top.length || hechas.length || habOk.length ? 'Nada más para hoy.' : hayParaAgregar() ? 'Agrega tareas de Próximas o Algún día.' : 'Anota tus tareas en la Bandeja y elige cuáles son para hoy.';
   const zResto = `<div class="sec-t">Demás de hoy <span class="n">${filas.length}</span><span class="sp"></span><button class="lnk2" data-a="plan" data-v="hoy">${ic('plus')}Agregar</button></div>
-    <div class="group">${filas.map(x => x.html).join('') || `<div class="empty">${nada}</div>`}</div>`;
+    <div class="group" data-list="resto">${filas.map(x => x.t ? filaHoy(x.t, mv) : filaHabito(x.hb, hoy(), mv)).join('') || `<div class="empty">${nada}</div>`}</div>`;
 
   // ----- Atrasadas (días anteriores sin completar): se ven 3 y el resto al pedirlo -----
-  const filaDec = x => `<div class="tr dec ${area(x.area) ? 'ca' : ''}" style="--a:${colorA(x.area)}" data-a="abrir" data-id="${x.id}"><div class="tb" data-a="abrir" data-id="${x.id}" role="button" tabindex="0" aria-label="${esc(x.titulo)}. Abrir detalle"><div class="tt">${esc(x.titulo)}</div><div class="mt">${metaCorta(x, 2, { area:true })}</div></div><button class="qk pri" data-a="pendDest" data-v="hoy" data-id="${x.id}" aria-label="Pasar a hoy: ${esc(x.titulo)}">Hoy</button><button class="ck" data-a="ck" data-id="${x.id}" aria-label="Marcar como hecha: ${esc(x.titulo)}">${ic('check')}</button></div>`;
+  const filaDec = x => `<div class="tr dec ${area(x.area) ? 'ca' : ''}" style="--a:${colorA(x.area)}" data-a="abrir" data-id="${x.id}"><div class="tb" data-a="abrir" data-id="${x.id}" role="button" tabindex="0" aria-label="${esc(x.titulo)}. Abrir detalle"><div class="tt">${esc(x.titulo)}</div><div class="mt">${metaCorta(x, 2)}</div></div><button class="qk pri" data-a="pendDest" data-v="hoy" data-id="${x.id}" aria-label="Pasar a hoy: ${esc(x.titulo)}">Hoy</button><button class="ck" data-a="ck" data-id="${x.id}" aria-label="Marcar como hecha: ${esc(x.titulo)}">${ic('check')}</button></div>`;
   const ANT_VIS = 3, antVis = ui.antTodas ? ant : ant.slice(0, ANT_VIS);
   const zAnt = !ant.length ? '' : `<div class="sec-t">Atrasadas <span class="n n-hot">${ant.length}</span><span class="sp"></span><button class="lnk2" data-a="pendTodasHoy">Mover todas a hoy</button></div>
     <div class="group">${antVis.map(filaDec).join('')}</div>
@@ -5779,7 +5813,6 @@ function cardK(t, col) {
     if (t.rec) out.push(recBadge(t, true));
     if (t.hora && col === 'proceso') out.push(`<span class="tag">${ic('clock')}${t.hora}</span>`);
     if (t.fecha && t.fecha !== hoy() && k !== 'manana') out.push(`<span class="tag ${t.fecha < hoy() ? 'f-vencida' : ''}">${ic('cal')}${fechaCorta(t.fecha)}</span>`);
-    if (ui.f.area === 'todas' && area(t.area)) out.push(`<span class="tag"><i class="dot" style="--a:${colorA(t.area)}"></i>${esc(area(t.area).n)}</span>`);
     if (t.dur) out.push(`<span class="tag">${ic('timer')}${t.dur} min</span>`);
   }
   const tm = T(), suyo = tm.tareaId === t.id && k === 'proceso' && enMarcha() && tm.fase !== 'listo', run = suyo && tm.corriendo;
@@ -5797,7 +5830,7 @@ function cardK(t, col) {
   }[k] || '';
   const mv = `<button class="qk kc-mv" data-a="moverA" data-id="${t.id}" aria-label="Mover a otra columna: ${esc(t.titulo)}">Mover</button>`;
   return `<div class="kc ${k === 'hecho' ? 'hecha' : ''} ${run ? 'run' : ''} ${area(t.area) ? 'ca' : ''}" style="--a:${colorA(t.area)}" data-id="${t.id}" data-a="abrir" data-drag>
-    <div class="kc-h"><div class="kc-t" data-a="abrir" data-id="${t.id}" role="button" tabindex="0" aria-label="${esc(t.titulo)}. Abrir detalle">${esc(t.titulo)}</div>${k === 'hecho' ? `<span class="ck on" aria-hidden="true">${ic('check')}</span>` : `<button class="ck" data-a="ck" data-id="${t.id}" aria-label="Marcar como hecha: ${esc(t.titulo)}">${ic('check')}</button>`}</div>${enf}<div class="kc-f ${k === 'proceso' ? 'pr' : ''}"><div class="mt">${out.slice(0, 2).join('')}</div><span class="kc-b">${mv}${qk}</span></div></div>`;
+    <div class="kc-h"><div class="kc-t" data-a="abrir" data-id="${t.id}" role="button" tabindex="0" aria-label="${esc(t.titulo)}. Abrir detalle">${esc(t.titulo)}</div>${k === 'hecho' ? `<span class="ck on" aria-hidden="true">${ic('check')}</span>` : `<button class="ck" data-a="ck" data-id="${t.id}" aria-label="Marcar como hecha: ${esc(t.titulo)}">${ic('check')}</button>`}</div>${(e => e ? `<div class="kc-et">${e}</div>` : '')(etiquetas(t))}${enf}<div class="kc-f ${k === 'proceso' ? 'pr' : ''}"><div class="mt">${out.slice(0, 2).join('')}</div><span class="kc-b">${mv}${qk}</span></div></div>`;
 }
 function renderTablero() {
   const v = $('#v-tablero');
@@ -5824,7 +5857,10 @@ function renderTablero() {
   if (prevLeft == null) ui.colIr = true; // al entrar, la columna activa queda a la vista
   else b.scrollLeft = prevLeft;
   if (ui.colIr) requestAnimationFrame(() => { ui.colIr = false; const c = $(`.col[data-col="${ui.col}"]`, b); if (c) b.scrollLeft = Math.max(0, c.offsetLeft - 16); });
-  b.addEventListener('scroll', () => { clearTimeout(ui._bt); ui._bt = setTimeout(colActiva, 70); }, { passive:true });
+  // En el teléfono el alto sigue a la columna visible (también al abrir «Mañana» o mientras arrastras).
+  if (ui._ro) ui._ro.disconnect();
+  if (window.ResizeObserver) { ui._ro = new ResizeObserver(() => ajustarBoard()); $$('.col', b).forEach(c => ui._ro.observe(c)); }
+  b.addEventListener('scroll', () => { if (!desk()) ajustarBoard(); clearTimeout(ui._bt); ui._bt = setTimeout(colActiva, 70); }, { passive:true });
 }
 function colActiva() {
   const b = $('#board'); if (!b) return;
@@ -5836,7 +5872,12 @@ function ajustarBoard() {
   const b = $('#board'); if (!b) return;
   const top = b.getBoundingClientRect().top + scrollY;
   const extra = document.body.classList.contains('has-mini') ? ($('#mini')?.offsetHeight || 56) : 0;
-  b.style.height = Math.max(340, innerHeight - top - (desk() ? 32 : ($('#tabs')?.offsetHeight || 64) + 10) - extra) + 'px';
+  const libre = innerHeight - top - (desk() ? 32 : ($('#tabs')?.offsetHeight || 64) + 20) - extra;
+  if (desk()) { b.style.height = Math.max(340, libre) + 'px'; return; }
+  // Antes el tablero medía lo que la columna más larga y las cortas dejaban un gran espacio vacío. Ahora cuenta solo lo que se ve.
+  const r = b.getBoundingClientRect(), vis = $$('.col', b).filter(c => { const x = c.getBoundingClientRect(); return x.right > r.left + 4 && x.left < r.right - 4; });
+  const h = Math.ceil(Math.max(200, libre, ...vis.map(c => c.offsetHeight))) + 'px';
+  if (b.style.height !== h) b.style.height = h;
 }
 
 /* ================= Vista: Hábitos ================= */
@@ -5906,7 +5947,7 @@ function renderRutinas() {
             <span class="tag ${esLim ? 'hab-lim' : ''}">${ic(esLim ? 'shield' : 'repeat')}${esLim ? 'Control' : 'Rutina'} · ${esc(recCorto(h.rec) || 'Diaria')}</span>
             ${h.hora ? `<span class="tag">${ic('clock')}${h.hora}</span>` : ''}
             ${h.regla ? `<span class="tag">${esc(h.regla)}</span>` : ''}
-            ${ar ? `<span class="tag"><i class="dot" style="--a:${ar.c}"></i>${esc(ar.n)}</span>` : ''}
+            ${etqAsunto(h.area)}
           </div>
         </div>
         <div class="hab-kpis">
@@ -6473,6 +6514,7 @@ function ayuda(k) {
     hoy:{ d:'Lo que toca hoy: tus tres tareas principales, las demás tareas y tus hábitos.', p:[
       ['star', 'Tareas principales', 'Elige hasta tres y arrástralas desde su número para cambiar el orden. Si completas una, sube la siguiente.'],
       ['play', 'Comenzar a trabajar', 'Abre el enfoque con tu tarea principal. El reloj empieza cuando tocas «Empezar».'],
+      ['list', 'Demás de hoy', 'Va por hora. Arrastra desde los puntos de la izquierda si prefieres otro orden.'],
       ['briefcase', 'Solo trabajo', 'Muestra solo lo de Trabajo en el resto de la pantalla.'],
       ['repeat', 'Hábitos', 'Aparecen con la marca «Hábito». Al marcarlos aquí cuentan para tu semana y tu racha.'],
       ['cal', 'Agenda', 'Lo que tiene hora, en orden, con una línea que indica la hora actual.'],
@@ -7869,7 +7911,7 @@ function colocar(st) {
   // En el espacio vacío de una columna, cuenta la columna.
   const zona = el.closest('details.ec') || el.closest('.col:not([data-col="proceso"])'), list = el.closest('[data-list]') || (zona && $('[data-list]', zona));
   if (!list) return;
-  if (!st.enBoard && list.dataset.list !== st.origen) return; // fuera del Tablero solo se reordenan las principales
+  if (!st.enBoard && list.dataset.list !== st.origen) return; // fuera del Tablero cada lista se ordena por separado
   $$('.dz.over').forEach(c => c.classList.remove('over')); if (list.dataset.list !== st.origen) list.classList.add('dz', 'over');
   $$('.col.over').forEach(c => c.classList.remove('over'));
   const col = list.closest('.col'); if (col) col.classList.add('over');
@@ -7963,6 +8005,7 @@ function dFin(e) {
   });
 }
 function soltar(id, destino, ids, el) {
+  if (destino === 'resto') { guardarOrdenHoy(ids); registrarOrdenDia('hoy'); renderVista(); return; }
   const t = byId(id); if (!t) return;
   if (destino === 'top') { guardarTop(hoy(), ids); registrarOrdenDia('hoy'); renderVista(); return; }
   if (destino === 'hecho') { if (t.estado !== 'hecho') completar(t, el); renderVista(); return; }
@@ -7970,11 +8013,12 @@ function soltar(id, destino, ids, el) {
   const prev = fotoT(t), cambia = destinoDe(t) !== destino, dia = ['hoy', 'manana'].includes(destino);
   if (cambia) moverTarea(t, destino);
   ids.forEach((x, i) => { const o = byId(x); if (o && +o.orden !== i) { o.orden = i; upsertT(o); } });
+  if (destino === 'hoy') guardarOrdenHoy(ids);
   if (dia) { registrarOrdenDia(destino); ui.ab[destino === 'hoy' ? 'ecHoy' : 'ecManana'] = true; }
   renderVista();
   if (cambia) toast(`«${t.titulo}» pasó a ${DEST_N[destino]}`, 'Deshacer', () => { Object.assign(t, prev); upsertT(t); renderVista(); });
-  // El orden manual cuenta entre tareas sin hora: las que tienen hora siguen su horario y las principales se ordenan en Hoy.
-  else if (dia && t.hora && tareasDelDia(destino).findIndex(x => x.id === id) !== ids.indexOf(id)) toast(AVISO_HORA);
+  // En Mañana el orden manual cuenta entre tareas sin hora: las que tienen hora siguen su horario.
+  else if (destino === 'manana' && t.hora && tareasDelDia(destino).findIndex(x => x.id === id) !== ids.indexOf(id)) toast(AVISO_HORA);
 }
 document.addEventListener('touchstart', e => {
   D.lastTouch = Date.now();
