@@ -517,6 +517,8 @@ body.dragging .board{scroll-snap-type:none}
 .sh-top .grab::before{content:"";height:5px;border-radius:3px;}
 .sh-row{display:flex;align-items:center;gap:12px;min-height:46px}
 .sh-row h2{margin:0;flex:1;min-width:0;overflow-wrap:anywhere}
+/* En el detalle, «Tarea» no se parte al guardar: el aviso «Guardado en este dispositivo» baja de renglón */
+.sh-row h2:has(+ #savedTag){flex:1 0 auto}
 .sh-row .x{color:var(--mut)}
 .sh-row .x svg.i{width:var(--ic-m);height:var(--ic-m)}
 .sh-row .x:focus-visible{outline-offset:-2px}
@@ -7787,6 +7789,7 @@ const ACT = {
   mnOrdenar:() => {
     const ta = $('#mnIn'); if (!ta) return;
     const txt = ta.value.trim();
+    if (!txt && Date.now() - (ui.mnLimpio || 0) < 700) return; // segundo toque en «Ordenar»: tus pensamientos ya se guardaron
     if (!txt) { sacudir($('#mnBox'), 'Escribe primero lo que traes en la cabeza'); ta.focus(); return; }
     ui.mnLimpio = 0;
     const segs = mnSegmentar(txt), vistos = new Set(mnAbiertos().map(m => norm(m.texto))), creados = [], vol = uid();
@@ -8150,6 +8153,7 @@ const ACT = {
   rutFiltro:el => { rutEstado().filtro = el.dataset.v; renderRutinas(); },
   rutCrear:() => {
     const R = rutEstado(), tit = limpiarTitulo(R.titulo || '');
+    if (!tit && Date.now() - (ui.rutVacio || 0) < 700) return; // segundo toque en «Guardar hábito»: ya se guardó
     if (!tit) { sacudir($('#rutIn'), 'Escribe el nombre del hábito'); $('#rutIn')?.focus(); return; }
     if (habVivos().some(x => norm(x.titulo) === norm(tit))) {
       sacudir($('#rutIn'), 'Ya tienes un hábito activo con ese nombre');
@@ -8158,7 +8162,7 @@ const ACT = {
     const rec = R.freq === 'semanal' ? 'semanal:' + (R.dias.length ? R.dias.join(',') : '1') : R.freq;
     const hora = R.hora ? min2hm(hm2min(R.hora)) : '';
     const h = nuevoHabito(tit, { tipo:R.tipo || 'accion', area:R.area || '', rec, hora, momento:hora ? '' : R.momento || '', regla:(R.regla || '').trim().slice(0, 80) });
-    R.titulo = ''; R.hora = ''; R.momento = ''; R.regla = ''; ui.rutAb = false;
+    R.titulo = ''; R.hora = ''; R.momento = ''; R.regla = ''; ui.rutAb = false; ui.rutVacio = Date.now();
     renderVista();
     toast(`Hábito creado: «${h.titulo}»`, 'Ver Hoy', () => ir('hoy'), 'check');
     if (desk()) setTimeout(() => $('#rutIn')?.focus(), 50);
