@@ -2825,7 +2825,7 @@ body.inmersivo #fab{display:none!important}
 .pr-h b{font-family:var(--ff-m);font-weight:500;font-size:14px}
 .pr-h .hab-mini-bar{grid-column:1/-1;display:block;max-width:none;margin:0;height:3px}
 .pr-mas{margin-top:20px}
-.hd-t.linea{display:flex;flex-wrap:nowrap;align-items:baseline;gap:12px}
+.hd-t.linea{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 12px}
 .hd-t.linea .hd-r{flex:none}
 .hd-t.linea #hSub{margin:0;min-width:0;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sp-p > summary .sp-i{width:16px;height:16px;flex:none;color:var(--mut)}
@@ -5027,7 +5027,7 @@ const VISTAS = [
 const GRUPOS = [
   { k:'hoy', n:'Hoy', ic:'cal', vs:['hoy', 'enfoque'], ocultas:['enfoque'] },
   { k:'tablero', n:'Tablero', ic:'kanban', vs:['tablero'] },
-  { k:'progreso', n:'Hábitos', ic:'bars', vs:['rutinas'] }
+  { k:'progreso', n:'Hábitos', ic:'repeat', vs:['rutinas'] }
 ];
 const subVistas = g => g.vs.filter(v => !(g.ocultas || []).includes(v));
 const grupoDe = v => GRUPOS.find(g => g.vs.includes(v)) || { k:'-' + v, vs:[v] };
@@ -5338,7 +5338,7 @@ function renderSeguro() {
 function actualizarLock() {
   const on = s => $(s).classList.contains('on'), dlg = on('#dlg'), hoja = !!ui.sheet, pr = on('#proc'), gu = on('#onb');
   document.documentElement.classList.toggle('lock', hoja || pr || gu || dlg);
-  ['#hdr', 'main', '#tabs', '#mini'].forEach(s => { $(s).inert = hoja || pr || gu || dlg; });
+  ['#hdr', 'main', '#tabs', '#mini', '#fab'].forEach(s => { $(s).inert = hoja || pr || gu || dlg; });
   $('#proc').inert = hoja || gu || dlg; $('#sheet').inert = gu || dlg; $('#onb').inert = dlg;
   programarHist();
 }
@@ -5520,7 +5520,7 @@ function metaCorta(t, max = 2, op = {}) {
   return etiquetas(t) + [...must, ...resto].sort((a, b) => a.i - b.i).map(x => x.html).join('');
 }
 // En la agenda, los hábitos llevan esta marca para distinguirlos de las tareas.
-const marcaHabito = () => `<span class="pq hab">${ic('bars')}Hábito</span>`;
+const marcaHabito = () => `<span class="pq hab">${ic('repeat')}Hábito</span>`;
 // Fila de Hoy: nombre y datos a la izquierda, casilla a la derecha.
 const asa = () => `<span class="grip" data-grip aria-hidden="true">${ic('grip', 'fill')}</span>`;
 function filaHoy(t, mv) {
@@ -5695,7 +5695,7 @@ function guardarBor(v) { if ((S.capBor || '') === v) return; S.capBor = v; save(
 async function capturarDe(sel, estado = 'bandeja', extra = {}) {
   if (ui.capturando) return [];
   ui.capturando = true;
-  try { return await capturarDe_(sel, estado, extra); } finally { setTimeout(() => { ui.capturando = false; }, 250); }
+  try { return await capturarDe_(sel, estado, extra); } finally { setTimeout(() => { ui.capturando = false; }, 700); }
 }
 async function capturarDe_(sel, estado, extra) {
   const ta = $(sel); if (!ta) return [];
@@ -7411,7 +7411,7 @@ const GLOSARIO = [
   ['Asunto', 'El tema de la tarea, como Trabajo o Personal. Es opcional.'],
   ['Proyecto', 'Varias tareas con un mismo objetivo, como «Mudanza». Es opcional.']
 ];
-const GUIA = [['hoy', 'Hoy', 'cal'], ['bandeja', 'Por organizar', 'inbox'], ['mente', 'Vacía tu mente', 'brain'], ['tablero', 'Tablero', 'kanban'], ['rutinas', 'Hábitos', 'bars'], ['enfoque', 'Enfoque', 'focus'], ['progreso', 'Progreso', 'chart'], ['opciones', 'Opciones', 'gear']];
+const GUIA = [['hoy', 'Hoy', 'cal'], ['bandeja', 'Por organizar', 'inbox'], ['mente', 'Vacía tu mente', 'brain'], ['tablero', 'Tablero', 'kanban'], ['rutinas', 'Hábitos', 'repeat'], ['enfoque', 'Enfoque', 'focus'], ['progreso', 'Progreso', 'chart'], ['opciones', 'Opciones', 'gear']];
 function htmlAyuda(v) {
   return cab('<h2>Cómo funciona Foco</h2>') + `
     <p class="help-d">Saca los pendientes de tu cabeza, decide qué toca y haz una cosa a la vez.</p>
