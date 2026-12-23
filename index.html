@@ -8280,7 +8280,14 @@ const ACT = {
     const t = dtT(); if (!t || !t.rec) return;
     saltarRec(t); dtRefrescar();
   },
-  bitAdd:() => { const t = dtT(), bi = $('#bitIn'); if (!bi || !bi.value.trim()) { sacudir($('#bitBox'), 'Escribe la nota primero'); bi && bi.focus(); return; } agregarNota(t, bi.value); dtRefrescar(); setTimeout(() => $('#bitIn')?.focus(), 50); },
+  bitAdd:() => {
+    const t = dtT(), bi = $('#bitIn');
+    if (!bi || !bi.value.trim()) {
+      if (bi && Date.now() - (ui.bitVacio || 0) < 700) return; // segundo toque o segundo «intro»: la nota ya se guardó
+      sacudir($('#bitBox'), 'Escribe la nota primero'); bi && bi.focus(); return;
+    }
+    agregarNota(t, bi.value); ui.bitVacio = Date.now(); dtRefrescar(); setTimeout(() => $('#bitIn')?.focus(), 50);
+  },
   dtBorrar:async () => {
     const t = dtT(); if (!t) return;
     if (t.rec && t.estado !== 'hecho') {
