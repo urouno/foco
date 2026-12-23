@@ -2839,6 +2839,34 @@ body.inmersivo #fab{display:none!important}
 .py-i button svg.i{width:22px;height:22px}
 .py-i button.on{border-color:var(--ink);background:var(--sf2);color:var(--ink)}
 @media (hover:hover){.py-i button:hover{background:var(--sf2);color:var(--ink)}}
+/* ----- Hábitos: ícono propio, grupos por momento del día y orden a mano ----- */
+.mo-m{--mo:#F8F0D4;--mo-i:#EDD995} .mo-t{--mo:#F8E8D9;--mo-i:#EEC8A6} .mo-n{--mo:#E3E7F1;--mo-i:#C2CCE3} .mo-x{--mo:#ECEBE4;--mo-i:#D6D6CD}
+:root[data-theme="dark"] .mo-m{--mo:#2B2819;--mo-i:#50471F} :root[data-theme="dark"] .mo-t{--mo:#2F241B;--mo-i:#5A3D29} :root[data-theme="dark"] .mo-n{--mo:#1F2432;--mo-i:#38435F} :root[data-theme="dark"] .mo-x{--mo:#232420;--mo-i:#3A3B35}
+.hab-grp{margin-top:12px;padding:0 12px;background:var(--mo);border-radius:var(--r-c)}
+:root:not([data-theme="dark"]) :is(.hab-grp,.hab-card){--mut:#55564F;--mut2:#5E5F58;--ln2:#8F8F85}
+.hab-gh{display:flex;align-items:center;gap:8px;margin:0;padding:12px 0 6px;font-size:14px;font-weight:600;color:var(--ink)}
+.hab-gh svg.i{width:18px;height:18px}
+.hab-gh small{margin-left:auto;font-size:13px;font-weight:400;color:var(--mut)}
+.hab-grp .hab-list{border-top:0}
+.hab-grp .hab-card{border-bottom:0;border-top:1px solid color-mix(in srgb,var(--ink) 10%,transparent)}
+.hab-i{display:inline-grid;place-items:center;flex:none;width:32px;height:32px;border-radius:var(--r-c);background:var(--mo-i);color:var(--ink)}
+.hab-i svg.i{width:18px;height:18px}
+.hab-card .grip{width:20px;height:44px;margin:-4px -4px -4px -6px;opacity:.55}
+.hab-card.drag-ghost{padding:8px 12px;background:var(--mo)}
+.hab-grp .dz.over{background:transparent}
+.hab-wk-head{padding-left:12px;padding-right:12px;margin-top:4px}
+.hab-tip{margin:12px 0 0;font-size:14px;color:var(--mut)}
+.pr-hn .hab-i{width:26px;height:26px;margin-right:10px;vertical-align:middle}
+.pr-hn .hab-i svg.i{width:15px;height:15px}
+@media (max-width:1023px){
+  .hab-card{flex-wrap:wrap;gap:6px 10px;padding:8px 0 12px}
+  .hab-card-top{flex-direction:row;align-items:center;justify-content:space-between;gap:10px}
+  #v-rutinas .hab-card-top .tt{font-size:16px;letter-spacing:0}
+  .hab-kpis{gap:8px}
+  /* Los días de la semana siguen a la vista al bajar */
+  .hab-wk-head{position:sticky;top:calc(var(--hdr,79px) - 1px);z-index:calc(var(--z-base) + 4);background:var(--bg);padding-top:8px;padding-bottom:10px;margin:0 0 -4px}
+  .hab-card .hab-wk,.hab-wk-cols{width:100%}
+}
 /* Despliegues */
 details{display:flow-root}
 summary .chev{transition:transform var(--t-slow) var(--ease)}
@@ -2943,6 +2971,14 @@ function txtHM(min) { const h = Math.floor(min / 60), m = Math.round(min % 60); 
 
 /* Íconos (trazo, sin emojis) */
 const IC = {
+  cafe:'<path d="M17 8h1a4 4 0 0 1 0 8h-1M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4zM6 2v2M10 2v2M14 2v2"/>',
+  pesa:'<path d="M6 5v14M18 5v14M2.5 9v6M21.5 9v6M6 12h12"/>',
+  celular:'<rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/>',
+  plato:'<path d="M3 2v7a2 2 0 0 0 2 2h4a2 2 0 0 0 2-2V2M7 2v20M21 15V2a5 5 0 0 0-5 5v6a2 2 0 0 0 2 2h3zm0 0v7"/>',
+  cara:'<circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01"/>',
+  pastilla:'<path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7zM8.5 8.5l7 7"/>',
+  hoja:'<path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10zM2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>',
+  cama:'<path d="M2 4v16M2 8h18a2 2 0 0 1 2 2v10M2 17h20M6 8v9"/>',
   sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M6.3 17.7l-1.4 1.4M19.1 4.9l-1.4 1.4"/>',
   more:'<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>',
   search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
@@ -4236,7 +4272,26 @@ function registrarEvento(tipo) {
   if (newLvl > prevLvl) celebrarNivel(newLvl);
 }
 /* ================= Hábitos: seguimiento diario, semanal, mensual y anual ================= */
-const habVivos = () => (S.habitos || []).filter(h => !h.borrado).sort((a, b) => (+a.orden || 0) - (+b.orden || 0) || (a.hora || '99').localeCompare(b.hora || '99') || a.titulo.localeCompare(b.titulo, 'es'));
+// Los que acomodaste a mano van primero (orden corto: 0, 1, 2…); los demás, por hora y luego por antigüedad.
+const habAMano = h => (+h.orden || 0) < 1000 ? 0 : 1;
+const habVivos = () => (S.habitos || []).filter(h => !h.borrado).sort((a, b) => habAMano(a) - habAMano(b) || (habAMano(a) ? 0 : (+a.orden || 0) - (+b.orden || 0)) || (a.hora || '99').localeCompare(b.hora || '99') || String(a.creado || '').localeCompare(String(b.creado || '')) || a.titulo.localeCompare(b.titulo, 'es'));
+// Momento del día: lo da la hora; sin hora, el que elegiste.
+const MOMENTOS = [['m', 'Por la mañana', 'sunrise', 'Mañana'], ['t', 'Por la tarde', 'sun', 'Tarde'], ['n', 'Por la noche', 'moon', 'Noche'], ['', 'A cualquier hora', 'clock', 'Cualquiera']];
+const momentoHora = h => { const m = hm2min(h); return m < 300 || m >= 1140 ? 'n' : m < 720 ? 'm' : 't'; };
+const momentoDe = h => h.hora ? momentoHora(h.hora) : h.momento || '';
+const ICONOS_H = [
+  ['cafe', 'Café', 'cafe|taza|\\bte\\b'], ['celular', 'Celular', 'redes|celular|pantalla|telefono|instagram|tiktok'], ['cama', 'Dormir', 'dormir|dorm|sueno|acostar|despertar(me|se)|levantar|siesta'],
+  ['gota', 'Agua', 'agua|hidrat|banar|bano|ducha'], ['pesa', 'Ejercicio', 'gym|gimnasio|ejercicio|pesas|entren|correr|caminar|yoga|estira|deporte|bici|nadar|pasos'],
+  ['libro', 'Leer y estudiar', 'leer|lectura|libro|estudi|curso|ingles|idioma|aprend'], ['hoja', 'Calma', 'medita|respira|calma|relaj|orar|rezar|gratitud|agradec'],
+  ['cara', 'Cuidado personal', 'facial|cara|piel|dientes|cepill|crema|bloqueador|afeit'], ['pastilla', 'Medicina', 'pastilla|medic|vitamina|suplement|creatina'],
+  ['plato', 'Comida', 'comer|comida|desayun|cenar|cena|fruta|verdura|azucar|dieta|cocina|ayun|proteina|refresco|alcohol'], ['musica', 'Música', 'music|piano|guitarra|cantar|produccion'],
+  ['pencil', 'Escribir', 'escrib|diario|journal|anotar|dibuj|planear'], ['dinero', 'Dinero', 'dinero|gasto|ahorr|finanza|comprar'], ['casa', 'Casa', 'casa|limpi|orden|tender|lavar|barrer|basura'],
+  ['gente', 'Personas', 'familia|amig|hijo|mama|papa|llamar|pareja'], ['briefcase', 'Trabajo', 'trabajo|correo|ventas|cliente|reporte'], ['camara', 'Contenido', 'contenido|video|foto|publicar|grabar'],
+  ['corazon', 'Salud', 'salud|peso|presion'], ['shield', 'Límite', ''], ['repeat', 'Rutina', ''], ['star', 'Favorito', ''], ['flame', 'Reto', ''], ['bulb', 'Ideas', ''], ['sun', 'Sol', '']
+].map(([k, n, re]) => ({ k, n, re:re ? new RegExp('\\b(?:' + re + ')') : null }));
+// El que elegiste; si no, uno según el nombre; si nada coincide, el de su tipo.
+const icoHab = h => { if (ICONOS_H.some(i => i.k === h.ico)) return h.ico; const q = norm(h.titulo), x = ICONOS_H.find(i => i.re && i.re.test(q)); return x ? x.k : h.tipo === 'limite' ? 'shield' : 'repeat'; };
+const icoHabHtml = h => `<span class="hab-i mo-${momentoDe(h) || 'x'}" aria-hidden="true">${ic(icoHab(h))}</span>`;
 const habById = id => (S.habitos || []).find(h => h.id === id);
 const habToca = (h, d) => !!h && !h.borrado && d >= (h.desde || diaDeISO(h.creado) || d) && coincideRec(h.rec || 'diaria', d);
 const habDeDia = d => habVivos().filter(h => habToca(h, d));
@@ -5113,7 +5168,7 @@ function leerRespaldo(o) {
       resultado:rTxt(t.resultado, 1000), pausa:estado === 'pausa' && t.pausa && typeof t.pausa === 'object' ? { f:rDia(t.pausa.f), h:rHora(t.pausa.h), e:Object.hasOwn(ESTADOS, t.pausa.e) ? t.pausa.e : 'prox' } : null, limite:rDia(t.limite), seg:rDia(t.seg), solOk:'',
       reprog:{ o:rDia(r.o), d:r.d ? 1 : 0, n:rNum(r.n, 9999), h:rLista(r.h).slice(-30).map(x => ({ de:rTxt(x.de, 16), a:rTxt(x.a, 16), t:rIso(x.t), p:x.p === 'auto' ? 'auto' : 'tu' })) } };
   }).filter(t => ok(t) && t.titulo);
-  const habitos = rLista(o.habitos).filter(vivo).map(h => ({ ...base(h), titulo:rTxt(h.titulo, MAX_TITULO).trim(), tipo:h.tipo === 'limite' ? 'limite' : 'accion', area:rId(h.area), rec:rRec(h.rec) || 'diaria', hora:rHora(h.hora), regla:rTxt(h.regla, 80),
+  const habitos = rLista(o.habitos).filter(vivo).map(h => ({ ...base(h), titulo:rTxt(h.titulo, MAX_TITULO).trim(), tipo:h.tipo === 'limite' ? 'limite' : 'accion', area:rId(h.area), rec:rRec(h.rec) || 'diaria', hora:rHora(h.hora), regla:rTxt(h.regla, 80), momento:['m', 't', 'n'].includes(h.momento) ? h.momento : '', ico:ICONOS_H.some(i => i.k === h.ico) ? h.ico : '',
     desde:rDia(h.desde) || diaDeISO(rIso(h.creado)) || hoy(), orden:+h.orden || 0, reg:Object.fromEntries(Object.entries(h.reg && typeof h.reg === 'object' ? h.reg : {}).filter(([d, v]) => rDia(d) && v === 1)) })).filter(h => ok(h) && h.titulo);
   const backlog = rLista(o.backlog).filter(vivo).map(b => ({ ...base(b), texto:rTxt(b.texto, MAX_TITULO).trim(), detalle:rTxt(b.detalle, 3000), area:rId(b.area), tipo:'idea' })).filter(b => ok(b) && b.texto);
   const mente = rLista(o.mente).filter(vivo).filter(m => Object.hasOwn(MN_TIPOS, m.tipo)).map(m => ({ ...base(m), texto:rTxt(m.texto, 1000).trim(), tipo:m.tipo, sug:Object.hasOwn(MN_TIPOS, m.sug) ? m.sug : '', conf:/^[a-z]{1,10}$/.test(m.conf) ? m.conf : '', por:m.por === 'tu' ? 'tu' : 'local', importante:!!m.importante, tema:rTxt(m.tema, 24), area:rId(m.area), fecha:rDia(m.fecha), urgente:!!m.urgente, apoyo:!!m.apoyo,
@@ -6395,7 +6450,7 @@ function renderRutinas() {
   const sem = diasSemanaActual(), hoyS = hoy();
   const dNombres = ['Lu', 'Ma', 'Mi', 'Ju', 'Vi', 'Sá', 'Do'];
   // Lo opcional va plegado; el resumen dice con qué valores se guardaría.
-  const resumen = [R.freq === 'laboral' ? 'Lunes a viernes' : R.freq === 'semanal' ? recCorto('semanal:' + R.dias.join(',')) : 'Todos los días', R.hora && horaTxt(R.hora), (R.regla || '').trim()].filter(Boolean).join(' · ');
+  const resumen = [R.freq === 'laboral' ? 'Lunes a viernes' : R.freq === 'semanal' ? recCorto('semanal:' + R.dias.join(',')) : 'Todos los días', R.hora ? horaTxt(R.hora) : (MOMENTOS.find(m => m[0] && m[0] === R.momento) || [])[1], (R.regla || '').trim()].filter(Boolean).join(' · ');
   const form = `<div class="panel rut-form" id="rutForm">
     <div class="rut-form-h"><h3 role="heading" aria-level="2">Nuevo hábito</h3>${todos.length ? `<button type="button" class="ib rut-cerrar" data-a="rutForm" aria-label="Cerrar formulario">${ic('x')}</button>` : ''}</div>
     ${!todos.length ? `<div class="f-sec"><span class="f-l">Empieza con un ejemplo o escribe el tuyo</span><div class="chips">${HAB_EJEMPLOS.map((e, idx) => `<button type="button" class="chip ${R.titulo === e.t ? 'on' : ''}" data-a="habEj" data-v="${idx}">${ic(e.tipo === 'limite' ? 'shield' : 'repeat')}${esc(e.t)}</button>`).join('')}</div></div>` : ''}
@@ -6412,6 +6467,7 @@ function renderRutinas() {
       <div class="chips">${[['diaria', 'Todos los días'], ['laboral', 'Lunes a viernes'], ['semanal', 'Ciertos días']].map(([k, n]) => `<button type="button" class="chip ${R.freq === k ? 'on' : ''}" data-a="rutFreq" data-v="${k}">${n}</button>`).join('')}</div>
       ${R.freq === 'semanal' ? `<div class="days" role="group" aria-label="Días de la semana">${DIAS1.map((d, i) => `<button type="button" class="${R.dias.includes(i) ? 'on' : ''}" data-a="rutDia" data-v="${i}" aria-label="${DIAS[i]}" aria-pressed="${R.dias.includes(i)}">${d}</button>`).join('')}</div>` : ''}
     </div>
+    <div class="f-sec u-mt3" data-momento ${R.hora ? 'style="display:none"' : ''}><span class="f-l">Momento del día</span><div class="chips">${MOMENTOS.map(([k, , i, n]) => `<button type="button" class="chip ${(R.momento || '') === k ? 'on' : ''}" data-a="rutMomento" data-v="${k}" aria-pressed="${(R.momento || '') === k}">${ic(i)}${n}</button>`).join('')}</div></div>
     <div class="rut-row">
       <div><label class="f-l" for="rutHora">Hora (opcional)</label><input type="time" class="in" id="rutHora" data-in="rutHora" value="${R.hora}" step="900"></div>
       <div><span class="f-l">Asunto (opcional)</span>
@@ -6435,12 +6491,12 @@ function renderRutinas() {
       const cls = [ok ? 'on' : '', fut ? 'fut' : '', !toca ? 'off' : '', falto ? 'falto' : '', d === hoyS ? 'hoy' : ''].filter(Boolean).join(' ');
       return `<button type="button" class="hab-d ${cls}" data-a="habCk" data-id="${h.id}" data-d="${d}" ${fut ? 'disabled' : ''} aria-label="${DIAS[parseYmd(d).getDay()]} ${parseYmd(d).getDate()}: ${ok ? 'Cumplido' : falto ? 'No cumplido' : toca ? 'Sin marcar' : 'No toca'}" title="${cap1(fechaCorta(d))}">${ok ? ic('check') : ''}</button>`;
     }).join('');
-    return `<div class="hab-card" style="--a:${colorA(h.area)}">
+    return `<div class="hab-card mo-${momentoDe(h) || 'x'}" style="--a:${colorA(h.area)}" data-id="${h.id}" data-drag="grip">${asa()}${icoHabHtml(h)}
       <div class="hab-card-top" data-a="habAbrir" data-id="${h.id}" role="button" tabindex="0">
         <div class="tb">
           <div class="tt">${esc(h.titulo)}</div>
           <div class="mt">
-            <span class="tag ${esLim ? 'hab-lim' : ''}">${ic(esLim ? 'shield' : 'repeat')}${esLim ? 'Límite' : 'Rutina'} · ${esc(recCorto(h.rec) || 'Diaria')}</span>
+            ${esLim || (h.rec || 'diaria') !== 'diaria' ? `<span class="tag ${esLim ? 'hab-lim' : ''}">${ic(esLim ? 'shield' : 'repeat')}${[esLim && 'Límite', (h.rec || 'diaria') !== 'diaria' && esc(recCorto(h.rec))].filter(Boolean).join(' · ')}</span>` : ''}
             ${h.hora ? `<span class="tag">${ic('clock')}${horaTxt(h.hora)}</span>` : ''}
             ${h.regla ? `<span class="tag">${esc(h.regla)}</span>` : ''}
             ${etqAsunto(h.area)}
@@ -6456,6 +6512,13 @@ function renderRutinas() {
     </div>`;
   };
 
+  const grupos = MOMENTOS.map(([k, n, icono]) => {
+    const xs = vis.filter(h => momentoDe(h) === k); if (!xs.length) return '';
+    const deHoy = xs.filter(h => habToca(h, hoyS)), ok = deHoy.filter(h => habCumplido(h, hoyS)).length;
+    return `<section class="hab-grp mo-${k || 'x'}" aria-label="${n}"><h3 class="hab-gh">${ic(icono)}<span>${n}</span><small>${deHoy.length ? `${ok} de ${deHoy.length} hoy` : 'Hoy no toca'}</small></h3>
+      <div class="hab-list" data-list="hab-${k}">${xs.map(fila).join('')}</div></section>`;
+  }).join('');
+
   const filtros = new Set(todos.map(h => h.area)).size < 2 && R.filtro === 'todas' ? '' : `<div class="rut-fbar"><button type="button" class="chip ${R.filtro === 'todas' ? 'on' : ''}" data-a="rutFiltro" data-v="todas">Todos (${todos.length})</button>${areas().map(a => {
     const n = todos.filter(h => h.area === a.id).length;
     return n ? `<button type="button" class="chip area ${R.filtro === a.id ? 'on' : ''}" style="--a:${a.c}" data-a="rutFiltro" data-v="${a.id}"><i class="dot"></i>${esc(a.n)} (${n})</button>` : '';
@@ -6469,10 +6532,11 @@ function renderRutinas() {
   const lista = `<div>
     <div class="sec-t u-mt0">Tus hábitos <span class="n">${vis.length}</span><span class="sp"></span>${ui.rutAb || !todos.length ? '' : `<button class="lnk2 rut-nueva" data-a="rutForm">${ic('plus')}Nuevo</button>`}</div>
     ${filtros}
-    ${vis.length ? `${cabSem}<div class="hab-list">${vis.map(fila).join('')}</div>` : `<div class="panel zero"><h3>${todos.length ? 'Sin hábitos en este asunto' : 'Construye tus hábitos diarios'}</h3><p>${todos.length ? 'Cambia el filtro para ver los demás.' : 'Crea rutinas o límites diarios (como dormir temprano o solo 1 café) y sigue tu constancia día a día.'}</p></div>`}
+    ${vis.length ? `${cabSem}${grupos}${vis.every(h => !momentoDe(h)) ? '<p class="hab-tip">Toca un hábito para darle hora o momento del día y se agrupará aquí.</p>' : ''}` : `<div class="panel zero"><h3>${todos.length ? 'Sin hábitos en este asunto' : 'Construye tus hábitos diarios'}</h3><p>${todos.length ? 'Cambia el filtro para ver los demás.' : 'Crea rutinas o límites diarios (como dormir temprano o solo 1 café) y sigue tu constancia día a día.'}</p></div>`}
     ${contador}
   </div>`;
   v.innerHTML = `<div class="rut-grid ${ui.rutAb || !todos.length ? 'abierto' : ''} ${todos.length ? '' : 'vacio'}">${form}${lista}</div>`;
+  document.documentElement.style.setProperty('--hdr', $('#hdr').offsetHeight + 'px');
 }
 
 /* ================= Enfoque: Pomodoro y bloques ================= */
@@ -6856,7 +6920,7 @@ function renderProgreso() {
 
   const desgloseHab = habs.length ? `<div class="sec-t">Por hábito<span class="sp"></span><button class="lnk2" data-a="irHabitos">Ver hábitos${ic('arrowR')}</button></div>
     <div class="group">${habs.map(h => { const rP = analisisHabitos([h], R.dias);
-      return `<button class="pr-h" data-a="habAbrir" data-id="${h.id}"><span class="pr-hn">${esc(h.titulo)}</span><b>${rP.prog ? rP.pct + '%' : '—'}</b><span class="hab-mini-bar"><i style="width:${rP.pct}%"></i></span></button>`; }).join('')}</div>` : '';
+      return `<button class="pr-h" data-a="habAbrir" data-id="${h.id}"><span class="pr-hn">${icoHabHtml(h)}${esc(h.titulo)}</span><b>${rP.prog ? rP.pct + '%' : '—'}</b><span class="hab-mini-bar"><i style="width:${rP.pct}%"></i></span></button>`; }).join('')}</div>` : '';
 
   // Mapa de calor anual de 52 semanas (hábitos cumplidos + enfoque)
   const hStr = hoy(), hD = parseYmd(hStr), offsetLun = (hD.getDay() + 6) % 7, lunHoy = addDays(hStr, -offsetLun);
@@ -6985,10 +7049,12 @@ function htmlHabitoDetalle(h) {
       <div class="chips">${[['diaria', 'Todos los días'], ['laboral', 'Lunes a viernes'], ['semanal', 'Ciertos días']].map(([k, n]) => `<button class="chip ${rk === k ? 'on' : ''}" data-a="habEditRec" data-id="${h.id}" data-v="${k}">${n}</button>`).join('')}</div>
       ${rk === 'semanal' ? `<div class="days">${DIAS1.map((d, i) => `<button class="${diasSem.includes(i) ? 'on' : ''}" data-a="habEditDia" data-id="${h.id}" data-v="${i}">${d}</button>`).join('')}</div>` : ''}
     </div>
+    <div class="f-sec" data-momento ${h.hora ? 'style="display:none"' : ''}><span class="f-l">Momento del día</span><div class="chips">${MOMENTOS.map(([k, , i, n]) => `<button class="chip ${(h.momento || '') === k ? 'on' : ''}" data-a="habEditMomento" data-id="${h.id}" data-v="${k}" aria-pressed="${(h.momento || '') === k}">${ic(i)}${n}</button>`).join('')}</div></div>
     <div class="f-sec"><label class="f-l" for="habEditHora">Hora</label>
       <div class="row2"><input type="time" class="in" id="habEditHora" data-in="habEditHora" data-id="${h.id}" value="${h.hora || ''}" step="900">${h.hora ? `<button class="btn" data-a="habSinHora" data-id="${h.id}">Quitar hora</button>` : '<span></span>'}</div>
     </div>
     <div class="f-sec"><span class="f-l">Asunto</span><div class="chips">${htmlChipsAsunto(h.area, 'habEditArea', `data-id="${h.id}"`)}</div></div>
+    <div class="f-sec"><span class="f-l">Ícono</span><div class="py-i" role="radiogroup" aria-label="Ícono">${ICONOS_H.map(i => `<button class="${i.k === icoHab(h) ? 'on' : ''}" data-a="habEditIco" data-id="${h.id}" data-v="${i.k}" role="radio" aria-checked="${i.k === icoHab(h)}" aria-label="${i.n}" title="${i.n}">${ic(i.k)}</button>`).join('')}</div></div>
     </details>
     <details class="sec-d" data-k="hab12" ${abierto('hab12') ? 'open' : ''}><summary class="sec-t">Últimos 12 meses<span class="sp"></span>${ic('chevD', 'chev')}</summary>
       <div class="chart hab-12m">${meses12.map(m => `<div class="cb" title="${m.lbl}: ${m.pct}% (${m.ok}/${m.prog})"><span class="cv">${m.prog ? m.pct : ''}</span><div class="cbar ${m.ok ? '' : 'nul'}" style="height:${m.ok ? Math.max(8, m.pct) : 4}%"></div><span class="cd">${m.lbl}</span></div>`).join('')}</div>
@@ -7030,6 +7096,8 @@ function ayuda(k) {
     rutinas:{ d:'Construye rutinas (limpieza facial, leer) o límites diarios (dormir temprano, solo 1 café, redes después de la 1 pm).', p:[
       ['shield', 'Rutinas y límites', 'Elige si es algo por hacer o un límite diario por respetar.'],
       ['cal', 'Vista semanal', 'Un cuadro es un día que toca; con palomita, cumplido; con guion, no se cumplió. Un punto es un día que no toca.'],
+      ['sunrise', 'Mañana, tarde y noche', 'Se agrupan por su hora. Sin hora, elige el momento del día al abrir el hábito, en «Editar hábito»; ahí también cambias su ícono.'],
+      ['grip', 'Tu orden', 'Arrastra los puntos de la izquierda. Si no tiene hora, puedes pasarlo a otro grupo.'],
       ['chart', 'Seguimiento', 'Toca cualquier hábito para ver sus últimas 4 semanas, sus 12 meses y su porcentaje histórico.']] },
     enfoque:{ d:'Una sola tarea con el reloj, sin interrupciones.', p:[
       ['tomato', 'Pomodoro', `${a.pomo} minutos de enfoque (+25 XP) y ${a.corto} de descanso.`],
@@ -8055,6 +8123,9 @@ const ACT = {
     habGuardar(h); refrescarSheet(); renderVista();
   },
   habSinHora:el => { const h = habById(el.dataset.id); if (!h) return; h.hora = ''; habGuardar(h); refrescarSheet(); renderVista(); },
+  habEditMomento:el => { const h = habById(el.dataset.id); if (!h) return; h.momento = el.dataset.v; habGuardar(h); refrescarSheet(); renderVista(); },
+  habEditIco:el => { const h = habById(el.dataset.id); if (!h) return; h.ico = el.dataset.v; habGuardar(h); refrescarSheet(); renderVista(); },
+  rutMomento:el => { rutEstado().momento = el.dataset.v; renderRutinas(); },
   habEditArea:el => { const h = habById(el.dataset.id); if (!h) return; h.area = h.area === el.dataset.v ? '' : el.dataset.v; habGuardar(h); refrescarSheet(); renderVista(); },
   habBorrar:el => {
     const h = habById(el.dataset.id); if (!h) return;
@@ -8080,8 +8151,8 @@ const ACT = {
     }
     const rec = R.freq === 'semanal' ? 'semanal:' + (R.dias.length ? R.dias.join(',') : '1') : R.freq;
     const hora = R.hora ? min2hm(hm2min(R.hora)) : '';
-    const h = nuevoHabito(tit, { tipo:R.tipo || 'accion', area:R.area || '', rec, hora, regla:(R.regla || '').trim().slice(0, 80) });
-    R.titulo = ''; R.hora = ''; R.regla = ''; ui.rutAb = false;
+    const h = nuevoHabito(tit, { tipo:R.tipo || 'accion', area:R.area || '', rec, hora, momento:hora ? '' : R.momento || '', regla:(R.regla || '').trim().slice(0, 80) });
+    R.titulo = ''; R.hora = ''; R.momento = ''; R.regla = ''; ui.rutAb = false;
     renderVista();
     toast(`Hábito creado: «${h.titulo}»`, 'Ver Hoy', () => ir('hoy'), 'check');
     if (desk()) setTimeout(() => $('#rutIn')?.focus(), 50);
@@ -8463,7 +8534,7 @@ const IN = {
   mnTemaIn:el => { const v = el.value, id = el.dataset.id; deb('dt:mnt:' + id, () => { const m = mnById(id); if (!m) return; m.tema = v.trim().slice(0, 24); mnGuardar(m); pintarMnZona(); }); },
   rutTitulo:el => { rutEstado().titulo = el.value; },
   rutRegla:el => { rutEstado().regla = el.value; },
-  rutHora:el => { rutEstado().hora = el.value || ''; },
+  rutHora:el => { rutEstado().hora = el.value || ''; const m = $('#rutForm [data-momento]'); if (m) m.style.display = el.value ? 'none' : ''; },
   habEditTit:el => {
     autoAlto(el); const v = el.value, id = el.dataset.id;
     deb('dt:ht:' + id, () => { const h = habById(id); if (!h || !v.trim()) return; h.titulo = limpiarTitulo(v); habGuardar(h); renderVista(); });
@@ -8475,6 +8546,7 @@ const IN = {
   habEditHora:el => {
     const h = habById(el.dataset.id); if (!h) return;
     h.hora = el.value ? min2hm(hm2min(el.value)) : ''; habGuardar(h); renderVista();
+    const m = $('#sheetBody [data-momento]'); if (m) m.style.display = h.hora ? 'none' : '';
   }
 };
 document.addEventListener('input', e => {
@@ -8649,7 +8721,7 @@ function colocar(st) {
   const bajo = st.enBoard && el.id === 'board' && $$('.col:not([data-col="proceso"])', el).find(c => { const r = c.getBoundingClientRect(); return st.x >= r.left && st.x <= r.right; });
   const zona = bajo || el.closest('details.ec') || el.closest('.col:not([data-col="proceso"])'), list = el.closest('[data-list]') || (zona && $('[data-list]', zona));
   if (!list) return;
-  if (!st.enBoard && list.dataset.list !== st.origen) return; // fuera del Tablero cada lista se ordena por separado
+  if (!st.enBoard && list.dataset.list !== st.origen && !(/^hab-/.test(list.dataset.list) && /^hab-/.test(st.origen))) return; // fuera del Tablero cada lista se ordena por separado
   $$('.dz.over').forEach(c => c.classList.remove('over')); if (list.dataset.list !== st.origen) list.classList.add('dz', 'over');
   $$('.col.over').forEach(c => c.classList.remove('over'));
   const col = list.closest('.col'); if (col) col.classList.add('over');
@@ -8742,7 +8814,20 @@ function dFin(e) {
     onDone: concluir
   });
 }
+// Ordena un grupo de hábitos; pasarlo a otro grupo cambia su momento del día, salvo que tenga hora.
+function soltarHabito(id, k, ids) {
+  const h = habById(id); if (!h) return;
+  if (momentoDe(h) !== k) {
+    if (h.hora) { renderVista(); toast(`«${h.titulo}» es a las ${horaTxt(h.hora)}. Cambia su hora para moverlo.`, 'Abrir', () => abrirSheet({ k:'habito', id })); return; }
+    h.momento = k; habGuardar(h);
+  }
+  // Con un filtro puesto, los que no se ven conservan su lugar.
+  const cola = [...ids], todos = habVivos().filter(x => momentoDe(x) === k).map(x => ids.includes(x.id) ? habById(cola.shift()) : x);
+  todos.forEach((x, i) => { if (x && +x.orden !== i) { x.orden = i; habGuardar(x); } });
+  renderVista();
+}
 function soltar(id, destino, ids, el) {
+  if (/^hab-/.test(destino)) { soltarHabito(id, destino.slice(4), ids); return; }
   if (destino === 'resto') { guardarOrdenHoy(ids); registrarOrdenDia('hoy'); renderVista(); return; }
   const t = byId(id); if (!t) return;
   if (destino === 'top') { guardarTop(hoy(), ids); registrarOrdenDia('hoy'); renderVista(); return; }
