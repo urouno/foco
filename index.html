@@ -1918,6 +1918,8 @@ main .group > .tr .mt,.rut-item .mt,.hab-streak,.hab-pct{font-size:13px}
   .b-act.del::after,.tr.b-item .b-del::after,.tr.b-item.bl-item .b-acts .del::after{inset:-7.5px -6px}
   .fbtn,.dt-add-chip,.col-add,.xmini,#toast button,.hab-cal-c,.mn-add{position:relative}
   .fbtn::after,.dt-add-chip::after{content:"";position:absolute;inset:-7.5px 0}
+  .dt-add-chip{overflow:visible}
+  .dt-add-grid{row-gap:12px}
 
   .hab-cal-c::after{content:"";position:absolute;inset:-5px -6px}
   .mn-add::after{content:"";position:absolute;inset:-6px 0}
@@ -1951,7 +1953,8 @@ main .group > .tr,main .group > .rut-item{padding-top:6px;padding-bottom:6px}
   .tr.b-item .b-del,.tr.b-item.bl-item .b-acts .del{justify-self:end;height:32px}
   .hab-d,.coltabs button,.cap-send{position:relative}
   .coltabs button::after,.cap-send::after{content:"";position:absolute;inset:-6.5px 0}
-  .hab-d::after{content:"";position:absolute;inset:-8px -2px}
+  /* 44 × 44 alrededor del cuadrito de 28; arriba crece menos para no quitarle espacio al nombre del hábito */
+  .hab-d::after{content:"";position:absolute;inset:-7.5px -9.5px -11.5px}
   .tr.b-item .b-acts .del::after{inset:-7.5px -6px}
 }
 .tr.b-item .b-del,.tr.b-item .del{justify-content:center}
@@ -2468,7 +2471,7 @@ main .group.bandeja-lista > .tr.b-item{background:transparent;border:0;border-bo
   .hab-card-top{flex-direction:column;align-items:flex-start;gap:2px}
   .hab-kpis{order:2}
 }
-@media (max-width:359px){.hab-wk,.hab-wk-cols{width:196px}.hab-d{width:24px;height:24px}}
+@media (max-width:359px){.hab-wk,.hab-wk-cols{width:196px}.hab-d{width:24px;height:24px}.hab-d::after{inset:-7.5px -8px -15.5px}}
 .hab-cal-c{width:34px;height:34px;justify-self:center;border:1.5px solid var(--ln2);border-radius:3px;background:transparent}
 .hab-cal-c.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 :root[data-theme="dark"] .hab-cal-c.on{background:color-mix(in srgb,var(--ink) 78%,var(--bg));border-color:transparent}
