@@ -2825,7 +2825,8 @@ body.inmersivo #fab{display:none!important}
 .pr-h b{font-family:var(--ff-m);font-weight:500;font-size:14px}
 .pr-h .hab-mini-bar{grid-column:1/-1;display:block;max-width:none;margin:0;height:3px}
 .pr-mas{margin-top:20px}
-.hd-t.linea{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 12px}
+/* Si el texto no cabe junto al título, baja de renglón sin que el encabezado cambie de alto */
+.hd-t.linea{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 12px;margin:-8px 0}
 .hd-t.linea .hd-r{flex:none}
 .hd-t.linea #hSub{margin:0;min-width:0;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sp-p > summary .sp-i{width:16px;height:16px;flex:none;color:var(--mut)}
@@ -5695,11 +5696,12 @@ function guardarBor(v) { if ((S.capBor || '') === v) return; S.capBor = v; save(
 async function capturarDe(sel, estado = 'bandeja', extra = {}) {
   if (ui.capturando) return [];
   ui.capturando = true;
-  try { return await capturarDe_(sel, estado, extra); } finally { setTimeout(() => { ui.capturando = false; }, 700); }
+  try { return await capturarDe_(sel, estado, extra); } finally { setTimeout(() => { ui.capturando = false; }, 250); }
 }
 async function capturarDe_(sel, estado, extra) {
   const ta = $(sel); if (!ta) return [];
   const txt = ta.value.trim();
+  if (!txt && Date.now() - (ui.capVacio || 0) < 700) return []; // segundo toque en «Guardar»: la tarea ya se guardó
   if (!txt) { sacudir(ta.closest('.cap,.capf,.qcap') || ta, sel === '#enfCap' ? 'Escribe primero qué quieres anotar' : 'Escribe qué vas a hacer'); ta.focus(); return []; }
   const lns = lineasDe(txt), deForm = sel !== '#enfCap', conFecha = deForm && (lns.length === 1 ? capLectura(lns[0]) : true);
   if (deForm && lns.length === 1 && ui.capNota) extra = { ...extra, notas:[{ t:nowISO(), x:ui.capNota }] };
@@ -5716,7 +5718,7 @@ async function capturarDe_(sel, estado, extra) {
   }
   const { creadas, repetidas } = capturar(txt, estado, extra, forzar, conFecha);
   if (creadas.length) sonidoTick();
-  ta.value = ''; if (deForm) guardarBor(''); autoAlto(ta); ta.focus();
+  ta.value = ''; ui.capVacio = Date.now(); if (deForm) guardarBor(''); autoAlto(ta); ta.focus();
   const largas = lns.filter(l => l.replace(/\s+/g, ' ').length > MAX_TITULO).length;
   if (largas && creadas.length) setTimeout(() => toast(creadas.length === 1 ? 'El título era muy largo: el texto completo quedó en sus notas' : `${creadas.length} guardadas · ${largas} con el texto completo en sus notas`, creadas.length === 1 ? 'Ver' : null, () => abrirSheet({ k:'detalle', id:creadas[0].id }), 'note'), 40);
   if (repetidas.length && creadas.length) toast(`${creadas.length} ${creadas.length === 1 ? 'agregada' : 'agregadas'} · ${repetidas.length} ${repetidas.length === 1 ? 'repetida omitida' : 'repetidas omitidas'}`);
