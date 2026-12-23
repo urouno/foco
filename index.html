@@ -6114,7 +6114,8 @@ function htmlTop() {
       ${i ? '' : `<button class="btn ${corre ? 'foco' : 'pri'} top-go" data-a="comenzar" data-id="${x.id}">${corre ? 'Volver al enfoque' : 'Comenzar a trabajar'}${ic('arrowR')}</button>`}
     </div>`;
   };
-  const vacias = Array.from({ length:libres }, (_, i) => `<button class="tr top-t top-v" data-a="topAbrir"><span class="top-n" aria-hidden="true">${top.length + i + 1}</span><span class="tb"><span class="tt">Elegir tarea ${top.length + i + 1}</span></span>${ic('plus')}</button>`).join('');
+  // Sin ninguna elegida basta un renglón; con una o dos, se ven las que faltan.
+  const vacias = libres && !top.length ? `<button class="tr top-t top-v" data-a="topAbrir"><span class="tb"><span class="tt">Elegir tareas principales</span></span>${ic('plus')}</button>` : Array.from({ length:libres }, (_, i) => `<button class="tr top-t top-v" data-a="topAbrir"><span class="top-n" aria-hidden="true">${top.length + i + 1}</span><span class="tb"><span class="tt">Elegir tarea ${top.length + i + 1}</span></span>${ic('plus')}</button>`).join('');
   return `<div class="sec-t u-mt0">Tareas principales${hechas ? ` <span class="n">${hechas} de ${total} ${total === 1 ? 'hecha' : 'hechas'}</span>` : ''}<span class="sp"></span>${total ? '<button class="lnk2" data-a="topAbrir">Cambiar</button>' : sugTop().length ? '<button class="lnk2" data-a="topAbrir">Ver sugeridas</button>' : ''}</div>
     <div class="group top-l" data-list="top">${top.map(fila).join('')}${vacias}${!top.length && !libres ? '<div class="empty">Terminaste tus tareas principales.</div>' : ''}</div>`;
 }
