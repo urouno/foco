@@ -15,7 +15,7 @@
 <meta name="theme-color" content="#F5F4EF" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#191A17" media="(prefers-color-scheme: dark)">
 <script>/* Aplica el tema elegido antes de pintar, sin parpadeo */try{var t=(JSON.parse(localStorage.getItem("foco.pref"))||{}).tema;var d=t==="dark"||(t!=="light"&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.dataset.theme=d?"dark":"light";document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.content=d?"#191A17":"#F5F4EF"})}catch(e){}</script>
-<link rel="manifest" href="manifest.json?v=93">
+<link rel="manifest" href="manifest.json?v=100">
 <link rel="apple-touch-icon" sizes="180x180" href="icon-180-v4.png">
 <link rel="icon" type="image/png" sizes="512x512" href="icon-512-v4.png">
 <title>Foco</title>
@@ -5010,7 +5010,7 @@ function metaProy(t) {
 }
 function htmlProyectos() {
   const ps = listaProyectos();
-  if (!ps.length) return `<p class="sp-vacio">Aún no tienes proyectos. Escribe uno en el campo <b>Proyecto</b> de cualquier tarea y aparecerá aquí con todas sus tareas.</p>`;
+  if (!ps.length) return `<p class="sp-vacio">Aún no tienes proyectos. Asigna uno al editar cualquier tarea o créalo en <b>Opciones › Proyectos</b>.</p>`;
   const fila = (t, hecha) => `<div class="sp-t ${hecha ? 'hecha' : ''}" style="--a:${colorA(t.area)}">
     <button class="sp-tb" data-a="spAbrir" data-id="${t.id}" aria-label="${esc(t.titulo)}. Abrir detalle"><span class="sp-tt">${esc(t.titulo)}</span><span class="sp-tm ${!hecha && t.estado === 'prox' && t.fecha && t.fecha < hoy() ? 'tarde' : ''}">${hecha ? 'Hecha ' + haceCuanto(t.hecho).toLowerCase() : esc(metaProy(t))}</span></button>
     <button class="ck" data-a="${hecha ? 'spReabrir' : 'ck'}" data-id="${t.id}" aria-label="${hecha ? 'Reabrir' : 'Marcar como hecha'}: ${esc(t.titulo)}">${ic('check')}</button></div>`;
@@ -5022,8 +5022,8 @@ function htmlProyectos() {
         <div class="sp-av"><span class="sp-bar"><i style="width:${pct}%"></i></span><span>${tot ? `${p.hechas.length} de ${tot} ${tot === 1 ? 'hecha' : 'hechas'}` : 'Sin tareas'}</span>${tot ? `<button data-a="spVer" data-p="${esc(p.n)}">${desk() ? 'Ver en Tablero' : 'Ver en columnas'}</button>` : ''}</div>
         ${p.pend.sort(ordProy).map(t => fila(t)).join('')}
         <input class="sp-in" data-p="${esc(p.n)}" maxlength="${MAX_TITULO}" placeholder="+ Agregar tarea" enterkeyhint="done" autocomplete="off" aria-label="Agregar tarea a ${esc(p.n)}">
-        ${hechas.length ? `<details class="sp-h" data-k="${esc(k)}-h" ${abierto(k + '-h') ? 'open' : ''}><summary>${ic('chevR', 'chev')}Completadas (últimos 5d)<span>${hechas.length}</span></summary>${hechas.slice(0, 30).map(t => fila(t, true)).join('')}</details>` : ''}
-        <div class="sp-adm"><button data-a="proyEditar" data-p="${esc(p.n)}">Editar nombre o ícono</button></div>
+        ${hechas.length ? `<details class="sp-h" data-k="${esc(k)}-h" ${abierto(k + '-h') ? 'open' : ''}><summary>${ic('chevR', 'chev')}Completadas (5 días)<span>${hechas.length}</span></summary>${hechas.slice(0, 30).map(t => fila(t, true)).join('')}</details>` : ''}
+        <div class="sp-adm"><button data-a="proyEditar" data-p="${esc(p.n)}">Editar proyecto</button></div>
       </div></details>`;
   }).join('');
 }
@@ -5185,7 +5185,7 @@ function pintarTabs() {
   const html = `<div class="brand">${LOGO}</div>` + sideGam + grupos
     + (!dk ? '' : `<button class="tcap" data-a="capFab"><span class="tp">${ic('plus')}</span><span class="tl">Capturar</span><kbd aria-hidden="true">N</kbd></button>`)
     + (dk ? `<div class="side-p"><details class="sp-sec" data-k="sp" ${pref.v('ab-sp') === 0 ? '' : 'open'}><summary>Proyectos${ic('chevD', 'chev')}</summary><div class="sp-l">${htmlProyectos()}</div></details></div>` : '')
-    + `<div class="side-f"><button data-a="ajustes">${ic('gear')}Opciones</button><details><summary>${ic('info')}Atajos de teclado</summary><span><kbd>N</kbd>Capturar</span><span><kbd>1</kbd>–<kbd>3</kbd>Cambiar de sección</span><span><kbd>H</kbd>Hábitos</span><span><kbd>M</kbd>Vacía tu mente</span><span><kbd>F</kbd>Enfoque</span><span><kbd>Espacio</kbd>Pausar o seguir</span><span><kbd>Esc</kbd>Cerrar o volver</span><span><kbd>?</kbd>Ver esta lista</span></details></div>`;
+    + `<div class="side-f"><button data-a="ajustes">${ic('gear')}Opciones</button><details><summary>${ic('info')}Atajos de teclado</summary><span><kbd>N</kbd>Capturar</span><span><kbd>1</kbd>–<kbd>3</kbd>Cambiar de sección</span><span><kbd>H</kbd>Hábitos</span><span><kbd>M</kbd>Vacía tu mente</span><span><kbd>F</kbd>Enfoque</span><span><kbd>Espacio</kbd>Pausar o reanudar reloj</span><span><kbd>Esc</kbd>Cerrar o volver</span><span><kbd>?</kbd>Ver esta lista</span></details></div>`;
   // Solo se repinta si algo cambió: el panel conserva su desplazamiento y lo que se esté escribiendo.
   if (html !== tabsHtml) {
     const nav = $('#tabs'), sp0 = $('.side-p', nav), y = sp0 ? sp0.scrollTop : 0, a = document.activeElement;
@@ -5514,16 +5514,16 @@ function convertirBacklog(b, desdeSheet = false) {
 }
 const CAP_DEST = {
   bandeja: { h:'Capturar', btn:'Guardar', ic:'inbox' },
-  algun: { h:'Nuevo en Algún día', btn:'Guardar', ic:'bulb' },
-  prox: { h:'Nuevo en Próximas', btn:'Guardar', ic:'arrowR' },
-  hoy: { h:'Nuevo en Hoy', btn:'Guardar', ic:'sun' },
-  pausa: { h:'Nuevo en Pausadas', btn:'Guardar', ic:'pause' }
+  algun: { h:'Agregar en Algún día', btn:'Guardar', ic:'bulb' },
+  prox: { h:'Agregar en Próximas', btn:'Guardar', ic:'arrowR' },
+  hoy: { h:'Agregar en Hoy', btn:'Guardar', ic:'sun' },
+  pausa: { h:'Agregar en Pausadas', btn:'Guardar', ic:'pause' }
 };
 // Captura rápida de tareas. El asunto se sugiere y siempre se puede cambiar.
 function htmlCapForm(pfx, est = 'bandeja') {
   const d = CAP_DEST[est] || CAP_DEST.bandeja;
   return `<div class="panel capf" id="${pfx}Box" data-est="${est}">
-    <textarea id="${pfx}In" class="capf-in" rows="1" maxlength="${MN_MAX}" placeholder="Ej. Llamar al banco" enterkeyhint="send" autocomplete="off" autocapitalize="sentences" aria-label="Anota una tarea"></textarea>
+    <textarea id="${pfx}In" class="capf-in" rows="1" maxlength="${MN_MAX}" placeholder="Ej. Llamar al banco mañana a las 10" enterkeyhint="send" autocomplete="off" autocapitalize="sentences" aria-label="Anota una tarea"></textarea>
     <div class="capf-bot"><div class="capf-tools">
       <button type="button" class="areasel vacia" id="${pfx}Area" data-a="areaAbrir" data-dest="${pfx}" aria-label="Asunto (opcional)"></button>
     </div><button class="btn sm pri incompleto" id="${pfx}Btn" data-a="${pfx === 'cap' ? 'capAdd' : 'capSheetAdd'}">${d.btn}</button></div>
@@ -5543,7 +5543,7 @@ function pintarCapForm(pfx) {
   sa.setAttribute('aria-label', ar ? `Asunto: ${ar.n}${sug ? ' (sugerido)' : ''}. Cambiar` : 'Sin asunto. Elegir');
   const btn = $(`#${pfx}Btn`); if (btn) btn.classList.toggle('incompleto', !lns.length);
   let h = '';
-  if (una && lns[0].length > 60 && mnSegmentar(lns[0]).length >= 3) h = `Parece que traes varias cosas juntas. <button data-a="mnDesdeCap" data-dest="${pfx}">Vacía tu mente</button>`;
+  if (una && lns[0].length > 60 && mnSegmentar(lns[0]).length >= 3) h = `Parece que traes varias cosas juntas. <button data-a="mnDesdeCap" data-dest="${pfx}">Pasar a Vacía tu mente</button>`;
   else if (lns.length > 1) h = `${lns.length} tareas (una por línea)${conFecha ? ` · ${conFecha} con fecha` : ''}`;
   else if (una && txt.trim().length > 2) {
     const dup = duplicada(tituloTal(lns[0])), c = ui.capNoSug || !sugs.ok('clara') ? null : masClara(lns[0]);
@@ -5602,7 +5602,7 @@ function pintarBandejaLista(nuevos = [], nuevosBl = []) {
   if (!items.length && !blTodos.length) {
     html += `<div class="zero"><h3>Nada por organizar</h3><p>Lo que guardes aparecerá aquí.</p></div>`;
   }
-  if (!S.conn.url && !pref.v('connOff')) html += `<div class="panel conn slim"><span class="tb">Solo en este dispositivo</span><button class="lnk2" data-a="sync">Conectar</button><button class="ib" data-a="connCerrar" aria-label="Ocultar aviso">${ic('x')}</button></div>`;
+  if (!S.conn.url && !pref.v('connOff')) html += `<div class="panel conn slim"><span class="tb">Solo en este dispositivo</span><button class="lnk2" data-a="sync">Respaldar</button><button class="ib" data-a="connCerrar" aria-label="Ocultar aviso">${ic('x')}</button></div>`;
   z.innerHTML = html;
 }
 // Lo que escribes en una captura se conserva hasta que lo guardas o lo borras, aunque cierres la hoja o la app.
@@ -5635,7 +5635,7 @@ async function capturarDe_(sel, estado, extra) {
   ta.value = ''; if (deForm) guardarBor(''); autoAlto(ta); ta.focus();
   const largas = lns.filter(l => l.replace(/\s+/g, ' ').length > MAX_TITULO).length;
   if (largas && creadas.length) setTimeout(() => toast(creadas.length === 1 ? 'El título era muy largo: el texto completo quedó en sus notas' : `${creadas.length} guardadas · ${largas} con el texto completo en sus notas`, creadas.length === 1 ? 'Ver' : null, () => abrirSheet({ k:'detalle', id:creadas[0].id }), 'note'), 40);
-  if (repetidas.length && creadas.length) toast(`${creadas.length} agregados · ${repetidas.length} ${repetidas.length === 1 ? 'repetido omitido' : 'repetidos omitidos'}`);
+  if (repetidas.length && creadas.length) toast(`${creadas.length} ${creadas.length === 1 ? 'agregada' : 'agregadas'} · ${repetidas.length} ${repetidas.length === 1 ? 'repetida omitida' : 'repetidas omitidas'}`);
   else if (repetidas.length) toast(repetidas.length === 1 ? 'Esa tarea ya existía' : 'Esas tareas ya existían');
   return creadas;
 }
@@ -5685,7 +5685,7 @@ function mnCard(m, nuevos, conTipo) {
     !conTipo && m.tema ? `<span class="tag">${esc(m.tema)}</span>` : ''
   ].filter(Boolean).join('');
   let pie = '';
-  const mnDestTxt = m.fecha && m.tipo === 'pendiente' ? (m.fecha <= hoy() ? 'Hoy' : fechaCorta(m.fecha)) : 'Por organizar';
+  const mnDestTxt = m.fecha && m.tipo === 'pendiente' ? (m.fecha <= hoy() ? 'Hoy' : fechaCorta(m.fecha)) : 'Bandeja';
   if (m.apoyo) pie = htmlMnApoyo();
   else if (m.tipo === 'nota') pie = `<div class="mn-q"><span>¿Qué es esto?</span><div class="chips">${MN_ELEGIBLES.map(k => `<button class="chip mn-qc ${m.sug === k ? 'on' : ''}" data-a="mnTipo" data-id="${m.id}" data-v="${k}">${MN_TIPOS[k].n}</button>`).join('')}</div></div>`;
   else if (p) pie = `<div class="mn-p"><span>${ic('arrowR')}<em>${esc(p.x)}</em></span><button class="mn-add" data-a="mnTarea" data-id="${m.id}" aria-label="Pasar a ${mnDestTxt}: ${esc(p.x)}">${ic('plus')}${mnDestTxt}</button></div>`;
@@ -5699,11 +5699,11 @@ function pintarMnZona(nuevos = []) {
   v.classList.toggle('con', ab.length > 0);
   let h = '';
   if (!ab.length) {
-    h = desk() ? `<div class="zero mn-zero"><h3 role="heading" aria-level="2">Aquí verás tus ideas ordenadas</h3><p>Escribe a la izquierda y toca «Ordenar»: Foco separa tareas, problemas, preocupaciones, dudas e ideas.</p></div>` : `<p class="hint">Al tocar Ordenar, Foco separa tareas, problemas, preocupaciones, dudas e ideas.</p>`;
+    h = desk() ? `<div class="zero mn-zero"><h3 role="heading" aria-level="2">Aquí verás tus pensamientos ordenados</h3><p>Escribe a la izquierda y haz clic en «Ordenar»: Foco separa tareas, problemas, preocupaciones, dudas e ideas.</p></div>` : `<p class="hint">Escribe arriba y toca «Ordenar»: Foco separa tareas, problemas, preocupaciones, dudas e ideas.</p>`;
   } else {
     const cuenta = {}; ab.forEach(m => { cuenta[m.tipo] = (cuenta[m.tipo] || 0) + 1; });
     const ver = ui.mnVer || pref.v('mnVer') || 'tipo', lead = ab.length >= 3 ? mnEmpezar(ab) : null;
-    if (lead) { const p = mnSiguiente(lead), T = MN_TIPOS[lead.tipo], fut = lead.fecha && lead.fecha > hoy() && lead.tipo === 'pendiente'; h += `<div class="mn-lead"><small>Empieza por aquí</small><b>${esc(p.x)}</b>${norm(p.x) !== norm(lead.texto) ? `<span class="mn-org" style="--c:${T.c}">${ic(T.ic)}<span>${esc(lead.texto)}</span></span>` : ''}<div class="mn-lb">${fut ? `<button class="btn sm pri" data-a="mnTarea" data-id="${lead.id}">Para ${lead.fecha === manana() ? 'mañana' : fechaCorta(lead.fecha).toLowerCase()}</button><button class="btn sm" data-a="mnTarea" data-id="${lead.id}" data-dest="hoy">Para hoy</button>` : `<button class="btn sm pri" data-a="mnTarea" data-id="${lead.id}" data-dest="hoy">Para hoy</button><button class="btn sm" data-a="mnTarea" data-id="${lead.id}">A Por organizar</button>`}</div></div>`; }
+    if (lead) { const p = mnSiguiente(lead), T = MN_TIPOS[lead.tipo], fut = lead.fecha && lead.fecha > hoy() && lead.tipo === 'pendiente'; h += `<div class="mn-lead"><small>Empieza por aquí</small><b>${esc(p.x)}</b>${norm(p.x) !== norm(lead.texto) ? `<span class="mn-org" style="--c:${T.c}">${ic(T.ic)}<span>${esc(lead.texto)}</span></span>` : ''}<div class="mn-lb">${fut ? `<button class="btn sm pri" data-a="mnTarea" data-id="${lead.id}">Para ${lead.fecha === manana() ? 'mañana' : fechaCorta(lead.fecha).toLowerCase()}</button><button class="btn sm" data-a="mnTarea" data-id="${lead.id}" data-dest="hoy">Para hoy</button>` : `<button class="btn sm pri" data-a="mnTarea" data-id="${lead.id}" data-dest="hoy">Para hoy</button><button class="btn sm" data-a="mnTarea" data-id="${lead.id}">A la Bandeja</button>`}</div></div>`; }
     h += `<div class="seg mn-seg" role="radiogroup" aria-label="Agrupar">${[['tipo', 'Por tipo'], ['tema', 'Por tema']].map(([k, n]) => `<button class="${ver === k ? 'on' : ''}" data-a="mnVer" data-v="${k}" role="radio" aria-checked="${ver === k}">${n}</button>`).join('')}</div>`;
     if (ver === 'tema') {
       const g = {}; ab.forEach(m => { const k = m.tema || 'Sin tema'; (g[k] = g[k] || []).push(m); });
@@ -5713,7 +5713,7 @@ function pintarMnZona(nuevos = []) {
     } else {
       MN_ORDEN.filter(k => cuenta[k]).forEach(k => {
         const T = MN_TIPOS[k], ls = ab.filter(m => m.tipo === k).sort(mnPrioridad);
-        const todos = k === 'pendiente' && ls.filter(mnSiguiente).length > 1 ? `<span class="sp"></span><button class="lnk2" data-a="mnTodos">Pasar todas a Por organizar</button>` : '';
+        const todos = k === 'pendiente' && ls.filter(mnSiguiente).length > 1 ? `<span class="sp"></span><button class="lnk2" data-a="mnTodos">Pasar todas a la Bandeja</button>` : '';
         h += `<div class="sec-t">${T.pl} <span class="n">${ls.length}</span>${todos}</div><div class="mn-l">${ls.map(m => mnCard(m, nuevos, false)).join('')}</div>`;
       });
     }
@@ -5732,7 +5732,7 @@ function mnFilasPasos(m, sinBoton) {
 function htmlMente(m) {
   const T = MN_TIPOS[m.tipo], ab = mnEstaAbierto(m), sig = mnSiguiente(m), esPend = m.tipo === 'pendiente';
   const dias = [['Mañana', 1], ['En 3 días', 3], ['En una semana', 7]];
-  const cierre = m.tipo === 'preocupacion' ? ['soltado', 'Soltar, no depende de mí', 'cloud'] : m.tipo === 'idea' ? ['guardado', 'Guardar la idea', 'bulb'] : ['guardado', 'Archivar', 'folder'];
+  const cierre = m.tipo === 'preocupacion' ? ['soltado', 'Soltar, no depende de mí', 'cloud'] : m.tipo === 'idea' ? ['guardado', 'Archivar idea', 'bulb'] : ['guardado', 'Archivar', 'folder'];
   return cab('<h2>Aclarar</h2>') + `
     <textarea class="in mn-edit" data-in="mnTexto" data-id="${m.id}" rows="2" maxlength="1000" aria-label="Lo que escribiste">${esc(m.texto)}</textarea>
     ${m.apoyo ? htmlMnApoyo() : ''}
@@ -5742,9 +5742,9 @@ function htmlMente(m) {
     ${m.apoyo ? '' : `<div class="f-sec"><span class="f-l">${esPend ? 'Tarea propuesta' : 'Posibles pasos'}</span>
       <div id="mnPasos">${mnFilasPasos(m, esPend)}</div>
       <input class="in mn-pin" id="mnPasoIn" maxlength="${MAX_TITULO}" placeholder="Agregar un paso propio" enterkeyhint="done" autocomplete="off" autocapitalize="sentences" aria-label="Agregar un paso propio"></div>
-    ${esPend && sig ? `<div class="mn-acts"><button class="btn pri grow" data-a="mnTarea" data-id="${m.id}">A Por organizar</button><button class="btn grow" data-a="mnTarea" data-id="${m.id}" data-dest="hoy">Para hoy</button></div>` : ''}`}
+    ${esPend && sig ? `<div class="mn-acts"><button class="btn pri grow" data-a="mnTarea" data-id="${m.id}">A la Bandeja</button><button class="btn grow" data-a="mnTarea" data-id="${m.id}" data-dest="hoy">Para hoy</button></div>` : ''}`}
     <div class="f-sec"><span class="f-l">Asunto</span><div class="chips" role="radiogroup" aria-label="Asunto">${htmlChipsAsunto(m.area, 'mnAreaSel', `data-id="${m.id}"`)}</div></div>
-    <div class="f-sec"><label for="mnTemaIn">Tema</label><input class="in" id="mnTemaIn" data-in="mnTemaIn" data-id="${m.id}" maxlength="24" value="${esc(m.tema || '')}" placeholder="Dinero, Salud, Trabajo…" autocomplete="off" autocapitalize="sentences"></div>
+    <div class="f-sec"><label for="mnTemaIn">Tema para agrupar</label><input class="in" id="mnTemaIn" data-in="mnTemaIn" data-id="${m.id}" maxlength="24" value="${esc(m.tema || '')}" placeholder="Ej. Dinero, Salud, Trabajo…" autocomplete="off" autocapitalize="sentences"></div>
     ${ab ? `<div class="f-sec"><span class="f-l">${m.tipo === 'preocupacion' ? 'Volver a pensarlo' : 'Retomar'}</span><div class="chips">${dias.map(([n, d]) => `<button class="chip" data-a="mnRetomar" data-id="${m.id}" data-d="${d}">${n}</button>`).join('')}</div></div>
       <div class="mn-acts"><button class="btn grow" data-a="mnCerrar" data-id="${m.id}" data-v="${cierre[0]}">${ic(cierre[2])}${cierre[1]}</button></div>`
     : `<div class="mn-acts"><button class="btn grow" data-a="mnReabrir" data-id="${m.id}">Volver a abrir</button></div>`}
@@ -5822,7 +5822,7 @@ function cuerpoProc(t) {
     <div class="acts acts-4">
       <button class="act" data-a="pHoy"><span class="ico">${ic('sun')}</span><span><b>Hoy</b><span>En tu lista de hoy</span></span></button>
       <button class="act" data-a="pManana"><span class="ico">${ic('moon')}</span><span><b>Mañana</b><span>Planeada para mañana</span></span></button>
-      <button class="act" data-a="pProx"><span class="ico">${ic('list')}</span><span><b>Próximas</b><span>Sin fecha fija aún</span></span></button>
+      <button class="act" data-a="pProx"><span class="ico">${ic('list')}</span><span><b>Próximas</b><span>Para después, sin fecha</span></span></button>
       <button class="act" data-a="pAlgun"><span class="ico">${ic('bulb')}</span><span><b>Algún día</b><span>Sin prisa ni fecha</span></span></button>
     </div>`;
 }
@@ -5930,7 +5930,7 @@ function htmlCierre(c) {
     <div class="sh-foot"><button class="btn" data-a="cerrarSheet">Cancelar</button><button class="btn pri" data-a="ciePaso" data-v="2">Siguiente</button></div>`;
   const cand = cierreCand(c), prim = cand.some(t => t.id === c.prim) ? c.prim : (cand[0] || {}).id;
   return cab('<h2>Cerrar el día</h2>') + (cand.length
-    ? `<p class="hint cie-h">¿Con qué tarea empiezas mañana? Será tu tarea principal 1.</p>
+    ? `<p class="hint cie-h">¿Con qué tarea empiezas mañana? Será tu primera tarea principal.</p>
     <div class="group" role="radiogroup" aria-label="Primera tarea de mañana">${cand.map(t => `<button class="tr pl ${t.id === prim ? 'on' : ''}" data-a="ciePrim" data-id="${t.id}" style="--a:${colorA(t.area)}" role="radio" aria-checked="${t.id === prim}"><span class="ck">${t.id === prim ? ic('check') : ''}</span><span class="tb"><span class="tt">${esc(t.titulo)}</span><span class="mt">${metaCorta(t, 2)}</span></span></button>`).join('')}</div>`
     : '<div class="zero"><h3>Mañana está libre</h3><p>Puedes cerrar así o agregar tareas para mañana.</p><button class="btn u-mt4" data-a="plan" data-v="manana">Agregar tareas</button></div>')
     + `<div class="sh-foot">${pend.length ? '<button class="btn" data-a="ciePaso" data-v="1">Atrás</button>' : '<button class="btn" data-a="cerrarSheet">Cancelar</button>'}<button class="btn pri" data-a="cieFin">Cerrar el día</button></div>`;
@@ -6035,7 +6035,7 @@ function htmlTopSheet() {
   const { prox } = candidatosPlan(), sg = sugTop();
   const grupos = [['De hoy', tareasDelDia('hoy').filter(libre)], ['Atrasadas', pendientesAnteriores().filter(libre)], ['Mañana', tareasDelDia('manana')], ['Próximas', prox], ['Por organizar', tareasEn('bandeja')]].map(([n, ts]) => [n, ts.filter(t => !sg.some(x => x.t === t))]).filter(([, ts]) => ts.length);
   return cab('<h2>Tareas principales</h2>', `<span class="pl-cnt">${top.length} de ${MAX_TOP}</span>`) + `
-    <p class="hint u-m04">${llena ? 'Ya tienes tres. Quita una si quieres cambiarla.' : 'Elige hasta tres y ponlas en el orden en que las harás. Si una no era de hoy, pasa a hoy.'}</p>
+    <p class="hint u-m04">${llena ? 'Ya tienes tres. Quita una si quieres cambiarla.' : 'Elige hasta tres en el orden en que las harás. Las que no eran de hoy pasarán a hoy.'}</p>
     ${top.length ? `<div class="group">${top.map(elegida).join('')}</div>` : ''}
     ${sg.length ? `<div class="sec-t">Sugeridas para hoy<span class="sp"></span><button class="lnk2" data-a="topSug">${sg.length > 1 ? `Usar las ${sg.length}` : 'Usar'}</button></div><div class="group">${sg.map(({ t, m }) => `<button class="tr opt" data-a="topPoner" data-id="${t.id}" style="--a:${colorA(t.area)}" aria-label="Elegir: ${esc(t.titulo)}. ${esc(m)}"><span class="tb"><span class="tt">${esc(t.titulo)}</span><span class="mt"><span class="tag">${esc(m)}</span></span></span>${ic('plus')}</button>`).join('')}</div>` : ''}
     ${grupos.map(([n, ts]) => `<div class="sec-t">${n} <span class="n">${ts.length}</span></div><div class="group top-c">${ts.slice(0, 40).map(cand).join('')}</div>`).join('')}
@@ -6093,7 +6093,7 @@ function renderHoy() {
   // ----- Demás tareas de hoy, con puntos a la izquierda para arrastrarlas -----
   const filas = fil(listaHoy()), mv = filas.length > 1;
   const nada = modoTrab && ocultas ? 'Nada más de Trabajo por ahora.' : top.length || hechas.length ? 'Nada más para hoy.' : hayParaAgregar() ? 'Agrega tareas de Próximas o Algún día.' : `Anota tus tareas con «${desk() ? 'Capturar' : '+'}» y elige cuáles son para hoy.`;
-  const zResto = `<div class="sec-t">Demás de hoy <span class="n">${filas.length}</span><span class="sp"></span><button class="lnk2" data-a="plan" data-v="hoy">${ic('plus')}Agregar</button></div>
+  const zResto = `<div class="sec-t">Otras de hoy <span class="n">${filas.length}</span><span class="sp"></span><button class="lnk2" data-a="plan" data-v="hoy">${ic('plus')}Agregar</button></div>
     <div class="group" data-list="resto">${visibles('resto', filas).map(t => filaHoy(t, mv)).join('') || `<div class="empty">${nada}</div>`}</div>${htmlVerMas('resto', filas)}`;
 
   // ----- Atrasadas (días anteriores sin completar): se ven 3 y el resto al pedirlo -----
@@ -6185,7 +6185,7 @@ function colDe(t) {
 }
 /* Filtros del Tablero. Hoy y Bandeja no se filtran. */
 const EST_F = { prox:'Próximas', proceso:'En curso' };
-const REC_F = { si:'Solo recurrentes', no:'Sin recurrentes' };
+const REC_F = { si:'Solo recurrentes', no:'No recurrentes' };
 function pasaFiltro(t, op = {}) {
   const f = ui.f;
   if (f.area !== 'todas' && !(f.area === 'sin' ? !area(t.area) : t.area === f.area)) return false;
@@ -6299,7 +6299,7 @@ function renderTablero() {
   html += `<div class="coltabs" id="coltabs" role="tablist" aria-label="Columnas">${datos.map(({ c, ts }) => `<button class="${ui.col === c.k ? 'on' : ''}" style="--c:${c.c}" data-a="colGo" data-v="${c.k}" role="tab"><span>${c.n}</span><b class="${c.lim && ts.length >= c.lim ? 'full' : ''}">${ts.length}${c.lim ? '/' + c.lim : ''}</b></button>`).join('')}</div>`;
   html += `<div class="board" id="board">${datos.map(({ c, ts }) => `<section class="col" style="--c:${c.c}" data-col="${c.k}" aria-label="${c.n}">
       <div class="col-h"><div>${c.n}<span class="cnt">${ts.length}</span>${c.k !== 'hecho' ? `<button class="col-add" data-a="colAdd" data-v="${c.k}" title="Agregar tarea en ${c.n}" aria-label="Agregar tarea en ${c.n}">${ic('plus')}</button>` : ''}</div>${c.d ? `<small>${c.d}</small>` : ''}</div>
-      ${c.k === 'proceso' ? enCurso(ts) : `<div class="list" data-list="${c.k}">${visibles(c.k, ts).map(t => cardK(t, c.k)).join('')}<div class="empty">${{ algun:'Sin tareas', prox:'Sin tareas', hecho:'Nada terminado en los últimos 5 días', pausa:'Nada en pausa. Arrastra aquí una tarea, o ábrela y elige «Pausadas».' }[c.k]}</div></div>${htmlVerMas(c.k, ts)}`}
+      ${c.k === 'proceso' ? enCurso(ts) : `<div class="list" data-list="${c.k}">${visibles(c.k, ts).map(t => cardK(t, c.k)).join('')}<div class="empty">${{ algun:'Sin tareas', prox:'Sin tareas', hecho:'Nada terminado en los últimos 5 días', pausa:desk() ? 'Nada en pausa. Arrastra una tarea aquí o ábrela y elige «Pausadas».' : 'Nada en pausa. Abre cualquier tarea y elige «Pausadas» para detenerla sin perderla.' }[c.k]}</div></div>${htmlVerMas(c.k, ts)}`}
       ${c.k === 'prox' ? `<div class="qadd"><input id="qaddIn" maxlength="${MN_MAX}" placeholder="${esc(phCaptura())}" enterkeyhint="done" autocomplete="off" aria-label="${esc(phCaptura().slice(2))}"></div>` : ''}
     </section>`).join('')}</div>`;
   v.innerHTML = html;
@@ -6366,8 +6366,8 @@ function renderRutinas() {
     <div class="rut-form-h"><h3 role="heading" aria-level="2">Nuevo hábito</h3>${todos.length ? `<button type="button" class="ib rut-cerrar" data-a="rutForm" aria-label="Cerrar formulario">${ic('x')}</button>` : ''}</div>
     <div class="f-sec"><span class="f-l">Tipo de hábito</span>
       <div class="seg full-seg" role="radiogroup" aria-label="Tipo de hábito">
-        <button type="button" class="${R.tipo !== 'limite' ? 'on' : ''}" data-a="habTipo" data-v="accion" role="radio" aria-checked="${R.tipo !== 'limite'}">${ic('repeat')}Rutina / Hacer</button>
-        <button type="button" class="${R.tipo === 'limite' ? 'on' : ''}" data-a="habTipo" data-v="limite" role="radio" aria-checked="${R.tipo === 'limite'}">${ic('shield')}Control / Límite</button>
+        <button type="button" class="${R.tipo !== 'limite' ? 'on' : ''}" data-a="habTipo" data-v="accion" role="radio" aria-checked="${R.tipo !== 'limite'}">${ic('repeat')}Rutina</button>
+        <button type="button" class="${R.tipo === 'limite' ? 'on' : ''}" data-a="habTipo" data-v="limite" role="radio" aria-checked="${R.tipo === 'limite'}">${ic('shield')}Límite</button>
       </div>
     </div>
     <label class="f-l" for="rutIn">Nombre del hábito</label>
@@ -6380,13 +6380,13 @@ function renderRutinas() {
       ${R.freq === 'semanal' ? `<div class="days" role="group" aria-label="Días de la semana">${DIAS1.map((d, i) => `<button type="button" class="${R.dias.includes(i) ? 'on' : ''}" data-a="rutDia" data-v="${i}" aria-label="${DIAS[i]}" aria-pressed="${R.dias.includes(i)}">${d}</button>`).join('')}</div>` : ''}
     </div>
     <div class="rut-row">
-      <div><label class="f-l" for="rutHora">Hora / recordatorio (opcional)</label><input type="time" class="in" id="rutHora" data-in="rutHora" value="${R.hora}" step="900"></div>
+      <div><label class="f-l" for="rutHora">Hora (opcional)</label><input type="time" class="in" id="rutHora" data-in="rutHora" value="${R.hora}" step="900"></div>
       <div><span class="f-l">Asunto (opcional)</span>
         <div class="chips">${htmlChipsAsunto(R.area, 'rutArea')}</div>
       </div>
     </div>
-    <button type="button" class="btn pri full u-mt4" data-a="rutCrear">Guardar hábito (+15 XP al cumplir)</button>
-    ${!todos.length ? `<div class="f-sec u-mt4"><span class="f-l">Ideas rápidas (toca para usar)</span><div class="chips">${HAB_EJEMPLOS.map((e, idx) => `<button type="button" class="chip" data-a="habEj" data-v="${idx}">${ic(e.tipo === 'limite' ? 'shield' : 'repeat')}${esc(e.t)}</button>`).join('')}</div></div>` : ''}
+    <button type="button" class="btn pri full u-mt4" data-a="rutCrear">Guardar hábito</button>
+    ${!todos.length ? `<div class="f-sec u-mt4"><span class="f-l">Ejemplos rápidos</span><div class="chips">${HAB_EJEMPLOS.map((e, idx) => `<button type="button" class="chip" data-a="habEj" data-v="${idx}">${ic(e.tipo === 'limite' ? 'shield' : 'repeat')}${esc(e.t)}</button>`).join('')}</div></div>` : ''}
   </div>`;
 
   const cabSem = `<div class="hab-wk-head" aria-hidden="true"><span>Semana actual</span><div class="hab-wk-cols">${sem.map((d, i) => `<i class="${d === hoyS ? 'hoy' : ''}">${dNombres[i]}<small>${parseYmd(d).getDate()}</small></i>`).join('')}</div></div>`;
@@ -6404,7 +6404,7 @@ function renderRutinas() {
         <div class="tb">
           <div class="tt">${esc(h.titulo)}</div>
           <div class="mt">
-            <span class="tag ${esLim ? 'hab-lim' : ''}">${ic(esLim ? 'shield' : 'repeat')}${esLim ? 'Control' : 'Rutina'} · ${esc(recCorto(h.rec) || 'Diaria')}</span>
+            <span class="tag ${esLim ? 'hab-lim' : ''}">${ic(esLim ? 'shield' : 'repeat')}${esLim ? 'Límite' : 'Rutina'} · ${esc(recCorto(h.rec) || 'Diaria')}</span>
             ${h.hora ? `<span class="tag">${ic('clock')}${h.hora}</span>` : ''}
             ${h.regla ? `<span class="tag">${esc(h.regla)}</span>` : ''}
             ${etqAsunto(h.area)}
@@ -6433,7 +6433,7 @@ function renderRutinas() {
   const lista = `<div>
     <div class="sec-t u-mt0">Tus hábitos <span class="n">${vis.length}</span><span class="sp"></span>${ui.rutAb || !todos.length ? '' : `<button class="lnk2 rut-nueva" data-a="rutForm">${ic('plus')}Nuevo</button>`}</div>
     ${filtros}
-    ${vis.length ? `${cabSem}<div class="hab-list">${vis.map(fila).join('')}</div>` : `<div class="panel zero"><h3>${todos.length ? 'Sin hábitos en este asunto' : 'Construye tus hábitos diarios'}</h3><p>${todos.length ? 'Cambia el filtro para ver los demás.' : 'Registra rutinas o límites diarios (dormir temprano, solo 1 café, redes después de la 1 pm) y mide tu constancia día a día.'}</p></div>`}
+    ${vis.length ? `${cabSem}<div class="hab-list">${vis.map(fila).join('')}</div>` : `<div class="panel zero"><h3>${todos.length ? 'Sin hábitos en este asunto' : 'Construye tus hábitos diarios'}</h3><p>${todos.length ? 'Cambia el filtro para ver los demás.' : 'Crea rutinas o límites diarios (como dormir temprano o solo 1 café) y sigue tu constancia día a día.'}</p></div>`}
     ${contador}
   </div>`;
   v.innerHTML = `<div class="rut-grid ${ui.rutAb || !todos.length ? 'abierto' : ''}">${form}${lista}</div>`;
@@ -6759,7 +6759,7 @@ function renderProgreso() {
 
   // Nivel en una línea: apoya, no compite con tus hábitos.
   const nivelLin = `<div class="pr-nv"><div><b>Nivel ${lvl} · ${esc(nombreNivel(lvl))}</b><span>Faltan ${lvlB - st.xp} XP</span></div><div class="gam-bar" role="progressbar" aria-label="Avance al siguiente nivel" aria-valuenow="${lvlPct}" aria-valuemax="100"><i style="width:${lvlPct}%"></i></div></div>`;
-  const cifras = `<div class="pr-k"><div><b>${AH.prog ? AH.pct + '%' : '—'}</b><span>${AH.prog ? `${AH.ok} de ${AH.prog} hábitos` : 'Sin hábitos en el periodo'}</span></div><div><b>${st.racha} ${st.racha === 1 ? 'día' : 'días'}</b><span>Racha · la mejor, ${st.rachaMax}</span></div></div>`;
+  const cifras = `<div class="pr-k"><div><b>${AH.prog ? AH.pct + '%' : '—'}</b><span>${AH.prog ? `${AH.ok} de ${AH.prog} hábitos` : 'Sin hábitos en el periodo'}</span></div><div><b>${st.racha} ${st.racha === 1 ? 'día' : 'días'}</b><span>Racha · mejor: ${st.rachaMax}</span></div></div>`;
 
   // Selector de periodo: Día · Semana · Mes · Año (+ selector de año si está en Año y hay varios años)
   const anios = aniosDisponiblesHab();
@@ -6772,25 +6772,25 @@ function renderProgreso() {
   const kpi = (k, val, label) => `<button type="button" class="pkpi ${det === k ? 'on' : ''}" data-a="pDet" data-v="${k}" aria-expanded="${det === k}"><b>${val}</b><span>${label}</span></button>`;
   const kpis = `<div class="pkpis">
     ${kpi('enfoque', hCorta(minT), 'Enfoque')}
-    ${kpi('recientes', hechasRec.length, 'Hechas recientes')}
+    ${kpi('recientes', hechasRec.length, 'Tareas hechas')}
   </div>`;
 
   // Gráfica de cumplimiento de hábitos según el periodo (Día: lista de hoy; Semana/Mes: barras diarias; Año: barras mes a mes Ene–Dic + comparativa interanual)
   let graficaHab = '';
   if (!habs.length) {
-    graficaHab = `<div class="panel pmain vacio"><p class="hint u-mt0">Aún no tienes hábitos configurados para medir tu constancia.</p><button class="btn pri" data-a="irHabitos">Crear mi primer hábito</button></div>`;
+    graficaHab = `<div class="panel pmain vacio"><p class="hint u-mt0">Aún no tienes hábitos para medir tu constancia.</p><button class="btn pri" data-a="irHabitos">Crear mi primer hábito</button></div>`;
   } else if (per === 'hoy') {
     const hsHoy = hFil.filter(h => habToca(h, hoy()));
     graficaHab = `<div class="panel pmain">${hsHoy.length ? `<div class="group">${hsHoy.map(h => {
       const ok = habCumplido(h, hoy());
       return `<div class="tr hab-tr ${ok ? 'hecha' : ''}" data-a="habAbrir" data-id="${h.id}" role="button" tabindex="0"><div class="tb"><div class="tt">${esc(h.titulo)}</div></div><button class="ck ${ok ? 'on' : ''}" data-a="habCk" data-id="${h.id}" data-d="${hoy()}" aria-label="Marcar hábito">${ic('check')}</button></div>`;
-    }).join('')}</div>` : '<p class="hint u-mt0">Ningún hábito programado para hoy.</p>'}</div>`;
+    }).join('')}</div>` : '<p class="hint u-mt0">Hoy no toca ningún hábito.</p>'}</div>`;
   } else if (per === 'anio') {
     const y = R.anio || new Date().getFullYear();
     const meses = Array.from({ length:12 }, (_, m) => `${y}-${pad(m + 1)}`);
     const pMes = ui.pDia && ui.pDia.startsWith(String(y)) ? ui.pDia : '';
     const tipM = pMes && AH.porMes[pMes]
-      ? `<div class="chart-tip" aria-live="polite"><b>${cap1(MESES[+pMes.slice(5) - 1])} ${y}</b><span>${AH.porMes[pMes].prog ? `${Math.round(AH.porMes[pMes].ok / AH.porMes[pMes].prog * 100)}% (${AH.porMes[pMes].ok}/${AH.porMes[pMes].prog})` : 'Sin programación'}</span></div>`
+      ? `<div class="chart-tip" aria-live="polite"><b>${cap1(MESES[+pMes.slice(5) - 1])} ${y}</b><span>${AH.porMes[pMes].prog ? `${Math.round(AH.porMes[pMes].ok / AH.porMes[pMes].prog * 100)}% (${AH.porMes[pMes].ok}/${AH.porMes[pMes].prog})` : 'Sin hábitos este mes'}</span></div>`
       : '';
     // Comparativa año tras año si hay registros en más de un año
     const compAnios = anios.length > 1 ? `<div class="hab-yoy">${anios.map(ay => {
@@ -6865,7 +6865,7 @@ function renderProgreso() {
 
   // Medallas / Logros de Gamificación
   const desbloq = st.logros.filter(l => l.ok).length;
-  const logrosCard = `<details class="sec-d" data-k="logros" ${abierto('logros') ? 'open' : ''}><summary class="sec-t">Premios <span class="n">${desbloq}/${st.logros.length}</span><span class="sp"></span>${ic('chevD', 'chev')}</summary>
+  const logrosCard = `<details class="sec-d" data-k="logros" ${abierto('logros') ? 'open' : ''}><summary class="sec-t">Logros <span class="n">${desbloq}/${st.logros.length}</span><span class="sp"></span>${ic('chevD', 'chev')}</summary>
     <p class="hint">${ic('shield')} Tienes ${st.escudos} ${st.escudos === 1 ? 'escudo' : 'escudos'} de racha y ${st.xp} XP en total.</p><div class="gam-badges">${st.logros.map(l => `<div class="gam-bdg ${l.ok ? 'on' : ''}">
       <span class="gam-bdg-i">${ic(l.ic)}</span>
       <div class="tb"><b>${esc(l.n)}</b><span>${esc(l.d)}</span></div>
@@ -6932,15 +6932,15 @@ function htmlHabitoDetalle(h) {
       <div class="pkpi"><b>${sh.rachaMax}d</b><span>Mejor racha</span></div>
       <div class="pkpi"><b>${sh.pct}%</b><span>Total (${sh.totalOk}/${sh.totalProg})</span></div>
     </div>
-    <div class="f-sec u-mt3"><span class="f-l">Últimas 4 semanas (toca un día para marcar/corregir)</span>
+    <div class="f-sec u-mt3"><span class="f-l">Últimas 4 semanas · marca o corrige cualquier día</span>
       <div class="hab-cal-dow" aria-hidden="true"><span>Lu</span><span>Ma</span><span>Mi</span><span>Ju</span><span>Vi</span><span>Sá</span><span>Do</span></div>
       <div class="hab-cal-grid">${celdas28.join('')}</div>
     </div>
     <details class="sec-d u-mt3" data-k="habEd" ${abierto('habEd') ? 'open' : ''}><summary class="sec-t">Editar hábito<span class="sp"></span><small class="hab-res">${esc(recCorto(h.rec) || 'Diaria')}${h.hora ? ' · ' + h.hora : ''}</small>${ic('chevD', 'chev')}</summary>
     <div class="f-sec"><span class="f-l">Tipo</span>
       <div class="chips">
-        <button class="chip ${h.tipo !== 'limite' ? 'on' : ''}" data-a="habEditTipo" data-id="${h.id}" data-v="accion">${ic('repeat')}Rutina / Hacer</button>
-        <button class="chip ${h.tipo === 'limite' ? 'on' : ''}" data-a="habEditTipo" data-id="${h.id}" data-v="limite">${ic('shield')}Control / Límite</button>
+        <button class="chip ${h.tipo !== 'limite' ? 'on' : ''}" data-a="habEditTipo" data-id="${h.id}" data-v="accion">${ic('repeat')}Rutina</button>
+        <button class="chip ${h.tipo === 'limite' ? 'on' : ''}" data-a="habEditTipo" data-id="${h.id}" data-v="limite">${ic('shield')}Límite</button>
       </div>
     </div>
     <div class="f-sec"><label class="f-l" for="habEditRegla">Regla o meta</label>
@@ -6950,7 +6950,7 @@ function htmlHabitoDetalle(h) {
       <div class="chips">${[['diaria', 'Todos los días'], ['laboral', 'Lunes a viernes'], ['semanal', 'Ciertos días']].map(([k, n]) => `<button class="chip ${rk === k ? 'on' : ''}" data-a="habEditRec" data-id="${h.id}" data-v="${k}">${n}</button>`).join('')}</div>
       ${rk === 'semanal' ? `<div class="days">${DIAS1.map((d, i) => `<button class="${diasSem.includes(i) ? 'on' : ''}" data-a="habEditDia" data-id="${h.id}" data-v="${i}">${d}</button>`).join('')}</div>` : ''}
     </div>
-    <div class="f-sec"><label class="f-l" for="habEditHora">Hora / recordatorio</label>
+    <div class="f-sec"><label class="f-l" for="habEditHora">Hora</label>
       <div class="row2"><input type="time" class="in" id="habEditHora" data-in="habEditHora" data-id="${h.id}" value="${h.hora || ''}" step="900">${h.hora ? `<button class="btn" data-a="habSinHora" data-id="${h.id}">Quitar hora</button>` : '<span></span>'}</div>
     </div>
     <div class="f-sec"><span class="f-l">Asunto</span><div class="chips">${htmlChipsAsunto(h.area, 'habEditArea', `data-id="${h.id}"`)}</div></div>
@@ -6976,11 +6976,11 @@ function ayuda(k) {
     mente:{ d:'Tu espacio para sacar lo que te hace ruido. Una vez aclarado o soltado, desaparece sin dejar historial innecesario.', p:[
       ['brain', 'Escribe sin formato', 'Un párrafo, frases sueltas o una lista: da igual.'],
       ['sparkle', 'Ordenar', 'Foco separa cada pensamiento y distingue tareas, problemas, preocupaciones, dudas e ideas.'],
-      ['arrowR', 'Siguiente paso', 'Con «Tarea» lo pasas a tus pendientes y sale de tu cabeza al instante.']] },
+      ['arrowR', 'Siguiente paso', 'Convierte cualquier paso en tarea y sácalo de tu cabeza al instante.']] },
     hoy:{ d:'Lo que toca hoy: tus tres tareas principales, las demás tareas y tus hábitos.', p:[
       ['star', 'Tareas principales', 'Elige hasta tres (Foco te sugiere cuáles) y arrástralas desde su número para cambiar el orden. Si completas una, sube la siguiente.'],
       ['play', 'Comenzar a trabajar', 'Abre el enfoque con tu tarea principal. El reloj empieza cuando tocas «Empezar».'],
-      ['list', 'Demás de hoy', 'Va por hora. Arrastra desde los puntos de la izquierda si prefieres otro orden.'],
+      ['list', 'Otras de hoy', 'Va por hora. Arrastra desde los puntos de la izquierda si prefieres otro orden.'],
       ['briefcase', 'Solo trabajo', 'Muestra solo lo de Trabajo en el resto de la pantalla.'],
       ['repeat', 'Hábitos', 'Están solo en la Agenda, con la marca «Hábito». Al marcarlos aquí cuentan para tu semana y tu racha.'],
       ['cal', 'Agenda', 'Tus tareas con hora y todos tus hábitos de hoy. Una línea indica la hora actual.'],
@@ -6992,15 +6992,15 @@ function ayuda(k) {
       ['timer', 'En curso', 'Agrupa lo de Hoy y lo de Mañana.'],
       ['check', 'Hecho (5 días)', 'Tareas recién terminadas antes de descartarse automáticamente. Las que tienen notas se conservan: están en Progreso. Tus puntos y tu racha se conservan.'],
       ['pause', 'Pausadas', 'Tareas detenidas. No aparecen en Hoy ni se atrasan. Con «Reanudar» vuelven a su lugar.']] },
-    rutinas:{ d:'Construye hábitos de acción (limpieza facial, leer) o de control/límite (dormir temprano, solo 1 café, redes después de la 1 pm).', p:[
-      ['shield', 'Rutinas y Límites', 'Elige si es algo por hacer o un límite diario por respetar.'],
+    rutinas:{ d:'Construye rutinas (limpieza facial, leer) o límites diarios (dormir temprano, solo 1 café, redes después de la 1 pm).', p:[
+      ['shield', 'Rutinas y límites', 'Elige si es algo por hacer o un límite diario por respetar.'],
       ['cal', 'Vista semanal', 'Un cuadro es un día que toca; con palomita, cumplido; con guion, no se cumplió. Un punto es un día que no toca.'],
       ['chart', 'Seguimiento', 'Toca cualquier hábito para ver sus últimas 4 semanas, sus 12 meses y su porcentaje histórico.']] },
     enfoque:{ d:'Una sola tarea con el reloj, sin interrupciones.', p:[
       ['tomato', 'Pomodoro', `${a.pomo} minutos de enfoque (+25 XP) y ${a.corto} de descanso.`],
       ['clock', 'Bloque', 'Empieza en 45 minutos y puedes elegir otra duración.'],
       ['bulb', 'Captura sin salir', 'Si se te ocurre algo, anótalo abajo sin detener el reloj.']] },
-    progreso:{ d:'Tu nivel, XP, rachas, premios y el análisis de cumplimiento de tus hábitos día, semana, mes y año tras año.', p:[
+    progreso:{ d:'Tu nivel, XP, rachas, logros y el análisis de cumplimiento de tus hábitos día, semana, mes y año tras año.', p:[
       ['trophy', 'Experiencia', 'Gana XP con hábitos (+15 XP), días perfectos (+25 XP), tareas (+10 XP) y pomodoros (+25 XP).'],
       ['shield', 'Escudos de racha', 'Cada 14 hábitos cumplidos ganas 1 escudo que protege tu racha si un día se te complica.'],
       ['chart', 'Día, Semana, Mes y Año', 'Analiza qué tanto cumples tus hábitos en cualquier escala de tiempo y compara año tras año.']] },
@@ -7012,9 +7012,9 @@ function ayuda(k) {
   })[k];
 }
 const ONB = [
-  { ic:'inbox', paso:'Bandeja', t:'Tareas ligeras y desechables', d:'Captura rápido, vacía tu mente sin acumular historiales y deja que las tareas hechas se limpien solas a los 5 días. Las que tienen notas se conservan.' },
-  { ic:'repeat', paso:'Hábitos', t:'Forja hábitos y límites diarios', d:'Programa rutinas o reglas (como dormir temprano o solo 1 café) y síguelos día a día.' },
-  { ic:'trophy', paso:'Hoy y Progreso', t:'Sube de nivel con tu constancia', d:'Elige tus tres tareas principales, cumple tus hábitos diarios y analiza tu progreso semana, mes y año.' }
+  { ic:'inbox', paso:'Bandeja', t:'Captura rápido, sin acumular', d:'Anota tus pendientes o vacía tu mente al instante. Las tareas hechas se limpian solas tras 5 días (las que tienen notas se conservan).' },
+  { ic:'repeat', paso:'Hábitos', t:'Forja rutinas y límites diarios', d:'Crea rutinas o reglas (como dormir temprano o solo 1 café) y sigue tu constancia día a día.' },
+  { ic:'trophy', paso:'Hoy y Progreso', t:'Enfócate en lo importante', d:'Elige tus tres tareas principales cada día, cumple tus hábitos y revisa tu avance por semana, mes o año.' }
 ];
 function abrirOnb() { ui.onb = 0; $('#onb').classList.add('on'); actualizarLock(); pintarOnb(); }
 function pintarOnb() {
@@ -7284,7 +7284,7 @@ function htmlDetalle(t) {
       `<div class="row2"><input type="time" class="in" data-in="dtHora" value="${horaVal}" step="900" aria-label="Hora">${t.hora ? `<button class="btn" data-a="dtSinHora">Quitar hora</button>` : '<span></span>'}</div>`, !t.hora),
     proy: fila('proy', t.proyecto ? icoProy(t.proyecto) : 'folder', 'gray', 'Proyecto', t.proyecto ? esc(t.proyecto) : 'Ninguno',
       `<input class="in" id="dtProyIn" data-in="dtProyecto" maxlength="60" value="${esc(t.proyecto)}" placeholder="Elige o escribe un proyecto" autocomplete="off" aria-label="Proyecto"><div class="proy-dd" id="dtProyDd">${htmlProyMenu(t.proyecto, '', 'dtProySel', 'dtProyAdd')}</div>`, !t.proyecto),
-    lim: fila('lim', 'flag', 'hot', 'Fecha límite', t.limite ? `${fechaCorta(t.limite)}${t.limite < hoy() && !hecha ? ' · vencida' : ''}` : 'Opcional',
+    lim: fila('lim', 'flag', 'hot', 'Fecha límite', t.limite ? `${fechaCorta(t.limite)}${t.limite < hoy() && !hecha ? ' · vencida' : ''}` : 'Sin límite',
       `<input type="date" class="in" data-in="dtLimite" value="${t.limite || ''}" aria-label="Fecha límite">${t.limite ? `<button class="btn full u-mt2" data-a="dtLimQuitar">Quitar fecha límite</button>` : ''}`, !t.limite),
     notas: fila('notas', 'note', 'gray', 'Notas', (t.notas || []).length ? `${t.notas.length} ${t.notas.length === 1 ? 'nota' : 'notas'}` : 'Sin notas',
       `<div class="bit">${(t.notas || []).slice().reverse().map(n => `<div class="bit-i"><small>${fechaCorta(diaDeISO(n.t))} · ${horaDe(n.t)}</small>${esc(n.x)}</div>`).join('')}</div>
@@ -7377,7 +7377,7 @@ function htmlAjustes() {
     ${ui.view === 'progreso' ? '' : ir1('irProgreso', 'chart', 'Progreso', `Nivel ${nLv} · ${esc(nombreNivel(nLv))}`)}
     ${ir1('ayuda', 'info', 'Cómo funciona Foco', 'Guía breve de cada sección')}</div>
     <div class="sec-t">Ajustes</div><div class="aj-l">
-    ${sec('nom', 'pencil', 'Tu nombre', esc(miNombre() || 'Para que tus avisos te hablen por tu nombre'), () => `<div class="f-sec"><label class="f-l" for="nomIn">¿Cómo quieres que te llame Foco?</label><input class="in" id="nomIn" data-in="miNombre" maxlength="30" value="${esc(miNombre())}" placeholder="Ej. Ana" autocomplete="given-name" autocapitalize="words" enterkeyhint="done"><p class="hint">Se usa solo en algunos avisos. Puedes dejarlo vacío.</p></div>`)}
+    ${sec('nom', 'pencil', 'Tu nombre', esc(miNombre() || 'Personaliza algunos avisos con tu nombre'), () => `<div class="f-sec"><label class="f-l" for="nomIn">¿Cómo quieres que te llame Foco?</label><input class="in" id="nomIn" data-in="miNombre" maxlength="30" value="${esc(miNombre())}" placeholder="Ej. Ana" autocomplete="given-name" autocapitalize="words" enterkeyhint="done"><p class="hint">Se usa solo en algunos avisos. Puedes dejarlo vacío.</p></div>`)}
     ${sec('apar', 'sun', 'Apariencia', { auto:'Tema automático', light:'Tema claro', dark:'Tema oscuro' }[tema] + (pref.v('calma') ? ' · modo calma' : ''), () => `<div class="group">
       ${seg2('tema', 'Tema', [['auto', 'Auto'], ['light', 'Claro'], ['dark', 'Oscuro']], tema)}
       ${seg2('densidad', 'Listas', [['comoda', 'Cómodas'], ['compacta', 'Compactas']], dens)}
@@ -7392,7 +7392,7 @@ function htmlAjustes() {
           <div class="row"><button class="btn" data-a="areaNuevaNo">Cancelar</button><button class="btn pri" data-a="areaNuevaOk">Agregar</button></div></div>`
         : `<div class="ar-r"><button class="btn full u-lnk-ac" data-a="areaAdd" ${a.areas.length >= MAX_ASUNTOS ? 'disabled' : ''}>${ic('plus')}${a.areas.length >= MAX_ASUNTOS ? `Llegaste al máximo de ${MAX_ASUNTOS} asuntos` : 'Agregar asunto'}</button></div>`}
       </div>${cerrados.length ? `<details class="sec-d u-mt3" data-k="asCerrados" ${abierto('asCerrados') ? 'open' : ''}><summary class="sec-t">Asuntos cerrados <span class="n">${cerrados.length}</span><span class="sp"></span>${ic('chevD', 'chev')}</summary><div class="group">${cerrados.map(filaAsunto).join('')}</div></details>` : ''}</div>`)}
-    ${sec('proy', 'folder', 'Proyectos', pys.length ? `${pys.length} ${pys.length === 1 ? 'proyecto' : 'proyectos'} · nombre e ícono` : 'Aún no tienes proyectos', () => `<div class="f-sec"><p class="hint u-m02">Juntan las tareas de una misma meta. El color lo da el asunto; el ícono te ayuda a reconocer el proyecto.</p><div class="group">
+    ${sec('proy', 'folder', 'Proyectos', pys.length ? `${pys.length} ${pys.length === 1 ? 'proyecto' : 'proyectos'} · nombre e ícono` : 'Aún no tienes proyectos', () => `<div class="f-sec"><p class="hint u-m02">Agrupan las tareas de una misma meta. El color lo da el asunto; el ícono te ayuda a reconocer el proyecto.</p><div class="group">
       ${pys.map(filaProy).join('')}
       ${pn ? `<div class="ar-new"><label class="f-l" for="proyNuevoN">Nombre del nuevo proyecto</label>
           <input class="in ${pn.err ? 'bad' : ''}" id="proyNuevoN" ${pn.err ? 'aria-invalid="true" aria-describedby="proyErr"' : ''} maxlength="60" placeholder="Ej. Catálogo de productos" value="${esc(pn.n)}" enterkeyhint="done" autocomplete="off">
@@ -7450,7 +7450,7 @@ function htmlAvisosCfg() {
       <label class="f-l" for="avT">Título</label><input class="in" id="avT" data-in="avTxt" data-k="${k}" maxlength="80" value="${esc(P.titulo)}" autocomplete="off">
       <label class="f-l u-mt3" for="avB">Mensaje</label><textarea class="in" id="avB" data-in="avTxt" data-k="${k}" rows="2" maxlength="160">${esc(P.texto)}</textarea>
       ${datos(A.v)}<p class="hint">Lo que va entre llaves, como {nombre}, se cambia por el dato real.</p>
-      <div class="ar-ops"><button class="btn sm" data-a="avisoProbar" data-k="${k}">Probar</button><button class="btn sm" id="avOrig" data-a="avOriginal" data-k="${k}" ${propio ? '' : 'disabled'}>Usar texto del estilo</button></div>
+      <div class="ar-ops"><button class="btn sm" data-a="avisoProbar" data-k="${k}">Probar</button><button class="btn sm" id="avOrig" data-a="avOriginal" data-k="${k}" ${propio ? '' : 'disabled'}>Restaurar texto</button></div>
       ${k === 'planear' && !rutinaPlanear() ? `<button class="lnk2" data-a="planRutina">${ic('plus')}Crear también el hábito «Planear mañana»</button>` : ''}
     </div>` : ''}</div>`;
   };
@@ -7466,7 +7466,7 @@ function htmlAvisosCfg() {
     </div>` : ''}</div>`;
   return cab('<h2>Avisos</h2>') + `
     <div class="group"><div class="set-r"><span class="sl">Recibir avisos<small>${esc(estadoAvisos())}</small></span>${sw('avisos', '', on, 'Recibir avisos')}</div></div>
-    <div class="f-sec u-mt4"><span class="f-l">Estilo de los textos</span><div class="seg" role="radiogroup" aria-label="Estilo de los textos">${AVISO_TONOS.map(([k, n]) => `<button class="${c.tono === k ? 'on' : ''}" data-a="avTono" data-v="${k}" role="radio" aria-checked="${c.tono === k}">${n}</button>`).join('')}</div>
+    <div class="f-sec u-mt4"><span class="f-l">Tono de los avisos</span><div class="seg" role="radiogroup" aria-label="Tono de los avisos">${AVISO_TONOS.map(([k, n]) => `<button class="${c.tono === k ? 'on' : ''}" data-a="avTono" data-v="${k}" role="radio" aria-checked="${c.tono === k}">${n}</button>`).join('')}</div>
       <p class="hint">${miNombre() ? `Algunos avisos te llaman ${esc(miNombre())}.` : 'Algunos avisos pueden llevar tu nombre.'} <button class="lnk2" data-a="nombreAbrir">${miNombre() ? 'Cambiar' : 'Agregar mi nombre'}</button></p></div>
     <div class="sec-t">Tus avisos <span class="n">${c.propios.length}</span></div>
     <div class="av-l">${c.propios.map(propio).join('')}</div>
@@ -7620,7 +7620,7 @@ const ACT = {
     const rs = mnAbiertos().filter(m => m.tipo === 'pendiente' && mnSiguiente(m)).map(m => mnCrearTarea(m, m.pasos.findIndex(mnLibre))).filter(Boolean);
     if (!rs.length) return;
     mnRefrescar();
-    toast(`${rs.length} ${rs.length === 1 ? 'tarea pasó' : 'tareas pasaron'} a Por organizar`, 'Deshacer', () => mnDeshacerTareas(rs), 'check');
+    toast(`${rs.length} ${rs.length === 1 ? 'tarea pasó' : 'tareas pasaron'} a la Bandeja`, 'Deshacer', () => mnDeshacerTareas(rs), 'check');
   },
   mnAreaSel:el => { const m = mnById(el.dataset.id); if (!m) return; m.area = m.area === el.dataset.v ? '' : el.dataset.v; mnGuardar(m); mnRefrescar(); },
   mnPasoAdd:() => {
@@ -8087,12 +8087,12 @@ const ACT = {
   detener:() => {
     const eraFoco = T().fase === 'foco', m = Math.round((T().total - restante()) / 60);
     detener();
-    toast(eraFoco && m >= 5 ? `Sesión terminada · ${m} min registrados` : eraFoco ? 'Sesión terminada · menos de 5 min, no se registró' : 'Descanso terminado');
+    toast(eraFoco && m >= 5 ? `Sesión terminada · ${m} min registrados` : eraFoco ? 'Sesión terminada (menos de 5 min no se registran)' : 'Descanso terminado');
   },
   miniCerrar:async () => {
     const eraFoco = T().fase === 'foco', m = Math.round((T().total - restante()) / 60);
     if (eraFoco && m >= 1) { const r = await dialogo({ titulo:'Terminar sesión', texto:m >= 5 ? `Se registrarán los ${m} minutos que llevas.` : 'Llevas menos de 5 minutos, así que no se registrará.', ok:'Terminar sesión', peligro:true }); if (r !== 1) return; }
-    detener(); toast(eraFoco && m >= 5 ? `Sesión terminada · ${m} min registrados` : eraFoco ? 'Sesión terminada · menos de 5 min, no se registró' : 'Descanso terminado');
+    detener(); toast(eraFoco && m >= 5 ? `Sesión terminada · ${m} min registrados` : eraFoco ? 'Sesión terminada (menos de 5 min no se registran)' : 'Descanso terminado');
   },
   saltar:() => saltarDescanso(),
   modo:el => { const t = T(); if (enMarcha()) { toast('Termina la sesión para cambiar de modo'); return; } t.modo = el.dataset.v; t.fase = 'foco'; t.total = t.restante = segFase('foco'); t.inicio = ''; save(); renderEnfoque(); },
@@ -8103,7 +8103,7 @@ const ACT = {
     if (t.fase === 'foco' && enMarcha() && t.tareaId !== id) {
       const prev = byId(t.tareaId), min = cerrarTramo();
       if (prev && prev.estado === 'proceso') { prev.estado = 'hoy'; upsertT(prev); }
-      if (min) toast(`${min} min guardados en «${prev ? prev.titulo : 'Enfoque libre'}». Toca Empezar para seguir.`);
+      if (min) toast(`${min} min guardados en «${prev ? prev.titulo : 'Enfoque libre'}». Inicia cuando estés listo.`);
     }
     t.tareaId = id;
     save(); pushTimer(); cerrarSheet(true); render();
@@ -8261,7 +8261,7 @@ const dtCampo = (k, el, aplicar) => { const id = ui.sheet && ui.sheet.id; if (!i
 const dtVisible = id => ui.sheet && ui.sheet.k === 'detalle' && ui.sheet.id === id;
 const IN = {
   dtTitulo:el => { autoAlto(el); const v = el.value; dtCampo('tt', el, (t, id) => { if (!v.trim()) return; t.titulo = tituloTal(v); upsertT(t); renderVista(); const c = dtVisible(id) && $('#dtClar'); if (c) c.innerHTML = htmlClaridad(v, 'dt'); }); },
-  dtLimite:el => { const t = dtT(); if (!t) return; t.limite = el.value || ''; upsertT(t); renderVista(); const v = $('.dr.open .dr-v'); if (v) v.textContent = t.limite ? fechaCorta(t.limite) : 'Opcional'; pintarAvisoT(); },
+  dtLimite:el => { const t = dtT(); if (!t) return; t.limite = el.value || ''; upsertT(t); renderVista(); const v = $('.dr.open .dr-v'); if (v) v.textContent = t.limite ? fechaCorta(t.limite) : 'Sin límite'; pintarAvisoT(); },
   dtDiaMesIn:el => { const t = dtT(); if (!t) return; const d = clamp(+el.value || 1, 1, 31); t.rec = 'mensual:' + d; if (!t.fecha || !coincideRec(t.rec, t.fecha)) { t.fecha = primeraFechaRec(t.rec, hoy()); if (['bandeja', 'algun', 'pausa', 'hoy', 'prox'].includes(t.estado)) t.estado = t.fecha === hoy() ? 'hoy' : 'prox'; } upsertT(t); renderVista(); const v = $('.dr.open .dr-v'); if (v) v.textContent = recTexto(t.rec); },
   dtProyecto:el => {
     const v = el.value, t0 = dtT();
@@ -8300,7 +8300,7 @@ const IN = {
   }, 600),
   miNombre:el => {
     S.ajustes.nombre = el.value.replace(/[<>"'`&{}]/g, '').replace(/\s+/g, ' ').slice(0, 30);
-    const z = $('#sheet .aj[data-sec="nom"] .sl small'); if (z) z.textContent = miNombre() || 'Para que tus avisos te hablen por tu nombre';
+    const z = $('#sheet .aj[data-sec="nom"] .sl small'); if (z) z.textContent = miNombre() || 'Personaliza algunos avisos con tu nombre';
     deb('miNombre', () => { guardarAjustes(); programarAvisos(); }, 500);
   },
   avTxt:el => {

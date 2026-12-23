@@ -2,7 +2,7 @@
   "id": "/foco/",
   "name": "Foco",
   "short_name": "Foco",
-  "description": "Ingresa, planifica y ejecuta tus pendientes",
+  "description": "Captura tus pendientes, elige lo de hoy y enfócate en una cosa a la vez.",
   "lang": "es-MX",
   "start_url": "./",
   "scope": "./",
