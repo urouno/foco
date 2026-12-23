@@ -44,7 +44,7 @@
 :root[data-theme="dark"]{scrollbar-color:var(--sf3) transparent}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 
-@media (min-width:1024px){html:not(.lock){scrollbar-gutter:stable}}
+@media (min-width:1024px){html{scrollbar-gutter:stable}} /* también con un panel abierto: así el fondo no se recorre */
 html,body{margin:0;background:var(--bg);color:var(--ink);overflow-x:clip}
 html.lock,html.lock body{overflow:hidden}
 body{font-size:var(--fs-m);line-height:1.4;text-rendering:optimizeLegibility;overscroll-behavior-y:none;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
@@ -509,6 +509,8 @@ body.dragging .board{scroll-snap-type:none}
 #sheetBg.on{opacity:1;pointer-events:auto}
 #sheet{--dy:0px;position:fixed;left:0;right:0;bottom:0;z-index:var(--z-sheet);max-width:100vw;max-height:calc(100dvh - var(--top) - 44px);display:flex;flex-direction:column;transform:translateY(calc(100% + 40px));transition:transform var(--t-slow) var(--ease),visibility 0s linear var(--t-slow);visibility:hidden;}
 #sheet.on{transform:translateY(var(--dy));visibility:visible;transition:transform var(--t-slow) var(--ease),visibility 0s}
+/* En el teléfono las hojas con contenido que crece miden siempre lo mismo: no suben ni bajan al desplegar algo. */
+@media (max-width:1023px){#sheet.fija{height:calc(100dvh - var(--top) - 44px)}}
 #sheetBody{overflow-y:auto;overscroll-behavior:contain;padding:0 16px;-webkit-overflow-scrolling:touch;flex:1}
 .sh-top{position:sticky;top:0;z-index:calc(var(--z-base) + 2);margin:0 -16px 8px;padding:0 8px 4px 16px;touch-action:none}
 .sh-top .grab{height:22px;display:grid;place-items:center;margin-right:8px;cursor:pointer}
@@ -2741,20 +2743,18 @@ main .group.bandeja-lista > .tr.b-item{background:transparent;border:0;border-bo
 /* ----- Botón flotante «+» (solo teléfono), al centro para no tapar casillas ni flechas, que van a la derecha ----- */
 #fab{display:none}
 @media (max-width:1023px){
-  #fab:not(.hide){position:fixed;left:calc(50% - 28px);bottom:calc(var(--tabs) + var(--bot) + 16px);z-index:var(--z-sticky);display:grid;place-items:center;width:56px;height:56px;border-radius:16px;background:var(--foco-btn);color:var(--on-foco);box-shadow:var(--sh-flota);transition:transform var(--t-slow) var(--ease),opacity var(--t-slow) var(--ease)}
+  #fab:not(.hide){position:fixed;left:calc(50% - 28px);bottom:calc(var(--tabs) + var(--bot) + 16px);z-index:var(--z-sticky);display:grid;place-items:center;width:56px;height:56px;border-radius:16px;background:var(--foco-btn);color:var(--on-foco);box-shadow:var(--sh-flota)}
   #fab svg.i{width:26px;height:26px;stroke-width:2}
   #fab:active{opacity:.85}
-  #fab.baja:not(:focus-visible){transform:translateY(24px);opacity:0;pointer-events:none}
   #fab .fab-n{position:absolute;top:-7px;right:-7px;min-width:24px;height:24px;padding:0 6px;border-radius:12px;background:var(--ink);color:var(--bg);box-shadow:0 0 0 2px var(--bg);font:600 13px/24px var(--ff);font-variant-numeric:tabular-nums;text-align:center}
   #fab.tab-pulse > span{animation:tabpulse var(--t-slow) var(--ease)}
   #fab > span{display:grid}
   body.has-mini #fab{bottom:calc(var(--tabs) + var(--mini) + var(--bot) + 18px)}
   body:has(#fab:not(.hide)) main{padding-bottom:calc(var(--tabs) + 92px + var(--bot))}
   body.has-mini:has(#fab:not(.hide)) main{padding-bottom:calc(var(--tabs) + var(--mini) + 96px + var(--bot))}
-  /* El aviso ocupa el lugar del «+» mientras se ve: nunca se tapan dos franjas a la vez. */
-  /* En Hábitos los cuadros de la semana llegan hasta el centro: ahí va a la izquierda, sobre los nombres. */
-  #fab.izq:not(.hide){left:16px}
-  body:has(#toast.on) #fab{opacity:0;pointer-events:none}
+  /* El «+» no se mueve ni se esconde: los avisos salen arriba de él. */
+  html:not(.lock) body:has(#fab:not(.hide)) #toast{bottom:calc(var(--tabs) + 84px + var(--bot))}
+  html:not(.lock) body.has-mini:has(#fab:not(.hide)) #toast{bottom:calc(var(--tabs) + var(--mini) + 86px + var(--bot))}
   .rut-nueva{display:none!important}
 }
 body.inmersivo #fab{display:none!important}
@@ -2826,7 +2826,8 @@ body.inmersivo #fab{display:none!important}
 .pr-h .hab-mini-bar{grid-column:1/-1;display:block;max-width:none;margin:0;height:3px}
 .pr-mas{margin-top:20px}
 .hd-t.linea{display:flex;flex-wrap:nowrap;align-items:baseline;gap:12px}
-.hd-t.linea #hSub{margin:0;min-width:0;color:var(--mut)}
+.hd-t.linea .hd-r{flex:none}
+.hd-t.linea #hSub{margin:0;min-width:0;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sp-p > summary .sp-i{width:16px;height:16px;flex:none;color:var(--mut)}
 .as-h .as-i{width:18px;height:18px;flex:none;color:var(--ink)}
 .as + .ar-new{padding-top:14px}
@@ -2838,13 +2839,18 @@ body.inmersivo #fab{display:none!important}
 .py-i button svg.i{width:22px;height:22px}
 .py-i button.on{border-color:var(--ink);background:var(--sf2);color:var(--ink)}
 @media (hover:hover){.py-i button:hover{background:var(--sf2);color:var(--ink)}}
+/* Despliegues */
+details{display:flow-root}
+summary .chev{transition:transform var(--t-slow) var(--ease)}
+details.cerrando > summary .chev{transform:none!important}
+html.calma summary .chev{transition:none}
 </style>
 </head>
 <body>
 <noscript><p style="padding:40px 24px;text-align:center;font-family:sans-serif">Foco necesita JavaScript activado.</p></noscript>
 <header id="hdr">
   <button class="ib hide" data-a="enfVolver" id="backBtn" aria-label="Volver"></button>
-  <div class="hd-t"><div class="hd-r"><h1 id="hTitle">Foco</h1></div><p id="hSub"></p></div>
+  <div class="hd-t linea"><div class="hd-r"><h1 id="hTitle">Foco</h1></div><p id="hSub"></p></div>
   <button class="ib" data-a="sync" id="syncBtn" aria-label="Sincronización"></button>
   <button class="ib" data-a="menu" id="menuBtn" aria-label="Más opciones" aria-haspopup="dialog"></button>
 </header>
@@ -5188,7 +5194,6 @@ let tabsHtml = '';
 function pintarFab() {
   const f = $('#fab'), hab = ui.view === 'rutinas', n = hab ? 0 : tareasEn('bandeja').length;
   f.classList.toggle('hide', !['hoy', 'tablero', 'rutinas'].includes(ui.view) || (hab && (ui.rutAb || !habVivos().length)));
-  f.classList.toggle('izq', hab);
   f.setAttribute('aria-label', hab ? 'Agregar hábito' : `Agregar tarea${n ? `. ${n} por organizar` : ''}`);
   const h = `<span>${ic('plus')}</span>${n ? `<i class="fab-n" aria-hidden="true">${n > 99 ? '99+' : n}</i>` : ''}`;
   if (f.dataset.h !== h) { f.dataset.h = h; f.innerHTML = h; }
@@ -5232,13 +5237,6 @@ function pintarTabs() {
 }
 // Filo bajo el encabezado solo cuando hay contenido detrás.
 addEventListener('scroll', () => document.body.classList.toggle('scrolled', scrollY > 6), { passive:true });
-// El «+» se esconde al bajar, para no tapar las casillas, y vuelve al subir o al llegar al final.
-let fabY = 0;
-addEventListener('scroll', () => {
-  const y = Math.max(0, scrollY), fin = innerHeight + y >= document.documentElement.scrollHeight - 24;
-  if (y < 40 || fin) $('#fab').classList.remove('baja'); else if (Math.abs(y - fabY) > 8) $('#fab').classList.toggle('baja', y > fabY); else return;
-  fabY = y;
-}, { passive:true });
 const RECUERDA_POS = ['tablero', 'rutinas', 'progreso'];
 function ir(v) {
   if (v === 'mente') { if (ui.view !== 'bandeja') ui.mnDesdeB = false; ui.bModo = 'mente'; v = 'bandeja'; }
@@ -5248,7 +5246,7 @@ function ir(v) {
   if (ui.view === v) { if (v === 'bandeja') render(); else window.scrollTo({ top:0, behavior:'smooth' }); return; }
   ui.scroll[ui.view] = scrollY;
   if (CON_VOLVER.includes(v) && !CON_VOLVER.includes(ui.view)) ui.volverDe = ui.view;
-  ui.view = v; ui.ult[grupoDe(v).k] = v; $('#fab').classList.remove('baja');
+  ui.view = v; ui.ult[grupoDe(v).k] = v;
   if (!CON_VOLVER.includes(v)) pref.set('ultVista', v);
   $$('.view').forEach(s => s.classList.toggle('on', s.id === 'v-' + v));
   window.scrollTo(0, 0);
@@ -5259,7 +5257,6 @@ function ir(v) {
 function encabezado() {
   const V = VISTAS.find(x => x.k === ui.view);
   $('#hTitle').textContent = ui.view === 'bandeja' && ui.bModo === 'mente' ? 'Vacía tu mente' : V.n; const sub = V.sub(); $('#hSub').textContent = sub; $('#hSub').classList.toggle('hide', !sub);
-  $('.hd-t').classList.toggle('linea', ui.view === 'hoy'); // en Hoy la fecha va al lado del título
   $('#backBtn').classList.toggle('hide', !CON_VOLVER.includes(ui.view));
   programarHist();
 }
@@ -7078,6 +7075,7 @@ function cerrarOnb() {
 function cab(titulo, extra = '') {
   return `<div class="sh-top"><div class="grab" data-a="cerrarSheet" aria-hidden="true"></div><div class="sh-row">${titulo}${extra}<button class="ib x" data-a="cerrarSheet" aria-label="Cerrar">${ic('x')}</button></div></div>`;
 }
+const HOJAS_CHICAS = ['areaSel', 'verbo', 'filtro', 'lote', 'dividir', 'programar', 'mover'];
 function abrirSheet(ctx) {
   if (!ui.sheet) { const a = document.activeElement; ui.focoOrigen = a && a !== document.body ? { el:a, sel:a.dataset && a.dataset.a ? `[data-a="${a.dataset.a}"]${a.dataset.id ? `[data-id="${a.dataset.id}"]` : ''}${a.dataset.v ? `[data-v="${a.dataset.v}"]` : ''}` : '' } : null; }
   flushDebs('dt:');
@@ -7091,6 +7089,7 @@ function abrirSheet(ctx) {
   const sh = $('#sheet');
   sh.classList.toggle('top', !!ctx.top); $('#sheetBg').classList.toggle('top', !!ctx.top);
   sh.classList.toggle('compact', ['areaSel', 'verbo'].includes(ctx.k));
+  sh.classList.toggle('fija', !HOJAS_CHICAS.includes(ctx.k) || (sh.classList.contains('on') && sh.classList.contains('fija')));
   sh.style.transition = '';
   sh.style.setProperty('--dy', '0px');
   sh.setAttribute('aria-label', { detalle:'Detalle de la tarea', habito:'Seguimiento del hábito', top:'Tareas principales', mover:'Mover tarea', backlog:'Detalle de la idea', plan:'Agregar tareas', cierre:'Cerrar el día', ajustes:'Opciones', avisos:'Avisos', captura:'Capturar', picker:'Elegir tarea', filtro:'Filtrar', lote:'Reasignar asunto', sync:'Sincronización', ayuda:'Cómo funciona Foco', verbo:'Elegir verbo', areaSel:'Asunto', dividir:'Dividir en pasos', widgets:'Widgets', programar:'Programar', revision:'Revisión de tareas', mente:'Aclarar pensamiento' }[ctx.k] || '');
@@ -7119,6 +7118,79 @@ function refrescarSi(kinds) {
   if (a && $('#sheet').contains(a) && /INPUT|TEXTAREA/.test(a.tagName)) return;
   refrescarSheet();
 }
+/* Despliegues: todo lo que se abre o se cierra crece o se encoge en 200 ms y lo que tocaste se queda en su lugar. */
+const PLIEGUE_MS = 200, PLIEGUE_CURVA = 'cubic-bezier(.2,0,0,1)';
+const PLIEGUES = '.dr,.aj,.as,.avi';
+const cabPliegue = x => x.querySelector('.dr-h,.aj-h,.as-h,.av-h');
+const cuerpoPliegue = x => x.matches('.open,.on') && x.children.length > 1 ? x.lastElementChild : null;
+const clavePliegue = x => { const h = cabPliegue(x); return h ? ['a', 'v', 'id'].map(k => h.dataset[k] || '').join('|') : ''; };
+function animarAlto(el, de, a, fin, cero) {
+  el.style.overflow = 'hidden'; el.style.flexShrink = '0';
+  const k0 = { height:de + 'px' };
+  if (cero) Object.assign(k0, { paddingTop:'0px', paddingBottom:'0px', marginTop:'0px', marginBottom:'0px' });
+  const an = el.animate([k0, { height:a + 'px' }], { duration:PLIEGUE_MS, easing:PLIEGUE_CURVA });
+  let ok = false; const listo = () => { if (ok) return; ok = true; an.cancel(); el.style.overflow = el.style.flexShrink = ''; if (fin) fin(); };
+  an.onfinish = listo; setTimeout(listo, PLIEGUE_MS + 80);
+  return listo;
+}
+// Mientras dura el movimiento, «el» conserva su posición en pantalla.
+let soltarAncla = null;
+function anclar(el, y0) {
+  if (soltarAncla) soltarAncla();
+  const h = el.closest('#sheetBody,.side-p') || document.scrollingElement; let vivo = true;
+  const ajustar = () => { const d = el.isConnected ? el.getBoundingClientRect().top - y0 : 0; if (Math.abs(d) > .5) h.scrollTop += d; };
+  const paso = () => { if (!vivo) return; ajustar(); requestAnimationFrame(paso); };
+  const fin = soltarAncla = () => { if (!vivo) return; vivo = false; ajustar(); if (soltarAncla === fin) soltarAncla = null; };
+  requestAnimationFrame(paso); setTimeout(fin, PLIEGUE_MS + 100);
+}
+// Al terminar, si lo que se abrió no cabe, se acerca sin que su título se salga por arriba.
+function acercar(cab, caja) {
+  if (soltarAncla) soltarAncla();
+  const h = cab.closest('#sheetBody'); if (!h || !cab.isConnected) return;
+  const t = $('.sh-top', h), y = t ? t.getBoundingClientRect().bottom : h.getBoundingClientRect().top;
+  const d = Math.min(caja.getBoundingClientRect().bottom - h.getBoundingClientRect().bottom + 24, cab.getBoundingClientRect().top - y - 8);
+  if (d > 4) h.scrollBy({ top:d, behavior:calma() ? 'auto' : 'smooth' });
+}
+function plieguesHoja(b) {
+  const m = new Map();
+  $$(PLIEGUES, b).forEach(x => { const k = clavePliegue(x), c = cuerpoPliegue(x); if (k) m.set(k, { alto:c ? c.offsetHeight : 0, y:cabPliegue(x).getBoundingClientRect().top }); });
+  return m;
+}
+// Tras redibujar la hoja compara qué se abrió y qué se cerró, y lo anima desde como estaba.
+function moverPliegues(b, antes) {
+  const abre = [], cierra = [];
+  $$(PLIEGUES, b).forEach(x => {
+    const k = clavePliegue(x), a = antes.get(k), c = cuerpoPliegue(x); if (!k) return;
+    if (c && !(a && a.alto)) abre.push({ x, c, a }); else if (!c && a && a.alto) cierra.push({ x, a });
+  });
+  if (!abre.length && !cierra.length) return null;
+  const quien = abre[0] || cierra[0], cab = cabPliegue(quien.x);
+  if (calma()) return () => { if (abre[0]) acercar(cab, quien.x); };
+  cierra.forEach(({ x, a }) => { const g = document.createElement('div'); g.setAttribute('aria-hidden', 'true'); x.append(g); animarAlto(g, a.alto, 0, () => g.remove()); });
+  abre.forEach(({ x, c }, i) => { animarAlto(c, 0, c.offsetHeight, i ? null : () => acercar(cab, x), true); });
+  return () => { if (quien.a) anclar(cab, quien.a.y); };
+}
+function plegar(d, abrir) {
+  if (d._fin) d._fin();
+  if (d.open === abrir) return;
+  if (calma()) { d.open = abrir; return; }
+  const h0 = d.offsetHeight;
+  if (abrir) { d.open = true; d._fin = animarAlto(d, h0, d.offsetHeight, () => { d._fin = null; acercar(d.firstElementChild, d); }); return; }
+  // Se calcula sin cerrarlo de verdad: cerrarlo un instante recorrería la pantalla.
+  const c = getComputedStyle(d), sm = d.firstElementChild, cs = getComputedStyle(sm), suma = (x, ks) => ks.reduce((n, k) => n + (parseFloat(x[k]) || 0), 0);
+  const h1 = sm.offsetHeight + suma(cs, ['marginTop', 'marginBottom']) + suma(c, ['paddingTop', 'paddingBottom', 'borderTopWidth', 'borderBottomWidth']);
+  d.classList.add('cerrando');
+  d._fin = animarAlto(d, h0, h1, () => { d._fin = null; d.classList.remove('cerrando'); d.open = false; });
+}
+document.addEventListener('click', e => {
+  const sm = e.target.closest && e.target.closest('summary'), d = sm && sm.parentElement;
+  if (!d || d.tagName !== 'DETAILS' || e.defaultPrevented || e.target.closest('summary button,summary a,summary input')) return;
+  e.preventDefault();
+  const abrir = !d.open || d.classList.contains('cerrando'), y0 = sm.getBoundingClientRect().top;
+  const otro = abrir && d.dataset.grupo && $$(`details[data-grupo="${d.dataset.grupo}"][open]`).filter(x => x !== d);
+  if (otro && otro.length) { otro.forEach(x => plegar(x, false)); anclar(sm, y0); }
+  plegar(d, abrir);
+});
 function refrescarSheet(inicio) {
   const b = $('#sheetBody'), c = ui.sheet; if (!c) return;
   const y = inicio ? 0 : b.scrollTop;
@@ -7143,7 +7215,11 @@ function refrescarSheet(inicio) {
   else if (c.k === 'areaSel') html = htmlAreaSel();
   else if (c.k === 'dividir') html = htmlDividir();
   else if (c.k === 'mente') { const m = mnById(c.id); if (!m || m.borrado) return cerrarSheet(); html = htmlMente(m); }
-  b.innerHTML = html; b.scrollTop = y;
+  const antes = inicio ? null : plieguesHoja(b);
+  b.innerHTML = html;
+  const mover = antes && moverPliegues(b, antes);
+  b.scrollTop = y;
+  if (mover) mover();
   if (c.k === 'captura') { const ta = $('#capSheetIn'); ta.value = c.draft != null ? c.draft : S.capBor || ''; pintarCapForm('capSheet'); pintarCapHechas(); }
   if (c.k === 'verbo') pintarVerbos();
   $$('textarea', b).forEach(autoAlto);
@@ -7272,8 +7348,8 @@ function htmlAyuda(v) {
   return cab('<h2>Cómo funciona Foco</h2>') + `
     <p class="help-d">Saca los pendientes de tu cabeza, decide qué toca y haz una cosa a la vez.</p>
     <ol class="guia-p"><li><b>Anota</b><span>Escribe como hablas. Si trae fecha, va directo a su día; si no, espera en «Por organizar».</span></li><li><b>Organiza</b><span>Decide qué es para hoy, qué sigue y qué puede esperar.</span></li><li><b>Haz</b><span>Abre Hoy, elige hasta tres principales y empieza.</span></li></ol>
-    <div class="aj-l"><details class="guia" name="guia"><summary class="aj-h"><span class="mi">${ic('info')}</span><span class="sl">Qué significa cada nombre</span>${ic('chevD', 'chev')}</summary>
-      <div class="guia-b">${GLOSARIO.map(([t, d]) => `<div class="help-i"><div><b>${t}</b><span>${d}</span></div></div>`).join('')}</div></details>${GUIA.map(([k, n, i]) => { const A = ayuda(k); return `<details class="guia" name="guia" ${k === v ? 'open' : ''}><summary class="aj-h"><span class="mi">${ic(i)}</span><span class="sl">${n}</span>${ic('chevD', 'chev')}</summary>
+    <div class="aj-l"><details class="guia" data-grupo="guia"><summary class="aj-h"><span class="mi">${ic('info')}</span><span class="sl">Qué significa cada nombre</span>${ic('chevD', 'chev')}</summary>
+      <div class="guia-b">${GLOSARIO.map(([t, d]) => `<div class="help-i"><div><b>${t}</b><span>${d}</span></div></div>`).join('')}</div></details>${GUIA.map(([k, n, i]) => { const A = ayuda(k); return `<details class="guia" data-grupo="guia" ${k === v ? 'open' : ''}><summary class="aj-h"><span class="mi">${ic(i)}</span><span class="sl">${n}</span>${ic('chevD', 'chev')}</summary>
       <div class="guia-b"><p>${A.d}</p>${A.p.map(([, t, d]) => `<div class="help-i"><div><b>${t}</b><span>${d}</span></div></div>`).join('')}</div></details>`; }).join('')}</div><div class="sh-end"></div>`;
 }
 function htmlCaptura() {
@@ -7567,7 +7643,7 @@ const ACT = {
   ajustes:() => { ui.ajSec = ''; ui.areaMenu = ''; ui.proyMenu = ''; ui.proyNuevo = null; abrirSheet({ k:'ajustes' }); },
   ajSec:el => {
     const k = el.dataset.v; ui.ajSec = ui.ajSec === k ? '' : k; ui.areaMenu = ''; ui.areaNueva = null; ui.proyMenu = ''; ui.proyNuevo = null; refrescarSheet();
-    const c = $(`#sheet .aj[data-sec="${k}"]`), h = $('#sheet .sh-top'); if (c && h) { $('#sheetBody').scrollTop += c.getBoundingClientRect().top - h.getBoundingClientRect().bottom - 8; $('.aj-h', c).focus({ preventScroll:true }); }
+    const c = $(`#sheet .aj[data-sec="${k}"]`); if (c) $('.aj-h', c).focus({ preventScroll:true });
   },
   avisos:async () => {
     if (avisosOn()) { pref.set('avisos', 0); programarAvisos(); refrescarSheet(); return; }
@@ -8054,7 +8130,6 @@ const ACT = {
   dtFila:el => {
     if (DT_MAS.includes(el.dataset.v)) ui.dtMas = true;
     ui.dtOpen = ui.dtOpen === el.dataset.v ? '' : el.dataset.v; refrescarSheet();
-    const o = $('.dr.open'); if (o) { const b = $('#sheetBody'), r = o.getBoundingClientRect(), br = b.getBoundingClientRect(); if (r.bottom > br.bottom - 70) b.scrollBy({ top:r.bottom - br.bottom + 90, behavior:'smooth' }); }
   },
   dtEstado:el => {
     const t = dtT(), est = el.dataset.v;
