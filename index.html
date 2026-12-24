@@ -3892,7 +3892,7 @@ function nuevaTarea(titulo, extra = {}) {
     orden:Date.now() % 1e9, espera:'', notas:[], serie:'', pomos:0, resultado:'', creado:nowISO(), actualizado:'', hecho:'', borrado:false,
     limite:'', seg:'', solOk:'', pausa:null, reprog:{ h:[] }, ...extra };
   if ((t.estado === 'hoy' || t.estado === 'proceso') && !t.fecha) t.fecha = hoy();
-  S.tareas.push(t); upsertT(t);
+  S.tareas.push(t); upsertT(t); recien.add(t.id);
   return t;
 }
 // Título tal como lo escribes: solo se quitan espacios de más.
@@ -5323,7 +5323,7 @@ function ir(v) {
   // Tablero, Hábitos y Progreso vuelven a donde los dejaste.
   if (RECUERDA_POS.includes(v) && ui.scroll[v]) window.scrollTo(0, ui.scroll[v]);
   entrarDesdeSuLado(de, v);
-  if (v === 'progreso') contarCifras();
+  if (v === 'progreso') { contarCifras(); crecerBarras(); }
 }
 function encabezado() {
   const V = VISTAS.find(x => x.k === ui.view);
@@ -5339,9 +5339,13 @@ function render() {
   $('#proyectos').innerHTML = pr.map(p => `<option value="${esc(p)}">`).join('');
 }
 function renderVista() {
+  const antes = vistaPintada === ui.view && !D.st && !enDeshacer && !calma() ? filasVisibles() : null;
   try {
     ({ bandeja:renderBandeja, hoy:renderHoy, tablero:renderTablero, rutinas:renderRutinas, enfoque:renderEnfoque, progreso:renderProgreso, mente:renderMente })[ui.view]();
     pintarTabs(); encabezado(); pintarMini();
+    if (antes) acomodar(antes);
+    vistaPintada = ui.view;
+    if (!ui.sheet) recien.clear();
   } catch (e) { console.error('Error al renderizar vista:', e); toast('Ocurrió un error al actualizar la vista', null, null, 'info'); }
 }
 let renderPend = false;
@@ -9043,12 +9047,32 @@ function filasVisibles() {
     const r = n.getBoundingClientRect();
     if (r.height && !m.has(k)) m.set(k, { n, r });
   });
+  // Los títulos de cada grupo suben junto con sus filas, para que nada se encime.
+  $$('.view.on .sec-t, .view.on summary').forEach(n => {
+    const r = n.getBoundingClientRect(), k = `titulo|${(n.firstChild || n).textContent.trim()}`;
+    if (r.height && !m.has(k)) m.set(k, { n, r, titulo:true });
+  });
   return m;
+}
+// Al completar o borrar, lo de abajo sube suavemente; una tarea recién agregada aparece poco a poco.
+let vistaPintada = '', enDeshacer = false;
+const recien = new Set();
+function acomodar(antes) {
+  const ahora = filasVisibles();
+  const nuevas = ui.sheet ? [] : [...ahora.values()].filter(x => recien.has(x.n.dataset.id));
+  const salio = [...antes].some(([k, x]) => !x.titulo && !ahora.has(k));
+  if (!salio && !nuevas.length) return;
+  ahora.forEach(({ n, r }, k) => {
+    const a = antes.get(k), dy = a ? a.r.top - r.top : 0;
+    if (Math.abs(dy) > 1 && !recien.has(n.dataset.id)) n.animate([{ translate:`0 ${dy}px` }, { translate:'0 0' }], { duration:360, easing:SUAVE });
+  });
+  nuevas.forEach(({ n }) => n.animate([{ opacity:0, translate:'0 -6px' }, { opacity:1, translate:'0 0' }], { duration:450, easing:SUAVE }));
 }
 function conEntrada(fn) {
   if (calma()) return fn();
   const antes = filasVisibles();
-  fn();
+  enDeshacer = true;
+  try { fn(); } finally { enDeshacer = false; }
   filasVisibles().forEach(({ n, r }, k) => {
     const a = antes.get(k);
     if (!a) n.animate([{ opacity:0, translate:'0 -8px' }, { opacity:1, translate:'0 0' }], { duration:340, easing:SUAVE });
@@ -9092,6 +9116,13 @@ function contarCifras() {
     if (p < 1) requestAnimationFrame(paso);
   };
   paso(t0);
+}
+// Las barras de Progreso crecen desde su base, solo al entrar.
+function crecerBarras() {
+  if (calma()) return;
+  const crecer = (sel, desde, origen) => $$(sel).forEach(n => { n.animate([{ transform:desde, transformOrigin:origen }, { transform:'none', transformOrigin:origen }], { duration:480, easing:SUAVE }); });
+  crecer('#v-progreso .cbar', 'scaleY(0)', '50% 100%');
+  crecer('#v-progreso .gam-bar > i, #v-progreso .hab-mini-bar > i', 'scaleX(0)', '0 50%');
 }
 
 /* ================= Inicio ================= */

@@ -2,8 +2,9 @@
 
 ## 2026-12-24 · Claude Code (animaciones, ritmo más calmado)
 - Hecho: «Deshacer», marca de sección, botón y entrada de secciones un poco más lentas (300 a 340 ms; botón 240 ms); caché v109. Arrastrar y cifras sin cambio.
-- Falta: visto bueno para publicar.
-- Subido a GitHub: solo a la rama `claude/project-thread-l2mhzf`, no a `main`.
+- Hecho además: al completar o borrar, lo de abajo sube suavemente; la tarea nueva aparece poco a poco; las barras de Progreso crecen al entrar.
+- Falta: probar en iPhone.
+- Subido a GitHub: sí, a `main`.
 
 ## 2026-12-24 · Claude Code (animaciones)
 - Hecho: las 6 animaciones (filas al reordenar, «Deshacer», marca de sección y opciones, botón al 97 %, secciones desde su lado, cifras de Progreso); caché v108. Apagadas en Modo calma y «reducir movimiento».
