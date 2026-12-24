@@ -1,5 +1,10 @@
 # Bitácora de Foco (lo más nuevo arriba)
 
+## 2026-12-24 · Claude Code (animaciones, ritmo más calmado)
+- Hecho: «Deshacer», marca de sección, botón y entrada de secciones un poco más lentas (300 a 340 ms; botón 240 ms); caché v109. Arrastrar y cifras sin cambio.
+- Falta: visto bueno para publicar.
+- Subido a GitHub: solo a la rama `claude/project-thread-l2mhzf`, no a `main`.
+
 ## 2026-12-24 · Claude Code (animaciones)
 - Hecho: las 6 animaciones (filas al reordenar, «Deshacer», marca de sección y opciones, botón al 97 %, secciones desde su lado, cifras de Progreso); caché v108. Apagadas en Modo calma y «reducir movimiento».
 - Volvió la línea corta sobre la sección activa en la barra del teléfono (antes oculta), para que haya marca que deslizar.
