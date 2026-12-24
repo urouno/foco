@@ -2878,6 +2878,12 @@ details{display:flow-root}
 summary .chev{transition:transform var(--t-slow) var(--ease)}
 details.cerrando > summary .chev{transform:none!important}
 html.calma summary .chev{transition:none}
+/* Marca de la sección activa en la barra de abajo: una línea corta que se desliza al cambiar. */
+@media (max-width:1023px){#tabs > button.on:not(.tcap)::before{display:block}}
+/* El botón se hunde apenas al tocarlo. Apagado en Modo calma y con «reducir movimiento». */
+@media (prefers-reduced-motion:no-preference){
+  html:not(.calma) :is(.btn:not(:disabled),.b-act,.qk,.chip,.fbtn,.areasel,.dt-add-chip,.act,.mn-add,.lnk2,.pr-b,.ib,#fab):active{transform:scale(.97)}
+}
 </style>
 </head>
 <body>
@@ -5305,6 +5311,7 @@ function ir(v) {
   if (v === 'agenda') v = 'tablero';
   if (!VISTAS.some(x => x.k === v)) return;
   if (ui.view === v) { if (v === 'bandeja') render(); else window.scrollTo({ top:0, behavior:'smooth' }); return; }
+  const de = ui.view;
   ui.scroll[ui.view] = scrollY;
   if (CON_VOLVER.includes(v) && !CON_VOLVER.includes(ui.view)) ui.volverDe = ui.view;
   ui.view = v; ui.ult[grupoDe(v).k] = v;
@@ -5314,6 +5321,8 @@ function ir(v) {
   render();
   // Tablero, Hábitos y Progreso vuelven a donde los dejaste.
   if (RECUERDA_POS.includes(v) && ui.scroll[v]) window.scrollTo(0, ui.scroll[v]);
+  entrarDesdeSuLado(de, v);
+  if (v === 'progreso') contarCifras();
 }
 function encabezado() {
   const V = VISTAS.find(x => x.k === ui.view);
@@ -5402,7 +5411,7 @@ function toast(msg, accion, fn, icono, accion2, fn2) {
   el.innerHTML = (icono ? ic(icono) : '') + `<span>${esc(msg)}</span>` + btns;
   el.classList.add('on');
   el.onclick = () => el.classList.remove('on'); // un toque lo quita y deja ver lo de abajo
-  if (accion) $('#toastBtn').onclick = () => { el.classList.remove('on'); fn && fn(); };
+  if (accion) $('#toastBtn').onclick = () => { el.classList.remove('on'); if (fn) { if (accion === 'Deshacer') conEntrada(fn); else fn(); } };
   if (accion2) $('#toastBtn2').onclick = () => { el.classList.remove('on'); fn2 && fn2(); };
   clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), (accion || accion2) ? 5000 : 2800);
 }
@@ -9019,6 +9028,70 @@ document.addEventListener('contextmenu', e => { if (e.target.closest('[data-drag
   addEventListener('blur', limpiar);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') limpiar(); });
 })();
+
+/* ================= Animaciones =================
+   Cortas (menos de medio segundo), solo posición, tamaño y transparencia. Nada espera a que terminen.
+   En Modo calma o con «reducir movimiento» no se ejecutan. */
+const SUAVE = 'cubic-bezier(.2,0,0,1)';
+// Al deshacer: lo que vuelve aparece con una entrada corta y lo demás le hace lugar deslizándose.
+function filasVisibles() {
+  const m = new Map();
+  $$('.view.on [data-id], #sheet.on [data-id]').forEach(n => {
+    if (n.parentElement.closest(`[data-id="${CSS.escape(n.dataset.id)}"]`)) return;
+    const l = n.closest('[data-list]'), k = `${n.dataset.id}|${l ? l.dataset.list : n.classList[0]}`;
+    const r = n.getBoundingClientRect();
+    if (r.height && !m.has(k)) m.set(k, { n, r });
+  });
+  return m;
+}
+function conEntrada(fn) {
+  if (calma()) return fn();
+  const antes = filasVisibles();
+  fn();
+  filasVisibles().forEach(({ n, r }, k) => {
+    const a = antes.get(k);
+    if (!a) n.animate([{ opacity:0, translate:'0 -8px' }, { opacity:1, translate:'0 0' }], { duration:240, easing:SUAVE });
+    else {
+      const dy = a.r.top - r.top;
+      if (Math.abs(dy) > 1) n.animate([{ translate:`0 ${dy}px` }, { translate:'0 0' }], { duration:200, easing:SUAVE });
+    }
+  });
+}
+// La marca de la opción elegida (barra de abajo y botones de opciones) se desliza desde la anterior.
+const marcas = new Map();
+function moverMarcas() {
+  const vistas = new Set();
+  $$('.seg, #tabs').forEach(c => {
+    if (c.id === 'tabs' && desk()) return;
+    const b = $(':scope > button.on', c); if (!b) return;
+    const r = b.getBoundingClientRect(); if (!r.width) return;
+    const k = c.id || `${c.className}|${c.getAttribute('aria-label')}`, v = b.dataset.g || b.dataset.v;
+    const x = r.left - c.getBoundingClientRect().left + r.width / 2, a = marcas.get(k);
+    vistas.add(k); marcas.set(k, { v, x, w:r.width });
+    if (a && a.v !== v && !calma()) b.animate([{ transform:`translateX(${a.x - x}px) scaleX(${a.w / r.width})` }, { transform:'none' }], { duration:220, easing:SUAVE, pseudoElement:'::before' });
+  });
+  marcas.forEach((_, k) => { if (!vistas.has(k)) marcas.delete(k); });
+}
+new MutationObserver(moverMarcas).observe(document.body, { subtree:true, childList:true, attributes:true, attributeFilter:['class'] });
+// En el teléfono, la sección de la derecha entra desde la derecha, y la de la izquierda desde la izquierda.
+function entrarDesdeSuLado(de, a) {
+  const i = GRUPOS.indexOf(grupoDe(de)), j = GRUPOS.indexOf(grupoDe(a));
+  if (i < 0 || j < 0 || i === j || desk() || calma()) return;
+  $('#v-' + a).animate([{ opacity:0, transform:`translateX(${j > i ? 32 : -32}px)` }, { opacity:1, transform:'none' }], { duration:240, easing:SUAVE });
+}
+// Las cifras de Progreso cuentan hasta su valor, solo al entrar.
+function contarCifras() {
+  if (calma()) return;
+  const els = $$('#v-progreso .pr-k b, #v-progreso .pr-h > b').map(n => ({ t:[...n.childNodes].find(x => x.nodeType === 3) })).filter(x => x.t && /\d/.test(x.t.data));
+  els.forEach(x => { x.fin = x.t.data; });
+  const t0 = performance.now();
+  const paso = ahora => {
+    const p = Math.min(1, Math.max(0, (ahora - t0) / 450)), e = 1 - Math.pow(1 - p, 3);
+    els.forEach(x => { x.t.data = p === 1 ? x.fin : x.fin.replace(/\d+/g, n => Math.round(n * e)); });
+    if (p < 1) requestAnimationFrame(paso);
+  };
+  paso(t0);
+}
 
 /* ================= Inicio ================= */
 function arrancar() {

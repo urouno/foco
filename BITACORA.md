@@ -1,9 +1,10 @@
 # Bitácora de Foco (lo más nuevo arriba)
 
 ## 2026-12-24 · Claude Code (animaciones)
-- Hecho: animación 1 de 6, las filas se deslizan al arrastrar y reordenar (`deslizar` en index.html); caché v108. Probada en navegador con datos inventados.
-- Falta: visto bueno para publicar, probar en iPhone y seguir con las animaciones 2 a 6.
-- Subido a GitHub: solo a la rama `claude/project-thread-l2mhzf`, no a `main`.
+- Hecho: las 6 animaciones (filas al reordenar, «Deshacer», marca de sección y opciones, botón al 97 %, secciones desde su lado, cifras de Progreso); caché v108. Apagadas en Modo calma y «reducir movimiento».
+- Volvió la línea corta sobre la sección activa en la barra del teléfono (antes oculta), para que haya marca que deslizar.
+- Probado en navegador con datos inventados. Falta: probar en iPhone.
+- Subido a GitHub: sí, a `main`.
 
 ## 2026-12-23 · Claude Code
 - Hecho: el contexto pasó a `AGENTS.md` (lo leen Claude y Antigravity); `CLAUDE.md` solo lo importa. Se creó esta bitácora.
