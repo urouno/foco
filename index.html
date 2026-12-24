@@ -8744,10 +8744,24 @@ function colocar(st) {
   const col = list.closest('.col'); if (col) col.classList.add('over');
   const items = $$(':scope > [data-drag]', list).filter(n => n !== st.item);
   let antes = null;
-  for (const n of items) { const r = n.getBoundingClientRect(); if (st.y < r.top + r.height / 2) { antes = n; break; } }
+  // Se mide dónde quedará cada fila, no dónde va pasando mientras se desliza.
+  for (const n of items) { const r = n.getBoundingClientRect(); if (st.y < r.top - desfase(n) + r.height / 2) { antes = n; break; } }
   const ref = antes || $(':scope > .empty,:scope > .top-v', list);
-  if (ref) { if (st.item.nextElementSibling !== ref || st.item.parentElement !== list) list.insertBefore(st.item, ref); }
-  else if (st.item.parentElement !== list || st.item.nextElementSibling) list.appendChild(st.item);
+  const cambia = st.item.parentElement !== list || (ref ? st.item.nextElementSibling !== ref : !!st.item.nextElementSibling);
+  if (cambia) deslizar(st.item, list, () => { if (ref) list.insertBefore(st.item, ref); else list.appendChild(st.item); });
+}
+// Al reordenar, las demás filas se deslizan a su nuevo lugar en vez de saltar.
+function desfase(n) { return n._desliza && n._desliza.playState === 'running' ? new DOMMatrix(getComputedStyle(n).transform).m42 : 0; }
+function deslizar(item, destino, cambio) {
+  if (calma()) return cambio();
+  const filas = [...new Set([...item.parentElement.children, ...destino.children])].filter(n => n !== item);
+  const antes = filas.map(n => n.getBoundingClientRect().top);
+  cambio();
+  filas.forEach((n, i) => {
+    if (n._desliza) n._desliza.cancel();
+    const d = antes[i] - n.getBoundingClientRect().top;
+    if (Math.abs(d) > 1) n._desliza = n.animate([{ transform:`translateY(${d}px)` }, { transform:'none' }], { duration:180, easing:'cubic-bezier(.2,0,0,1)' });
+  });
 }
 function bucle(st) {
   if (D.st !== st || !st.lifted) return;
