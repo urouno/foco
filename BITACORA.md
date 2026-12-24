@@ -1,5 +1,10 @@
 # Bitácora de Foco (lo más nuevo arriba)
 
+## 2026-12-24 · Claude Code (lo completado, más tenue)
+- Hecho: casillas completadas suaves (ya no negras), y título, datos y raya del tachado más claros; así resalta lo pendiente. Caché v111.
+- Probado en navegador con datos inventados (claro y oscuro). Falta: ver en iPhone.
+- Subido a GitHub: sí, a `main`.
+
 ## 2026-12-24 · Claude Code (festejo de hábitos y orden del Tablero)
 - Hecho: al marcar un hábito, destello con chispas alrededor de la casilla (apagado en Modo calma). Tablero: lo más nuevo arriba y juntas las tareas que empiezan con la misma palabra; arrastrar solo cambia de columna. Caché v110.
 - Falta: probar en iPhone.

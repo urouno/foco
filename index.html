@@ -2900,6 +2900,13 @@ html.calma summary .chev{transition:none}
   html:not(.calma) :is(.btn:not(:disabled),.b-act,.qk,.chip,.fbtn,.areasel,.dt-add-chip,.act,.mn-add,.lnk2,.pr-b,.ib,#fab):active{transform:scale(.97)}
   html:not(.calma) :is(.btn,.b-act,.qk,.chip,.fbtn,.areasel,.dt-add-chip,.act,.mn-add,.lnk2,.pr-b,.ib,#fab){transition:transform 240ms cubic-bezier(.2,0,0,1),background-color var(--t-fast),border-color var(--t-fast),opacity var(--t-fast)}
 }
+/* Completado en segundo plano: casilla suave (no negra) y renglón más tenue, para que resalte lo pendiente */
+.done .ck,.ck.on,.dt-ck.on,.hab-tr.hecha .ck,.tr.hecha .ck,.sp-t.done .ck,.sp-t.hecha .ck{background:color-mix(in srgb,var(--mut) 14%,transparent);border-color:color-mix(in srgb,var(--mut) 35%,transparent);box-shadow:none}
+.done .ck svg.i,.ck.on svg.i,.dt-ck.on svg.i,.hab-tr.hecha .ck svg.i,.tr.hecha .ck svg.i,.sp-t.hecha .ck svg.i{color:var(--mut)}
+.tr.hecha .mt,.kc.hecha .mt,.ag-r.hecha :is(time,small),.sp-t.hecha .sp-tm{opacity:.65}
+.tr.hecha .tt,.kc.hecha .kc-t,.ag-r.hecha .tt,.sp-t.hecha .sp-tt,.hab-tr.hecha .tt{opacity:.8}
+.agd .ag-r.hecha:not(.sh)::before{opacity:.45}
+.tr.hecha .tt,.tr.done .tt,.kc.hecha .tt,.ag-r.hecha .tt{background-image:linear-gradient(color-mix(in srgb,var(--mut) 55%,transparent),color-mix(in srgb,var(--mut) 55%,transparent))}
 </style>
 </head>
 <body>
