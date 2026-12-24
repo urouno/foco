@@ -1,5 +1,10 @@
 # Bitácora de Foco (lo más nuevo arriba)
 
+## 2026-12-24 · Claude Code (festejo de hábitos y orden del Tablero)
+- Hecho: al marcar un hábito, destello con chispas alrededor de la casilla (apagado en Modo calma). Tablero: lo más nuevo arriba y juntas las tareas que empiezan con la misma palabra; arrastrar solo cambia de columna. Caché v110.
+- Falta: probar en iPhone.
+- Subido a GitHub: sí, a `main`.
+
 ## 2026-12-24 · Claude Code (animaciones, ritmo más calmado)
 - Hecho: «Deshacer», marca de sección, botón y entrada de secciones un poco más lentas (300 a 340 ms; botón 240 ms); caché v109. Arrastrar y cifras sin cambio.
 - Hecho además: al completar o borrar, lo de abajo sube suavemente; la tarea nueva aparece poco a poco; las barras de Progreso crecen al entrar.

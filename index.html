@@ -73,6 +73,21 @@ svg.i.fill{fill:currentColor;stroke:none}
 @keyframes penter{from{opacity:0;transform:translateY(24px) scale(.96)}to{opacity:1;transform:none}}
 @keyframes ckpop{0%{transform:scale(.76)}45%{transform:scale(1.18)}72%{transform:scale(.95)}88%{transform:scale(1.04)}100%{transform:none}}
 @keyframes ckdraw{from{stroke-dashoffset:24}to{stroke-dashoffset:0}}
+.festejo{position:fixed;z-index:999;width:0;height:0;pointer-events:none}
+.festejo::before{content:"";position:absolute;left:calc(var(--t) / -2);top:calc(var(--t) / -2);width:var(--t);height:var(--t);box-sizing:border-box;border:2px solid var(--foco);border-radius:4px;animation:destello 550ms ease-out both}
+.festejo i{position:absolute;left:-2.5px;top:-2.5px;width:5px;height:5px;border-radius:1px;background:var(--foco);animation:chispa 650ms cubic-bezier(.15,.7,.3,1) both}
+.festejo i:nth-child(2n){background:var(--et-hecho)}
+.festejo i:nth-child(3n){background:var(--et-prox)}
+.festejo i:nth-child(1){--g:0deg}
+.festejo i:nth-child(2){--g:45deg}
+.festejo i:nth-child(3){--g:90deg}
+.festejo i:nth-child(4){--g:135deg}
+.festejo i:nth-child(5){--g:180deg}
+.festejo i:nth-child(6){--g:225deg}
+.festejo i:nth-child(7){--g:270deg}
+.festejo i:nth-child(8){--g:315deg}
+@keyframes destello{from{opacity:1;transform:scale(1)}to{opacity:0;transform:scale(1.9)}}
+@keyframes chispa{from{opacity:1;transform:rotate(var(--g)) translateY(calc(var(--t) * -.4))}70%{opacity:1}to{opacity:0;transform:rotate(var(--g)) translateY(calc(var(--t) * -.5 - 14px)) scale(.6)}}
 
 .shake{animation:shake var(--t-slow)}
 
@@ -4367,7 +4382,21 @@ function statsHabito(h, hasta = hoy()) {
   const pct = totalProg ? Math.round(totalOk / totalProg * 100) : 0;
   return { racha, rachaMax:Math.max(rachaMax, racha), totalOk, totalProg, pct };
 }
-function toggleHabito(id, d = hoy()) {
+// Destello pequeño sobre la casilla recién marcada. No tapa nada ni se puede tocar; se apaga con Modo calma y «reducir movimiento».
+function festejar(id, d, clase) {
+  if (calma()) return;
+  const q = `[data-a="habCk"][data-id="${CSS.escape(id)}"][data-d="${d}"]`;
+  const raiz = ui.sheet ? $('#sheet') : $('.view.on');
+  const el = raiz && ($(`${q}.${clase}`, raiz) || $(q, raiz)); if (!el) return;
+  const r = el.getBoundingClientRect(); if (!r.width) return;
+  const f = document.createElement('span');
+  f.className = 'festejo'; f.setAttribute('aria-hidden', 'true');
+  f.style.cssText = `left:${r.left + r.width / 2}px;top:${r.top + r.height / 2}px;--t:${r.width}px`;
+  f.innerHTML = '<i></i>'.repeat(8);
+  document.body.appendChild(f);
+  setTimeout(() => f.remove(), 800);
+}
+function toggleHabito(id, d = hoy(), clase = 'hab-d') {
   const h = habById(id);
   if (!h || h.borrado || d > hoy()) return;
   if (!h.reg) h.reg = {};
@@ -4393,6 +4422,7 @@ function toggleHabito(id, d = hoy()) {
   }
   renderVista();
   if (ui.sheet && ui.sheet.k === 'habito' && ui.sheet.id === id) refrescarSheet();
+  if (on) festejar(id, d, clase);
 }
 function celebrarNivel(lvl) {
   S.lvlVisto = lvl;
@@ -6331,15 +6361,18 @@ function phCaptura() {
   const c = ctxCaptura(), d = [c.area && area(c.area).n, c.proyecto].filter(Boolean);
   return '+ Nueva tarea' + (d.length ? ' · ' + d.join(' · ') : '');
 }
+// Orden del Tablero: lo más nuevo arriba y, sin mostrarlo, juntas las que empiezan con la misma palabra («Comprar…», «Enviar…»).
+// Cada grupo se coloca según su tarea más nueva. En «Hecho» la fecha que cuenta es la de cuando se terminó.
+const verboDe = t => norm(t.titulo).match(/[a-z0-9]+/)?.[0] || t.id;
+function porVerbo(ts, fecha = 'creado') {
+  const g = new Map();
+  ts.slice().sort((a, b) => String(b[fecha] || '').localeCompare(String(a[fecha] || ''))).forEach(t => { const k = verboDe(t); if (!g.has(k)) g.set(k, []); g.get(k).push(t); });
+  return [...g.values()].flat();
+}
 function tareasCol(k) {
   const ts = [...tareasEn('algun'), ...tareasEn('prox'), ...tareasEn('hoy'), ...tareasEn('proceso'), ...tareasEn('hecho'), ...tareasEn('pausa')].filter(t => colDe(t) === k && pasaFiltro(t));
-  if (k === 'hecho') { const s0 = addDays(hoy(), -DIAS_TAREAS_HECHAS); return ts.filter(t => diaDeISO(t.hecho) >= s0).sort((a, b) => b.hecho.localeCompare(a.hecho)).slice(0, 40); }
-  if (k === 'algun') return ts.sort((a, b) => b.creado.localeCompare(a.creado));
-  if (k === 'proceso') { const o = [...tareasDelDia('hoy'), ...tareasDelDia('manana')]; return ts.sort((a, b) => o.indexOf(a) - o.indexOf(b)); }
-  if (k === 'pausa') return ts.sort((a, b) => (b.actualizado || '').localeCompare(a.actualizado || ''));
-  // Próximas: primero todas las que tienen fecha (ordenadas cronológicamente), sin fecha hasta abajo.
-  const rango = t => t.fecha ? 0 : 1;
-  return ts.sort((a, b) => rango(a) - rango(b) || (a.fecha || '').localeCompare(b.fecha || '') || (a.hora || '99').localeCompare(b.hora || '99') || byOrden(a, b));
+  if (k === 'hecho') { const s0 = addDays(hoy(), -DIAS_TAREAS_HECHAS); return porVerbo(ts.filter(t => diaDeISO(t.hecho) >= s0).sort((a, b) => b.hecho.localeCompare(a.hecho)).slice(0, 40), 'hecho'); }
+  return porVerbo(ts);
 }
 /* En el teléfono el Tablero es una lista por columna: renglones compactos, casilla a la derecha (como en Hoy) y dos flechas para pasar la tarea
    a la etapa anterior o siguiente. El escritorio conserva sus columnas y tarjetas. */
@@ -6402,7 +6435,7 @@ function renderTablero() {
   // «Hoy y mañana» agrupa los dos días. Lo que se repite mañana todavía no es una tarea aparte: solo se menciona.
   const enCurso = ts => {
     const rep = proyeccionesDia(manana()).filter(t => pasaFiltro(t));
-    const g = (m, lista, n, xs, vacio, extra = '') => `<details class="ec" data-m="${m}" ${ui.ab[m] ? 'open' : ''}><summary>${n}<span class="cnt">${xs.length}</span><span class="sp"></span>${ic('chevD', 'chev')}</summary><div class="ec-l" data-list="${lista}">${visibles(m, xs).map(t => cardK(t, 'proceso')).join('')}<div class="empty">${vacio}</div></div>${htmlVerMas(m, xs)}${extra}</details>`;
+    const g = (m, lista, n, sueltas, vacio, extra = '', xs = porVerbo(sueltas)) => `<details class="ec" data-m="${m}" ${ui.ab[m] ? 'open' : ''}><summary>${n}<span class="cnt">${xs.length}</span><span class="sp"></span>${ic('chevD', 'chev')}</summary><div class="ec-l" data-list="${lista}">${visibles(m, xs).map(t => cardK(t, 'proceso')).join('')}<div class="empty">${vacio}</div></div>${htmlVerMas(m, xs)}${extra}</details>`;
     return `<div class="list ec-c">${g('ecHoy', 'hoy', 'Hoy', ts.filter(t => destinoDe(t) === 'hoy'), 'Sin tareas para hoy')}${g('ecManana', 'manana', `Mañana<small class="ec-d">${DIAS3[parseYmd(manana()).getDay()]} ${parseYmd(manana()).getDate()}</small>`, ts.filter(t => destinoDe(t) === 'manana'), 'Sin tareas para mañana', rep.length ? `<p class="hint ec-rep">También se repite mañana: ${rep.map(t => esc(t.titulo)).join(', ')}</p>` : '')}</div>`;
   };
   html += `<div class="coltabs" id="coltabs" role="tablist" aria-label="Columnas">${datos.map(({ c, ts }) => `<button class="${ui.col === c.k ? 'on' : ''}" style="--c:${c.c}" data-a="colGo" data-v="${c.k}" role="tab" aria-label="${c.n}: ${ts.length}"><span>${c.nc || c.n}</span><b class="${c.lim && ts.length >= c.lim ? 'full' : ''}">${ts.length}${c.lim ? '/' + c.lim : ''}</b></button>`).join('')}</div>`;
@@ -7717,7 +7750,6 @@ function aplicarTema(t) {
 
 /* ================= Acciones (toques) ================= */
 const dtT = () => byId(ui.sheet && ui.sheet.id);
-const AVISO_HORA = 'Las tareas con hora siguen su horario. Para moverla, cambia su hora.';
 function dtRefrescar() { refrescarSheet(); renderVista(); }
 const ACT = {
   tab:el => ir(el.dataset.v),
@@ -8122,7 +8154,7 @@ const ACT = {
   irProgreso:() => { if (ui.sheet) cerrarSheet(true, true); ir('progreso'); },
   irHabitos:() => { if (ui.sheet) cerrarSheet(true, true); ir('rutinas'); },
   habAbrir:el => abrirSheet({ k:'habito', id:el.dataset.id }),
-  habCk:(el, e) => { if (e) e.stopPropagation(); toggleHabito(el.dataset.id, el.dataset.d || hoy()); },
+  habCk:(el, e) => { if (e) e.stopPropagation(); toggleHabito(el.dataset.id, el.dataset.d || hoy(), el.classList[0]); },
   habTipo:el => { rutEstado().tipo = el.dataset.v; renderRutinas(); },
   habEj:el => {
     const ej = HAB_EJEMPLOS[+el.dataset.v]; if (!ej) return;
@@ -8878,17 +8910,12 @@ function soltar(id, destino, ids, el) {
   if (destino === 'top') { guardarTop(hoy(), ids); registrarOrdenDia('hoy'); renderVista(); return; }
   if (destino === 'hecho') { if (t.estado !== 'hecho') completar(t, el); renderVista(); return; }
   if (!DEST_N[destino]) { renderVista(); return; }
-  // Lista larga mostrada por partes: lo que falta por ver sigue después, en su mismo orden.
-  if (ids.length >= POR_VEZ && ['prox', 'manana'].includes(destino)) ids = [...ids, ...(destino === 'prox' ? tareasCol('prox') : tareasDelDia('manana')).map(x => x.id).filter(x => x !== id && !ids.includes(x))];
+  // En el Tablero el orden es automático (fecha y primera palabra): soltar solo cambia de columna y no altera tu orden de Hoy.
   const prev = fotoT(t), cambia = destinoDe(t) !== destino, dia = ['hoy', 'manana'].includes(destino);
   if (cambia) moverTarea(t, destino);
-  ids.forEach((x, i) => { const o = byId(x); if (o && +o.orden !== i) { o.orden = i; upsertT(o); } });
-  if (destino === 'hoy') guardarOrdenHoy(ids);
   if (dia) { registrarOrdenDia(destino); ui.ab[destino === 'hoy' ? 'ecHoy' : 'ecManana'] = true; }
   renderVista();
   if (cambia) toast(`«${t.titulo}» pasó a ${DEST_N[destino]}`, 'Deshacer', () => { Object.assign(t, prev); upsertT(t); renderVista(); });
-  // En Mañana el orden manual cuenta entre tareas sin hora: las que tienen hora siguen su horario.
-  else if (destino === 'manana' && t.hora && tareasDelDia(destino).findIndex(x => x.id === id) !== ids.indexOf(id)) toast(AVISO_HORA);
 }
 document.addEventListener('touchstart', e => {
   D.lastTouch = Date.now();
