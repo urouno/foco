@@ -75,7 +75,7 @@ svg.i.fill{fill:currentColor;stroke:none}
 @keyframes ckdraw{from{stroke-dashoffset:24}to{stroke-dashoffset:0}}
 .festejo{position:fixed;z-index:999;width:0;height:0;pointer-events:none}
 .festejo::before{content:"";position:absolute;left:calc(var(--t) / -2);top:calc(var(--t) / -2);width:var(--t);height:var(--t);box-sizing:border-box;border:2px solid var(--foco);border-radius:4px;animation:destello 550ms ease-out both}
-.festejo i{position:absolute;left:-2.5px;top:-2.5px;width:5px;height:5px;border-radius:1px;background:var(--foco);animation:chispa 650ms cubic-bezier(.15,.7,.3,1) both}
+.festejo i{position:absolute;left:-2.5px;top:-2.5px;width:5px;height:5px;border-radius:1px;background:var(--foco);animation:chispa 580ms cubic-bezier(.15,.7,.3,1) both}
 .festejo i:nth-child(2n){background:var(--et-hecho)}
 .festejo i:nth-child(3n){background:var(--et-prox)}
 .festejo i:nth-child(1){--g:0deg}
@@ -1164,13 +1164,15 @@ html.lock #toast.on{transform:translate(-50%,0)}
 
 /* ===== Zonas táctiles: 44 px para el dedo sin cambiar el aspecto ===== */
 @media (pointer:coarse), (max-width:1023px){
-  .ck::after,.b-act::after,.seg button::after,.lnk2::after,.chip::after,.qk::after,.areasel::after,.btn.sm::after,.conn.slim .ib::after{content:"";position:absolute;inset:-3px 0}
-  .b-act,.seg button,.lnk2,.chip,.qk,.areasel,.btn.sm{position:relative}
+  .ck::after,.b-act::after,.seg button::after,.lnk2::after,.chip::after,.qk::after,.areasel::after,.btn.sm::after,.conn.slim .ib::after,.fbtn::after,.hab-cal-c::after{content:"";position:absolute;inset:-6px 0}
+  .ck::after{inset:-11px}
+  .b-act,.seg button,.lnk2,.chip,.qk,.areasel,.btn.sm,.fbtn,.hab-cal-c{position:relative}
 
   .wd-t .ck::after{inset:-10px}
   .tl-b .ck::after{inset:-13.5px -7px -13.5px -20px}
 
-  .b-act.del{min-width:40px}
+  .b-act.del{min-width:44px;min-height:44px}
+  .lnk2{min-height:44px}
 
   .seg.mini button::after,.lnk2::after{inset:-7px 0}
 
@@ -2733,7 +2735,7 @@ main .group.bandeja-lista > .tr.b-item{background:transparent;border:0;border-bo
 #coltabs button[data-v=proceso]{flex-grow:1.35}
 @media (min-width:1024px){.col-h{border-top:3px solid var(--c)}}
 .kc-fl{flex:none;width:44px;height:44px;display:grid;place-items:center;background:none;border:0;color:var(--ink)}
-.kc-fl + .kc-fl{margin-left:-10px;margin-right:-6px}
+.kc-fl + .kc-fl{margin-left:0;margin-right:-4px}
 .kc-fl svg.i{width:20px;height:20px}
 .kc-fl:active{color:var(--ac-t)}
 .kc.m.drag-ghost{background:var(--card);border:1px solid var(--ln2);border-radius:var(--r-s);padding:6px 8px}
@@ -5460,7 +5462,7 @@ function toast(msg, accion, fn, icono, accion2, fn2) {
 function sacudir(el, msg) { if (el) { el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); } if (msg) toast(msg); }
 // Diálogo propio (en lugar de confirm del navegador). Resuelve 1 = principal, 2 = alterno, 0 = cancelar.
 let dlgFin = null;
-function dialogo({ titulo, texto = '', ok = 'Aceptar', cancelar = 'Cancelar', alt = '', peligro = false }) {
+function dialogo({ titulo, texto = '', ok = 'Continuar', cancelar = 'Cancelar', alt = '', peligro = false }) {
   if (dlgFin) dlgFin(0);
   return new Promise(res => {
     const d = $('#dlg'), prev = document.activeElement;

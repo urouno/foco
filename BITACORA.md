@@ -1,5 +1,10 @@
 # Bitácora de Foco (lo más nuevo arriba)
 
+## 2026-12-25 · Antigravity (zonas táctiles en móvil y ajustes de auditoría)
+- Hecho: ampliadas zonas táctiles a 44 px en flechas del Tablero, casillas, Filtrar, calendario de Hábito y botones de acción en móvil; animación `chispa` a 580 ms y texto por defecto «Continuar» en diálogos. Caché v112.
+- Probado en navegador (0 errores JS, 0 desbordes). Falta: probar en iPhone.
+- Subido a GitHub: sí, a `main`.
+
 ## 2026-12-24 · Claude Code (lo completado, más tenue)
 - Hecho: casillas completadas suaves (ya no negras), y título, datos y raya del tachado más claros; así resalta lo pendiente. Caché v111.
 - Probado en navegador con datos inventados (claro y oscuro). Falta: ver en iPhone.
