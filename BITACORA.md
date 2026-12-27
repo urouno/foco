@@ -3,7 +3,7 @@
 ## 2026-12-27 · Claude Code (Hoy más corto, pendientes sin alarma y constancia)
 - Hecho: en Hoy cada tarea pendiente sale una sola vez (con hora → Agenda; sin hora → Otras de hoy); se ven 3 y el resto con «Ver más»; lo que ya pasó se pliega en «Más temprano». «Atrasadas» ahora es «Quedaron pendientes», sin rojo, y «Repasar» (una por una, con Deshacer) reemplaza «Mover todas a hoy». Cada hábito muestra «38 de los últimos 40 días» en vez de la racha. Caché v113.
 - Probado en navegador con datos inventados (320, 390 y 1280 px, claro y oscuro). Falta: probar en iPhone. Ideas pendientes: comenzar con un toque, Enfoque más silencioso, cierre del día más corto y menos números.
-- Subido a GitHub: solo a la rama `claude/quirky-davinci-hbfekj`; falta el visto bueno de Arturo para publicarlo en `main`.
+- Subido a GitHub: sí, a `main`.
 
 ## 2026-12-25 · Antigravity (zonas táctiles en móvil y ajustes de auditoría)
 - Hecho: ampliadas zonas táctiles a 44 px en flechas del Tablero, casillas, Filtrar, calendario de Hábito y botones de acción en móvil; animación `chispa` a 580 ms y texto por defecto «Continuar» en diálogos. Caché v112.
