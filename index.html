@@ -345,6 +345,15 @@ body.inmersivo #tabs,body.inmersivo #menuBtn,body.inmersivo #hSub,body.inmersivo
 /* ===== Hoy: prioridades, decisiones pendientes ===== */
 .tr.dec{align-items:center}
 .ant-mas{margin-top:10px}
+.rep-t{margin:4px 0 16px}
+.rep-t h3{font-size:22px;line-height:1.25;overflow-wrap:anywhere}
+.rep-t .hint{margin:6px 0 0}
+.rep-ops .act{align-items:flex-start;text-align:left;border:1px solid var(--ln2)!important;border-radius:var(--r)!important}
+.ag-antes>summary{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer;list-style:none;font-size:14px;color:var(--mut)}
+.ag-antes>summary::-webkit-details-marker{display:none}
+.ag-antes>summary small{font-size:13px}
+.ag-antes>summary .sp{flex:1}
+.ag-antes[open]>summary .chev{transform:rotate(180deg)}
 
 .cie-ops{display:flex;gap:8px;margin-top:8px}
 
@@ -3246,7 +3255,7 @@ const pref = {
 };
 
 const D = { st:null, justDragged:false };
-const ui = { view:'hoy', scroll:{}, lim:{}, f:{ area:'todas', proyecto:'', estado:'', rec:'' }, volverDe:'hoy', ult:{}, bModo:'capturar', col:'proceso', ab:{ ecHoy:true, ecManana:false, hechas:false }, sheet:null,
+const ui = { view:'hoy', scroll:{}, lim:{}, todo:{}, f:{ area:'todas', proyecto:'', estado:'', rec:'' }, volverDe:'hoy', ult:{}, bModo:'capturar', col:'proceso', ab:{ ecHoy:true, ecManana:false, hechas:false }, sheet:null,
   capArea:'', capSin:{}, enfCaps:[], dtOpen:'', savedAt:0, syncErr:'', cfgMsg:null, cfgDraft:null, areaNueva:null, onb:0, hPer:'semana', hAnio:new Date().getFullYear(), hSel:'todos' };
 const abierto = k => !!pref.v('ab-' + k);
 
@@ -4090,7 +4099,7 @@ function sugTop() {
     const dl = t.limite ? diasEntre(hoy(), t.limite) : 99, at = t.fecha && t.fecha < hoy() ? diasEntre(t.fecha, hoy()) : 0, deHoy = t.fecha === hoy(), p = pospuestas(t);
     let s = dl < 0 ? 70 : dl === 0 ? 65 : dl === 1 ? 50 : dl <= 3 ? 35 : dl <= 7 && t.estado !== 'algun' ? 15 : 0;
     let m = dl < 0 ? `Venció ${fechaCorta(t.limite).toLowerCase()}` : dl <= 7 ? `Vence ${fechaCorta(t.limite).toLowerCase()}` : '';
-    if (at) { s += 25 + Math.min(at, 10); m = m || `Atrasada ${at} ${at === 1 ? 'día' : 'días'}`; }
+    if (at) { s += 25 + Math.min(at, 10); m = m || `Pendiente desde hace ${at} ${at === 1 ? 'día' : 'días'}`; }
     if (deHoy) s += 20;
     if (s && p) { s += Math.min(p, 5) * 4; m = m || `Pospuesta ${p} ${p === 1 ? 'vez' : 'veces'}`; }
     if (t.rec) s -= 12;
@@ -4361,8 +4370,11 @@ function nuevoHabito(titulo, extra = {}) {
 }
 // Racha actual y mejor racha de un hábito (solo evalúa los días que le tocaba según su programación;
 // los escudos de constancia se calculan a nivel global en stats()).
+const DIAS_CONST = 40;
+// «38 de los últimos 40 días»; si no toca a diario, se cuentan veces.
+const txtConst = (h, sh) => { const dia = (h.rec || 'diaria') === 'diaria'; return !sh.recN ? 'Aún sin días que contar' : sh.recN === 1 ? `${sh.recOk} de 1 ${dia ? 'día' : 'vez'}` : `${sh.recOk} de ${dia ? 'los últimos' : 'las últimas'} ${sh.recN} ${dia ? 'días' : 'veces'}`; };
 function statsHabito(h, hasta = hoy()) {
-  if (!h) return { racha:0, rachaMax:0, totalOk:0, totalProg:0, pct:0 };
+  if (!h) return { racha:0, rachaMax:0, totalOk:0, totalProg:0, pct:0, recOk:0, recN:0 };
   const minIni = addDays(hasta, -1826);
   const rawIni = h.desde || diaDeISO(h.creado) || hasta;
   const ini = /^\d{4}-\d{2}-\d{2}$/.test(rawIni) ? (rawIni < minIni ? minIni : rawIni) : hasta;
@@ -4388,8 +4400,10 @@ function statsHabito(h, hasta = hoy()) {
     else if (d === hasta) continue;
     else break;
   }
+  // Constancia reciente: un día fallado resta uno, no borra lo demás. Hoy solo cuenta cuando ya está marcado.
+  const rec = diasProg.filter(d => d < hasta || (h.reg && h.reg[d] === 1)).slice(-DIAS_CONST), recOk = rec.filter(d => h.reg && h.reg[d] === 1).length;
   const pct = totalProg ? Math.round(totalOk / totalProg * 100) : 0;
-  return { racha, rachaMax:Math.max(rachaMax, racha), totalOk, totalProg, pct };
+  return { racha, rachaMax:Math.max(rachaMax, racha), totalOk, totalProg, pct, recOk, recN:rec.length };
 }
 // Destello pequeño sobre la casilla recién marcada. No tapa nada ni se puede tocar; se apaga con Modo calma y «reducir movimiento».
 function festejar(id, d, clase) {
@@ -5149,7 +5163,7 @@ function metaProy(t) {
   if (t.estado === 'algun') return 'Algún día';
   if (t.estado === 'pausa') return 'Pausada';
   if (!t.fecha) return 'Sin día';
-  return [t.fecha < hoy() ? 'Atrasada' : fechaDia(t.fecha), t.hora].filter(Boolean).join(' · ');
+  return [t.fecha < hoy() ? 'Quedó pendiente' : fechaDia(t.fecha), t.hora].filter(Boolean).join(' · ');
 }
 function htmlProyectos() {
   const ps = listaProyectos();
@@ -5385,6 +5399,7 @@ function renderVista() {
     if (antes) acomodar(antes);
     vistaPintada = ui.view;
     if (!ui.sheet) recien.clear();
+    else if (ui.sheet.k === 'repaso') refrescarSheet(true);
   } catch (e) { console.error('Error al renderizar vista:', e); toast('Ocurrió un error al actualizar la vista', null, null, 'info'); }
 }
 let renderPend = false;
@@ -5570,7 +5585,7 @@ const etiquetas = t => etqAsunto(t.area) + etqProyecto((t.proyecto || '').trim()
 function metaCorta(t, max = 2, op = {}) {
   const it = [], add = (html, must) => it.push({ html, must, i:it.length });
   if (t.hora) { const f = franja(t); add(`<span class="tag ${f ? 'f-' + f.k : ''}">${horaTxt(t.hora)}${f ? ' · ' + f.txt : ''}</span>`, true); }
-  if (t.fecha && t.fecha !== hoy() && t.estado !== 'hecho') add(`<span class="tag ${t.fecha < hoy() ? 'f-vencida' : ''}">${ic('cal')}${fechaDia(t.fecha)}</span>`, true);
+  if (t.fecha && t.fecha !== hoy() && t.estado !== 'hecho') add(`<span class="tag">${ic('cal')}${fechaDia(t.fecha)}</span>`, true);
   if (t.limite && t.estado !== 'hecho') add(`<span class="tag lim ${t.limite < hoy() ? 'f-vencida' : t.limite === hoy() ? 'f-tarde' : ''}">${ic('flag')}${t.limite < hoy() ? 'Venció ' : 'Vence '}${t.limite === hoy() ? 'hoy' : fechaCorta(t.limite).toLowerCase()}</span>`, t.limite <= addDays(hoy(), 2));
   if (t.dur) add(`<span class="tag">${txtHM(t.dur)}</span>`, true);
   if (t.rec && t.estado !== 'hecho') add(recBadge(t), true);
@@ -6057,6 +6072,32 @@ function decidirPendiente(id, dest) {
   const dec = ofrecerDecidir(t, antes);
   toast(`«${t.titulo}» pasó a ${nom}${dec ? `. Ya la pospusiste ${pospuestas(t)} veces` : avisoChoque(t)}`, 'Deshacer', () => { [t.estado, t.fecha, t.hora, t.orden] = prev; upsertT(t); renderVista(); }, null, dec ? 'Decidir' : null, dec);
 }
+/* Repaso: lo que quedó pendiente de otros días, una tarea a la vez. Cada decisión se guarda al momento y se puede deshacer. */
+function abrirRepaso() {
+  const ids = pendientesAnteriores().filter(t => !pref.v('modoTrabajo') || esAreaTrabajo(t)).map(t => t.id);
+  if (ids.length) abrirSheet({ k:'repaso', ids, luego:[] });
+}
+// La que toca se calcula cada vez: al deshacer, la tarea vuelve a salir sola.
+const repasoQuedan = c => { const p = pendientesAnteriores().map(t => t.id); return c.ids.filter(id => p.includes(id) && !c.luego.includes(id)); };
+function htmlRepaso(c) {
+  const q = repasoQuedan(c), n = c.ids.length, t = byId(q[0]);
+  c.act = t ? t.id : '';
+  if (!t) return cab('<h2>Repasar</h2>') + `<div class="zero" role="status"><h3>Repaso terminado</h3><p>${c.luego.length ? `${c.luego.length === 1 ? 'Dejaste 1 tarea' : `Dejaste ${c.luego.length} tareas`} para después. Sin prisa.` : 'Cada tarea ya tiene su lugar.'}</p></div>
+    <div class="sh-foot"><button class="btn pri full" data-a="cerrarSheet">Listo</button></div>`;
+  const op = (v, i, tt, x) => `<button class="act" data-a="repDest" data-v="${v}"><span class="ico">${ic(i)}</span><span><b>${tt}</b><span>${x}</span></span></button>`;
+  return cab('<h2>Repasar</h2>', `<span class="pl-cnt">${n - q.length + 1} de ${n}</span>`) + `
+    <div class="rep-t" aria-live="polite"><h3>${esc(t.titulo)}</h3><p class="hint">Era para el ${fechaDia(t.fecha).toLowerCase()}${pospuestas(t) > 1 ? ` · pospuesta ${pospuestas(t)} veces` : ''}</p></div>
+    <div class="acts acts-4 rep-ops">${op('hoy', 'sun', 'Hoy', 'En tu lista de hoy')}${op('manana', 'moon', 'Mañana', 'Planeada para mañana')}${op('algun', 'bulb', 'Algún día', 'Sin prisa ni fecha')}${op('hecho', 'check', 'Ya la hice', 'Se marca como hecha')}</div>
+    ${htmlCarga(hoy())}
+    <div class="sh-foot"><button class="btn full" data-a="repLuego">Decidir después</button></div>`;
+}
+function repasoDecidir(v) {
+  const c = ui.sheet; if (!c || c.k !== 'repaso' || !c.act) return;
+  // Un doble toque no debe decidir también por la siguiente.
+  if (Date.now() - (c.t || 0) < 400) return; c.t = Date.now();
+  if (v === 'luego') { c.luego.push(c.act); refrescarSheet(true); return; }
+  if (v === 'hecho') { sonidoCheck(); completar(byId(c.act)); renderVista(); } else decidirPendiente(c.act, v);
+}
 /* Cierre del día: 1) qué pasa con lo pendiente de hoy, 2) con qué empiezas mañana. Nada cambia hasta el último botón. */
 // Las que se repiten no se preguntan: pasan solas a su siguiente día.
 const cierrePend = () => tareasDelDia('hoy').filter(t => !t.rec);
@@ -6181,7 +6222,7 @@ function htmlTopSheet() {
     <span class="top-b"><button class="ib" data-a="topMover" data-id="${t.id}" data-v="-1" ${i ? '' : 'disabled'} aria-label="Subir: ${esc(t.titulo)}">${ic('arrowUp')}</button><button class="ib baja" data-a="topMover" data-id="${t.id}" data-v="1" ${i < top.length - 1 ? '' : 'disabled'} aria-label="Bajar: ${esc(t.titulo)}">${ic('arrowUp')}</button><button class="ib" data-a="topQuitar" data-id="${t.id}" aria-label="Quitar de principales: ${esc(t.titulo)}">${ic('x')}</button></span></div>`;
   const cand = t => `<button class="tr opt" data-a="topPoner" data-id="${t.id}" style="--a:${colorA(t.area)}" ${llena ? 'disabled' : ''}><span class="tb"><span class="tt">${esc(t.titulo)}</span><span class="mt">${metaCorta(t, 2)}</span></span>${ic('plus')}</button>`;
   const { prox } = candidatosPlan(), sg = sugTop();
-  const grupos = [['De hoy', tareasDelDia('hoy').filter(libre)], ['Atrasadas', pendientesAnteriores().filter(libre)], ['Mañana', tareasDelDia('manana')], ['Próximas', prox], ['Por organizar', tareasEn('bandeja')]].map(([n, ts]) => [n, ts.filter(t => !sg.some(x => x.t === t))]).filter(([, ts]) => ts.length);
+  const grupos = [['De hoy', tareasDelDia('hoy').filter(libre)], ['Quedaron pendientes', pendientesAnteriores().filter(libre)], ['Mañana', tareasDelDia('manana')], ['Próximas', prox], ['Por organizar', tareasEn('bandeja')]].map(([n, ts]) => [n, ts.filter(t => !sg.some(x => x.t === t))]).filter(([, ts]) => ts.length);
   return cab('<h2>Tareas principales</h2>', `<span class="pl-cnt">${top.length} de ${MAX_TOP}</span>`) + `
     <p class="hint u-m04">${llena ? 'Ya tienes tres. Quita una si quieres cambiarla.' : 'Elige hasta tres en el orden en que las harás. Las que no eran de hoy pasarán a hoy.'}</p>
     ${top.length ? `<div class="group">${top.map(elegida).join('')}</div>` : ''}
@@ -6194,10 +6235,16 @@ function htmlTopSheet() {
    con hora y los hábitos; la parte en la que vas queda marcada y todo se puede marcar a cualquier hora. */
 const PARTES_DIA = [[0, 'Madrugada'], [300, 'Por la mañana'], [720, 'Por la tarde'], [1140, 'Por la noche']];
 const parteDia = m => PARTES_DIA.reduce((a, [ini], i) => m >= ini ? i : a, 0);
+// Lo que ya es hábito hoy no sale otra vez en la agenda como tarea de la misma serie.
+const esHabHoy = t => { const h = habById('h_' + (t.serie || t.id)); return !!h && habToca(h, hoy()); };
+// Con hora, la tarea vive en la agenda; sin hora, en «Otras de hoy». Así ninguna sale dos veces.
+const vaEnAgenda = t => !!t.hora && !esHabHoy(t);
+// Listas largas de Hoy: se ven 3 y el resto al pedirlo (con 4 no vale la pena esconder una).
+const POCAS = 3;
+const pocas = (k, xs) => ui.todo[k] || xs.length <= POCAS + 1 ? xs : xs.slice(0, POCAS);
+const htmlTodo = (k, xs) => xs.length <= POCAS + 1 ? '' : `<button class="btn full ver-mas" data-a="verTodo" data-k="${k}" aria-expanded="${!!ui.todo[k]}">${ui.todo[k] ? 'Ver menos' : `Ver ${xs.length - POCAS} más`}</button>`;
 function htmlAgenda(ts, habs) {
-  // Lo que ya es hábito hoy no sale otra vez como tarea de la misma serie.
-  const esHab = t => { const h = habById('h_' + (t.serie || t.id)); return !!h && habToca(h, hoy()); };
-  const it = [...ts.filter(t => t.hora && !esHab(t)).map(t => ({ t, h:t.hora, d:+t.dur || 0, ok:t.estado === 'hecho' })), ...habs.filter(h => h.hora).map(h => ({ hb:h, h:h.hora, d:0, ok:habCumplido(h) }))].sort((a, b) => hm2min(a.h) - hm2min(b.h));
+  const it = [...ts.filter(vaEnAgenda).map(t => ({ t, h:t.hora, d:+t.dur || 0, ok:t.estado === 'hecho' })), ...habs.filter(h => h.hora).map(h => ({ hb:h, h:h.hora, d:0, ok:habCumplido(h) }))].sort((a, b) => hm2min(a.h) - hm2min(b.h));
   const sueltos = habs.filter(h => !h.hora).map(h => ({ hb:h, h:'', d:0, ok:habCumplido(h) }));
   const todo = [...it, ...sueltos];
   if (!todo.length) return '';
@@ -6205,20 +6252,26 @@ function htmlAgenda(ts, habs) {
   const linea = `<div class="ag-now" aria-label="Ahora, ${hm(ahora)}"><time>${hm(ahora)}</time><i></i></div>`;
   const fila = ({ t, hb, h, d:dur, ok }) => {
     const x = t || hb, s = h ? hm2min(h) : 0, abre = `data-a="${t ? 'abrir' : 'habAbrir'}" data-id="${x.id}"`;
-    const ck = hb ? `data-a="habCk" data-d="${hoy()}"` : `data-a="${ok ? 'reabrir' : 'ck'}"`, racha = hb ? statsHabito(hb).racha : 0;
-    const pie = hb ? `<small class="mt">${marcaHabito()}${etqAsunto(hb.area)}${hb.regla ? `<span>${esc(hb.regla)}</span>` : ''}${racha > 1 ? `<span>Racha ${racha}d</span>` : ''}</small>` : dur ? `<small>${horaRango(s, s + dur)}</small>` : '';
+    const ck = hb ? `data-a="habCk" data-d="${hoy()}"` : `data-a="${ok ? 'reabrir' : 'ck'}"`, sh = hb && statsHabito(hb);
+    const pie = hb ? `<small class="mt">${marcaHabito()}${etqAsunto(hb.area)}${hb.regla ? `<span>${esc(hb.regla)}</span>` : ''}${sh.recOk > 1 ? `<span>${txtConst(hb, sh)}</span>` : ''}</small>` : `<small class="mt">${t.estado === 'proceso' ? '<span class="pq cur">En curso</span>' : ''}${etqAsunto(t.area)}${dur ? `<span>${horaRango(s, s + dur)}</span>` : ''}</small>`;
     return `<div class="ag-r ${h ? '' : 'sh'} ${ok ? 'hecha' : ''} ${h && s <= ahora ? 'pas' : ''} ${h && !ok && s <= ahora && ahora < s + dur ? 'act' : ''}" ${abre}>${h ? `<time>${hm(s)}</time>` : ''}<div class="ag-t" ${abre} role="button" tabindex="0"><span class="tt">${esc(x.titulo)}</span>${pie}</div>
       <button class="ck ${ok ? 'on' : 'hint'}" ${ck} data-id="${x.id}" aria-label="${ok ? 'Desmarcar' : hb ? 'Cumplir hábito' : 'Marcar como hecha'}: ${esc(x.titulo)}">${ic('check')}</button></div>`;
   };
   const act = parteDia(ahora);
+  const antes = [];
   const partes = PARTES_DIA.map(([, n], i) => {
     const xs = it.filter(x => parteDia(hm2min(x.h)) === i), es = i === act;
     if (!xs.length && !es) return '';
     const k = xs.filter(x => hm2min(x.h) <= ahora).length;
+    if (i < act) antes.push(...xs);
     return `<div class="ag-p ${es ? 'es' : ''}"><div class="ag-h">${n}${es ? '<b>Vas aquí</b>' : ''}</div><div class="agenda">${es ? xs.slice(0, k).map(fila).join('') + linea + xs.slice(k).map(fila).join('') : xs.map(fila).join('')}</div></div>`;
-  }).join('');
-  const dia = sueltos.length ? `<div class="ag-p"><div class="ag-h">A cualquier hora</div><div class="agenda suel">${sueltos.map(fila).join('')}</div></div>` : '';
-  return `<div class="sec-t">Agenda <span class="n">${todo.filter(x => x.ok).length} de ${todo.length}</span></div><div class="agd">${partes}${dia}</div>`;
+  });
+  // Lo de las partes que ya pasaron se pliega en un renglón que dice cuánto falta: la vista empieza en «Vas aquí».
+  const faltan = antes.filter(x => !x.ok).length, plegar = antes.length > 2;
+  const cuerpo = !plegar ? partes.join('') : `<details class="ag-antes" data-m="agAntes" ${ui.ab.agAntes ? 'open' : ''}><summary>Más temprano<span class="sp"></span><small>${faltan ? `${faltan} sin marcar` : 'Todo listo'}</small>${ic('chevD', 'chev')}</summary>${partes.slice(0, act).join('')}</details>` + partes.slice(act).join('');
+  sueltos.sort((a, b) => a.ok - b.ok);
+  const dia = sueltos.length ? `<div class="ag-p"><div class="ag-h">A cualquier hora</div><div class="agenda suel">${pocas('sueltos', sueltos).map(fila).join('')}</div>${htmlTodo('sueltos', sueltos)}</div>` : '';
+  return `<div class="sec-t">Agenda <span class="n">${todo.filter(x => x.ok).length} de ${todo.length}</span></div><div class="agd">${cuerpo}${dia}</div>`;
 }
 // La hora de la agenda avanza sola, sin volver a dibujar el resto de Hoy.
 function moverHora() {
@@ -6239,15 +6292,15 @@ function renderHoy() {
   const barraModo = `<div class="hoy-top"><button class="chip hoy-modo ${modoTrab ? 'on' : ''}" data-a="modoTrabajo" role="switch" aria-checked="${modoTrab}" aria-label="Mostrar solo Trabajo${modoTrab && ocultas ? `. ${ocultas} ${ocultas === 1 ? 'oculta' : 'ocultas'}` : ''}">${ic(modoTrab ? 'check' : 'briefcase')}Solo trabajo${modoTrab && ocultas ? `<small>+${ocultas}</small>` : ''}</button></div>`;
 
   // ----- Demás tareas de hoy, con puntos a la izquierda para arrastrarlas -----
-  const filas = fil(listaHoy()), mv = filas.length > 1;
-  const nada = modoTrab && ocultas ? 'Nada más de Trabajo por ahora.' : top.length || hechas.length ? 'Nada más para hoy.' : hayParaAgregar() ? 'Agrega tareas de Próximas o Algún día.' : `Anota tus tareas con «${desk() ? 'Capturar' : '+'}» y elige cuáles son para hoy.`;
+  const filas = fil(listaHoy()).filter(t => !vaEnAgenda(t)), mv = filas.length > 1, conHora = resto.some(vaEnAgenda);
+  const nada = conHora ? 'Lo demás tiene hora: está en la agenda.' : modoTrab && ocultas ? 'Nada más de Trabajo por ahora.' : top.length || hechas.length ? 'Nada más para hoy.' : hayParaAgregar() ? 'Agrega tareas de Próximas o Algún día.' : `Anota tus tareas con «${desk() ? 'Capturar' : '+'}» y elige cuáles son para hoy.`;
   const zResto = `<div class="sec-t">Otras de hoy <span class="n">${filas.length}</span><span class="sp"></span><button class="lnk2" data-a="plan" data-v="hoy">${ic('plus')}Agregar</button></div>
-    <div class="group" data-list="resto">${visibles('resto', filas).map(t => filaHoy(t, mv)).join('') || `<div class="empty">${nada}</div>`}</div>${htmlVerMas('resto', filas)}`;
+    <div class="group" data-list="resto">${pocas('resto', filas).map(t => filaHoy(t, mv)).join('') || `<div class="empty">${nada}</div>`}</div>${htmlTodo('resto', filas)}`;
 
-  // ----- Atrasadas (días anteriores sin completar): se ven 3 y el resto al pedirlo -----
+  // ----- Quedaron pendientes (días anteriores sin completar): se ven 3 y el resto al pedirlo -----
   const filaDec = x => `<div class="tr dec ${area(x.area) ? 'ca' : ''}" style="--a:${colorA(x.area)}" data-a="abrir" data-id="${x.id}"><div class="tb" data-a="abrir" data-id="${x.id}" role="button" tabindex="0"><div class="tt">${esc(x.titulo)}</div><div class="mt">${metaCorta(x, 2)}</div></div><button class="qk pri" data-a="pendDest" data-v="hoy" data-id="${x.id}" aria-label="Pasar a hoy: ${esc(x.titulo)}">Hoy</button><button class="ck" data-a="ck" data-id="${x.id}" aria-label="Marcar como hecha: ${esc(x.titulo)}">${ic('check')}</button></div>`;
   const ANT_VIS = 3, antVis = ui.antTodas ? ant : ant.slice(0, ANT_VIS);
-  const zAnt = !ant.length ? '' : `<div class="sec-t">Atrasadas <span class="n n-hot">${ant.length}</span><span class="sp"></span><button class="lnk2" data-a="pendTodasHoy">Mover todas a hoy</button></div>
+  const zAnt = !ant.length ? '' : `<div class="sec-t">Quedaron pendientes <span class="n">${ant.length}</span><span class="sp"></span><button class="lnk2" data-a="repaso">Repasar</button></div>
     <div class="group">${antVis.map(filaDec).join('')}</div>
     ${ant.length > ANT_VIS ? `<button class="btn full ant-mas" data-a="antTodas" aria-expanded="${!!ui.antTodas}">${ui.antTodas ? 'Ver menos' : `Ver todas (${ant.length})`}</button>` : ''}`;
 
@@ -6257,7 +6310,9 @@ function renderHoy() {
   // ----- Completadas hoy: siempre empieza cerrada -----
   const zOk = !hechas.length ? '' : `<details class="sec-d" data-m="hechas" ${ui.ab.hechas ? 'open' : ''}><summary class="sec-t">Completadas hoy <span class="n">${hechas.length}</span><span class="sp"></span>${ic('chevD', 'chev')}</summary><div class="group">${hechas.map(filaHecha).join('')}</div></details>`;
   const zCierre = top.length || raw.length || hechas.length ? `<button class="btn full cerrar-dia" data-a="cierre">${ic('check')}Cerrar el día</button>` : '';
-  ui._ag = () => htmlAgenda([...top, ...resto, ...hechas], habs);
+  // Las principales ya muestran su hora arriba.
+  const tops = topGuardadas(hoy());
+  ui._ag = () => htmlAgenda([...resto, ...hechas.filter(t => !tops.includes(t.id))], habs);
   v.innerHTML = `<div class="hoy-g"><div class="hoy-a">${htmlTop()}${htmlPorOrganizar()}${barraModo}${zResto}</div><div class="hoy-b">${zVen}<div id="agZona">${ui._ag()}</div>${zAnt}${zOk}${zCierre}</div></div>`;
 }
 const hCorta = m => !m ? '0m' : m < 60 ? `${m}m` : `${Math.floor(m / 60)}h${m % 60 ? ' ' + (m % 60) + 'm' : ''}`;
@@ -6265,7 +6320,7 @@ const hCorta = m => !m ? '0m' : m < 60 ? `${m}m` : `${Math.floor(m / 60)}h${m % 
 function franja(t) {
   if (!t.hora || t.estado === 'hecho' || t.fecha !== hoy()) return null;
   const d = new Date(), nm = d.getHours() * 60 + d.getMinutes(), s = hm2min(t.hora), e = s + Math.max(+t.dur || 30, 15);
-  if (nm >= e) return { k:'tarde', txt:'atrasada' };
+  if (nm >= e) return { k:'paso', txt:'pendiente' };
   if (nm >= s) return { k:'ahora', txt:'ahora' };
   if (s - nm <= 60) return { k:'pronto', txt:`en ${s - nm} min` };
   return null;
@@ -6412,7 +6467,7 @@ function cardK(t, col) {
   if (k === 'hecho') { out.push(`<span class="tag">${fechaCorta(diaDeISO(t.hecho))} ${horaDe(t.hecho)}</span>`); if (t.rec) out.push(recBadge(t, true)); }
   else {
     if (t.hora && col === 'proceso') out.push(`<span class="tag">${ic('clock')}${horaTxt(t.hora)}</span>`);
-    if (t.fecha && t.fecha !== hoy() && k !== 'manana') out.push(`<span class="tag ${t.fecha < hoy() ? 'f-vencida' : ''}">${ic('cal')}${fechaDia(t.fecha)}</span>`);
+    if (t.fecha && t.fecha !== hoy() && k !== 'manana') out.push(`<span class="tag">${ic('cal')}${fechaDia(t.fecha)}</span>`);
     if (t.rec) out.push(recBadge(t, true));
     if (t.dur) out.push(`<span class="tag">${ic('timer')}${t.dur} min</span>`);
   }
@@ -6567,7 +6622,7 @@ function renderRutinas() {
           </div>
         </div>
         <div class="hab-kpis">
-          <span class="hab-streak ${sh.racha > 0 ? 'on' : ''}" title="Racha actual"><b>${sh.racha}</b><small>d</small></span>
+          ${sh.recN ? `<span class="hab-streak ${sh.recOk ? 'on' : ''}" title="${txtConst(h, sh)}" aria-label="${txtConst(h, sh)}"><b>${sh.recOk}</b><small>&nbsp;de ${sh.recN}</small></span>` : ''}
           ${(h.rec || 'diaria') === 'diaria' ? '' : `<span class="hab-fr">${esc(recCorto(h.rec))}</span>`}
           <span class="hab-pct" title="Cumplimiento histórico">${sh.pct}%</span>
         </div>
@@ -6753,7 +6808,7 @@ function tic() {
   if (t.corriendo && Date.now() >= t.fin) finFase();
   actualizarReloj();
   if (S.diaRoll !== hoy()) { rollover(); renderSeguro(); }
-  // Hoy y Agenda muestran tiempos relativos («en 10 min», «atrasada», la línea de ahora): se repintan al cambiar el minuto.
+  // Hoy y Agenda muestran tiempos relativos («en 10 min», «pendiente», la línea de ahora): se repintan al cambiar el minuto.
   const d = new Date(), mm = d.getHours() * 60 + d.getMinutes();
   if (mm !== minutoVisto) { minutoVisto = mm; if (ui.view === 'hoy' && !ui.sheet && document.visibilityState === 'visible') renderSeguro(); }
 }
@@ -7091,7 +7146,7 @@ function htmlHabitoDetalle(h) {
       <button class="dt-ck ${habCumplido(h, hoyS) ? 'on' : ''}" data-a="habCk" data-id="${h.id}" data-d="${hoyS}" aria-label="Cumplir hoy">${ic('check')}</button>
     </div>
     <div class="pkpis u-mt2">
-      <div class="pkpi"><b>${sh.racha}d</b><span>Racha actual</span></div>
+      <div class="pkpi"><b>${sh.recN ? `${sh.recOk} de ${sh.recN}` : '—'}</b><span>${(h.rec || 'diaria') === 'diaria' ? 'Últimos días' : 'Últimas veces'}</span></div>
       <div class="pkpi"><b>${sh.rachaMax}d</b><span>Mejor racha</span></div>
       <div class="pkpi"><b>${sh.pct}%</b><span>Total (${sh.totalOk}/${sh.totalProg})</span></div>
     </div>
@@ -7145,15 +7200,16 @@ function ayuda(k) {
     hoy:{ d:'Lo que toca hoy: tus tres tareas principales, las demás tareas y tus hábitos.', p:[
       ['star', 'Tareas principales', 'Elige hasta tres (Foco te sugiere cuáles) y arrástralas desde su número para cambiar el orden. Si completas una, sube la siguiente.'],
       ['play', 'Comenzar a trabajar', 'Abre el enfoque con tu tarea principal. El reloj empieza cuando tocas «Empezar».'],
-      ['list', 'Otras de hoy', 'Va por hora. Arrastra desde los puntos de la izquierda si prefieres otro orden.'],
+      ['list', 'Otras de hoy', 'Las que no tienen hora. Se ven tres y el resto con «Ver más». Arrastra desde los puntos de la izquierda para cambiar el orden.'],
       ['briefcase', 'Solo trabajo', 'Muestra solo lo de Trabajo en el resto de la pantalla.'],
-      ['repeat', 'Hábitos', 'Están solo en la Agenda, con la marca «Hábito». Al marcarlos aquí cuentan para tu semana y tu racha.'],
-      ['cal', 'Agenda', 'Tus tareas con hora y todos tus hábitos de hoy. Una línea indica la hora actual.'],
+      ['repeat', 'Hábitos', 'Están solo en la Agenda, con la marca «Hábito». Al marcarlos aquí cuentan para tu semana y tu constancia.'],
+      ['cal', 'Agenda', 'Tus tareas con hora y todos tus hábitos de hoy. Una línea indica la hora actual y lo que ya pasó se pliega en «Más temprano».'],
+      ['refresh', 'Quedaron pendientes', 'Lo de días anteriores. Con «Repasar» decides una tarea a la vez: hoy, mañana, algún día o ya hecha.'],
       ['check', 'Cerrar el día', 'Acomoda lo pendiente y elige con qué tarea empiezas mañana.']] },
     tablero:{ d:'Todas tus tareas en cinco columnas. Para mover una, arrástrala con el mouse; en el teléfono, usa las flechas ‹ › o mantenla presionada y arrástrala. También puedes abrirla y cambiar «Cuándo».', p:[
       ['folder', 'Proyectos', 'En el teléfono, toca «Proyectos» arriba para ver las tareas agrupadas. En la computadora están en la barra lateral.'],
       ['bulb', 'Algún día', 'Tareas sin prisa ni fecha definida.'],
-      ['list', 'Próximas', 'Lo que viene después: sin día, atrasado o con fecha futura.'],
+      ['list', 'Próximas', 'Lo que viene después: sin día, de días anteriores o con fecha futura.'],
       ['cal', 'Hoy y mañana', 'Los dos días más cercanos, cada uno con su propio conteo.'],
       ['check', 'Hecho (5 días)', 'Tareas recién terminadas antes de descartarse automáticamente. Las que tienen notas se conservan: están en Progreso. Tus puntos y tu racha se conservan.'],
       ['pause', 'Pausadas', 'Tareas detenidas. No aparecen en Hoy ni se atrasan. Con «Reanudar» vuelven a su lugar.']] },
@@ -7162,7 +7218,7 @@ function ayuda(k) {
       ['cal', 'Vista semanal', 'Un cuadro es un día que toca; con palomita, cumplido; con guion, no se cumplió. Un punto es un día que no toca.'],
       ['sunrise', 'Mañana, tarde y noche', 'Se agrupan por su hora. Sin hora, elige el momento del día al abrir el hábito, en «Editar hábito»; ahí también cambias su ícono.'],
       ['grip', 'Tu orden', 'Arrastra los puntos de la izquierda. Si no tiene hora, puedes pasarlo a otro grupo.'],
-      ['chart', 'Seguimiento', 'Toca cualquier hábito para ver sus últimas 4 semanas, sus 12 meses y su porcentaje histórico.']] },
+      ['chart', 'Seguimiento', 'El número «38 de 40» son los días cumplidos de los últimos 40: fallar uno no borra los demás. Toca cualquier hábito para ver sus últimas 4 semanas, sus 12 meses y su porcentaje histórico.']] },
     enfoque:{ d:'Una sola tarea con el reloj, sin interrupciones.', p:[
       ['tomato', 'Pomodoro', `${a.pomo} minutos de enfoque (+25 XP) y ${a.corto} de descanso.`],
       ['clock', 'Bloque', 'Empieza en 45 minutos y puedes elegir otra duración.'],
@@ -7224,7 +7280,7 @@ function abrirSheet(ctx) {
   sh.classList.toggle('fija', !HOJAS_CHICAS.includes(ctx.k) || (sh.classList.contains('on') && sh.classList.contains('fija')));
   sh.style.transition = '';
   sh.style.setProperty('--dy', '0px');
-  sh.setAttribute('aria-label', { detalle:'Detalle de la tarea', habito:'Seguimiento del hábito', top:'Tareas principales', mover:'Mover tarea', backlog:'Detalle de la idea', plan:'Agregar tareas', cierre:'Cerrar el día', ajustes:'Opciones', avisos:'Avisos', captura:'Capturar', picker:'Elegir tarea', filtro:'Filtrar', lote:'Reasignar asunto', sync:'Sincronización', ayuda:'Cómo funciona Foco', verbo:'Elegir verbo', areaSel:'Asunto', dividir:'Dividir en pasos', widgets:'Widgets', programar:'Programar', revision:'Revisión de tareas', mente:'Aclarar pensamiento' }[ctx.k] || '');
+  sh.setAttribute('aria-label', { detalle:'Detalle de la tarea', habito:'Seguimiento del hábito', top:'Tareas principales', mover:'Mover tarea', backlog:'Detalle de la idea', plan:'Agregar tareas', cierre:'Cerrar el día', repaso:'Repasar lo que quedó pendiente', ajustes:'Opciones', avisos:'Avisos', captura:'Capturar', picker:'Elegir tarea', filtro:'Filtrar', lote:'Reasignar asunto', sync:'Sincronización', ayuda:'Cómo funciona Foco', verbo:'Elegir verbo', areaSel:'Asunto', dividir:'Dividir en pasos', widgets:'Widgets', programar:'Programar', revision:'Revisión de tareas', mente:'Aclarar pensamiento' }[ctx.k] || '');
   $('#sheetBg').classList.add('on'); sh.classList.add('on');
   actualizarLock();
   if (ctx.k === 'captura') setTimeout(() => { if (ui.sheet && ui.sheet.k === 'captura') $('#capSheetIn')?.focus(); }, desk() ? 0 : 320);
@@ -7334,6 +7390,7 @@ function refrescarSheet(inicio) {
   else if (c.k === 'backlog') { const bl = blById(c.id); if (!bl || bl.borrado) return cerrarSheet(); html = htmlBacklogDetalle(bl); }
   else if (c.k === 'plan') html = htmlPlan();
   else if (c.k === 'cierre') html = htmlCierre(c);
+  else if (c.k === 'repaso') html = htmlRepaso(c);
   else if (c.k === 'ajustes') html = htmlAjustes();
   else if (c.k === 'avisos') html = htmlAvisosCfg();
   else if (c.k === 'captura') html = htmlCaptura();
@@ -7583,7 +7640,7 @@ function htmlDetalle(t) {
       <button class="dt-ck ${hecha ? 'on' : ''}" data-a="dtToggleHecha" role="checkbox" aria-checked="${hecha}" aria-label="${hecha ? 'Reabrir la tarea' : 'Marcar como hecha'}">${ic('check')}</button>
     </div>
     <div id="dtClar">${hecha ? '' : htmlClaridad(t.titulo, 'dt')}</div>
-    <div class="dt-sec-l">Cuándo${t.estado === 'bandeja' ? ' · por organizar' : atrasada ? ' · atrasada' : ''}</div>
+    <div class="dt-sec-l">Cuándo${t.estado === 'bandeja' ? ' · por organizar' : atrasada ? ' · quedó pendiente' : ''}</div>
     <div class="dt-est" role="radiogroup" aria-label="Cuándo">${estVis.map(([k, lbl]) => `<button class="chip ${estCur === k ? 'on' : ''}" data-a="dtEstado" data-v="${k}" role="radio" aria-checked="${estCur === k}">${lbl}</button>`).join('')}</div>
     <div id="dtAv" aria-live="polite">${htmlAvisoT(t)}</div>
     ${htmlOrden(t)}<div class="dt-sec-l">Datos</div>
@@ -8241,9 +8298,10 @@ const ACT = {
   },
   connCerrar:() => { pref.set('connOff', 1); pintarBandejaLista(); },
   antTodas:() => { ui.antTodas = !ui.antTodas; renderVista(); },
-  pendTodasHoy:() => { const modoTrab = !!pref.v('modoTrabajo'); const ids = pendientesAnteriores().filter(t => !modoTrab || esAreaTrabajo(t)).map(t => t.id); if (!ids.length) return; const prev = ids.map(id => { const t = byId(id); return [t, t.estado, t.fecha, t.orden]; });
-    let o = sigOrden('hoy'); ids.forEach(id => { const t = byId(id); t.orden = o++; if (t.estado !== 'proceso') t.estado = 'hoy'; t.fecha = hoy(); upsertT(t); }); registrarOrdenDia('hoy'); renderVista();
-    toast(`${ids.length} ${ids.length === 1 ? 'tarea pasó' : 'tareas pasaron'} a Hoy`, 'Deshacer', () => { prev.forEach(([t, e, f, or]) => { t.estado = e; t.fecha = f; t.orden = or; upsertT(t); }); renderVista(); }); },
+  repaso:() => abrirRepaso(),
+  repDest:el => repasoDecidir(el.dataset.v),
+  repLuego:() => repasoDecidir('luego'),
+  verTodo:el => { const k = el.dataset.k; ui.todo[k] = !ui.todo[k]; renderVista(); },
   dtOrden:el => {
     const t = dtT(); if (!t) return;
     const xs = listaOrden(t).slice(), i = xs.indexOf(t), k = i + (+el.dataset.v); if (i < 0 || k < 0 || k >= xs.length) return;
