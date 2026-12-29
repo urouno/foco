@@ -1,5 +1,10 @@
 # Bitácora de Foco (lo más nuevo arriba)
 
+## 2026-12-29 · Claude Code (diseño afinado con la skill mis-apps-y-widgets)
+- Hecho: fondo cálido solo en lo que sigue; rojo propio para vencido y eliminar; letra menos apretada y menos negritas; todo Hoy alineado al mismo margen; Tablero con nombre, puntos y flechas en un renglón; Hábitos con los días una sola vez y hoy como lo más visible; ⊕ con círculo gris. Corregido: el «1» chocaba con el marcapáginas, el tachado cruzaba el renglón, «Repasar» salía en cajas pegadas y, en escritorio, el marcapáginas tapaba la casilla. Caché v115.
+- Probado en navegador con datos inventados (320 a 1440 px, claro y oscuro, contraste, tocar, arrastrar, capturar y paso de v114 a v115 sin perder datos). No se tuvo a la vista `diseno-ux.md` (solo está en la Mac). Falta: probar en iPhone.
+- Subido a GitHub: sí, a `main`.
+
 ## 2026-12-28 · Claude Code (rediseño «Marcapáginas»)
 - Hecho: diseño nuevo en móvil y escritorio según las láminas de Arturo: blanco y negro con acento naranja, letra Plus Jakarta Sans, ícono nuevo, claro y oscuro. Hoy con pestañas, Tablero por estado y por proyectos, subtareas, Organizar en una pantalla, cierre del día una por una, Hábitos por semana, sesión de enfoque negra y Ajustes por renglones. Caché v114.
 - Probado en navegador con datos inventados (320 a 1440 px, claro y oscuro; capturar, arrastrar, cerrar el día, planear, respaldo y paso de v113 a v114 sin perder datos). Falta: probar en iPhone y la sincronización de subtareas con la hoja real.
