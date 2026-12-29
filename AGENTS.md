@@ -4,12 +4,13 @@
 - Archivos: index.html, manifest.json, sw.js e íconos PNG. **Sube la versión de CACHE en sw.js con cada cambio** (desde v88 la app abre con la copia guardada: sin subirla, nadie recibe lo nuevo). Sube también `manifest.json?v=` en index.html si cambia el manifiesto.
 - Todo dato que llegue de la hoja pasa por `sanear` / `leerJ` antes de usarse. Las tareas hechas con notas no se descartan.
 - El flujo de la app es **Ingresa → Planifica → Ejecuta**, más el panel de Progreso.
-  - Las secciones son **Hoy** (tareas principales, demás de hoy y agenda), **Tablero** (5 columnas; en escritorio las tarjetas se arrastran; en el teléfono es una columna a la vez, con renglones compactos y flechas ‹ ›) y **Hábitos**. Enfoque y Progreso se abren desde ellas.
-  - La **Bandeja** (con **Mente**, ordena pensamientos sin IA) ya no está en el menú: se captura con el botón flotante «+» del teléfono (globo = tareas por organizar; en Hábitos agrega un hábito) o con «Capturar» en escritorio, y se abre desde «Por organizar» en Hoy o en la hoja de captura.
-- Tiene versión de escritorio (≥1024 px, con barra lateral y atajos N, 1–3, F, H, M, ?, Espacio y Esc) en el mismo código. **No rompas la versión móvil.**
+  - Las secciones son **Hoy** (pestañas Prioridades y Agenda; en escritorio, las dos a la vez), **Tablero** («Por estado» con 5 columnas —En curso, Próximas, En pausa, Algún día y Hechas— y «Proyectos» con avance y subtareas; en el teléfono es una columna a la vez, con flechas ‹ ›) y **Hábitos** (semana L a D por momento del día). Enfoque y Progreso se abren desde ellas.
+  - La **Bandeja** (con **Mente**, ordena pensamientos sin IA) no está en el menú del teléfono: se captura con el botón ⊕ de la barra o con «Capturar» en escritorio, y se abre desde «Por organizar» en Hoy o en la hoja de captura.
+  - Las tareas pueden tener **subtareas** (`pasos`): la primera sin hacer es el «Siguiente paso».
+- Tiene versión de escritorio (≥1024 px, con barra lateral y atajos C o N, 1–3, F, H, M, ?, Espacio y Esc; desde 1280 px el detalle, la captura y los hábitos se abren en un panel fijo a la derecha) en el mismo código. **No rompas la versión móvil.**
 - Base de datos: Google Sheets vía Apps Script (web app `/exec` + clave). Los widgets se hacen con Claude; ya no se usa Scriptable.
   - Si cambias Code.gs: Implementar → Gestionar implementaciones → Editar → Nueva versión.
-- Diseño: minimalista, sin saturar, accesible y sin distracciones.
+- Diseño: minimalista, sin saturar, accesible y sin distracciones. Desde v114, estilo «Marcapáginas»: blanco, tinta negra, grises y un solo acento naranja (marcapáginas, ▶, «Ahora» y reloj); letra Plus Jakarta Sans. Sus estilos están en la última capa de `index.html`, entre «Marcapáginas» y «fin Marcapáginas»: esa capa manda sobre las anteriores.
 - Push por HTTPS con el llavero de macOS. Si pide el token, lo escribo yo en la terminal; tú nunca lo manejes.
 - `AGENTS.md`, `CLAUDE.md` y `BITACORA.md` se publican en GitHub para que las sesiones en la nube los lean: el repositorio es público, así que no escribas nada privado. La bitácora se guarda y sube junto con los cambios.
 

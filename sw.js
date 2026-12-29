@@ -1,7 +1,7 @@
 // Foco: funciona sin conexión. Cambia la versión cuando subas cambios para forzar la actualización.
 const PREFIJO = 'foco-';
-const CACHE = PREFIJO + 'v113';
-const ARCHIVOS = ['./', './index.html', './fonts/instrument-sans.woff2', './fonts/newsreader.woff2', './fonts/ibm-plex-mono-400.woff2', './fonts/ibm-plex-mono-500.woff2', './manifest.json', './icon-180-v4.png', './icon-512-v4.png', './icon-maskable-512-v4.png'];
+const CACHE = PREFIJO + 'v114';
+const ARCHIVOS = ['./', './index.html', './fonts/jakarta-Light.woff2', './fonts/jakarta-Regular.woff2', './fonts/jakarta-Medium.woff2', './fonts/jakarta-SemiBold.woff2', './fonts/jakarta-Bold.woff2', './fonts/jakarta-ExtraBold.woff2', './manifest.json', './icon-180-v5.png', './icon-512-v5.png', './icon-maskable-512-v5.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ARCHIVOS.map(a => new Request(a, { cache:'reload' })))).then(() => self.skipWaiting()));
@@ -60,7 +60,7 @@ self.addEventListener('periodicsync', e => {
     const cs = await self.clients.matchAll({ type:'window' });
     if (cs.some(x => x.visibilityState === 'visible')) return;
     await cache.put('/__visto', new Response(hoy));
-    await self.registration.showNotification((c.txt && c.txt[0]) || 'Planea tu siguiente día', { body:(c.txt && c.txt[1]) || '', tag:'foco-plan-' + hoy, icon:'icon-180-v4.png', badge:'icon-180-v4.png', data:{ url:self.registration.scope } });
+    await self.registration.showNotification((c.txt && c.txt[0]) || 'Planea tu siguiente día', { body:(c.txt && c.txt[1]) || '', tag:'foco-plan-' + hoy, icon:'icon-180-v5.png', badge:'icon-180-v5.png', data:{ url:self.registration.scope } });
   })());
 });
 

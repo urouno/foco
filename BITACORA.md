@@ -1,5 +1,10 @@
 # Bitácora de Foco (lo más nuevo arriba)
 
+## 2026-12-28 · Claude Code (rediseño «Marcapáginas»)
+- Hecho: diseño nuevo en móvil y escritorio según las láminas de Arturo: blanco y negro con acento naranja, letra Plus Jakarta Sans, ícono nuevo, claro y oscuro. Hoy con pestañas, Tablero por estado y por proyectos, subtareas, Organizar en una pantalla, cierre del día una por una, Hábitos por semana, sesión de enfoque negra y Ajustes por renglones. Caché v114.
+- Probado en navegador con datos inventados (320 a 1440 px, claro y oscuro; capturar, arrastrar, cerrar el día, planear, respaldo y paso de v113 a v114 sin perder datos). Falta: probar en iPhone y la sincronización de subtareas con la hoja real.
+- Subido a GitHub: sí, a `main`.
+
 ## 2026-12-27 · Claude Code (Hoy más corto, pendientes sin alarma y constancia)
 - Hecho: en Hoy cada tarea pendiente sale una sola vez (con hora → Agenda; sin hora → Otras de hoy); se ven 3 y el resto con «Ver más»; lo que ya pasó se pliega en «Más temprano». «Atrasadas» ahora es «Quedaron pendientes», sin rojo, y «Repasar» (una por una, con Deshacer) reemplaza «Mover todas a hoy». Cada hábito muestra «38 de los últimos 40 días» en vez de la racha. Caché v113.
 - Probado en navegador con datos inventados (320, 390 y 1280 px, claro y oscuro). Falta: probar en iPhone. Ideas pendientes: comenzar con un toque, Enfoque más silencioso, cierre del día más corto y menos números.
