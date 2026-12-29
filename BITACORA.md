@@ -1,5 +1,10 @@
 # Bitácora de Foco (lo más nuevo arriba)
 
+## 2026-12-29 · Claude Code (el marcapáginas viaja a lo que sigue)
+- Hecho: al completar una subtarea, el marcapáginas y su fondo se deslizan hasta la siguiente; en Hoy y Tablero se despliega sobre la tarea que pasa a ser la siguiente; en Enfoque, el paso terminado sale y entra el nuevo. La lista de subtareas ya no parpadea al marcar. Apagado en Modo calma y «reducir movimiento». Caché v116.
+- Probado en navegador con datos inventados (375, 390 y 1440 px, claro y oscuro, toques rápidos, desmarcar y Modo calma). No se tuvo a la vista `diseno-ux.md` (solo está en la Mac). Falta: probar en iPhone.
+- Subido a GitHub: sí, a `main`.
+
 ## 2026-12-29 · Claude Code (diseño afinado con la skill mis-apps-y-widgets)
 - Hecho: fondo cálido solo en lo que sigue; rojo propio para vencido y eliminar; letra menos apretada y menos negritas; todo Hoy alineado al mismo margen; Tablero con nombre, puntos y flechas en un renglón; Hábitos con los días una sola vez y hoy como lo más visible; ⊕ con círculo gris. Corregido: el «1» chocaba con el marcapáginas, el tachado cruzaba el renglón, «Repasar» salía en cajas pegadas y, en escritorio, el marcapáginas tapaba la casilla. Caché v115.
 - Probado en navegador con datos inventados (320 a 1440 px, claro y oscuro, contraste, tocar, arrastrar, capturar y paso de v114 a v115 sin perder datos). No se tuvo a la vista `diseno-ux.md` (solo está en la Mac). Falta: probar en iPhone.
