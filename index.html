@@ -3867,6 +3867,17 @@ body:not(#z) .sp-nuevos .mas{width:auto}
 body:not(#z) #v-hoy [data-list="resto"] .grip{opacity:.9}
 body:not(#z) #v-hoy [data-list="resto"] .grip svg.i{width:18px;height:18px}
 @media (hover:hover) and (min-width:1024px){body:not(#z) #v-hoy [data-list="resto"] > .tr[data-drag]{cursor:grab}}
+/* Tablero: la prioridad va en blanco con filo negro delgado y un marcapáginas pequeño */
+body:not(#z) .kc.ahora,body:not(#z) .col .kc.ahora{background:var(--bg);border:1px solid var(--ink)}
+@media (max-width:1023px){
+body:not(#z) .kc.ahora{padding:16px 14px 14px 38px}
+body:not(#z) .kc.ahora > .mp{left:14px;width:13px;height:19px}
+body:not(#z) .kc-goa{flex-basis:calc(100% + 24px);margin-left:-24px}
+}
+@media (min-width:1024px){
+body:not(#z) .kc.ahora{padding:28px 10px 14px 12px}
+body:not(#z) .kc.ahora > .mp{left:18px;width:12px;height:17px}
+}
 /* fin Marcapáginas */
 </style>
 </head>
@@ -4158,6 +4169,11 @@ function migrar() {
   });
   if (!S.planes || typeof S.planes !== 'object') S.planes = {};
   if (!S.tops || typeof S.tops !== 'object') S.tops = {};
+  // Las prioridades pasaron de tres a dos por día: de hoy en adelante, la tercera pendiente queda entre las demás tareas.
+  Object.entries(S.tops).forEach(([d, x]) => {
+    if (d < hoy() || !x || !Array.isArray(x.ids)) return;
+    let n = 0; x.ids = x.ids.filter(id => { const t = (S.tareas || []).find(y => y.id === id); return !t || t.borrado || t.estado === 'hecho' || ++n <= 2; });
+  });
   if (!Array.isArray(S.habitos)) S.habitos = [];
   S.habitos.forEach(h => {
     if (!h.reg || typeof h.reg !== 'object') h.reg = {};
@@ -4441,9 +4457,9 @@ function guardarPlanDia(d, prio) {
   S.planes[d] = rec;
   encolar('Ajustes', { clave:'plan:' + d, valor:JSON.stringify(rec), actualizado:ahora });
 }
-/* Tareas principales: hasta tres por día, elegidas y ordenadas por ti. Se guardan aparte de las tareas y se respaldan
+/* Tareas principales: hasta dos por día, elegidas y ordenadas por ti. Se guardan aparte de las tareas y se respaldan
    en la hoja Ajustes como «top:AAAA-MM-DD» (no hace falta cambiar el Apps Script). */
-const MAX_TOP = 3, DIAS_TOP = 7;
+const MAX_TOP = 2, DIAS_TOP = 7;
 const topGuardadas = d => { const x = S.tops[d]; return x && Array.isArray(x.ids) ? x.ids : []; };
 // Las que siguen pendientes, en tu orden. Si una se completa o cambia de día, las siguientes suben.
 function topDe(para = 'hoy') {
@@ -6317,7 +6333,7 @@ function pintarTabs() {
   const secciones = GRUPOS.map(g => renglon(g.vs[0], g.n, g.ic, dk ? ui.view === g.vs[0] : g === g0, g.k === 'hoy' && !dk && run && ui.view !== 'enfoque' ? '<i class="tdot"></i>' : '', g.k)).join('');
   const html = dk
     ? `<div class="brand">${LOGO}</div><button class="tcap" data-a="capFab"><span class="tp">${ic('plus')}</span><span class="tl">Capturar</span><kbd aria-hidden="true">C</kbd></button>
-      <div class="side-g">${secciones}</div><div class="side-g">${renglon('bandeja', 'Bandeja', 'inbox', ui.view === 'bandeja', nB ? `<i class="cnt">${nB > 99 ? '99+' : nB}</i>` : '', 'bandeja')}${renglon('enfoque', 'Enfoque', 'target', ui.view === 'enfoque', run ? '<i class="tdot"></i>' : '')}${renglon('progreso', 'Progreso', 'bars', ui.view === 'progreso')}</div>
+      <div class="side-g">${secciones}</div><div class="side-g">${renglon('enfoque', 'Enfoque', 'target', ui.view === 'enfoque', run ? '<i class="tdot"></i>' : '')}${renglon('progreso', 'Progreso', 'bars', ui.view === 'progreso')}${renglon('bandeja', 'Bandeja', 'inbox', ui.view === 'bandeja', nB ? `<i class="cnt">${nB > 99 ? '99+' : nB}</i>` : '', 'bandeja')}</div>
       <div class="side-f"><details><summary>Atajos de teclado</summary><span><kbd>C</kbd>Capturar</span><span><kbd>1</kbd>–<kbd>3</kbd>Cambiar de sección</span><span><kbd>H</kbd>Hábitos</span><span><kbd>M</kbd>Vacía tu mente</span><span><kbd>F</kbd>Enfoque</span><span><kbd>Espacio</kbd>Pausar o reanudar reloj</span><span><kbd>Esc</kbd>Cerrar o volver</span><span><kbd>?</kbd>Ver esta lista</span></details><button class="tnav aj-nav" data-a="ajustes"><span class="tp">${ic('gear')}</span><span class="tl">Ajustes</span></button></div>`
     : `${secciones}<button id="fab" class="tnav tadd" data-a="fab" aria-label="Capturar${nB ? `. ${nB} por organizar` : ''}"><span class="tp">${ic('circlePlus')}</span></button>`;
   if (html !== tabsHtml) $('#tabs').innerHTML = tabsHtml = html;
@@ -7066,14 +7082,14 @@ function abrirPlan(para) {
   if (plan.para === 'manana') { plan.sel = topDe('manana').map(t => t.id); plan.ya = tareasDelDia('manana').map(t => t.id); plan.mas = plan.ya.filter(id => !plan.sel.includes(id)); }
   abrirSheet({ k:'plan' });
 }
-// Mañana: hasta tres prioridades en orden y, si quieres, otras tareas para ese día. Nada cambia hasta «Guardar plan».
+// Mañana: hasta dos prioridades en orden y, si quieres, otras tareas para ese día. Nada cambia hasta «Guardar plan».
 function htmlPlanManana() {
   const usa = [...plan.sel, ...plan.mas], libre = t => !usa.includes(t.id) && !(T().tareaId === t.id && enMarcha()), { prox, algun } = candidatosPlan();
   const pend = [...tareasDelDia('hoy').filter(t => !t.rec), ...pendientesAnteriores()].filter(libre), otras = [...prox, ...algun].filter(libre), todas = [...pend, ...otras];
   const d = parseYmd(manana()), llena = plan.sel.length >= MAX_TOP, ver = plan.todas ? todas : todas.slice(0, 4);
   const sel = plan.sel.map(byId).filter(Boolean), mas = plan.mas.map(byId).filter(Boolean);
   return cabP('Planear mañana', '', true) + `<p class="pag-s">${cap1(DIAS3[d.getDay()])} ${d.getDate()} ${MESES[d.getMonth()].slice(0, 3)}</p>
-    <p class="hint">Elige hasta 3 prioridades.</p>
+    <p class="hint">Elige hasta ${MAX_TOP} prioridades.</p>
     <div class="plm" id="plmL">${sel.map((t, i) => `<div class="plm-r" data-id="${t.id}"><span class="plm-n" aria-hidden="true">${i + 1}</span><button class="plm-t" data-a="plQuita" data-id="${t.id}" aria-label="Quitar de las prioridades: ${esc(t.titulo)}">${esc(t.titulo)}</button><button class="ib plm-g" data-id="${t.id}" aria-label="Mover ${esc(t.titulo)}: usa las flechas arriba y abajo">${ic('grip')}</button></div>`).join('')}</div>
     ${!llena ? `<button class="fir plm-o" data-a="plTodas">${ic('circlePlus')}<span class="fir-n">Elegir otra tarea</span></button>` : ''}
     ${mas.length ? `<h3 class="proc-q">También para mañana</h3><div class="plm">${mas.map(t => `<div class="plm-r"><span class="plm-t">${esc(t.titulo)}</span>${plan.ya.includes(t.id) ? '' : `<button class="ib" data-a="plQuita" data-id="${t.id}" aria-label="Quitar: ${esc(t.titulo)}">${ic('x')}</button>`}${llena ? '' : `<button class="ib" data-a="plPrio" data-id="${t.id}" aria-label="Hacer prioridad: ${esc(t.titulo)}">${ic('arrowUp')}</button>`}</div>`).join('')}</div>` : ''}
@@ -7270,8 +7286,8 @@ function htmlTop() {
     </div>`;
   };
   const vacias = Array.from({ length:top.length || hechas ? libres : 0 }, (_, i) => `<button class="tr top-t top-v" data-a="topAbrir"><span class="top-n" aria-hidden="true">${top.length + i + 1}</span><span class="tb"><span class="tt">Elegir otra tarea</span></span>${ic('circlePlus')}</button>`).join('');
-  const cero = top.length || hechas ? '' : `<div class="hoy-cero"><p>Elige hasta tres tareas para hoy y empieza por la primera.</p><button class="btn pri" data-a="topAbrir">${ic('plus')}Elegir prioridades</button></div>`;
-  return `<div class="sec-g"><h2>${total === MAX_TOP || !total ? 'Mis 3 prioridades' : total === 1 ? 'Mi prioridad' : `Mis ${total} prioridades`}</h2>${hechas ? `<span class="n">${hechas} de ${total} ${total === 1 ? 'hecha' : 'hechas'}</span>` : ''}<span class="sp"></span>${total ? '<button class="lnk2" data-a="topAbrir">Cambiar</button>' : ''}</div>
+  const cero = top.length || hechas ? '' : `<div class="hoy-cero"><p>Elige hasta dos tareas para hoy y empieza por la primera.</p><button class="btn pri" data-a="topAbrir">${ic('plus')}Elegir prioridades</button></div>`;
+  return `<div class="sec-g"><h2>${total === MAX_TOP || !total ? `Mis ${MAX_TOP} prioridades` : total === 1 ? 'Mi prioridad' : `Mis ${total} prioridades`}</h2>${hechas ? `<span class="n">${hechas} de ${total} ${total === 1 ? 'hecha' : 'hechas'}</span>` : ''}<span class="sp"></span>${total ? '<button class="lnk2" data-a="topAbrir">Cambiar</button>' : ''}</div>
     <div class="group top-l" data-list="top">${top.map(fila).join('')}${vacias}${!top.length && hechas && !libres ? '<div class="empty">Terminaste tus prioridades de hoy.</div>' : ''}</div>${cero}`;
 }
 // Hoja para elegir y ordenar las principales. Una tarea que no era de hoy pasa a hoy al elegirla.
@@ -7282,8 +7298,8 @@ function htmlTopSheet() {
   const cand = t => `<button class="tr opt" data-a="topPoner" data-id="${t.id}" style="--a:${colorA(t.area)}" ${llena ? 'disabled' : ''}><span class="tb"><span class="tt">${esc(t.titulo)}</span><span class="mt">${metaCorta(t, 2)}</span></span>${ic('plus')}</button>`;
   const { prox } = candidatosPlan(), sg = sugTop();
   const grupos = [['De hoy', tareasDelDia('hoy').filter(libre)], ['Quedaron pendientes', pendientesAnteriores().filter(libre)], ['Mañana', tareasDelDia('manana')], ['Próximas', prox], ['Por organizar', tareasEn('bandeja')]].map(([n, ts]) => [n, ts.filter(t => !sg.some(x => x.t === t))]).filter(([, ts]) => ts.length);
-  return cab('<h2>Mis 3 prioridades</h2>', `<span class="pl-cnt">${top.length} de ${MAX_TOP}</span>`) + `
-    <p class="hint u-m04">${llena ? 'Ya tienes tres. Quita una si quieres cambiarla.' : 'Elige hasta tres en el orden en que las harás. Las que no eran de hoy pasarán a hoy.'}</p>
+  return cab(`<h2>Mis ${MAX_TOP} prioridades</h2>`, `<span class="pl-cnt">${top.length} de ${MAX_TOP}</span>`) + `
+    <p class="hint u-m04">${llena ? 'Ya tienes dos. Quita una si quieres cambiarla.' : 'Elige hasta dos en el orden en que las harás. Las que no eran de hoy pasarán a hoy.'}</p>
     ${top.length ? `<div class="group">${top.map(elegida).join('')}</div>` : ''}
     ${sg.length ? `<div class="sec-t">Sugeridas para hoy<span class="sp"></span><button class="lnk2" data-a="topSug">${sg.length > 1 ? `Usar las ${sg.length}` : 'Usar'}</button></div><div class="group">${sg.map(({ t, m }) => `<button class="tr opt" data-a="topPoner" data-id="${t.id}" style="--a:${colorA(t.area)}" aria-label="Elegir: ${esc(t.titulo)}. ${esc(m)}"><span class="tb"><span class="tt">${esc(t.titulo)}</span><span class="mt"><span class="tag">${esc(m)}</span></span></span>${ic('plus')}</button>`).join('')}</div>` : ''}
     ${grupos.map(([n, ts]) => `<div class="sec-t">${n} <span class="n">${ts.length}</span></div><div class="group top-c">${ts.slice(0, 40).map(cand).join('')}</div>`).join('')}
@@ -8170,16 +8186,16 @@ function ayuda(k) {
       ['brain', 'Escribe sin formato', 'Un párrafo, frases sueltas o una lista: da igual.'],
       ['sparkle', 'Ordenar', 'Foco separa cada pensamiento y distingue tareas, problemas, preocupaciones, dudas e ideas.'],
       ['arrowR', 'Siguiente paso', 'Convierte cualquier paso en tarea y sácalo de tu cabeza al instante. También puedes seleccionar una parte del texto y crear la tarea con ella.']] },
-    hoy:{ d:'Lo que toca hoy: tus tres prioridades, las demás tareas y tu agenda.', p:[
-      ['star', 'Mis 3 prioridades', 'Elige hasta tres (Foco te sugiere cuáles) y arrástralas desde su número para cambiar el orden. Si completas una, sube la siguiente.'],
+    hoy:{ d:'Lo que toca hoy: tus dos prioridades, las demás tareas y tu agenda.', p:[
+      ['star', 'Mis 2 prioridades', 'Elige hasta dos (Foco te sugiere cuáles) y arrástralas desde su número para cambiar el orden. Si completas una, sube la siguiente.'],
       ['play', 'Marcapáginas y Empezar', 'El marcapáginas naranja y el fondo cálido señalan lo que sigue. «Empezar» abre el enfoque y arranca el reloj.'],
       ['list', 'Otras tareas', 'Las de hoy que no tienen hora. Se ven tres y el resto con «Ver más». Para cambiar el orden, arrastra una tarea (en el teléfono, desde los puntos o manteniéndola presionada).'],
-      ['briefcase', 'Ver solo Trabajo', 'Está en los tres puntos de arriba. Muestra solo lo de Trabajo.'],
+      ...(desk() ? [['briefcase', 'Ver solo Trabajo', 'Está en los tres puntos de arriba. Muestra solo lo de Trabajo.']] : []),
       ['repeat', 'Hábitos', 'Están en la Agenda, con la palabra «Hábito». Al marcarlos aquí cuentan para tu semana y tu constancia.'],
       ['cal', 'Agenda', 'Tus tareas con hora y todos tus hábitos de hoy. Una línea indica la hora actual y lo que ya pasó se pliega en «Más temprano».'],
       ['refresh', 'Quedaron pendientes', 'Lo de días anteriores. Con «Repasar» decides una tarea a la vez: hoy, mañana, algún día o ya hecha.'],
       ['check', 'Cerrar el día', 'Acomoda lo pendiente, una tarea a la vez, y elige con cuál empiezas mañana.'],
-      ['cal', 'Planear mañana', 'Elige hasta tres prioridades y ordénalas arrastrando los puntos.']] },
+      ['cal', 'Planear mañana', 'Elige hasta dos prioridades y ordénalas arrastrando los puntos.']] },
     tablero:{ d:'Todas tus tareas en cinco columnas. Para mover una, arrástrala (en el teléfono, mantenla presionada) o ábrela y cambia su día.', p:[
       ['folder', 'Proyectos', 'Toca «Proyectos» arriba para ver las tareas agrupadas, su avance y sus subtareas. En los tres puntos cambias su nombre, ícono o grupo. Con «+ Nuevo grupo» juntas proyectos relacionados en un desplegable.'],
       ['search', 'Buscar y filtrar', 'La lupa busca por título, proyecto o subtarea.'],
@@ -8219,7 +8235,7 @@ const ONB = [
     m:() => `<div class="onb-cap">Llamar al dentista mañana a las 10</div><div class="onb-ch"><span class="chip">${ic('cal')}Mañana</span><span class="chip">${ic('clock')}10:00</span></div>` },
   { t:'Decide cuándo', d:() => 'Lo que anotas sin fecha espera en «Algún día» hasta que eliges su lugar:',
     m:() => [['sun', 'Hoy', 'Lo que harás hoy'], ['moon', 'Mañana', 'Ya tiene día'], ['list', 'Próximas', 'Sigue después'], ['bulb', 'Algún día', 'Sin prisa ni compromiso']].map(([i, n, x]) => `<div class="onb-f">${ic(i)}<b>${n}</b><span>${x}</span></div>`).join('') },
-  { t:'Haz una cosa a la vez', d:() => 'En Hoy eliges hasta tres prioridades y trabajas con el reloj. Tus hábitos tienen su propia sección.',
+  { t:'Haz una cosa a la vez', d:() => 'En Hoy eliges hasta dos prioridades y trabajas con el reloj. Tus hábitos tienen su propia sección.',
     m:() => ['Enviar la propuesta', 'Llamar al dentista', 'Pagar la luz'].map((x, i) => `<div class="onb-f"><i>${i + 1}</i><b>${x}</b>${i ? '' : '<span class="onb-r">${MP}</span>'}</div>`).join('') }
 ];
 function abrirOnb() { ui.onb = 0; $('#onb').classList.add('on'); actualizarLock(); pintarOnb(); }
@@ -8459,9 +8475,10 @@ function htmlMenu() {
   if (ui.view === 'bandeja') { const n = tareasEn('bandeja').length; return cab('<h2>Por organizar</h2>') + `<div class="firs">${n ? op('menuProc', 'layers', 'Organizar una por una') : ''}${n > 1 ? op('menuSel', 'listo', ui.bSel ? 'Dejar de seleccionar' : 'Seleccionar varias') : ''}${op('irMente', 'brain', 'Vacía tu mente')}${op('ayuda', 'info', 'Cómo funciona')}</div><div class="sh-end"></div>`; }
   const nLv = nivelDe(stats().xp), info = estadoSyncInfo();
   return cab('<h2>Más opciones</h2>') + `<div class="firs">
+    ${desk() ? '' : op('irEnfoque', 'target', 'Enfoque', enMarcha() ? 'En marcha' : '')}
     ${op('irProgreso', 'bars', 'Progreso', `Nivel ${nLv}`)}
-    ${op('menuCierre', 'moon', 'Cerrar el día')}
-    <button class="fir" data-a="modoTrabajo" role="switch" aria-checked="${!!pref.v('modoTrabajo')}">${ic('briefcase')}<span class="fir-n">Ver solo Trabajo</span><i class="sw ${pref.v('modoTrabajo') ? 'on' : ''}"></i></button>
+    ${!desk() ? '' : `${op('menuCierre', 'moon', 'Cerrar el día')}
+    <button class="fir" data-a="modoTrabajo" role="switch" aria-checked="${!!pref.v('modoTrabajo')}">${ic('briefcase')}<span class="fir-n">Ver solo Trabajo</span><i class="sw ${pref.v('modoTrabajo') ? 'on' : ''}"></i></button>`}
     ${op('sync', info.ic, 'Respaldo', esc(info.t))}
     ${op('ayuda', 'info', 'Cómo funciona Foco')}
     ${op('ajustes', 'gear', 'Ajustes')}</div><div class="sh-end"></div>`;
@@ -8564,7 +8581,7 @@ function errorGuardado() {
 const GLOSARIO = [
   ['Por organizar', 'Tareas que todavía no tienen lugar, ideas y pensamientos por aclarar.'],
   ['Vacía tu mente', 'Para cuando traes muchas cosas en la cabeza: escribes todo junto y Foco lo separa.'],
-  ['Prioridades', 'Las tareas de hoy que más importan. Hasta tres.'],
+  ['Prioridades', 'Las tareas de hoy que más importan. Hasta dos.'],
   ['Próximas', 'Lo que sigue: con fecha más adelante o sin día todavía.'],
   ['Algún día', 'Te gustaría hacerlo, pero sin compromiso.'],
   ['En curso', 'Lo que toca hoy.'],
@@ -8576,7 +8593,7 @@ const GUIA = [['hoy', 'Hoy', 'cal'], ['bandeja', 'Por organizar', 'inbox'], ['me
 function htmlAyuda(v) {
   return cab('<h2>Cómo funciona Foco</h2>') + `
     <p class="help-d">Saca los pendientes de tu cabeza, decide qué toca y haz una cosa a la vez.</p>
-    <ol class="guia-p"><li><b>Anota</b><span>Escribe como hablas. Si trae fecha, va directo a su día; si no, espera en «Algún día».</span></li><li><b>Organiza</b><span>Decide qué es para hoy, qué sigue y qué puede esperar.</span></li><li><b>Haz</b><span>Abre Hoy, elige hasta tres prioridades y empieza.</span></li></ol>
+    <ol class="guia-p"><li><b>Anota</b><span>Escribe como hablas. Si trae fecha, va directo a su día; si no, espera en «Algún día».</span></li><li><b>Organiza</b><span>Decide qué es para hoy, qué sigue y qué puede esperar.</span></li><li><b>Haz</b><span>Abre Hoy, elige hasta dos prioridades y empieza.</span></li></ol>
     <div class="aj-l"><details class="guia" data-grupo="guia"><summary class="aj-h"><span class="mi">${ic('info')}</span><span class="sl">Qué significa cada nombre</span>${ic('chevD', 'chev')}</summary>
       <div class="guia-b">${GLOSARIO.map(([t, d]) => `<div class="help-i"><div><b>${t}</b><span>${d}</span></div></div>`).join('')}</div></details>${GUIA.map(([k, n, i]) => { const A = ayuda(k); return `<details class="guia" data-grupo="guia" ${k === v ? 'open' : ''}><summary class="aj-h"><span class="mi">${ic(i)}</span><span class="sl">${n}</span>${ic('chevD', 'chev')}</summary>
       <div class="guia-b"><p>${A.d}</p>${A.p.map(([, t, d]) => `<div class="help-i"><div><b>${t}</b><span>${d}</span></div></div>`).join('')}</div></details>`; }).join('')}</div><div class="sh-end"></div>`;
@@ -9179,7 +9196,7 @@ const ACT = {
     const t = byId(el.dataset.id), ids = topDe().map(x => x.id); if (!t || ids.includes(t.id) || ids.length >= MAX_TOP) return;
     if (destinoDe(t) !== 'hoy' || (t.fecha && t.fecha < hoy())) moverTarea(t, 'hoy');
     guardarTop(hoy(), [...ids, t.id]); registrarOrdenDia('hoy'); refrescarSheet(); renderVista();
-    if (ids.length + 1 >= MAX_TOP) $('#sheetBody').scrollTop = 0; // ya están las tres: se ve cómo quedaron
+    if (ids.length + 1 >= MAX_TOP) $('#sheetBody').scrollTop = 0; // ya están las dos: se ve cómo quedaron
   },
   topQuitar:el => { guardarTop(hoy(), topDe().map(x => x.id).filter(id => id !== el.dataset.id)); registrarOrdenDia('hoy'); refrescarSheet(); renderVista(); },
   topMover:el => {
@@ -9356,6 +9373,7 @@ const ACT = {
     if (ui.sheet && ui.sheet.k === 'menu') cerrarSheet(true, true);
     toast(on ? 'Solo lo de Trabajo' : 'Todas las tareas y hábitos');
   },
+  irEnfoque:() => { if (ui.sheet) cerrarSheet(true, true); ir('enfoque'); },
   irProgreso:() => { if (ui.sheet) cerrarSheet(true, true); ir('progreso'); },
   irHabitos:() => { if (ui.sheet) cerrarSheet(true, true); ir('rutinas'); },
   habAbrir:el => { abrirSheet({ k:'habito', id:el.dataset.id }); if (ui.view === 'rutinas') renderRutinas(); },
