@@ -3,7 +3,7 @@
 ## 2026-12-30 · Claude Code (dos prioridades y menús)
 - Hecho: hasta dos prioridades por día (si había una tercera pendiente, pasa a «Otras tareas»); en Tablero, la prioridad va en blanco con filo negro y marcapáginas más pequeño; barra lateral: Enfoque, Progreso, Bandeja; en el teléfono, los tres puntos de Hoy llevan Enfoque y ya no «Cerrar el día» (sigue en Agenda) ni «Ver solo Trabajo» (sigue en escritorio). Caché v118.
 - Probado en navegador con datos inventados (390 y 1440 px, claro y oscuro). No se tuvo a la vista `diseno-ux.md` (solo está en la Mac). Falta: probar en iPhone.
-- Subido a GitHub: solo a la rama de trabajo `claude/epic-carson-5yj9dx`; falta que Arturo pida publicarlo en `main`.
+- Subido a GitHub: sí, a `main`.
 
 ## 2026-12-30 · Claude Code (colores del Tablero, grupos de proyectos y «Algún día» por omisión)
 - Hecho: cada lista del Tablero con su color (claro y oscuro) y orden nuevo: En curso, Próximas, Algún día, En pausa y Hechas; en escritorio la rueda ya desplaza cada lista y no regresa arriba al marcar; grupos de proyectos (crear, editar, mover, deshacer; van en ajustes, sin cambiar Code.gs); «Otras tareas» de Hoy se mueven desde toda la fila; lo nuevo sin fecha entra en Algún día. Caché v117.
