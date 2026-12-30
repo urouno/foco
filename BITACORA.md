@@ -1,5 +1,10 @@
 # Bitácora de Foco (lo más nuevo arriba)
 
+## 2026-12-30 · Claude Code (colores del Tablero, grupos de proyectos y «Algún día» por omisión)
+- Hecho: cada lista del Tablero con su color (claro y oscuro) y orden nuevo: En curso, Próximas, Algún día, En pausa y Hechas; en escritorio la rueda ya desplaza cada lista y no regresa arriba al marcar; grupos de proyectos (crear, editar, mover, deshacer; van en ajustes, sin cambiar Code.gs); «Otras tareas» de Hoy se mueven desde toda la fila; lo nuevo sin fecha entra en Algún día. Caché v117.
+- Probado en navegador con datos inventados (320, 390, 1024 y 1440 px, claro y oscuro). No se tuvo a la vista `diseno-ux.md` (solo está en la Mac). Falta: probar en iPhone y la sincronización de grupos con la hoja real.
+- Subido a GitHub: sí, a `main`.
+
 ## 2026-12-29 · Claude Code (el marcapáginas viaja a lo que sigue)
 - Hecho: al completar una subtarea, el marcapáginas y su fondo se deslizan hasta la siguiente; en Hoy y Tablero se despliega sobre la tarea que pasa a ser la siguiente; en Enfoque, el paso terminado sale y entra el nuevo. La lista de subtareas ya no parpadea al marcar. Apagado en Modo calma y «reducir movimiento». Caché v116.
 - Probado en navegador con datos inventados (375, 390 y 1440 px, claro y oscuro, toques rápidos, desmarcar y Modo calma). No se tuvo a la vista `diseno-ux.md` (solo está en la Mac). Falta: probar en iPhone.
@@ -47,8 +52,3 @@
 - Probado en navegador con datos inventados. Falta: probar en iPhone.
 - Subido a GitHub: sí, a `main`.
 
-## 2026-12-23 · Claude Code
-- Hecho: el contexto pasó a `AGENTS.md` (lo leen Claude y Antigravity); `CLAUDE.md` solo lo importa. Se creó esta bitácora.
-- Comprobado: Antigravity lee `AGENTS.md` y la bitácora.
-- Agregado a `AGENTS.md`: rutina de sincronización con GitHub .
-- Subido a GitHub: sí, `AGENTS.md`, `CLAUDE.md` y `BITACORA.md`.

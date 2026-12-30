@@ -3823,6 +3823,50 @@ body:not(#z) .ps-r.recien .ps-x{animation:pasoListo 320ms ease both}
 @keyframes pasoListo{from{color:var(--ink);text-decoration-color:transparent}}
 body:not(#z) .enf-h{position:relative}
 body:not(#z) .enf-h .enf-sale{position:absolute;margin:0;pointer-events:none}
+/* Tablero: cada lista tiene su color, suave en el fondo y oscuro en el título */
+:root{--t-cur:#EAF2FB;--n-cur:#1D4E80;--t-pro:#F1EEFB;--n-pro:#4F3D91;--t-alg:#FBF5DF;--n-alg:#6B5000;--t-pau:#F1F1EF;--n-pau:#55504A;--t-hec:#EAF5ED;--n-hec:#1F6038}
+:root[data-theme="dark"]{--t-cur:#18222D;--n-cur:#9CC7F2;--t-pro:#211E2E;--n-pro:#C3B5F5;--t-alg:#28230F;--n-alg:#E8CB6E;--t-pau:#232321;--n-pau:#CFC8BF;--t-hec:#17251C;--n-hec:#93D3A9}
+body:not(#z) :is(.col[data-col="proceso"],.cn[data-v="proceso"]){--t:var(--t-cur);--c:var(--n-cur)}
+body:not(#z) :is(.col[data-col="prox"],.cn[data-v="prox"]){--t:var(--t-pro);--c:var(--n-pro)}
+body:not(#z) :is(.col[data-col="algun"],.cn[data-v="algun"]){--t:var(--t-alg);--c:var(--n-alg)}
+body:not(#z) :is(.col[data-col="pausa"],.cn[data-v="pausa"]){--t:var(--t-pau);--c:var(--n-pau)}
+body:not(#z) :is(.col[data-col="hecho"],.cn[data-v="hecho"]){--t:var(--t-hec);--c:var(--n-hec)}
+body:not(#z) .board .col{background:var(--t)}
+body:not(#z) .col .kc:not(.ahora){background:none}
+body:not(#z) :is(.col,.colnav) :is(.kc,.mas){border-color:color-mix(in srgb,var(--c) 16%,transparent)}
+body:not(#z) :is(.col-h,.cn) :is(h2,.cnt,h2 .n){color:var(--c)}
+@media (max-width:1023px){
+body:not(#z) .colnav{padding:8px 0 0}
+body:not(#z) .cn{background:var(--t);border-radius:16px 16px 0 0;padding:4px 4px 4px 14px}
+body:not(#z) .cn .ib:last-child{margin-right:0}
+body:not(#z) .cn-p{top:12px;right:48px}
+body:not(#z) .board{margin-top:0}
+body:not(#z) .board .col{padding:0 14px 6px;border-radius:0 0 16px 16px}
+}
+@media (min-width:1024px){
+/* Se desplaza la columna completa: la lista de adentro ya no atrapa la rueda ni el trackpad */
+body:not(#z) .board{grid-template-rows:minmax(0,1fr);gap:10px;padding:0}
+body:not(#z) .board .col{height:100%;min-height:0;border:0;border-radius:14px;padding:0 14px 12px;scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--c) 35%,transparent) transparent}
+body:not(#z) .board .col .list{overflow:visible;flex:none}
+body:not(#z) .col-h{background:var(--t);border:0;padding:16px 0 12px}
+}
+/* Grupos de proyectos */
+body:not(#z) .sp-g{background:var(--sf);border-radius:16px;padding:0 14px;margin:0 0 12px}
+body:not(#z) .sp-g > summary{display:flex;align-items:center;gap:10px;min-height:60px;list-style:none;cursor:pointer}
+body:not(#z) .sp-g > summary::-webkit-details-marker{display:none}
+body:not(#z) .sp-gn{flex:1;min-width:0;font:800 20px/1.25 var(--ff);letter-spacing:-.024em;overflow-wrap:anywhere}
+body:not(#z) .sp-gn .n{color:var(--mut);font-weight:500;font-size:17px;margin-left:8px}
+body:not(#z) .sp-g[open]:not(.cerrando) > summary > .chev{transform:rotate(90deg)}
+body:not(#z) .sp-gb{padding:0 0 6px 10px}
+body:not(#z) .sp-g .sp-n{font-size:18px}
+body:not(#z) .sp-g .sp-p{border-bottom:0;border-top:1px solid var(--ln)}
+body:not(#z) .sp-gt{font:600 15px/1.3 var(--ff);color:var(--mut);margin:20px 0 0}
+body:not(#z) .sp-nuevos{display:flex;gap:28px}
+body:not(#z) .sp-nuevos .mas{width:auto}
+/* Hoy: toda la fila se puede mover y los puntos se ven mejor */
+body:not(#z) #v-hoy [data-list="resto"] .grip{opacity:.9}
+body:not(#z) #v-hoy [data-list="resto"] .grip svg.i{width:18px;height:18px}
+@media (hover:hover) and (min-width:1024px){body:not(#z) #v-hoy [data-list="resto"] > .tr[data-drag]{cursor:grab}}
 /* fin Marcapáginas */
 </style>
 </head>
@@ -4849,6 +4893,8 @@ function nuevaTarea(titulo, extra = {}) {
   const t = { id:uid(), titulo:titulo.slice(0, MAX_TITULO), estado:'bandeja', area:'', proyecto:'', urgente:false, importante:false, dur:0, fecha:'', hora:'', rec:'',
     orden:Date.now() % 1e9, espera:'', notas:[], serie:'', pomos:0, resultado:'', creado:nowISO(), actualizado:'', hecho:'', borrado:false,
     limite:'', seg:'', solOk:'', pausa:null, pasos:[], reprog:{ h:[] }, ...extra };
+  // Regla: lo nuevo entra en «Algún día» mientras no se diga otra cosa (una fecha, Hoy o una columna del Tablero).
+  if (t.estado === 'bandeja') t.estado = 'algun';
   if ((t.estado === 'hoy' || t.estado === 'proceso') && !t.fecha) t.fecha = hoy();
   S.tareas.push(t); upsertT(t); recien.add(t.id);
   return t;
@@ -6052,6 +6098,11 @@ const icoProy = p => icoElegido(p) || icoAuto(p);
 // Ícono y asunto de cada proyecto se guardan juntos: sus tareas nuevas nacen con ese asunto.
 const areaProy = p => { const q = norm(p), x = (S.ajustes.proyIc || []).find(x => x && norm(x.n) === q); return x && area(x.a) ? x.a : ''; };
 const icoPoner = (p, i, a = areaProy(p)) => { const q = norm(p); S.ajustes.proyIc = [...(S.ajustes.proyIc || []).filter(x => x && norm(x.n) !== q), ...(i || a ? [{ n:p, i:i || '', ...(a ? { a } : {}) }] : [])]; };
+// Grupos de proyectos: {id, n, ps:[{n: proyecto}]} en los ajustes. Un proyecto está en un grupo o en ninguno.
+const gruposP = () => rLista(S.ajustes.grupos).filter(g => g.id && g.n).map(g => ({ id:g.id, n:String(g.n), ps:rLista(g.ps).filter(x => x.n).map(x => ({ n:String(x.n) })) }));
+const enGrupo = (g, p) => { const q = norm(p); return g.ps.some(x => norm(x.n) === q); };
+const grupoDeProy = p => gruposP().find(g => enGrupo(g, p));
+const ponerEnGrupo = (p, id) => { const q = norm(p); S.ajustes.grupos = gruposP().map(g => ({ ...g, ps:[...g.ps.filter(x => norm(x.n) !== q), ...(g.id === id ? [{ n:p }] : [])] })); };
 function registrarProyecto(nombre) {
   const n = (nombre || '').trim().slice(0, 60); if (!n) return '';
   S.ajustes.proyectos = S.ajustes.proyectos || [];
@@ -6094,15 +6145,16 @@ function htmlProyectos() {
   const q = norm(ui.q || '').trim(), pag = ui.proyPag, ahora = tareaAhora();
   let ps = listaProyectos();
   if (pag) ps = ps.filter(p => p.n === pag);
-  else if (q) ps = ps.filter(p => norm(p.n).includes(q) || p.pend.some(t => pasaFiltro(t)));
-  if (!ps.length) return q ? '<div class="empty">Sin proyectos con ese nombre.</div>' : `<div class="cero">${ic('folder')}<h2>Tu primer proyecto</h2><p>Agrupa las tareas de un mismo objetivo.</p><button class="btn pri" data-a="proyCrear">${ic('plus')}Crear proyecto</button></div>`;
+  else if (q) ps = ps.filter(p => norm(p.n).includes(q) || norm((grupoDeProy(p.n) || {}).n || '').includes(q) || p.pend.some(t => pasaFiltro(t)));
+  const grs = pag ? [] : gruposP();
+  if (!ps.length && (q || !grs.length)) return q ? '<div class="empty">Sin proyectos con ese nombre.</div>' : `<div class="cero">${ic('folder')}<h2>Tu primer proyecto</h2><p>Agrupa las tareas de un mismo objetivo.</p><button class="btn pri" data-a="proyCrear">${ic('plus')}Crear proyecto</button></div>`;
   const fila = (t, hecha) => { const pasos = pasosDe(t), k = 'spt-' + t.id, ab = !hecha && (ui.ab[k] ?? (pasos.length > 0 && t === ahora));
     return `<div class="sp-t ${hecha ? 'hecha' : ''} ${ab ? 'ab' : ''}"><div class="sp-f">
     ${hecha ? '<span class="sp-ch"></span>' : `<button class="sp-ch" data-a="spPasos" data-id="${t.id}" aria-expanded="${!!ab}" aria-label="${ab ? 'Ocultar' : 'Ver'} subtareas de ${esc(t.titulo)}">${ic(ab ? 'chevD' : 'chevR')}</button>`}
     <button class="ck ${hecha ? 'on' : ''}" data-a="${hecha ? 'spReabrir' : 'ck'}" data-id="${t.id}" aria-label="${hecha ? 'Reabrir' : 'Marcar como hecha'}: ${esc(t.titulo)}">${ic('check')}</button>
     <button class="sp-tb" data-a="spAbrir" data-id="${t.id}" aria-label="${esc(t.titulo)}. Abrir detalle"><span class="sp-tt">${esc(t.titulo)}${pasos.length ? ` <i>${pasosOk(t)}/${pasos.length}</i>` : ''}</span><span class="sp-tm ${!hecha && colDe(t) === 'prox' && t.fecha && t.fecha < hoy() ? 'tarde' : ''}">${hecha ? 'Hecha ' + haceCuanto(t.hecho).toLowerCase() : esc(metaProy(t))}</span></button></div>${ab ? htmlPasos(t) : ''}</div>`; };
-  return ps.map((p, i) => {
-    const k = 'sp-' + p.n, tot = p.pend.length + p.hechas.length, pct = tot ? Math.round(p.hechas.length / tot * 100) : 0, pv = pref.v('ab-' + k), ab = pag || q || (pv === undefined || pv === null ? i === 0 : !!pv);
+  const pinta = p => {
+    const i = ps.indexOf(p), k = 'sp-' + p.n, tot = p.pend.length + p.hechas.length, pct = tot ? Math.round(p.hechas.length / tot * 100) : 0, pv = pref.v('ab-' + k), ab = pag || q || (pv === undefined || pv === null ? i === 0 : !!pv);
     const hechas = p.hechas.slice().sort((a, b) => (b.hecho || '').localeCompare(a.hecho || '')), verH = ui.ab['h-' + k];
     const cuerpo = `<div class="sp-b">
         <div class="sp-av"><span>${tot ? `${p.hechas.length} de ${tot} ${tot === 1 ? 'tarea' : 'tareas'}` : 'Sin tareas'}</span><b>${pct}%</b><span class="sp-bar"><i style="width:${pct}%"></i></span></div>
@@ -6111,7 +6163,16 @@ function htmlProyectos() {
       </div>`;
     if (pag) return `<section class="sp-p uno">${cuerpo}</section>`;
     return `<details class="sp-p" data-k="${esc(k)}" ${ab ? 'open' : ''}><summary>${ic('chevR', 'chev')}<span class="sp-n">${esc(p.n)}</span><span class="sp-mini" aria-hidden="true"><span class="sp-bar"><i style="width:${pct}%"></i></span>${pct}%</span><button class="ib sp-mas" data-a="proyOp" data-p="${esc(p.n)}" aria-label="Opciones de ${esc(p.n)}">${ic('more')}</button></summary>${cuerpo}</details>`;
-  }).join('') + (pag ? '' : `<button class="mas sp-nuevo" data-a="proyCrear">+ Nuevo proyecto</button>`);
+  };
+  if (pag) return ps.map(pinta).join('');
+  // Primero los grupos, cada uno en su desplegable; después, los proyectos sueltos.
+  const sueltos = ps.filter(p => !grs.some(g => enGrupo(g, p.n)));
+  const htmlG = grs.map(g => {
+    const xs = ps.filter(p => enGrupo(g, p.n)), pv = pref.v('ab-gr-' + g.id); if (q && !xs.length) return '';
+    return `<details class="sp-g" data-k="gr-${esc(g.id)}" ${q || (pv ?? 1) ? 'open' : ''}><summary>${ic('chevR', 'chev')}<span class="sp-gn">${esc(g.n)}<span class="n">${xs.length}</span></span><button class="ib sp-mas" data-a="grAbrir" data-id="${esc(g.id)}" aria-label="Opciones del grupo ${esc(g.n)}">${ic('more')}</button></summary><div class="sp-gb">${xs.map(pinta).join('') || `<button class="mas" data-a="grAbrir" data-id="${esc(g.id)}">+ Elegir proyectos</button>`}</div></details>`;
+  }).join('');
+  return htmlG + (htmlG && sueltos.length ? '<h3 class="sp-gt">Sin grupo</h3>' : '') + sueltos.map(pinta).join('')
+    + `<div class="sp-nuevos"><button class="mas sp-nuevo" data-a="proyCrear">+ Nuevo proyecto</button>${ps.length ? '<button class="mas sp-nuevo" data-a="grAbrir">+ Nuevo grupo</button>' : ''}</div>`;
 }
 // Cambia el proyecto de sus tareas («nuevo» vacío = sin proyecto) y la lista guardada. Devuelve cómo deshacerlo.
 function cambiarProyecto(viejo, nuevo) {
@@ -6119,6 +6180,8 @@ function cambiarProyecto(viejo, nuevo) {
   ts.forEach(t => { t.proyecto = nuevo; upsertT(t); });
   S.ajustes.proyectos = lista.filter(x => x.trim() !== viejo);
   if (nuevo && !S.ajustes.proyectos.some(x => norm(x) === norm(nuevo))) S.ajustes.proyectos.push(nuevo);
+  const grs = S.ajustes.grupos, gV = grupoDeProy(viejo);
+  if (gV) { const sig = nuevo && (grupoDeProy(nuevo) || gV).id; ponerEnGrupo(viejo, ''); if (nuevo) ponerEnGrupo(nuevo, sig); }
   icoPoner(viejo, '', ''); if (nuevo && (ico || arV) && !icoElegido(nuevo)) icoPoner(nuevo, ico, areaProy(nuevo) || arV);
   guardarAjustes();
   if (ui.proyPag === viejo) ui.proyPag = nuevo;
@@ -6126,7 +6189,7 @@ function cambiarProyecto(viejo, nuevo) {
   if (nuevo && abierto('sp-' + viejo)) pref.set('ab-sp-' + nuevo, 1);
   return () => {
     ts.forEach(t => { if (t.proyecto === nuevo) { t.proyecto = viejo; upsertT(t); } });
-    S.ajustes.proyectos = lista; S.ajustes.proyIc = icos; if (ui.proyMenu === nuevo) ui.proyMenu = viejo; guardarAjustes(); if (filtrado) ui.f.proyecto = viejo; spRefrescar();
+    S.ajustes.proyectos = lista; S.ajustes.proyIc = icos; if (gV) S.ajustes.grupos = grs; if (ui.proyMenu === nuevo) ui.proyMenu = viejo; guardarAjustes(); if (filtrado) ui.f.proyecto = viejo; spRefrescar();
   };
 }
 async function renombrarProyecto(inp) {
@@ -6177,6 +6240,7 @@ function leerRespaldo(o) {
   const ajustes = { actualizado:rIso(aj.actualizado), areas:rLista(aj.areas).map(a => ({ id:rId(a.id), n:rTxt(a.n, 30).trim(), c:rColor(a.c), ...(a.cerrado ? { cerrado:1 } : {}) })).filter(a => a.id && a.n),
     proyectos:(Array.isArray(aj.proyectos) ? aj.proyectos : []).map(x => rTxt(x, 60).trim()).filter(Boolean),
     proyIc:rLista(aj.proyIc).map(x => ({ n:rTxt(x.n, 60).trim(), i:ICONOS_P.some(i => i.k === x.i) ? rTxt(x.i, 20) : '', ...(x.a ? { a:rTxt(x.a, 40) } : {}) })).filter(x => x.n && (x.i || x.a)),
+    grupos:rLista(aj.grupos).map(g => ({ id:rId(g.id), n:rTxt(g.n, 40).trim(), ps:rLista(g.ps).map(x => ({ n:rTxt(x.n, 60).trim() })).filter(x => x.n) })).filter(g => g.id && g.n),
     num:Object.fromEntries([['pomo', 5, 90], ['corto', 1, 30], ['largo', 5, 60], ['cada', 2, 8], ['meta', 1, 16]].filter(([k]) => +aj[k]).map(([k, a, b]) => [k, clamp(+aj[k], a, b)])), sonido:aj.sonido };
   // Planes del día y tareas principales: solo ids y fechas válidas.
   const porDia = (x, f) => Object.fromEntries(Object.entries(x && typeof x === 'object' ? x : {}).filter(([d, v]) => rDia(d) && v && typeof v === 'object').map(([d, v]) => [d, f(v)]));
@@ -6211,7 +6275,10 @@ function aplicarRespaldo(R, C) {
   S.ajustes.areas.push(...C.areasN.slice(0, Math.max(0, MAX_ASUNTOS - areas().length)));
   if (C.proyN.length) S.ajustes.proyectos = [...(S.ajustes.proyectos || []), ...C.proyN];
   const icN = R.ajustes.proyIc.filter(x => !icoElegido(x.n)); icN.forEach(x => icoPoner(x.n, x.i, areaProy(x.n) || x.a || ''));
-  if (C.config || C.areasN.length || C.proyN.length || icN.length) guardarAjustes();
+  // Grupos que faltan; un proyecto que ya tiene grupo aquí se queda en él.
+  const grN = R.ajustes.grupos.filter(g => !gruposP().some(x => x.id === g.id || norm(x.n) === norm(g.n))).map(g => ({ ...g, ps:g.ps.filter(x => !grupoDeProy(x.n)) }));
+  if (grN.length) S.ajustes.grupos = [...gruposP(), ...grN];
+  if (C.config || C.areasN.length || C.proyN.length || icN.length || grN.length) guardarAjustes();
   // Un asunto con el mismo nombre pero otro id se une al que ya tienes.
   const areaDe = id => { if (!id || area(id)) return id; const a = R.ajustes.areas.find(x => x.id === id), y = a && areas().find(x => norm(x.n) === norm(a.n)); return y ? y.id : ''; };
   listas.forEach(([k, guardar]) => [...C.D[k].faltan, ...C.D[k].nuevos].forEach(x => {
@@ -6548,7 +6615,7 @@ const marcaHabito = () => `<span class="pq hab">Hábito</span>`;
 // Fila de Hoy: nombre y datos a la izquierda, casilla a la derecha.
 const asa = () => `<span class="grip" data-grip aria-hidden="true">${ic('grip', 'fill')}</span>`;
 function filaHoy(t, mv) {
-  return `<div class="tr ${area(t.area) ? 'ca' : ''}" style="--a:${colorA(t.area)}" data-id="${t.id}" data-a="abrir" data-swipe="1" ${mv ? 'data-drag="grip"' : ''}>${mv ? asa() : ''}
+  return `<div class="tr ${area(t.area) ? 'ca' : ''}" style="--a:${colorA(t.area)}" data-id="${t.id}" data-a="abrir" data-swipe="1" ${mv ? 'data-drag' : ''}>${mv ? asa() : ''}
     <div class="tb" data-a="abrir" data-id="${t.id}" role="button" tabindex="0"><div class="tt">${esc(t.titulo)}</div><div class="mt">${t.estado === 'proceso' ? `<span class="pq cur">En curso</span>` : ''}${metaCorta(t, 2)}</div></div>
     <button class="ck hint" data-a="ck" data-id="${t.id}" aria-label="Marcar como hecha: ${esc(t.titulo)}">${ic('check')}</button>
   </div>`;
@@ -6698,7 +6765,7 @@ function pintarBandejaLista(nuevos = [], nuevosBl = []) {
         <div class="tb" data-a="${t.id === ab ? 'abrir' : 'bAbrir'}" data-id="${t.id}" role="button" tabindex="0"><div class="tt">${esc(t.titulo)}</div>${(m => m ? `<div class="mt">${m}</div>` : '')(metaCorta(t, 2))}</div>
         <button class="b-ch" data-a="bAbrir" data-id="${t.id}" aria-expanded="${t.id === ab}" aria-label="${t.id === ab ? 'Ocultar' : 'Ver'} opciones: ${esc(t.titulo)}">${ic(t.id === ab ? 'chevD' : 'chevR')}</button>
         ${t.id === ab ? `<div class="b-acts"><button class="b-act" data-a="bDest" data-v="hoy" data-id="${t.id}" aria-label="Pasar a Hoy: ${esc(t.titulo)}">${ic('cal')}Hoy</button><button class="b-act" data-a="bDest" data-v="algun" data-id="${t.id}" aria-label="Pasar a Algún día: ${esc(t.titulo)}">${ic('cal')}Algún día</button><span class="sp"></span><button class="ib" data-a="abrir" data-id="${t.id}" aria-label="Más datos: ${esc(t.titulo)}">${ic('more')}</button></div>` : ''}</div>`).join('')}</div>${htmlVerMas('bandeja', items)}${ui.bSel ? '' : `<div class="b-pie"><button class="btn pri full" data-a="procesar">Organizar una por una</button></div>`}`
-      : '<div class="zero"><h3>Nada por organizar</h3><p>Lo que anotes sin fecha aparecerá aquí.</p></div>';
+      : '<div class="zero"><h3>Nada por organizar</h3><p>Lo que anotes sin fecha se guarda en «Algún día», en el Tablero.</p></div>';
   } else html += ideas.length ? `<div class="group">${ideas.map(b => `<div class="tr b-item bl-item ${nuevosBl.includes(b.id) ? 'in-anim' : ''}" data-a="blAbrir" data-id="${b.id}">
           <div class="tb" data-a="blAbrir" data-id="${b.id}" role="button" tabindex="0"><div class="tt">${esc(b.texto)}</div>${b.detalle ? `<div class="bl-det">${esc(b.detalle)}</div>` : ''}${b.area ? `<div class="mt">${etqAsunto(b.area)}</div>` : ''}</div>
           <button class="lnk2" data-a="blConvertir" data-id="${b.id}" aria-label="Convertir en tarea: ${esc(b.texto)}">Convertir</button><button class="ib" data-a="blQuitar" data-id="${b.id}" title="Eliminar" aria-label="Eliminar: ${esc(b.texto)}">${ic('trash')}</button>
@@ -6790,7 +6857,7 @@ function mnCard(m, nuevos, conTipo) {
     !conTipo && m.tema ? `<span class="tag">${esc(m.tema)}</span>` : ''
   ].filter(Boolean).join('');
   let pie = '';
-  const mnDestTxt = m.fecha && m.tipo === 'pendiente' ? (m.fecha <= hoy() ? 'Hoy' : fechaCorta(m.fecha)) : 'Por organizar';
+  const mnDestTxt = m.fecha && m.tipo === 'pendiente' ? (m.fecha <= hoy() ? 'Hoy' : fechaCorta(m.fecha)) : 'Algún día';
   if (m.apoyo) pie = htmlMnApoyo();
   else if (m.tipo === 'nota') pie = `<div class="mn-q"><span>¿Qué es esto?</span><div class="chips">${MN_ELEGIBLES.map(k => `<button class="chip mn-qc ${m.sug === k ? 'on' : ''}" data-a="mnTipo" data-id="${m.id}" data-v="${k}">${MN_TIPOS[k].n}</button>`).join('')}</div></div>`;
   else if (p) pie = `<div class="mn-p"><span>${ic('arrowR')}<em>${esc(p.x)}</em></span><button class="mn-add" data-a="mnTarea" data-id="${m.id}" aria-label="Pasar a ${mnDestTxt}: ${esc(p.x)}">${ic('plus')}${mnDestTxt}</button></div>`;
@@ -7136,6 +7203,10 @@ async function cerrarDia() {
   }, 'check');
 }
 // Mañana vive en el Tablero, arriba de «Próximas».
+function verAlgun() {
+  ui.col = 'algun'; ui.colIr = true; ui.tabVer = 'col'; ui.proyPag = '';
+  if (ui.view === 'tablero') render(); else ir('tablero');
+}
 function verManana() {
   ui.col = 'prox'; ui.colIr = true; ui.tabVer = 'col';
   if (ui.view === 'tablero') render(); else ir('tablero');
@@ -7350,15 +7421,15 @@ const pendientesSinPlan = () => vivas().map(infoPend).filter(Boolean).sort((a, b
 const COLS = [
   { k:'proceso', n:'En curso', est:'hoy' },
   { k:'prox', n:'Próximas', est:'prox' },
-  { k:'pausa', n:'En pausa', est:'pausa' },
   { k:'algun', n:'Algún día', est:'algun' },
+  { k:'pausa', n:'En pausa', est:'pausa' },
   { k:'hecho', n:'Hechas', d:'Últimos 5 días' }
 ];
 // Listas muy largas: se muestran de 50 en 50 para que la pantalla responda igual de rápido.
 const POR_VEZ = 50;
 const visibles = (k, xs) => xs.slice(0, ui.lim[k] || POR_VEZ);
 const htmlVerMas = (k, xs) => { const q = xs.length - (ui.lim[k] || POR_VEZ); return q > 0 ? `<button class="btn full ver-mas" data-a="verMas" data-k="${k}">Ver ${Math.min(q, POR_VEZ)} más (faltan ${q})</button>` : ''; };
-// Cinco columnas: En curso (lo de hoy), Próximas (mañana va primero), En pausa, Algún día y Hechas (se descartan tras 5 días).
+// Cinco columnas: En curso (lo de hoy), Próximas (mañana va primero), Algún día, En pausa y Hechas (se descartan tras 5 días).
 function colDe(t) {
   if (t.estado === 'hecho') return 'hecho';
   if (t.estado === 'pausa') return 'pausa';
@@ -7446,6 +7517,8 @@ function renderTablero() {
   const base = ['algun', 'prox', 'hoy', 'proceso', 'pausa'].flatMap(k => tareasEn(k)), nAct = base.filter(t => pasaFiltro(t)).length;
   const filtros = chipsFiltro().length ? htmlBarraFiltros(nAct, base.length) : '';
   if (verT === 'proy') { if (ui._ro) ui._ro.disconnect(); v.innerHTML = `<div class="sp-l">${htmlProyectos()}</div>`; return; }
+  // Al redibujar (marcar, mover, sincronizar) cada columna se queda donde la dejaste.
+  const prevTop = Object.fromEntries($$('#board .col', v).map(c => [c.dataset.col, c.scrollTop]));
   const prevLeft = $('#board', v) ? $('#board', v).scrollLeft : null, ahora = tareaAhora();
   const datos = COLS.map(c => ({ c, ts:tareasCol(c.k) }));
   const vacio = { proceso:'Nada en curso hoy', prox:'Sin tareas próximas', pausa:'Nada en pausa', algun:'Sin tareas para algún día', hecho:'Nada terminado en los últimos 5 días' };
@@ -7467,6 +7540,7 @@ function renderTablero() {
   ajustarBoard();
   if (prevLeft == null) ui.colIr = true; // al entrar, la columna activa queda a la vista
   else b.scrollLeft = prevLeft;
+  $$('.col', b).forEach(c => { if (prevTop[c.dataset.col]) c.scrollTop = prevTop[c.dataset.col]; });
   if (ui.colIr) requestAnimationFrame(() => { ui.colIr = false; const c = $(`.col[data-col="${ui.col}"]`, b); if (c) b.scrollLeft = dk ? 0 : c.offsetLeft; });
   // En el teléfono el alto sigue a la columna visible (también mientras arrastras).
   if (ui._ro) ui._ro.disconnect();
@@ -7762,7 +7836,7 @@ function actualizarReloj() {
 }
 function pomosHoy() { return S.sesiones.filter(s => s.tipo === 'pomodoro' && isTrue(s.completa) && diaDeISO(s.fin) === hoy()).length; }
 function focoHoyMin() { return S.sesiones.filter(s => esFoco(s) && diaDeISO(s.fin) === hoy()).reduce((a, s) => a + (+s.min || 0), 0); }
-function pintarCaps() { return ui.enfCaps.map(x => `<div>${ic('check')}<span>${esc(x)}</span><em>· guardado en Por organizar</em></div>`).join(''); }
+function pintarCaps() { return ui.enfCaps.map(x => `<div>${ic('check')}<span>${esc(x)}</span><em>· guardado en Algún día</em></div>`).join(''); }
 function renderEnfoque() {
   const v = $('#v-enfoque'), t = T(), x = byId(t.tareaId), a = S.ajustes;
   const capPrev = $('#enfCap'), capVal = capPrev ? capPrev.value : '', capFoc = capPrev && document.activeElement === capPrev;
@@ -8084,7 +8158,7 @@ function htmlHabitoDetalle(h) {
 function ayuda(k) {
   const a = S.ajustes;
   return ({
-    bandeja:{ d:'Donde espera lo que anotas hasta que decides cuándo hacerlo. Si está vacía, no aparece.', p:[
+    bandeja:{ d:'Tareas sin lugar, ideas y pensamientos por aclarar. Lo que anotas sin fecha se guarda en «Algún día». Si está vacía, no aparece.', p:[
       ['inbox', 'Cómo abrirla', 'Toca «Por organizar» en Hoy o en la hoja de captura.'],
       ['plus', 'Anota', 'Toca «+» abajo («Capturar» en la computadora). Escribe una tarea y tócala después para darle más detalles. Si pegas una lista, cada línea se guarda por separado.'],
       ['cal', 'Con fecha y hora', 'Escribe «mañana a las 5», «el 15», «antes del viernes» o «cada lunes». Verás lo que entendió y puedes quitarlo con un toque. La fecha y la hora se guardan aparte: ya no quedan escritas en el título.'],
@@ -8099,7 +8173,7 @@ function ayuda(k) {
     hoy:{ d:'Lo que toca hoy: tus tres prioridades, las demás tareas y tu agenda.', p:[
       ['star', 'Mis 3 prioridades', 'Elige hasta tres (Foco te sugiere cuáles) y arrástralas desde su número para cambiar el orden. Si completas una, sube la siguiente.'],
       ['play', 'Marcapáginas y Empezar', 'El marcapáginas naranja y el fondo cálido señalan lo que sigue. «Empezar» abre el enfoque y arranca el reloj.'],
-      ['list', 'Otras tareas', 'Las de hoy que no tienen hora. Se ven tres y el resto con «Ver más». Arrastra desde los puntos de la izquierda para cambiar el orden.'],
+      ['list', 'Otras tareas', 'Las de hoy que no tienen hora. Se ven tres y el resto con «Ver más». Para cambiar el orden, arrastra una tarea (en el teléfono, desde los puntos o manteniéndola presionada).'],
       ['briefcase', 'Ver solo Trabajo', 'Está en los tres puntos de arriba. Muestra solo lo de Trabajo.'],
       ['repeat', 'Hábitos', 'Están en la Agenda, con la palabra «Hábito». Al marcarlos aquí cuentan para tu semana y tu constancia.'],
       ['cal', 'Agenda', 'Tus tareas con hora y todos tus hábitos de hoy. Una línea indica la hora actual y lo que ya pasó se pliega en «Más temprano».'],
@@ -8107,10 +8181,10 @@ function ayuda(k) {
       ['check', 'Cerrar el día', 'Acomoda lo pendiente, una tarea a la vez, y elige con cuál empiezas mañana.'],
       ['cal', 'Planear mañana', 'Elige hasta tres prioridades y ordénalas arrastrando los puntos.']] },
     tablero:{ d:'Todas tus tareas en cinco columnas. Para mover una, arrástrala (en el teléfono, mantenla presionada) o ábrela y cambia su día.', p:[
-      ['folder', 'Proyectos', 'Toca «Proyectos» arriba para ver las tareas agrupadas, su avance y sus subtareas. En los tres puntos cambias su nombre o ícono.'],
+      ['folder', 'Proyectos', 'Toca «Proyectos» arriba para ver las tareas agrupadas, su avance y sus subtareas. En los tres puntos cambias su nombre, ícono o grupo. Con «+ Nuevo grupo» juntas proyectos relacionados en un desplegable.'],
       ['search', 'Buscar y filtrar', 'La lupa busca por título, proyecto o subtarea.'],
       ['listo', 'Subtareas', 'Divide una tarea en pasos. El siguiente paso es el que ves al enfocar. La tarea se completa cuando tú la marcas.'],
-      ['bulb', 'Algún día', 'Tareas sin prisa ni fecha definida.'],
+      ['bulb', 'Algún día', 'Tareas sin prisa ni fecha definida. Aquí entra lo que anotas sin decir cuándo.'],
       ['list', 'Próximas', 'Lo de mañana va arriba; después, lo que no tiene día o es para más adelante.'],
       ['cal', 'En curso', 'Lo de hoy. La del marcapáginas es la que sigue.'],
       ['check', 'Hechas (5 días)', 'Tareas recién terminadas antes de descartarse automáticamente. Las que tienen notas se conservan: están en Progreso. Tus puntos y tu racha se conservan.'],
@@ -8143,7 +8217,7 @@ function ayuda(k) {
 const ONB = [
   { t:'Anota como hablas', d:() => `Toca «${desk() ? 'Capturar' : '+'}» y escribe. Foco entiende la fecha y la hora, y las guarda aparte.`,
     m:() => `<div class="onb-cap">Llamar al dentista mañana a las 10</div><div class="onb-ch"><span class="chip">${ic('cal')}Mañana</span><span class="chip">${ic('clock')}10:00</span></div>` },
-  { t:'Decide cuándo', d:() => 'Lo que no tiene fecha espera en «Por organizar» hasta que eliges su lugar:',
+  { t:'Decide cuándo', d:() => 'Lo que anotas sin fecha espera en «Algún día» hasta que eliges su lugar:',
     m:() => [['sun', 'Hoy', 'Lo que harás hoy'], ['moon', 'Mañana', 'Ya tiene día'], ['list', 'Próximas', 'Sigue después'], ['bulb', 'Algún día', 'Sin prisa ni compromiso']].map(([i, n, x]) => `<div class="onb-f">${ic(i)}<b>${n}</b><span>${x}</span></div>`).join('') },
   { t:'Haz una cosa a la vez', d:() => 'En Hoy eliges hasta tres prioridades y trabajas con el reloj. Tus hábitos tienen su propia sección.',
     m:() => ['Enviar la propuesta', 'Llamar al dentista', 'Pagar la luz'].map((x, i) => `<div class="onb-f"><i>${i + 1}</i><b>${x}</b>${i ? '' : '<span class="onb-r">${MP}</span>'}</div>`).join('') }
@@ -8175,7 +8249,7 @@ function cab(titulo, extra = '') {
 const cabP = (titulo, der = '', volver) => `<div class="sh-top pag"><div class="sh-row"><button class="ib x" data-a="cerrarSheet" aria-label="${volver ? 'Volver' : 'Cerrar'}">${ic(volver ? 'chevL' : 'x')}</button><span class="sp"></span>${der}</div></div>${titulo ? `<h2 class="pag-t">${titulo}</h2>` : ''}`;
 const avance = (i, n) => `<span class="mp-n">${MP}${i} de ${n}</span>`;
 const PAGINAS = ['ajustes', 'cierre', 'habito', 'plan', 'repaso', 'sync', 'avisos'];
-const HOJAS_CHICAS = ['areaSel', 'proySel', 'verbo', 'filtro', 'lote', 'dividir', 'programar', 'mover', 'menu', 'proyOp', 'proyNuevo', 'temaSel'];
+const HOJAS_CHICAS = ['areaSel', 'proySel', 'verbo', 'filtro', 'lote', 'dividir', 'programar', 'mover', 'menu', 'proyOp', 'proyNuevo', 'proyGrupo', 'grupo', 'temaSel'];
 function abrirSheet(ctx) {
   if (!ui.sheet) { const a = document.activeElement; ui.focoOrigen = a && a !== document.body ? { el:a, sel:a.dataset && a.dataset.a ? `[data-a="${a.dataset.a}"]${a.dataset.id ? `[data-id="${a.dataset.id}"]` : ''}${a.dataset.v ? `[data-v="${a.dataset.v}"]` : ''}` : '' } : null; }
   flushDebs('dt:');
@@ -8189,11 +8263,11 @@ function abrirSheet(ctx) {
   const sh = $('#sheet');
   sh.classList.toggle('top', !!ctx.top); $('#sheetBg').classList.toggle('top', !!ctx.top);
   sh.classList.toggle('pagina', PAGINAS.includes(ctx.k)); sh.dataset.k = ctx.k;
-  sh.classList.toggle('compact', ['areaSel', 'proySel', 'verbo', 'menu', 'proyOp', 'temaSel'].includes(ctx.k));
+  sh.classList.toggle('compact', ['areaSel', 'proySel', 'verbo', 'menu', 'proyOp', 'proyGrupo', 'temaSel'].includes(ctx.k));
   sh.classList.toggle('fija', !HOJAS_CHICAS.includes(ctx.k) || (sh.classList.contains('on') && sh.classList.contains('fija')));
   sh.style.transition = '';
   sh.style.setProperty('--dy', '0px');
-  sh.setAttribute('aria-label', { detalle:'Detalle de la tarea', habito:'Seguimiento del hábito', habNuevo:'Nuevo hábito', menu:'Más opciones', proyOp:'Opciones del proyecto', proyNuevo:'Nuevo proyecto', proySel:'Proyecto', temaSel:'Tema', top:'Prioridades de hoy', mover:'Mover tarea', backlog:'Detalle de la idea', plan:'Agregar tareas', cierre:'Cerrar el día', repaso:'Repasar lo que quedó pendiente', ajustes:'Ajustes', avisos:'Avisos', captura:'Capturar', picker:'Elegir tarea', filtro:'Filtrar', lote:'Reasignar asunto', sync:'Sincronización', ayuda:'Cómo funciona Foco', verbo:'Elegir verbo', areaSel:'Asunto', dividir:'Dividir en pasos', widgets:'Widgets', programar:'Programar', revision:'Revisión de tareas', mente:'Aclarar pensamiento' }[ctx.k] || '');
+  sh.setAttribute('aria-label', { detalle:'Detalle de la tarea', habito:'Seguimiento del hábito', habNuevo:'Nuevo hábito', menu:'Más opciones', proyOp:'Opciones del proyecto', proyNuevo:'Nuevo proyecto', proyGrupo:'Grupo del proyecto', grupo:'Grupo de proyectos', proySel:'Proyecto', temaSel:'Tema', top:'Prioridades de hoy', mover:'Mover tarea', backlog:'Detalle de la idea', plan:'Agregar tareas', cierre:'Cerrar el día', repaso:'Repasar lo que quedó pendiente', ajustes:'Ajustes', avisos:'Avisos', captura:'Capturar', picker:'Elegir tarea', filtro:'Filtrar', lote:'Reasignar asunto', sync:'Sincronización', ayuda:'Cómo funciona Foco', verbo:'Elegir verbo', areaSel:'Asunto', dividir:'Dividir en pasos', widgets:'Widgets', programar:'Programar', revision:'Revisión de tareas', mente:'Aclarar pensamiento' }[ctx.k] || '');
   $('#sheetBg').classList.add('on'); sh.classList.add('on');
   actualizarLock();
   if (ctx.k === 'captura') setTimeout(() => { if (ui.sheet && ui.sheet.k === 'captura') $('#capSheetIn')?.focus(); }, desk() ? 0 : 320);
@@ -8319,6 +8393,8 @@ function refrescarSheet(inicio) {
   else if (c.k === 'menu') html = htmlMenu();
   else if (c.k === 'proyOp') html = htmlProyOp(c);
   else if (c.k === 'proyNuevo') html = htmlProyNuevo();
+  else if (c.k === 'proyGrupo') html = htmlProyGrupo(c);
+  else if (c.k === 'grupo') html = htmlGrupo();
   else if (c.k === 'proySel') html = htmlProySel(c);
   else if (c.k === 'temaSel') html = htmlTemaSel();
   else if (c.k === 'habNuevo') html = htmlHabNuevo();
@@ -8392,14 +8468,26 @@ function htmlMenu() {
 }
 function htmlProyOp(c) {
   const p = esc(c.p);
-  return cab(`<h2>${p}</h2>`) + `<div class="firs"><button class="fir" data-a="proyAbrir" data-p="${p}">${ic('folder')}<span class="fir-n">Ver solo este proyecto</span></button><button class="fir" data-a="spVer" data-p="${p}">${ic('layers')}<span class="fir-n">Ver por estado</span></button><button class="fir" data-a="proyEditar" data-p="${p}">${ic('pencil')}<span class="fir-n">Cambiar nombre, ícono o asunto</span></button><button class="fir pel" data-a="proyDel" data-p="${p}">${ic('trash')}<span class="fir-n">Eliminar proyecto</span></button></div><div class="sh-end"></div>`;
+  return cab(`<h2>${p}</h2>`) + `<div class="firs"><button class="fir" data-a="proyAbrir" data-p="${p}">${ic('folder')}<span class="fir-n">Ver solo este proyecto</span></button><button class="fir" data-a="spVer" data-p="${p}">${ic('layers')}<span class="fir-n">Ver por estado</span></button>${filaIr('folderPlus', 'Grupo', esc((grupoDeProy(c.p) || {}).n || 'Sin grupo'), `data-a="proyGrupo" data-p="${p}"`)}<button class="fir" data-a="proyEditar" data-p="${p}">${ic('pencil')}<span class="fir-n">Cambiar nombre, ícono o asunto</span></button><button class="fir pel" data-a="proyDel" data-p="${p}">${ic('trash')}<span class="fir-n">Eliminar proyecto</span></button></div><div class="sh-end"></div>`;
+}
+function htmlProyGrupo(c) {
+  return cab('<h2>Grupo</h2>') + `<p class="hint">${esc(c.p)}</p>` + radios('Grupo', 'proyGrSet', [...gruposP().map(g => [g.id, g.n]), ['', 'Sin grupo']], (grupoDeProy(c.p) || {}).id || '') + `<div class="py-r"><input class="in" id="grSelN" maxlength="40" placeholder="Nuevo grupo" autocomplete="off" enterkeyhint="done" aria-label="Nuevo grupo"><button class="btn" data-a="proyGrNuevo">Crear</button></div><div class="sh-end"></div>`;
+}
+// Crear o editar un grupo: nombre y qué proyectos lleva.
+function htmlGrupo() {
+  const G = ui.grN;
+  return cab(`<h2>${G.id ? 'Editar grupo' : 'Nuevo grupo'}</h2>`) + `<input class="py-nom ${G.err ? 'bad' : ''}" id="grNom" maxlength="40" value="${esc(G.n)}" placeholder="Nombre del grupo" autocomplete="off" autocapitalize="sentences" enterkeyhint="done" aria-label="Nombre del grupo" ${G.err ? 'aria-invalid="true" aria-describedby="grErr"' : ''}>${G.err ? `<div class="err" id="grErr" role="alert">${esc(G.err)}</div>` : ''}
+    <div class="rads" role="group" aria-label="Proyectos del grupo">${proyectosGuardados().map(p => { const on = G.ps.has(p), o = grupoDeProy(p); return `<button class="rad ${on ? 'on' : ''}" data-a="grProy" data-v="${esc(p)}" role="checkbox" aria-checked="${on}"><span class="rad-n">${esc(p)}${o && o.id !== G.id ? `<small>Ahora en «${esc(o.n)}»</small>` : ''}</span><span class="ck">${ic('check')}</span></button>`; }).join('')}</div>
+    ${G.id ? `<div class="firs"><button class="fir pel" data-a="grDel">${ic('trash')}<span class="fir-n">Eliminar grupo<small>Sus proyectos y tareas se conservan</small></span></button></div>` : ''}
+    <div class="sh-foot"><button class="btn pri full" data-a="grOk">${G.id ? 'Guardar' : 'Crear grupo'}</button></div>`;
 }
 function htmlProyNuevo() {
   const P = ui.pyN, A = area(P.a), I = ICONOS_P.find(i => i.k === (P.i || 'folder')) || { k:'folder', n:'Carpeta' };
   const fila = (k, i, n, v, cuerpo) => `<div class="dr ${P.ab === k ? 'open' : ''}"><button class="dr-h" data-a="pyFila" data-v="${k}" aria-expanded="${P.ab === k}"><span class="dr-i">${ic(i)}</span><span class="dr-l">${n}</span><span class="dr-v">${v}</span>${ic('chevR', 'chev')}</button>${P.ab === k ? `<div class="dr-b">${cuerpo}</div>` : ''}</div>`;
   return cab('<h2>Nuevo proyecto</h2>') + `<input class="py-nom ${P.err ? 'bad' : ''}" id="pyNom" maxlength="60" value="${esc(P.n)}" placeholder="Nombre del proyecto" autocomplete="off" autocapitalize="sentences" enterkeyhint="done" aria-label="Nombre del proyecto" ${P.err ? 'aria-invalid="true" aria-describedby="pyErr"' : ''}>${P.err ? `<div class="err" id="pyErr" role="alert">${esc(P.err)}</div>` : ''}
     <div class="group dt-grp">${fila('a', 'textos', 'Asunto', A ? esc(A.n) : 'Sin asunto', `<div class="chips" role="radiogroup" aria-label="Asunto">${htmlChipsAsunto(P.a, 'pyArea')}</div><p class="hint">Las tareas nuevas del proyecto empiezan con este asunto.</p>`)}
-    ${fila('i', I.k, 'Ícono', I.n, `<div class="py-i" role="radiogroup" aria-label="Ícono">${ICONOS_P.map(i => `<button class="${i.k === I.k ? 'on' : ''}" data-a="pyIco" data-v="${i.k}" role="radio" aria-checked="${i.k === I.k}" aria-label="${i.n}" title="${i.n}">${ic(i.k)}</button>`).join('')}</div>`)}</div>
+    ${fila('i', I.k, 'Ícono', I.n, `<div class="py-i" role="radiogroup" aria-label="Ícono">${ICONOS_P.map(i => `<button class="${i.k === I.k ? 'on' : ''}" data-a="pyIco" data-v="${i.k}" role="radio" aria-checked="${i.k === I.k}" aria-label="${i.n}" title="${i.n}">${ic(i.k)}</button>`).join('')}</div>`)}
+    ${gruposP().length ? fila('g', 'folderPlus', 'Grupo', esc((gruposP().find(g => g.id === P.g) || {}).n || 'Sin grupo'), `<div class="chips" role="radiogroup" aria-label="Grupo">${[...gruposP(), { id:'', n:'Sin grupo' }].map(g => `<button class="chip ${g.id === (P.g || '') ? 'on' : ''}" data-a="pyGrupo" data-v="${esc(g.id)}" role="radio" aria-checked="${g.id === (P.g || '')}">${esc(g.n)}</button>`).join('')}</div>`) : ''}</div>
     <div class="sh-foot"><button class="btn pri full" data-a="pyOk">Crear proyecto</button></div>`;
 }
 // Opciones con círculo: una sola elegida.
@@ -8474,7 +8562,7 @@ function errorGuardado() {
 }
 // Guía única: la idea general y cada sección en un desplegable; se abre en la pantalla donde estés.
 const GLOSARIO = [
-  ['Por organizar', 'Lo que anotaste sin fecha y todavía no decides cuándo hacer.'],
+  ['Por organizar', 'Tareas que todavía no tienen lugar, ideas y pensamientos por aclarar.'],
   ['Vacía tu mente', 'Para cuando traes muchas cosas en la cabeza: escribes todo junto y Foco lo separa.'],
   ['Prioridades', 'Las tareas de hoy que más importan. Hasta tres.'],
   ['Próximas', 'Lo que sigue: con fecha más adelante o sin día todavía.'],
@@ -8488,7 +8576,7 @@ const GUIA = [['hoy', 'Hoy', 'cal'], ['bandeja', 'Por organizar', 'inbox'], ['me
 function htmlAyuda(v) {
   return cab('<h2>Cómo funciona Foco</h2>') + `
     <p class="help-d">Saca los pendientes de tu cabeza, decide qué toca y haz una cosa a la vez.</p>
-    <ol class="guia-p"><li><b>Anota</b><span>Escribe como hablas. Si trae fecha, va directo a su día; si no, espera en «Por organizar».</span></li><li><b>Organiza</b><span>Decide qué es para hoy, qué sigue y qué puede esperar.</span></li><li><b>Haz</b><span>Abre Hoy, elige hasta tres prioridades y empieza.</span></li></ol>
+    <ol class="guia-p"><li><b>Anota</b><span>Escribe como hablas. Si trae fecha, va directo a su día; si no, espera en «Algún día».</span></li><li><b>Organiza</b><span>Decide qué es para hoy, qué sigue y qué puede esperar.</span></li><li><b>Haz</b><span>Abre Hoy, elige hasta tres prioridades y empieza.</span></li></ol>
     <div class="aj-l"><details class="guia" data-grupo="guia"><summary class="aj-h"><span class="mi">${ic('info')}</span><span class="sl">Qué significa cada nombre</span>${ic('chevD', 'chev')}</summary>
       <div class="guia-b">${GLOSARIO.map(([t, d]) => `<div class="help-i"><div><b>${t}</b><span>${d}</span></div></div>`).join('')}</div></details>${GUIA.map(([k, n, i]) => { const A = ayuda(k); return `<details class="guia" data-grupo="guia" ${k === v ? 'open' : ''}><summary class="aj-h"><span class="mi">${ic(i)}</span><span class="sl">${n}</span>${ic('chevD', 'chev')}</summary>
       <div class="guia-b"><p>${A.d}</p>${A.p.map(([, t, d]) => `<div class="help-i"><div><b>${t}</b><span>${d}</span></div></div>`).join('')}</div></details>`; }).join('')}</div><div class="sh-end"></div>`;
@@ -8603,7 +8691,7 @@ function htmlDetalle(t) {
 // Orden dentro del día sin tener que arrastrar. En Mañana solo se ordenan las que no tienen hora: las demás siguen su horario.
 function listaOrden(t) {
   if (t.estado === 'hecho') return [];
-  const d = destinoDe(t), xs = d === 'hoy' ? listaHoy() : d === 'manana' ? tareasDelDia('manana').filter(x => !x.hora && !topDe('manana').includes(x)) : [];
+  const d = destinoDe(t), xs = d === 'hoy' ? listaHoy().filter(x => vaEnAgenda(x) === vaEnAgenda(t)) : d === 'manana' ? tareasDelDia('manana').filter(x => !x.hora && !topDe('manana').includes(x)) : [];
   return xs.includes(t) ? xs : [];
 }
 function htmlOrden(t) {
@@ -8901,7 +8989,7 @@ const ACT = {
     const rs = mnAbiertos().filter(m => m.tipo === 'pendiente' && mnSiguiente(m)).map(m => mnCrearTarea(m, m.pasos.findIndex(mnLibre))).filter(Boolean);
     if (!rs.length) return;
     mnRefrescar();
-    toast(`${rs.length} ${rs.length === 1 ? 'tarea pasó' : 'tareas pasaron'} a Por organizar`, 'Deshacer', () => mnDeshacerTareas(rs), 'check');
+    toast(`${rs.length} ${rs.length === 1 ? 'tarea pasó' : 'tareas pasaron'} a Algún día`, 'Deshacer', () => mnDeshacerTareas(rs), 'check');
   },
   mnAreaSel:el => { const m = mnById(el.dataset.id); if (!m) return; m.area = m.area === el.dataset.v ? '' : el.dataset.v; mnGuardar(m); mnRefrescar(); },
   mnPasoAdd:() => {
@@ -9018,7 +9106,7 @@ const ACT = {
     const c = await capturarDe('#capIn', 'bandeja', capExtraAsunto());
     if (c.length) capAreaReset();
     pintarCapForm('cap');
-    if (c.length) { pintarBandejaLista(c.map(t => t.id)); encabezado(); pintarTabs(); if (!avisoConFecha(c)) { pulsarTab('bandeja'); toast(c.length > 1 ? `${c.length} guardadas` : `Guardada: «${c[0].titulo}»`, null, null, 'check'); } }
+    if (c.length) { pintarBandejaLista(c.map(t => t.id)); encabezado(); pintarTabs(); if (!avisoConFecha(c)) { pulsarTab('bandeja'); toast(c.length > 1 ? `${c.length} guardadas en Algún día` : `En Algún día: «${c[0].titulo}»`, 'Ver', verAlgun, 'check'); } }
   },
   colAdd:el => {
     const col = el.dataset.v, est = col === 'proceso' ? 'hoy' : col;
@@ -9129,15 +9217,48 @@ const ACT = {
   spPasos:el => { const k = 'spt-' + el.dataset.id; ui.ab[k] = el.getAttribute('aria-expanded') !== 'true'; renderVista(); },
   spHechas:el => { const k = 'h-' + el.dataset.v; ui.ab[k] = !ui.ab[k]; renderVista(); },
   proyOp:el => abrirSheet({ k:'proyOp', p:el.dataset.p }),
+  proyGrupo:el => abrirSheet({ k:'proyGrupo', p:el.dataset.p, volver:{ k:'proyOp', p:el.dataset.p } }),
+  proyGrSet:el => {
+    const p = ui.sheet.p, antes = S.ajustes.grupos, g = gruposP().find(x => x.id === el.dataset.v);
+    ponerEnGrupo(p, el.dataset.v); guardarAjustes(); if (g) pref.set('ab-gr-' + g.id, 1);
+    cerrarSheet(true, true); renderVista();
+    toast(g ? `«${p}» está en «${g.n}»` : `«${p}» quedó sin grupo`, 'Deshacer', () => { S.ajustes.grupos = antes; guardarAjustes(); renderVista(); }, 'check');
+  },
+  proyGrNuevo:() => {
+    const i = $('#grSelN'), n = i.value.trim().replace(/\s+/g, ' ').slice(0, 40); if (!n) { sacudir(i, 'Escribe el nombre del grupo'); i.focus(); return; }
+    let g = gruposP().find(x => norm(x.n) === norm(n)); if (!g) S.ajustes.grupos = [...gruposP(), g = { id:uid(), n, ps:[] }];
+    ACT.proyGrSet({ dataset:{ v:g.id } });
+  },
+  grAbrir:el => {
+    const g = gruposP().find(x => x.id === el.dataset.id);
+    ui.grN = { id:g ? g.id : '', n:g ? g.n : '', ps:new Set(g ? proyectosGuardados().filter(p => enGrupo(g, p)) : []), err:'' };
+    abrirSheet({ k:'grupo' }); if (!g) setTimeout(() => $('#grNom')?.focus(), desk() ? 0 : 320);
+  },
+  grProy:el => { const G = ui.grN, p = el.dataset.v; G.ps.has(p) ? G.ps.delete(p) : G.ps.add(p); refrescarSheet(); },
+  grOk:() => {
+    const G = ui.grN, n = G.n.trim().replace(/\s+/g, ' ').slice(0, 40), ya = gruposP().find(x => x.id !== G.id && norm(x.n) === norm(n));
+    if (!n || ya) { G.err = n ? `Ya tienes el grupo «${ya.n}».` : 'Escribe un nombre para el grupo.'; refrescarSheet(); sacudir($('#grNom')); $('#grNom').focus(); return; }
+    const nuevo = !G.id, id = G.id || uid(), quita = p => ![...G.ps].some(x => norm(x) === norm(p));
+    const xs = gruposP().map(g => g.id === id ? { ...g, n } : g); if (nuevo) xs.push({ id, n, ps:[] });
+    S.ajustes.grupos = xs.map(g => ({ ...g, ps:g.id === id ? [...G.ps].map(p => ({ n:p })) : g.ps.filter(x => quita(x.n)) }));
+    pref.set('ab-gr-' + id, 1); guardarAjustes(); cerrarSheet(true, true); renderVista();
+    toast(nuevo ? `Grupo creado: «${n}»` : `Grupo guardado: «${n}»`, null, null, 'check');
+  },
+  grDel:() => {
+    const antes = S.ajustes.grupos, g = gruposP().find(x => x.id === ui.grN.id); if (!g) return;
+    S.ajustes.grupos = gruposP().filter(x => x.id !== g.id); guardarAjustes(); cerrarSheet(true, true); renderVista();
+    toast(`Grupo eliminado: «${g.n}»`, 'Deshacer', () => { S.ajustes.grupos = antes; guardarAjustes(); renderVista(); });
+  },
   proyAbrir:el => { cerrarSheet(true, true); ui.tabVer = 'proy'; ui.proyPag = el.dataset.p; if (ui.view !== 'tablero') ir('tablero'); ui.proyPag = el.dataset.p; render(); window.scrollTo(0, 0); },
   proyCrear:() => { ui.pyN = { n:'', a:'', i:'', err:'', ab:'' }; abrirSheet({ k:'proyNuevo' }); setTimeout(() => $('#pyNom')?.focus(), desk() ? 0 : 320); },
   pyFila:el => { ui.pyN.ab = ui.pyN.ab === el.dataset.v ? '' : el.dataset.v; refrescarSheet(); },
   pyArea:el => { ui.pyN.a = el.dataset.v; ui.pyN.ab = ''; refrescarSheet(); },
+  pyGrupo:el => { ui.pyN.g = el.dataset.v; ui.pyN.ab = ''; refrescarSheet(); },
   pyIco:el => { ui.pyN.i = el.dataset.v; ui.pyN.ab = ''; refrescarSheet(); },
   pyOk:() => {
     const P = ui.pyN, n = P.n.trim().replace(/\s+/g, ' ').slice(0, 60), ya = proyectosGuardados().find(x => norm(x) === norm(n));
     if (!n || ya) { P.err = n ? `Ya tienes «${ya}».` : 'Escribe un nombre para el proyecto.'; refrescarSheet(); sacudir($('#pyNom')); $('#pyNom').focus(); return; }
-    registrarProyecto(n); icoPoner(n, P.i, P.a); guardarAjustes(); ACT.proyAbrir({ dataset:{ p:n } }); toast(`Proyecto creado: «${n}»`, null, null, 'check');
+    registrarProyecto(n); icoPoner(n, P.i, P.a); if (P.g) ponerEnGrupo(n, P.g); guardarAjustes(); ACT.proyAbrir({ dataset:{ p:n } }); toast(`Proyecto creado: «${n}»`, null, null, 'check');
   },
   spVer:el => {
     ui.f = { area:'todas', proyecto:el.dataset.p, estado:'', rec:'' }; ui.tabVer = 'col'; ui.proyPag = '';
@@ -9482,7 +9603,7 @@ const ACT = {
     const c = await capturarDe('#enfCap'); if (!c.length) return;
     ui.enfCaps = [...c.map(t => t.titulo), ...ui.enfCaps].slice(0, 3);
     $('#enfCaps').innerHTML = pintarCaps(); pintarTabs(); pulsarTab('bandeja');
-    toast('Guardado en Por organizar', 'Ver', () => { ui.bModo = 'capturar'; ir('bandeja'); }, 'inbox');
+    toast('Guardado en Algún día', 'Ver', verAlgun, 'bulb');
   },
   otroBloque:() => { const t = T(); t.fase = 'foco'; t.total = t.restante = segFase('foco'); t.inicio = ''; iniciar(); },
   descansar:() => { const t = T(); t.fase = 'corto'; t.total = t.restante = segFase('corto'); t.inicio = ''; iniciar(); },
@@ -9710,6 +9831,7 @@ document.addEventListener('input', e => {
   if (el.id === 'capIn') { guardarBor(el.value); pintarCapForm('cap'); }
   if (el.id === 'capSheetIn') { if (ui.sheet && ui.sheet.k === 'captura') ui.sheet.draft = el.value; guardarBor(el.value); pintarCapForm('capSheet'); }
   if (el.id === 'tabQ') { ui.q = el.value; deb('tabQ', () => { ui.colIr = false; renderTablero(); }, 160); }
+  if (el.id === 'grNom') { ui.grN.n = el.value; ui.grN.err = ''; }
   if (el.id === 'pyNom') { ui.pyN.n = el.value; ui.pyN.err = ''; }
   if (el.id === 'procTt') deb('pclar', () => { const c = $('#procClar'); if (c) c.innerHTML = htmlClaridad(el.value, 'proc'); }, 350);
   if (el.id === 'verboQ') { ui.sheet.err = ''; pintarVerbos(); }
@@ -9782,6 +9904,8 @@ document.addEventListener('keydown', e => {
   else if (el.id === 'onbIn') { e.preventDefault(); ACT.onbSig(); }
   else if (el.id === 'proySelN') { e.preventDefault(); ACT.proyElegirNuevo(); }
   else if (el.id === 'pyNom') { e.preventDefault(); ACT.pyOk(); }
+  else if (el.id === 'grNom') { e.preventDefault(); ACT.grOk(); }
+  else if (el.id === 'grSelN') { e.preventDefault(); ACT.proyGrNuevo(); }
   else if (el.id === 'tabQ') { el.blur(); }
   else if (el.id === 'proyNuevoN') { e.preventDefault(); ACT.proyNuevoOk(); }
   else if (el.dataset.ren) { e.preventDefault(); renombrarProyecto(el); }
@@ -9791,7 +9915,7 @@ document.addEventListener('keydown', e => {
     // Hereda el asunto más usado del proyecto.
     const cnt = {}; vivas().forEach(t => { if (t.proyecto === p && t.area) cnt[t.area] = (cnt[t.area] || 0) + 1; });
     const ar = areaProy(p) || Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a])[0] || '';
-    const { creadas, repetidas } = capturar(v, 'prox', { proyecto:p, area:ar });
+    const { creadas, repetidas } = capturar(v, 'bandeja', { proyecto:p, area:ar });
     if (repetidas.length && !creadas.length) { toast('Esa tarea ya existe'); return; }
     el.value = ''; el.blur(); spRefrescar(); if (creadas.length) toast(creadas.length === 1 ? 'Tarea creada' : `${creadas.length} tareas creadas`, 'Deshacer', () => { creadas.forEach(t => { t.borrado = true; upsertT(t); }); spRefrescar(); }, 'check');
     setTimeout(() => { const i = $$('#v-tablero .sp-in').find(x => x.dataset.p === p); if (i) i.focus({ preventScroll:true }); }, 30);
@@ -9799,7 +9923,7 @@ document.addEventListener('keydown', e => {
   else if (el.id === 'qaddIn') {
     e.preventDefault();
     const v = el.value.trim(); if (!v) { sacudir(el); return; }
-    const { creadas, repetidas } = capturar(v, 'prox', ctxCaptura());
+    const { creadas, repetidas } = capturar(v, 'bandeja', ctxCaptura());
     if (repetidas.length && !creadas.length) toast('Esa tarea ya existe');
     renderVista(); setTimeout(() => $('#qaddIn')?.focus(), 30);
   }
@@ -9807,8 +9931,8 @@ document.addEventListener('keydown', e => {
 });
 
 /* ================= Arrastrar con el dedo =================
-   Hoy: solo desde el asa de puntos (no estorba al tocar la tarjeta).
-   Tablero y Agenda: mantener presionado. */
+   Desde el asa de puntos, al instante. En «Otras tareas» de Hoy y en el Tablero, también desde toda la fila:
+   en el teléfono, manteniéndola presionada; con ratón, arrastrándola. */
 function touchPorId(list, id) {
   if (!list) return null;
   for (let i = 0; i < list.length; i++) if (list[i].identifier === id) return list[i];
@@ -9928,10 +10052,10 @@ function bucle(st) {
     if (st.x < r.left + z && board.scrollLeft > 0) { board.scrollLeft -= Math.ceil((r.left + z - st.x) / z * 10); movio = true; }
     else if (st.x > r.right - z) { board.scrollLeft += Math.ceil((st.x - (r.right - z)) / z * 10); movio = true; }
   }
-  const list = st.item.parentElement && (st.item.parentElement.closest('.list') || st.item.parentElement);
-  if (st.enBoard && list && list.scrollHeight > list.clientHeight + 2) {
-    const r = list.getBoundingClientRect();
-    if (st.y < r.top + 44) { list.scrollTop -= 8; movio = true; } else if (st.y > r.bottom - 44) { list.scrollTop += 8; movio = true; }
+  // En escritorio se desplaza la columna sobre la que está la tarea; en el teléfono, la página.
+  if (st.enBoard && desk()) {
+    const col = st.item.closest('.col');
+    if (col) { const r = col.getBoundingClientRect(), y = col.scrollTop; col.scrollTop += st.y < r.top + 80 ? -8 : st.y > r.bottom - 44 ? 8 : 0; if (col.scrollTop !== y) movio = true; }
   } else {
     if (st.y < (st.enBoard ? 170 : 110)) { scrollBy(0, -9); movio = true; } else if (st.y > innerHeight - 150) { scrollBy(0, 9); movio = true; }
   }
@@ -10090,7 +10214,7 @@ document.addEventListener('contextmenu', e => { if (e.target.closest('[data-drag
   let sw = null;
   document.addEventListener('touchstart', e => {
     if (sw && sw.on) return; // Ignora un segundo dedo mientras se desliza
-    if (D.st || D.sheetDrag || e.touches.length !== 1) { if (sw && !sw.on) limpiar(); return; }
+    if ((D.st && (D.st.lifted || D.st.grip)) || D.sheetDrag || e.touches.length !== 1) { if (sw && !sw.on) limpiar(); return; }
     const el = e.target.closest('.tr[data-swipe="1"]');
     if (!el || el.classList.contains('out') || el.classList.contains('done') || e.target.closest('button,input,textarea,[data-grip]')) return;
     const p = e.touches[0];
@@ -10098,7 +10222,7 @@ document.addEventListener('contextmenu', e => { if (e.target.closest('[data-drag
   }, { passive:true });
   document.addEventListener('touchmove', e => {
     if (!sw) return;
-    if (D.st || D.sheetDrag || !document.contains(sw.el)) { limpiar(); return; }
+    if ((D.st && (D.st.lifted || D.st.grip)) || D.sheetDrag || !document.contains(sw.el)) { limpiar(); return; }
     const p = touchPorId(e.touches, sw.tid); if (!p) return;
     const dx = p.clientX - sw.x0, dy = p.clientY - sw.y0;
     if (!sw.on) {
