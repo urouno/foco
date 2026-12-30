@@ -1,5 +1,10 @@
 # Bitácora de Foco (lo más nuevo arriba)
 
+## 2026-12-30 · Claude Code (subtareas de la tarjeta: se ordenan y sin prioridad)
+- Hecho: en la tarjeta de la tarea y en Proyectos, las subtareas se ordenan arrastrando los puntos (o con flechas del teclado) y ya no llevan marcapáginas, fondo ni ▶ en la primera; todas se pueden quitar con la ✕. Un solo renglón de código para tarjeta, Proyectos y Hoy (`filaPaso`). Caché v120.
+- Probado en navegador con datos inventados (320, 390, 1024 y 1440 px, claro y oscuro). No se tuvo a la vista `diseno-ux.md` (solo está en la Mac). Falta: probar en iPhone.
+- Subido a GitHub: sí, a `main`.
+
 ## 2026-12-30 · Claude Code (agregar tras completar y subtareas en Hoy)
 - Hecho: al completar una prioridad aparece «Agregar otra tarea» (el tope de dos cuenta solo las pendientes); en el Tablero de escritorio se quitó la bolita ▶; en Hoy (prioridades, otras, pendientes y Agenda) las subtareas van en un desplegable que empieza cerrado, sin marcapáginas, y se ordenan desde los puntos o con flechas del teclado. Caché v119.
 - Probado en navegador con datos inventados (320, 390, 1024 y 1440 px, claro y oscuro, con y sin animaciones). No se tuvo a la vista `diseno-ux.md` (solo está en la Mac). Falta: probar en iPhone.
@@ -43,10 +48,5 @@
 ## 2026-12-24 · Claude Code (lo completado, más tenue)
 - Hecho: casillas completadas suaves (ya no negras), y título, datos y raya del tachado más claros; así resalta lo pendiente. Caché v111.
 - Probado en navegador con datos inventados (claro y oscuro). Falta: ver en iPhone.
-- Subido a GitHub: sí, a `main`.
-
-## 2026-12-24 · Claude Code (festejo de hábitos y orden del Tablero)
-- Hecho: al marcar un hábito, destello con chispas alrededor de la casilla (apagado en Modo calma). Tablero: lo más nuevo arriba y juntas las tareas que empiezan con la misma palabra; arrastrar solo cambia de columna. Caché v110.
-- Falta: probar en iPhone.
 - Subido a GitHub: sí, a `main`.
 

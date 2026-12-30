@@ -3217,11 +3217,6 @@ body:not(#z) .ps-r{position:relative;display:flex;align-items:center;gap:12px;mi
 body:not(#z) .ps-r::before{content:"";position:absolute;left:-22px;top:50%;width:22px;height:1.5px;background:var(--ln2)}
 body:not(#z) .ps-r .ck{width:24px;height:24px}
 body:not(#z) .ps-x{flex:1;min-width:0;font:500 16px/1.3 var(--ff);letter-spacing:-.006em;padding:8px 0}
-body:not(#z) .ps-r.sig{background:var(--sig);padding-left:26px;min-height:54px;overflow:hidden}
-body:not(#z) .ps-r.sig::before{display:none}
-body:not(#z) .ps-r.sig .mp{position:absolute;left:0;top:0;width:18px;height:24px}
-body:not(#z) .ps-r.sig .ps-x{font-weight:700}
-body:not(#z) .ps-go{width:44px;height:44px;border:0;background:none;color:var(--nar);display:grid;place-items:center;flex:none}
 body:not(#z) .ps-del{width:44px;height:44px;border:0;background:none;color:var(--mut2);display:grid;place-items:center;flex:none}
 body:not(#z) .ps-del svg.i{width:16px;height:16px}
 body:not(#z) .ps-in{flex:1;min-width:0;height:46px;border:0;background:none;font:500 16px/1.2 var(--ff);color:var(--ink);outline:0;padding:0}
@@ -3532,7 +3527,6 @@ body:not(#z) .sp-l{max-width:980px}
 body:not(#z) .sp-av{flex-wrap:nowrap;max-width:560px}
 body:not(#z) .sp-av .sp-bar{flex:1;order:0}
 body:not(#z) .sp-av b{order:2}
-body:not(#z) .ps-go{background:var(--ink);border-radius:9px;width:46px;height:36px;margin-right:6px}
 body:not(#z) .sp-in{max-width:none}
 body:not(#z) .fir:hover,body:not(#z) .plg > summary:hover,body:not(#z) .mas:hover,body:not(#z) .rad:hover{color:var(--mut)}
 body:not(#z) .btn:not(.pri):hover{background:var(--sf2)}
@@ -3809,11 +3803,7 @@ body:not(#z) .hab-gh{font-weight:500}
 body:not(#z) #tabs .side-f{margin-left:0;margin-right:0}
 body:not(#z) #tabs .side-f details{padding:0 0 6px}
 }
-/* El marcapáginas viaja al siguiente paso */
-body:not(#z) .ps-viaja{position:absolute;left:34px;right:0;border-radius:10px;background:var(--sig);overflow:hidden;pointer-events:none}
-body:not(#z) .ps-viaja .mp{position:absolute;left:0;top:0;width:18px;height:24px}
-body:not(#z) .ps-r.sig.espera{background:none}
-body:not(#z) .ps-r.sig.espera .mp{visibility:hidden}
+/* Subtarea recién marcada */
 body:not(#z) .ps .ps-r:not(.recien) .ck.on svg.i :is(path,polyline){animation:none}
 body:not(#z) .ps-r.recien .ps-x{animation:pasoListo 320ms ease both}
 @keyframes pasoListo{from{color:var(--ink);text-decoration-color:transparent}}
@@ -3891,9 +3881,12 @@ body:not(#z) .hs .ps-r{min-height:44px;padding:0;border-radius:0}
 /* Al completar la tarea, sus subtareas pendientes no se pintan como hechas */
 body:not(#z) .done .hs .ck:not(.on){background:none;border-color:var(--ln2)}
 body:not(#z) .done .hs .ck:not(.on) svg.i{opacity:0}
-body:not(#z) .hs .ps-r .grip{position:relative;left:auto;top:auto;width:44px;height:44px;margin:0 -11px 0 0;padding:0;border:0;background:none;opacity:.9;color:var(--mut2)}
-body:not(#z) .hs .ps-r .grip::after{display:none}
-body:not(#z) .hs .ps-r .grip svg.i{width:18px;height:18px}
+body:not(#z) .ps .ps-r .grip{position:relative;left:auto;top:auto;width:44px;height:44px;margin:0 -11px 0 0;padding:0;border:0;background:none;opacity:.9;color:var(--mut2)}
+body:not(#z) .ps .ps-r .grip::after{display:none}
+body:not(#z) .ps-r .grip svg.i{width:18px;height:18px}
+body:not(#z) .ps-r .ps-del{margin:0 -12px 0 -8px}
+body:not(#z) .ps .ps-r.ph > *{opacity:0}
+body:not(#z) .ps-r .ps-del:last-child{margin-right:0}
 body:not(#z) .top-t.con-sub:has(> .hs[open]) .top-s{display:none}
 body:not(#z) .ps-r.drag-ghost{padding:0 0 0 10px;min-height:44px;background:var(--bg)}
 body:not(#z) .ps-r.drag-ghost::before{display:none}
@@ -6631,34 +6624,35 @@ const btnEmpezar = (t, cls = '', txt) => { const c = T().tareaId === t.id && enM
 // Renglones con flecha que abren algo o llevan a otra parte.
 const filaIr = (icono, n, val, attrs) => `<button class="fir" ${attrs}>${icono ? ic(icono) : ''}<span class="fir-n">${n}</span>${val ? `<span class="fir-v">${val}</span>` : ''}${ic('chevR', 'chev')}</button>`;
 const cuantas = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;
-// Árbol de subtareas con su siguiente paso marcado.
-function htmlPasos(t, agregar = true) {
-  const ps = pasosDe(t), sig = t.estado === 'hecho' ? null : pasoSig(t);
-  return `<div class="ps">${ps.map((p, i) => `<div class="ps-r ${p.ok ? 'ok' : ''} ${p === sig ? 'sig' : ''}">${p === sig ? MP : ''}<button class="ck ${p.ok ? 'on' : ''}" data-a="paso" data-id="${t.id}" data-v="${i}" aria-label="${p.ok ? 'Desmarcar' : 'Marcar como hecha'}: ${esc(p.x)}">${ic('check')}</button><span class="ps-x">${esc(p.x)}</span>${p === sig ? `<button class="ps-go" data-a="comenzar" data-id="${t.id}" aria-label="Empezar: ${esc(p.x)}">${ic('play', 'fill')}</button>` : `<button class="ps-del" data-a="pasoDel" data-id="${t.id}" data-v="${i}" aria-label="Quitar subtarea: ${esc(p.x)}">${ic('x')}</button>`}</div>`).join('')}
-    ${agregar && t.estado !== 'hecho' ? `<div class="ps-r ps-n"><input class="ps-in" data-id="${t.id}" maxlength="${MAX_TITULO}" placeholder="+ Subtarea" enterkeyhint="done" autocomplete="off" autocapitalize="sentences" aria-label="Agregar subtarea a ${esc(t.titulo)}"><button class="ps-add" data-a="pasoAdd" data-id="${t.id}" aria-label="Agregar subtarea">${ic('plus')}</button></div>` : ''}</div>`;
+// Un renglón de subtarea, igual en la tarjeta, en Proyectos y en Hoy: todas pesan lo mismo (sin marcapáginas) y se ordenan desde los puntos.
+const filaPaso = (t, p, i, mv, quitar) => `<div class="ps-r ${p.ok ? 'ok' : ''}" data-id="${t.id}:${i}" ${mv ? 'data-drag="grip"' : ''}><button class="ck ${p.ok ? 'on' : ''}" data-a="paso" data-id="${t.id}" data-v="${i}" aria-label="${p.ok ? 'Desmarcar' : 'Marcar como hecha'}: ${esc(p.x)}">${ic('check')}</button><span class="ps-x">${esc(p.x)}</span>${quitar ? `<button class="ps-del" data-a="pasoDel" data-id="${t.id}" data-v="${i}" aria-label="Quitar subtarea: ${esc(p.x)}">${ic('x')}</button>` : ''}${mv ? `<button class="grip" data-grip aria-label="Mover: ${esc(p.x)}. Arrastra o usa las flechas arriba y abajo">${ic('grip', 'fill')}</button>` : ''}</div>`;
+const filasPaso = (t, quitar) => { const ps = pasosDe(t); return ps.map((p, i) => filaPaso(t, p, i, ps.length > 1, quitar)).join(''); };
+function htmlPasos(t) {
+  return `<div class="ps" data-list="sub-${t.id}">${filasPaso(t, true)}
+    ${t.estado !== 'hecho' ? `<div class="ps-r ps-n"><input class="ps-in" data-id="${t.id}" maxlength="${MAX_TITULO}" placeholder="+ Subtarea" enterkeyhint="done" autocomplete="off" autocapitalize="sentences" aria-label="Agregar subtarea a ${esc(t.titulo)}"><button class="ps-add" data-a="pasoAdd" data-id="${t.id}" aria-label="Agregar subtarea">${ic('plus')}</button></div>` : ''}</div>`;
 }
-// Subtareas en Hoy: un desplegable que empieza cerrado. Aquí todas pesan igual (sin marcapáginas) y se ordenan desde los puntos.
+// Subtareas en Hoy: un desplegable que empieza cerrado.
 const conSub = t => pasosDe(t).length ? 'con-sub' : '';
 function htmlSub(t, zona) {
-  const ps = pasosDe(t), k = `sub-${zona}-${t.id}`, mv = ps.length > 1; if (!ps.length) return '';
+  const ps = pasosDe(t), k = `sub-${zona}-${t.id}`; if (!ps.length) return '';
   return `<details class="hs" data-a="nada" data-m="${k}" ${ui.ab[k] ? 'open' : ''}><summary aria-label="Subtareas de ${esc(t.titulo)}: ${pasosOk(t)} de ${ps.length} hechas">${ic('chevR', 'chev')}<span>Subtareas<span class="n">${pasosOk(t)} de ${ps.length}</span></span></summary>
-    <div class="ps" data-list="sub-${t.id}">${ps.map((p, i) => `<div class="ps-r ${p.ok ? 'ok' : ''}" data-id="${t.id}:${i}" ${mv ? 'data-drag="grip"' : ''}><button class="ck ${p.ok ? 'on' : ''}" data-a="paso" data-id="${t.id}" data-v="${i}" aria-label="${p.ok ? 'Desmarcar' : 'Marcar como hecha'}: ${esc(p.x)}">${ic('check')}</button><span class="ps-x">${esc(p.x)}</span>${mv ? `<button class="grip" data-grip aria-label="Mover: ${esc(p.x)}. Arrastra o usa las flechas arriba y abajo">${ic('grip', 'fill')}</button>` : ''}</div>`).join('')}</div></details>`;
+    <div class="ps" data-list="sub-${t.id}">${filasPaso(t)}</div></details>`;
 }
 // «ids» trae el orden nuevo como «tarea:posición». Si las subtareas cambiaron mientras arrastrabas, no se toca nada.
 function ordenarSub(id, ids) {
   const t = byId(id), ps = pasosDe(t), xs = [...new Set(ids.map(x => ps[+x.slice(x.lastIndexOf(':') + 1)]))].filter(Boolean);
   if (t && xs.length === ps.length && xs.some((p, i) => p !== ps[i])) { t.pasos = xs; upsertT(t); }
-  renderVista();
+  pasosPintar();
 }
 // Al salir de Hoy o cambiar de pestaña, los desplegables vuelven a estar cerrados.
 const cerrarSubs = () => Object.keys(ui.ab).forEach(k => { if (k.startsWith('sub-')) delete ui.ab[k]; });
 document.addEventListener('keydown', e => {
-  const g = e.target.closest && e.target.closest('.hs .grip'); if (!g || !['ArrowUp', 'ArrowDown'].includes(e.key)) return;
+  const g = e.target.closest && e.target.closest('.ps .grip'); if (!g || !['ArrowUp', 'ArrowDown'].includes(e.key)) return;
   e.preventDefault(); if (D.st) return;
-  const l = g.closest('[data-list]'), zona = g.closest('.hs').dataset.m, ids = $$(':scope > [data-drag]', l).map(n => n.dataset.id), i = ids.indexOf(g.closest('[data-drag]').dataset.id), j = i + (e.key === 'ArrowUp' ? -1 : 1);
+  const l = g.closest('[data-list]'), listas = () => $$('.ps[data-list]'), n = listas().indexOf(l), ids = $$(':scope > [data-drag]', l).map(n => n.dataset.id), i = ids.indexOf(g.closest('[data-drag]').dataset.id), j = i + (e.key === 'ArrowUp' ? -1 : 1);
   if (j < 0 || j >= ids.length) return;
   [ids[i], ids[j]] = [ids[j], ids[i]]; ordenarSub(l.dataset.list.slice(4), ids);
-  $$('.hs .grip').filter(n => n.closest('.hs').dataset.m === zona)[j]?.focus();
+  $$('.grip', listas()[n])[j]?.focus();
 });
 function metaCorta(t, max = 2, op = {}) {
   const it = [], add = (html, must) => it.push({ html, must, i:it.length });
@@ -8246,7 +8240,7 @@ function ayuda(k) {
     tablero:{ d:'Todas tus tareas en cinco columnas. Para mover una, arrástrala (en el teléfono, mantenla presionada) o ábrela y cambia su día.', p:[
       ['folder', 'Proyectos', 'Toca «Proyectos» arriba para ver las tareas agrupadas, su avance y sus subtareas. En los tres puntos cambias su nombre, ícono o grupo. Con «+ Nuevo grupo» juntas proyectos relacionados en un desplegable.'],
       ['search', 'Buscar y filtrar', 'La lupa busca por título, proyecto o subtarea.'],
-      ['listo', 'Subtareas', 'Divide una tarea en pasos. El siguiente paso es el que ves al enfocar. La tarea se completa cuando tú la marcas.'],
+      ['listo', 'Subtareas', 'Divide una tarea en pasos. Arrastra los puntos para cambiar su orden; al enfocar ves la primera sin hacer. La tarea se completa cuando tú la marcas.'],
       ['bulb', 'Algún día', 'Tareas sin prisa ni fecha definida. Aquí entra lo que anotas sin decir cuándo.'],
       ['list', 'Próximas', 'Lo de mañana va arriba; después, lo que no tiene día o es para más adelante.'],
       ['cal', 'En curso', 'Lo de hoy. La del marcapáginas es la que sigue.'],
@@ -8918,7 +8912,7 @@ function aplicarTema(t) {
 }
 
 /* ================= Acciones (toques) ================= */
-function pasosPintar() { const antes = fotoPasos(); renderVista(); if (ui.sheet && ui.sheet.k === 'detalle') refrescarSheet(); viajarMarca(antes); }
+function pasosPintar() { const antes = fotoPasos(); renderVista(); if (ui.sheet && ui.sheet.k === 'detalle') refrescarSheet(); marcarRecien(antes); }
 const dtT = () => byId(ui.sheet && ui.sheet.id);
 function dtRefrescar() { refrescarSheet(); renderVista(); }
 const ACT = {
@@ -10014,7 +10008,7 @@ function flushingRender() {
 function dInicio(e, p) {
   if (D.finDrop) D.finDrop();
   if (D.st || D.swiping || D.sheetDrag) return;
-  if (e.target.closest('#sheet,#proc,#mini,#onb,#dlg')) return;
+  if (e.target.closest('#sheet,#proc,#mini,#onb,#dlg') && !e.target.closest('#sheet .ps [data-grip]')) return;
   const item = e.target.closest('[data-drag]');
   if (!item || item.classList.contains('out') || item.classList.contains('done')) return;
   const grip = !!e.target.closest('[data-grip]');
@@ -10067,6 +10061,8 @@ function colocar(st) {
   // En el espacio vacío de una columna, cuenta la columna.
   const bajo = st.enBoard && el.id === 'board' && $$('.col', el).find(c => { const r = c.getBoundingClientRect(); return st.x >= r.left && st.x <= r.right; });
   const zona = bajo || el.closest('.col'); let list = el.closest('[data-list]') || (zona && $('[data-list]', zona));
+  // Una subtarea solo se mueve en su propia lista, según la altura del dedo aunque se salga un poco de ella.
+  if (/^sub-/.test(st.origen)) list = st.item.parentElement;
   if (!list) return;
   // Al pasar sobre las subtareas abiertas de otra tarea, cuenta la lista que las contiene.
   if (/^sub-/.test(list.dataset.list) && list.dataset.list !== st.origen) { list = list.parentElement.closest('[data-list]'); if (!list) return; }
@@ -10078,7 +10074,7 @@ function colocar(st) {
   let antes = null;
   // Se mide dónde quedará cada fila, no dónde va pasando mientras se desliza.
   for (const n of items) { const r = n.getBoundingClientRect(); if (st.y < r.top - desfase(n) + r.height / 2) { antes = n; break; } }
-  const ref = antes || $(':scope > .empty,:scope > .top-v', list);
+  const ref = antes || $(':scope > .empty,:scope > .top-v,:scope > .ps-n', list);
   const cambia = st.item.parentElement !== list || (ref ? st.item.nextElementSibling !== ref : !!st.item.nextElementSibling);
   if (cambia) deslizar(st.item, list, () => { if (ref) list.insertBefore(st.item, ref); else list.appendChild(st.item); });
 }
@@ -10119,8 +10115,11 @@ function bucle(st) {
     if (st.x < r.left + z && board.scrollLeft > 0) { board.scrollLeft -= Math.ceil((r.left + z - st.x) / z * 10); movio = true; }
     else if (st.x > r.right - z) { board.scrollLeft += Math.ceil((st.x - (r.right - z)) / z * 10); movio = true; }
   }
+  const hoja = st.item.closest('#sheetBody');
   // En escritorio se desplaza la columna sobre la que está la tarea; en el teléfono, la página.
-  if (st.enBoard && desk()) {
+  if (hoja) {
+    const r = hoja.getBoundingClientRect(), y = hoja.scrollTop; hoja.scrollTop += st.y < r.top + 90 ? -8 : st.y > r.bottom - 110 ? 8 : 0; if (hoja.scrollTop !== y) movio = true;
+  } else if (st.enBoard && desk()) {
     const col = st.item.closest('.col');
     if (col) { const r = col.getBoundingClientRect(), y = col.scrollTop; col.scrollTop += st.y < r.top + 80 ? -8 : st.y > r.bottom - 44 ? 8 : 0; if (col.scrollTop !== y) movio = true; }
   } else {
@@ -10230,7 +10229,7 @@ document.addEventListener('contextmenu', e => { if (e.target.closest('[data-drag
     if (e.touches.length !== 1) { y0 = null; tid = null; return; }
     const t = e.target;
     desdeCab = !!t.closest('.sh-top');
-    if (!desdeCab && (t.closest('input,textarea,select') || body.scrollTop > 0)) { y0 = null; tid = null; return; }
+    if (!desdeCab && (t.closest('input,textarea,select,[data-grip]') || body.scrollTop > 0)) { y0 = null; tid = null; return; }
     if (stopSp) { stopSp(); stopSp = null; }
     const p = e.touches[0];
     tid = p.identifier;
@@ -10383,32 +10382,17 @@ function acomodar(antes) {
   });
   nuevas.forEach(({ n }) => n.animate([{ opacity:0, translate:'0 -6px' }, { opacity:1, translate:'0 0' }], { duration:450, easing:SUAVE }));
 }
-// El marcapáginas señala lo que sigue. Al completar un paso, baja (o sube) hasta el siguiente en vez de saltar.
-const cajasPasos = () => ['main', '#sheet.on'].flatMap(z => $$(`${z} .ps`).filter(c => c.offsetHeight).map(c => ({ c, k:`${z}|${($('[data-id]', c) || { dataset:{} }).dataset.id}` })));
-function fotoPasos() {
-  const m = new Map(); if (calma()) return m;
+// Al marcar una subtarea, la palomita y el tachado se dibujan solo en esa.
+const cajasPasos = () => ['main', '#sheet.on'].flatMap(z => $$(`${z} .ps`).filter(c => c.offsetHeight).map(c => ({ c, k:`${z}|${c.dataset.list}` })));
+const okPasos = c => $$('.ps-r:not(.ps-n)', c).map(f => f.classList.contains('ok'));
+const fotoPasos = () => new Map(calma() ? [] : cajasPasos().map(({ c, k }) => [k, okPasos(c)]));
+function marcarRecien(antes) {
   cajasPasos().forEach(({ c, k }) => {
-    const fs = $$('.ps-r:not(.ps-n)', c), i = fs.findIndex(f => f.classList.contains('sig'));
-    m.set(k, { i, y:i < 0 ? 0 : fs[i].offsetTop, ok:fs.map(f => f.classList.contains('ok')) });
-  });
-  return m;
-}
-function viajarMarca(antes) {
-  if (calma()) return;
-  cajasPasos().forEach(({ c, k }) => {
+    const a = antes.get(k); if (!a) return;
     // El grupo ya estaba abierto: no vuelve a aparecer desde cero.
-    for (let n = c.parentElement; n && n.id !== 'sheetBody' && n.tagName !== 'MAIN'; n = n.parentElement) if (antes.has(k)) n.style.animation = 'none';
-    const a = antes.get(k), fs = $$('.ps-r:not(.ps-n)', c); if (!a || a.ok.length !== fs.length) return;
-    // La palomita y el tachado se dibujan solo en el paso recién marcado.
-    fs.forEach((f, i) => { if (f.classList.contains('ok') && !a.ok[i]) f.classList.add('recien'); });
-    const i = fs.findIndex(f => f.classList.contains('sig')), f = fs[i]; if (!f || i === a.i) return;
-    if (a.i < 0) { desplegar($('.mp', f)); return; }
-    const g = document.createElement('i'); g.className = 'ps-viaja'; g.setAttribute('aria-hidden', 'true'); g.innerHTML = MP;
-    g.style.top = f.offsetTop + 'px'; g.style.height = f.offsetHeight + 'px';
-    c.prepend(g); f.classList.add('espera');
-    const an = g.animate([{ transform:`translateY(${a.y - f.offsetTop}px)` }, { transform:'none' }], { duration:380, easing:SUAVE });
-    an.onfinish = an.oncancel = () => { g.remove(); f.classList.remove('espera'); };
-    [[f, -16], [fs[a.i], 16]].forEach(([n, x]) => $$('.ck, .ps-x', n).forEach(e => e.animate([{ translate:`${x}px 0` }, { translate:'0 0' }], { duration:300, easing:SUAVE })));
+    for (let n = c.parentElement; n && n.id !== 'sheetBody' && n.tagName !== 'MAIN'; n = n.parentElement) n.style.animation = 'none';
+    const b = okPasos(c); if (a.length !== b.length || b.filter(Boolean).length <= a.filter(Boolean).length) return; // solo al marcar, no al reordenar
+    $$('.ps-r:not(.ps-n)', c).forEach((f, i) => { if (b[i] && !a[i]) f.classList.add('recien'); });
   });
 }
 const desplegar = n => n && n.animate([{ transform:'scaleY(0)', transformOrigin:'50% 0' }, { transform:'none', transformOrigin:'50% 0' }], { duration:380, easing:SUAVE });
