@@ -3526,8 +3526,6 @@ body:not(#z) .kc{align-items:flex-start;gap:12px}
 body:not(#z) .kc-t{font-size:16px}
 body:not(#z) .kc > .ck{width:24px;height:24px;margin-top:-1px}
 body:not(#z) .kc.ahora{padding:30px 10px 14px 12px;margin:10px 0 6px}
-body:not(#z) .kc-go{width:44px;height:44px;border-radius:50%;border:0;background:var(--ink);color:var(--nar);display:grid;place-items:center;flex:none;align-self:center}
-body:not(#z) .kc-go svg.i{width:18px;height:18px}
 body:not(#z) .col:not(:first-child) .kc{flex-wrap:wrap}
 body:not(#z) .kc-re{margin-left:36px}
 body:not(#z) .sp-l{max-width:980px}
@@ -3673,9 +3671,7 @@ body:not(#z) .kc-x{flex:1 0 calc(100% - 40px)}
 body:not(#z) .kc.ahora .kc-x{flex:1 0 0}
 body:not(#z) .kc.ahora{flex-wrap:nowrap;gap:0 8px;margin:0 0 8px;padding:20px 10px 14px 12px;position:relative}
 body:not(#z) .kc.ahora .kc-x{flex:1 1 0}
-body:not(#z) .kc.ahora .kc-p{padding-right:34px}
 body:not(#z) .kc.ahora .kc-t{font-size:16px}
-body:not(#z) .kc.ahora .kc-go{width:32px;height:32px;min-width:32px;min-height:32px;position:absolute;right:10px;bottom:14px}
 body:not(#z) .kc.ahora > .mp{width:16px;height:24px}
 body:not(#z) .capf-ir{width:auto;padding:0 20px;background:var(--ac);color:var(--on-ac);border-radius:12px;font:700 15px/1 var(--ff)}
 body:not(#z) .capf-ir span{display:inline}
@@ -3878,6 +3874,32 @@ body:not(#z) .kc-goa{flex-basis:calc(100% + 24px);margin-left:-24px}
 body:not(#z) .kc.ahora{padding:28px 10px 14px 12px}
 body:not(#z) .kc.ahora > .mp{left:18px;width:12px;height:17px}
 }
+/* Hoy: subtareas en un desplegable, alineadas con el texto de su tarea */
+body:not(#z) .con-sub{flex-wrap:wrap;row-gap:0}
+body:not(#z) .con-sub > .tb{flex:1 1 0}
+body:not(#z) .hs{flex:0 0 100%;min-width:0;cursor:default}
+body:not(#z) .top-t > .hs{padding-left:36px}
+body:not(#z) .ag-r > .hs{padding-left:62px}
+body:not(#z) .hs > summary{display:flex;align-items:center;gap:6px;width:fit-content;min-height:44px;padding-right:16px;list-style:none;cursor:pointer;font:500 15px/1.3 var(--ff);color:var(--mut)}
+body:not(#z) .hs > summary::-webkit-details-marker{display:none}
+body:not(#z) .hs > summary .n{margin-left:6px}
+body:not(#z) .hs > summary .chev{width:16px;height:16px;margin-left:-3px;color:var(--mut);transition:transform .2s}
+body:not(#z) .hs[open]:not(.cerrando) > summary .chev{transform:rotate(90deg)}
+body:not(#z) .hs .ps{padding:0 0 4px}
+body:not(#z) .hs .ps::before,body:not(#z) .hs .ps-r::before{display:none}
+body:not(#z) .hs .ps-r{min-height:44px;padding:0;border-radius:0}
+/* Al completar la tarea, sus subtareas pendientes no se pintan como hechas */
+body:not(#z) .done .hs .ck:not(.on){background:none;border-color:var(--ln2)}
+body:not(#z) .done .hs .ck:not(.on) svg.i{opacity:0}
+body:not(#z) .hs .ps-r .grip{position:relative;left:auto;top:auto;width:44px;height:44px;margin:0 -11px 0 0;padding:0;border:0;background:none;opacity:.9;color:var(--mut2)}
+body:not(#z) .hs .ps-r .grip::after{display:none}
+body:not(#z) .hs .ps-r .grip svg.i{width:18px;height:18px}
+body:not(#z) .top-t.con-sub:has(> .hs[open]) .top-s{display:none}
+body:not(#z) .ps-r.drag-ghost{padding:0 0 0 10px;min-height:44px;background:var(--bg)}
+body:not(#z) .ps-r.drag-ghost::before{display:none}
+body:not(#z) .ps-r.drag-ghost .grip{width:44px;height:44px;margin:0 -11px 0 0;border:0;background:none}
+body:not(#z) .hoy-a .plg-b .tr.con-sub > .grip{top:28px}
+@media (prefers-reduced-motion:reduce){body:not(#z) .hs > summary .chev{transition:none}}
 /* fin Marcapáginas */
 </style>
 </head>
@@ -4457,7 +4479,7 @@ function guardarPlanDia(d, prio) {
   S.planes[d] = rec;
   encolar('Ajustes', { clave:'plan:' + d, valor:JSON.stringify(rec), actualizado:ahora });
 }
-/* Tareas principales: hasta dos por día, elegidas y ordenadas por ti. Se guardan aparte de las tareas y se respaldan
+/* Tareas principales: hasta dos pendientes a la vez (al completar una puedes agregar otra), elegidas y ordenadas por ti. Se guardan aparte de las tareas y se respaldan
    en la hoja Ajustes como «top:AAAA-MM-DD» (no hace falta cambiar el Apps Script). */
 const MAX_TOP = 2, DIAS_TOP = 7;
 const topGuardadas = d => { const x = S.tops[d]; return x && Array.isArray(x.ids) ? x.ids : []; };
@@ -5080,7 +5102,7 @@ const POR_VENCER = 3;
 const porVencer = () => activas().filter(t => t.limite && t.limite <= addDays(hoy(), POR_VENCER) && ['bandeja', 'prox', 'algun'].includes(t.estado) && (!t.fecha || (t.fecha > hoy() && t.fecha > t.limite))).sort((a, b) => a.limite.localeCompare(b.limite));
 // Las que más conviene hacer hoy, con su motivo. Tú decides si las usas.
 function sugTop() {
-  const libres = MAX_TOP - topDe().length - topHechas().length; if (!sugs.on() || libres <= 0) return [];
+  const libres = MAX_TOP - topDe().length; if (!sugs.on() || libres <= 0) return [];
   const top = topDe();
   return activas().filter(t => !top.includes(t) && t.estado !== 'pausa').map(t => {
     const dl = t.limite ? diasEntre(hoy(), t.limite) : 99, at = t.fecha && t.fecha < hoy() ? diasEntre(t.fecha, hoy()) : 0, deHoy = t.fecha === hoy(), p = pospuestas(t);
@@ -6349,7 +6371,7 @@ function ir(v) {
   if (v === 'agenda') v = 'tablero';
   if (!VISTAS.some(x => x.k === v)) return;
   if (ui.view === v) { if (v === 'bandeja') render(); else window.scrollTo({ top:0, behavior:'smooth' }); return; }
-  const de = ui.view;
+  const de = ui.view; cerrarSubs();
   ui.scroll[ui.view] = scrollY;
   if (CON_VOLVER.includes(v) && !CON_VOLVER.includes(ui.view)) ui.volverDe = ui.view;
   ui.proyPag = ''; ui.view = v; ui.ult[grupoDe(v).k] = v;
@@ -6615,6 +6637,29 @@ function htmlPasos(t, agregar = true) {
   return `<div class="ps">${ps.map((p, i) => `<div class="ps-r ${p.ok ? 'ok' : ''} ${p === sig ? 'sig' : ''}">${p === sig ? MP : ''}<button class="ck ${p.ok ? 'on' : ''}" data-a="paso" data-id="${t.id}" data-v="${i}" aria-label="${p.ok ? 'Desmarcar' : 'Marcar como hecha'}: ${esc(p.x)}">${ic('check')}</button><span class="ps-x">${esc(p.x)}</span>${p === sig ? `<button class="ps-go" data-a="comenzar" data-id="${t.id}" aria-label="Empezar: ${esc(p.x)}">${ic('play', 'fill')}</button>` : `<button class="ps-del" data-a="pasoDel" data-id="${t.id}" data-v="${i}" aria-label="Quitar subtarea: ${esc(p.x)}">${ic('x')}</button>`}</div>`).join('')}
     ${agregar && t.estado !== 'hecho' ? `<div class="ps-r ps-n"><input class="ps-in" data-id="${t.id}" maxlength="${MAX_TITULO}" placeholder="+ Subtarea" enterkeyhint="done" autocomplete="off" autocapitalize="sentences" aria-label="Agregar subtarea a ${esc(t.titulo)}"><button class="ps-add" data-a="pasoAdd" data-id="${t.id}" aria-label="Agregar subtarea">${ic('plus')}</button></div>` : ''}</div>`;
 }
+// Subtareas en Hoy: un desplegable que empieza cerrado. Aquí todas pesan igual (sin marcapáginas) y se ordenan desde los puntos.
+const conSub = t => pasosDe(t).length ? 'con-sub' : '';
+function htmlSub(t, zona) {
+  const ps = pasosDe(t), k = `sub-${zona}-${t.id}`, mv = ps.length > 1; if (!ps.length) return '';
+  return `<details class="hs" data-a="nada" data-m="${k}" ${ui.ab[k] ? 'open' : ''}><summary aria-label="Subtareas de ${esc(t.titulo)}: ${pasosOk(t)} de ${ps.length} hechas">${ic('chevR', 'chev')}<span>Subtareas<span class="n">${pasosOk(t)} de ${ps.length}</span></span></summary>
+    <div class="ps" data-list="sub-${t.id}">${ps.map((p, i) => `<div class="ps-r ${p.ok ? 'ok' : ''}" data-id="${t.id}:${i}" ${mv ? 'data-drag="grip"' : ''}><button class="ck ${p.ok ? 'on' : ''}" data-a="paso" data-id="${t.id}" data-v="${i}" aria-label="${p.ok ? 'Desmarcar' : 'Marcar como hecha'}: ${esc(p.x)}">${ic('check')}</button><span class="ps-x">${esc(p.x)}</span>${mv ? `<button class="grip" data-grip aria-label="Mover: ${esc(p.x)}. Arrastra o usa las flechas arriba y abajo">${ic('grip', 'fill')}</button>` : ''}</div>`).join('')}</div></details>`;
+}
+// «ids» trae el orden nuevo como «tarea:posición». Si las subtareas cambiaron mientras arrastrabas, no se toca nada.
+function ordenarSub(id, ids) {
+  const t = byId(id), ps = pasosDe(t), xs = [...new Set(ids.map(x => ps[+x.slice(x.lastIndexOf(':') + 1)]))].filter(Boolean);
+  if (t && xs.length === ps.length && xs.some((p, i) => p !== ps[i])) { t.pasos = xs; upsertT(t); }
+  renderVista();
+}
+// Al salir de Hoy o cambiar de pestaña, los desplegables vuelven a estar cerrados.
+const cerrarSubs = () => Object.keys(ui.ab).forEach(k => { if (k.startsWith('sub-')) delete ui.ab[k]; });
+document.addEventListener('keydown', e => {
+  const g = e.target.closest && e.target.closest('.hs .grip'); if (!g || !['ArrowUp', 'ArrowDown'].includes(e.key)) return;
+  e.preventDefault(); if (D.st) return;
+  const l = g.closest('[data-list]'), zona = g.closest('.hs').dataset.m, ids = $$(':scope > [data-drag]', l).map(n => n.dataset.id), i = ids.indexOf(g.closest('[data-drag]').dataset.id), j = i + (e.key === 'ArrowUp' ? -1 : 1);
+  if (j < 0 || j >= ids.length) return;
+  [ids[i], ids[j]] = [ids[j], ids[i]]; ordenarSub(l.dataset.list.slice(4), ids);
+  $$('.hs .grip').filter(n => n.closest('.hs').dataset.m === zona)[j]?.focus();
+});
 function metaCorta(t, max = 2, op = {}) {
   const it = [], add = (html, must) => it.push({ html, must, i:it.length });
   if (t.hora) { const f = franja(t); add(`<span class="tag ${f ? 'f-' + f.k : ''}">${horaTxt(t.hora)}${f ? ' · ' + f.txt : ''}</span>`, true); }
@@ -6631,9 +6676,9 @@ const marcaHabito = () => `<span class="pq hab">Hábito</span>`;
 // Fila de Hoy: nombre y datos a la izquierda, casilla a la derecha.
 const asa = () => `<span class="grip" data-grip aria-hidden="true">${ic('grip', 'fill')}</span>`;
 function filaHoy(t, mv) {
-  return `<div class="tr ${area(t.area) ? 'ca' : ''}" style="--a:${colorA(t.area)}" data-id="${t.id}" data-a="abrir" data-swipe="1" ${mv ? 'data-drag' : ''}>${mv ? asa() : ''}
+  return `<div class="tr ${area(t.area) ? 'ca' : ''} ${conSub(t)}" style="--a:${colorA(t.area)}" data-id="${t.id}" data-a="abrir" data-swipe="1" ${mv ? 'data-drag' : ''}>${mv ? asa() : ''}
     <div class="tb" data-a="abrir" data-id="${t.id}" role="button" tabindex="0"><div class="tt">${esc(t.titulo)}</div><div class="mt">${t.estado === 'proceso' ? `<span class="pq cur">En curso</span>` : ''}${metaCorta(t, 2)}</div></div>
-    <button class="ck hint" data-a="ck" data-id="${t.id}" aria-label="Marcar como hecha: ${esc(t.titulo)}">${ic('check')}</button>
+    <button class="ck hint" data-a="ck" data-id="${t.id}" aria-label="Marcar como hecha: ${esc(t.titulo)}">${ic('check')}</button>${htmlSub(t, 'resto')}
   </div>`;
 }
 function filaHecha(t) {
@@ -7276,19 +7321,20 @@ const esAreaTrabajo = t => {
 const hayParaAgregar = () => { const c = candidatosPlan(); return c.prox.length + c.algun.length > 0; };
 /* Tareas principales: tú las eliges y las ordenas. La primera lleva el botón para empezar a trabajar. */
 function htmlTop() {
-  const top = topDe(), hechas = topHechas().length, total = top.length + hechas, libres = Math.max(0, MAX_TOP - total);
+  const top = topDe(), hechas = topHechas().length, total = top.length + hechas;
   const fila = (x, i) => { const sig = pasoSig(x);
-    return `<div class="tr top-t ${i ? '' : 'uno'}" data-id="${x.id}" data-a="abrir" ${top.length > 1 ? 'data-drag="grip"' : ''}>${i ? '' : MP}
+    return `<div class="tr top-t ${i ? '' : 'uno'} ${conSub(x)}" data-id="${x.id}" data-a="abrir" ${top.length > 1 ? 'data-drag="grip"' : ''}>${i ? '' : MP}
       <span class="top-n" ${top.length > 1 ? 'data-grip title="Arrastra para cambiar el orden"' : ''} aria-hidden="true">${i + 1}</span>
       <div class="tb" data-a="abrir" data-id="${x.id}" role="button" tabindex="0"><div class="tt">${esc(x.titulo)}</div><div class="mt">${desk() && x.proyecto ? etqAsunto(x.area) : ''}${metaCorta(x, 2)}</div>${!i && sig ? `<div class="top-s"><b>Siguiente paso:</b> ${esc(sig.x)}</div>` : ''}</div>
       <button class="ck" data-a="ck" data-id="${x.id}" aria-label="Marcar como hecha: ${esc(x.titulo)}">${ic('check')}</button>
-      ${i ? '' : btnEmpezar(x, 'top-go')}
+      ${htmlSub(x, 'top')}${i ? '' : btnEmpezar(x, 'top-go')}
     </div>`;
   };
-  const vacias = Array.from({ length:top.length || hechas ? libres : 0 }, (_, i) => `<button class="tr top-t top-v" data-a="topAbrir"><span class="top-n" aria-hidden="true">${top.length + i + 1}</span><span class="tb"><span class="tt">Elegir otra tarea</span></span>${ic('circlePlus')}</button>`).join('');
+  // Lo ya hecho no ocupa lugar: mientras haya menos de dos pendientes, se puede agregar otra.
+  const agregar = total && top.length < MAX_TOP ? `<button class="tr top-t top-v" data-a="topAbrir"><span class="top-n" aria-hidden="true">${top.length ? top.length + 1 : ''}</span><span class="tb"><span class="tt">Agregar otra tarea</span></span>${ic('circlePlus')}</button>` : '';
   const cero = top.length || hechas ? '' : `<div class="hoy-cero"><p>Elige hasta dos tareas para hoy y empieza por la primera.</p><button class="btn pri" data-a="topAbrir">${ic('plus')}Elegir prioridades</button></div>`;
-  return `<div class="sec-g"><h2>${total === MAX_TOP || !total ? `Mis ${MAX_TOP} prioridades` : total === 1 ? 'Mi prioridad' : `Mis ${total} prioridades`}</h2>${hechas ? `<span class="n">${hechas} de ${total} ${total === 1 ? 'hecha' : 'hechas'}</span>` : ''}<span class="sp"></span>${total ? '<button class="lnk2" data-a="topAbrir">Cambiar</button>' : ''}</div>
-    <div class="group top-l" data-list="top">${top.map(fila).join('')}${vacias}${!top.length && hechas && !libres ? '<div class="empty">Terminaste tus prioridades de hoy.</div>' : ''}</div>${cero}`;
+  return `<div class="sec-g"><h2>${total === MAX_TOP || !total ? `Mis ${MAX_TOP} prioridades` : total === 1 ? 'Mi prioridad' : `Mis ${total} prioridades`}</h2>${hechas ? `<span class="n">${hechas} ${hechas === 1 ? 'hecha' : 'hechas'}</span>` : ''}<span class="sp"></span>${total ? '<button class="lnk2" data-a="topAbrir">Cambiar</button>' : ''}</div>
+    <div class="group top-l" data-list="top">${top.map(fila).join('')}${!top.length && hechas ? '<div class="empty">Terminaste tus prioridades de hoy.</div>' : ''}${agregar}</div>${cero}`;
 }
 // Hoja para elegir y ordenar las principales. Una tarea que no era de hoy pasa a hoy al elegirla.
 function htmlTopSheet() {
@@ -7327,9 +7373,9 @@ function htmlAgenda(ts, habs) {
     const x = t || hb, s = h ? hm2min(h) : 0, abre = `data-a="${t ? 'abrir' : 'habAbrir'}" data-id="${x.id}"`;
     const ck = hb ? `data-a="habCk" data-d="${hoy()}"` : `data-a="${ok ? 'reabrir' : 'ck'}"`;
     const pie = hb ? ['Hábito', hb.regla].filter(Boolean).map(esc).join(' · ') : [dur ? txtHM(dur) : '', !dur && (x.proyecto || '')].filter(Boolean).map(esc).join(' · ');
-    return `<div class="ag-r ${h ? '' : 'sh'} ${ok ? 'hecha' : ''} ${h && s < ahora ? 'pas' : ''}" ${abre}>
+    return `<div class="ag-r ${h ? '' : 'sh'} ${ok ? 'hecha' : ''} ${h && s < ahora ? 'pas' : ''} ${t && !ok ? conSub(t) : ''}" ${abre}>
       <button class="ck ag-ck ${ok ? 'on' : ''}" ${ck} data-id="${x.id}" aria-label="${ok ? 'Desmarcar' : hb ? 'Cumplir hábito' : 'Marcar como hecha'}: ${esc(x.titulo)}">${ic('check')}</button>
-      ${h ? `<time>${horaTxt(h)}</time>` : ''}<div class="ag-t" ${abre} role="button" tabindex="0"><span class="tt">${esc(x.titulo)}</span>${pie ? `<small class="mt">${pie}</small>` : ''}</div></div>`;
+      ${h ? `<time>${horaTxt(h)}</time>` : ''}<div class="ag-t" ${abre} role="button" tabindex="0"><span class="tt">${esc(x.titulo)}</span>${pie ? `<small class="mt">${pie}</small>` : ''}</div>${t && !ok ? htmlSub(t, 'ag') : ''}</div>`;
   };
   // Lo que ya pasó se pliega: la vista empieza en «Ahora». Dice cuánto falta por marcar.
   const antes = it.filter(x => hm2min(x.h) < ahora), luego = it.filter(x => hm2min(x.h) >= ahora), faltan = antes.filter(x => !x.ok).length;
@@ -7366,7 +7412,7 @@ function renderHoy() {
   const zResto = pliega('resto', desk() ? 'Otras tareas de hoy' : 'Otras tareas', filas.length, `<div class="group" data-list="resto">${pocas('resto', filas).map(t => filaHoy(t, mv)).join('') || `<div class="empty">${nada}</div>`}</div>${htmlTodo('resto', filas)}${desk() ? '' : `<div class="plg-m">${agregar}</div>`}`, desk() || !top.length, desk() ? agregar : '');
 
   // ----- Quedaron pendientes (días anteriores sin completar): se ven 3 y el resto al pedirlo -----
-  const filaDec = x => `<div class="tr dec ${area(x.area) ? 'ca' : ''}" style="--a:${colorA(x.area)}" data-a="abrir" data-id="${x.id}"><div class="tb" data-a="abrir" data-id="${x.id}" role="button" tabindex="0"><div class="tt">${esc(x.titulo)}</div><div class="mt">${metaCorta(x, 2)}</div></div><button class="qk pri" data-a="pendDest" data-v="hoy" data-id="${x.id}" aria-label="Pasar a hoy: ${esc(x.titulo)}">Hoy</button><button class="ck" data-a="ck" data-id="${x.id}" aria-label="Marcar como hecha: ${esc(x.titulo)}">${ic('check')}</button></div>`;
+  const filaDec = x => `<div class="tr dec ${area(x.area) ? 'ca' : ''} ${conSub(x)}" style="--a:${colorA(x.area)}" data-a="abrir" data-id="${x.id}"><div class="tb" data-a="abrir" data-id="${x.id}" role="button" tabindex="0"><div class="tt">${esc(x.titulo)}</div><div class="mt">${metaCorta(x, 2)}</div></div><button class="qk pri" data-a="pendDest" data-v="hoy" data-id="${x.id}" aria-label="Pasar a hoy: ${esc(x.titulo)}">Hoy</button><button class="ck" data-a="ck" data-id="${x.id}" aria-label="Marcar como hecha: ${esc(x.titulo)}">${ic('check')}</button>${htmlSub(x, 'dec')}</div>`;
   const ANT_VIS = 3, antVis = ui.antTodas ? ant : ant.slice(0, ANT_VIS);
   const zAnt = !ant.length ? '' : pliega('ant', 'Quedaron pendientes', ant.length, `<div class="group">${antVis.map(filaDec).join('')}</div>
     ${ant.length > ANT_VIS ? `<button class="btn full ant-mas" data-a="antTodas" aria-expanded="${!!ui.antTodas}">${ui.antTodas ? 'Ver menos' : `Ver todas (${ant.length})`}</button>` : ''}`, false, '<button class="lnk2" data-a="repaso">Repasar</button>');
@@ -7508,7 +7554,7 @@ function tareasCol(k) {
   if (k === 'hecho') { const s0 = addDays(hoy(), -DIAS_TAREAS_HECHAS); return porVerbo(ts.filter(t => diaDeISO(t.hecho) >= s0).sort((a, b) => b.hecho.localeCompare(a.hecho)).slice(0, 40), 'hecho'); }
   return porVerbo(ts);
 }
-// Una misma fila para el teléfono y la computadora. La del marcapáginas va en gris y con su botón para empezar.
+// Una misma fila para el teléfono y la computadora. La del marcapáginas va en blanco con filo negro; en el teléfono lleva su botón para empezar.
 function cardK(t, col, ahora) {
   const k = destinoDe(t), hecha = k === 'hecho', ps = pasosDe(t), sig = pasoSig(t), dk = desk(), es = t === ahora;
   const m = [];
@@ -7522,7 +7568,7 @@ function cardK(t, col, ahora) {
   }
   const avance = ps.length && !hecha ? `<div class="kc-p">${pasosOk(t)} de ${ps.length} ${dk && !es ? 'pasos' : 'pasos completos'}</div>` : '';
   const ck = hecha ? `<button class="ck on" data-a="spReabrir" data-id="${t.id}" aria-label="Reabrir: ${esc(t.titulo)}">${ic('check')}</button>` : `<button class="ck" data-a="ck" data-id="${t.id}" aria-label="Marcar como hecha: ${esc(t.titulo)}">${ic('check')}</button>`;
-  const accion = es ? (dk ? `<button class="kc-go" data-a="comenzar" data-id="${t.id}" aria-label="Empezar: ${esc(sig ? sig.x : t.titulo)}">${ic('play', 'fill')}</button>` : btnEmpezar(t, 'kc-goa', sig && sig.x))
+  const accion = es ? (dk ? '' : btnEmpezar(t, 'kc-goa', sig && sig.x))
     : k === 'pausa' ? `<button class="kc-re" data-a="reanudar" data-id="${t.id}">Reanudar</button>` : '';
   return `<div class="kc ${hecha ? 'hecha' : ''} ${es ? 'ahora' : ''}" data-id="${t.id}" data-a="abrir" data-drag>${es ? MP : ''}${ck}
     <div class="kc-x"><div class="kc-t" data-a="abrir" data-id="${t.id}" role="button" tabindex="0" aria-label="${esc(t.titulo)}. Abrir detalle">${esc(t.titulo)}</div>${m.length ? `<div class="kc-m">${m.filter(Boolean).map(x => `<span>${x}</span>`).join('')}</div>` : ''}${avance}</div>${accion}</div>`;
@@ -8187,10 +8233,11 @@ function ayuda(k) {
       ['sparkle', 'Ordenar', 'Foco separa cada pensamiento y distingue tareas, problemas, preocupaciones, dudas e ideas.'],
       ['arrowR', 'Siguiente paso', 'Convierte cualquier paso en tarea y sácalo de tu cabeza al instante. También puedes seleccionar una parte del texto y crear la tarea con ella.']] },
     hoy:{ d:'Lo que toca hoy: tus dos prioridades, las demás tareas y tu agenda.', p:[
-      ['star', 'Mis 2 prioridades', 'Elige hasta dos (Foco te sugiere cuáles) y arrástralas desde su número para cambiar el orden. Si completas una, sube la siguiente.'],
+      ['star', 'Mis 2 prioridades', 'Elige hasta dos (Foco te sugiere cuáles) y arrástralas desde su número para cambiar el orden. Si completas una, sube la siguiente y puedes agregar otra.'],
       ['play', 'Marcapáginas y Empezar', 'El marcapáginas naranja y el fondo cálido señalan lo que sigue. «Empezar» abre el enfoque y arranca el reloj.'],
       ['list', 'Otras tareas', 'Las de hoy que no tienen hora. Se ven tres y el resto con «Ver más». Para cambiar el orden, arrastra una tarea (en el teléfono, desde los puntos o manteniéndola presionada).'],
       ...(desk() ? [['briefcase', 'Ver solo Trabajo', 'Está en los tres puntos de arriba. Muestra solo lo de Trabajo.']] : []),
+      ['listo', 'Subtareas', 'Las tareas con subtareas llevan un desplegable. Ábrelo para verlas, marcarlas o cambiar su orden desde los puntos.'],
       ['repeat', 'Hábitos', 'Están en la Agenda, con la palabra «Hábito». Al marcarlos aquí cuentan para tu semana y tu constancia.'],
       ['cal', 'Agenda', 'Tus tareas con hora y todos tus hábitos de hoy. Una línea indica la hora actual y lo que ya pasó se pliega en «Más temprano».'],
       ['refresh', 'Quedaron pendientes', 'Lo de días anteriores. Con «Repasar» decides una tarea a la vez: hoy, mañana, algún día o ya hecha.'],
@@ -9311,7 +9358,7 @@ const ACT = {
   },
   tabVer:el => { ui.tabVer = el.dataset.v; ui.colIr = true; render(); window.scrollTo(0, 0); },
   colPaso:el => { const i = COLS.findIndex(c => c.k === ui.col) + +el.dataset.v; ACT.colGo({ dataset:{ v:COLS[(i + COLS.length) % COLS.length].k } }); },
-  hoyVer:el => { ui.hoyVer = el.dataset.v; renderVista(); window.scrollTo(0, 0); },
+  hoyVer:el => { cerrarSubs(); ui.hoyVer = el.dataset.v; renderVista(); window.scrollTo(0, 0); },
   agAdd:() => abrirSheet({ k:'captura', estado:'hoy' }),
   buscar:() => {
     if (ui.buscaAb || ui.q) { ui.buscaAb = false; ui.q = ''; $('#tabQ').value = ''; render(); return; }
@@ -10019,8 +10066,10 @@ function colocar(st) {
   const el = document.elementFromPoint(st.x, st.y); if (!el) return;
   // En el espacio vacío de una columna, cuenta la columna.
   const bajo = st.enBoard && el.id === 'board' && $$('.col', el).find(c => { const r = c.getBoundingClientRect(); return st.x >= r.left && st.x <= r.right; });
-  const zona = bajo || el.closest('.col'), list = el.closest('[data-list]') || (zona && $('[data-list]', zona));
+  const zona = bajo || el.closest('.col'); let list = el.closest('[data-list]') || (zona && $('[data-list]', zona));
   if (!list) return;
+  // Al pasar sobre las subtareas abiertas de otra tarea, cuenta la lista que las contiene.
+  if (/^sub-/.test(list.dataset.list) && list.dataset.list !== st.origen) { list = list.parentElement.closest('[data-list]'); if (!list) return; }
   if (!st.enBoard && list.dataset.list !== st.origen && !(/^hab-/.test(list.dataset.list) && /^hab-/.test(st.origen))) return; // fuera del Tablero cada lista se ordena por separado
   $$('.dz.over').forEach(c => c.classList.remove('over')); if (list.dataset.list !== st.origen) list.classList.add('dz', 'over');
   $$('.col.over').forEach(c => c.classList.remove('over'));
@@ -10142,6 +10191,7 @@ function soltarHabito(id, k, ids) {
 }
 function soltar(id, destino, ids, el) {
   if (/^hab-/.test(destino)) { soltarHabito(id, destino.slice(4), ids); return; }
+  if (/^sub-/.test(destino)) { ordenarSub(destino.slice(4), ids); return; }
   if (destino === 'resto') { guardarOrdenHoy(ids); registrarOrdenDia('hoy'); renderVista(); return; }
   const t = byId(id); if (!t) return;
   if (destino === 'top') { guardarTop(hoy(), ids); registrarOrdenDia('hoy'); renderVista(); return; }
@@ -10234,7 +10284,7 @@ document.addEventListener('contextmenu', e => { if (e.target.closest('[data-drag
     if (sw && sw.on) return; // Ignora un segundo dedo mientras se desliza
     if ((D.st && (D.st.lifted || D.st.grip)) || D.sheetDrag || e.touches.length !== 1) { if (sw && !sw.on) limpiar(); return; }
     const el = e.target.closest('.tr[data-swipe="1"]');
-    if (!el || el.classList.contains('out') || el.classList.contains('done') || e.target.closest('button,input,textarea,[data-grip]')) return;
+    if (!el || el.classList.contains('out') || el.classList.contains('done') || e.target.closest('button,input,textarea,[data-grip],.hs')) return;
     const p = e.touches[0];
     sw = { el, tid:p.identifier, x0:p.clientX, y0:p.clientY, dx:0, on:false, bg:null };
   }, { passive:true });
@@ -10306,13 +10356,14 @@ const SUAVE = 'cubic-bezier(.2,0,0,1)';
 function filasVisibles() {
   const m = new Map();
   $$('.view.on [data-id], #sheet.on [data-id]').forEach(n => {
+    if (n.closest('.hs')) return; // se mueven junto con su tarea
     if (n.parentElement.closest(`[data-id="${CSS.escape(n.dataset.id)}"]`)) return;
     const l = n.closest('[data-list]'), k = `${n.dataset.id}|${l ? l.dataset.list : n.classList[0]}`;
     const r = n.getBoundingClientRect();
     if (r.height && !m.has(k)) m.set(k, { n, r });
   });
   // Los títulos de cada grupo suben junto con sus filas, para que nada se encime.
-  $$('.view.on .sec-t, .view.on summary').forEach(n => {
+  $$('.view.on .sec-t, .view.on summary:not(.hs > summary)').forEach(n => {
     const r = n.getBoundingClientRect(), k = `titulo|${(n.firstChild || n).textContent.trim()}`;
     if (r.height && !m.has(k)) m.set(k, { n, r, titulo:true });
   });

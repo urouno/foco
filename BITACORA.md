@@ -1,5 +1,10 @@
 # Bitácora de Foco (lo más nuevo arriba)
 
+## 2026-12-30 · Claude Code (agregar tras completar y subtareas en Hoy)
+- Hecho: al completar una prioridad aparece «Agregar otra tarea» (el tope de dos cuenta solo las pendientes); en el Tablero de escritorio se quitó la bolita ▶; en Hoy (prioridades, otras, pendientes y Agenda) las subtareas van en un desplegable que empieza cerrado, sin marcapáginas, y se ordenan desde los puntos o con flechas del teclado. Caché v119.
+- Probado en navegador con datos inventados (320, 390, 1024 y 1440 px, claro y oscuro, con y sin animaciones). No se tuvo a la vista `diseno-ux.md` (solo está en la Mac). Falta: probar en iPhone.
+- Subido a GitHub: sí, a `main`.
+
 ## 2026-12-30 · Claude Code (dos prioridades y menús)
 - Hecho: hasta dos prioridades por día (si había una tercera pendiente, pasa a «Otras tareas»); en Tablero, la prioridad va en blanco con filo negro y marcapáginas más pequeño; barra lateral: Enfoque, Progreso, Bandeja; en el teléfono, los tres puntos de Hoy llevan Enfoque y ya no «Cerrar el día» (sigue en Agenda) ni «Ver solo Trabajo» (sigue en escritorio). Caché v118.
 - Probado en navegador con datos inventados (390 y 1440 px, claro y oscuro). No se tuvo a la vista `diseno-ux.md` (solo está en la Mac). Falta: probar en iPhone.
@@ -42,12 +47,6 @@
 
 ## 2026-12-24 · Claude Code (festejo de hábitos y orden del Tablero)
 - Hecho: al marcar un hábito, destello con chispas alrededor de la casilla (apagado en Modo calma). Tablero: lo más nuevo arriba y juntas las tareas que empiezan con la misma palabra; arrastrar solo cambia de columna. Caché v110.
-- Falta: probar en iPhone.
-- Subido a GitHub: sí, a `main`.
-
-## 2026-12-24 · Claude Code (animaciones, ritmo más calmado)
-- Hecho: «Deshacer», marca de sección, botón y entrada de secciones un poco más lentas (300 a 340 ms; botón 240 ms); caché v109. Arrastrar y cifras sin cambio.
-- Hecho además: al completar o borrar, lo de abajo sube suavemente; la tarea nueva aparece poco a poco; las barras de Progreso crecen al entrar.
 - Falta: probar en iPhone.
 - Subido a GitHub: sí, a `main`.
 
