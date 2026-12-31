@@ -3893,6 +3893,88 @@ body:not(#z) .ps-r.drag-ghost::before{display:none}
 body:not(#z) .ps-r.drag-ghost .grip{width:44px;height:44px;margin:0 -11px 0 0;border:0;background:none}
 body:not(#z) .hoy-a .plg-b .tr.con-sub > .grip{top:28px}
 @media (prefers-reduced-motion:reduce){body:not(#z) .hs > summary .chev{transition:none}}
+/* ===== v121: textura, proyectos con ícono y ficha, y momentos de Hábitos ===== */
+/* Textura fija: marcapáginas, círculos y líneas en tinta casi transparente, detrás del encabezado y del menú */
+:root{--tex:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27132%27 height=%27112%27 fill=%27none%27 stroke=%27%23000%27 stroke-width=%271.6%27%3E%3Cpath d=%27M14 12h18v28l-9-7-9 7zM80 66h18v28l-9-7-9 7z%27/%3E%3Ccircle cx=%2766%27 cy=%2722%27 r=%279%27/%3E%3Ccircle cx=%2766%27 cy=%2722%27 r=%273%27/%3E%3Ccircle cx=%2728%27 cy=%2782%27 r=%2711%27/%3E%3Cpath d=%27M100 14h18M100 21h18M100 28h11M52 58l8 8 14-15M112 104a18 18 0 0 1 18-18M46 100h16M46 107h10%27/%3E%3C/svg%3E");--tex-o:.075}
+:root[data-theme="dark"]{--tex-o:.1}
+body:not(#z) #hdr::before,body:not(#z) #tabs::before{content:"";display:block;position:absolute;inset:0;z-index:-1;pointer-events:none;background:var(--ink);opacity:var(--tex-o);border:0;border-radius:0;width:auto;height:auto;transform:none;
+-webkit-mask-image:var(--tex),linear-gradient(180deg,#000 35%,transparent);-webkit-mask-size:132px 112px,100% 100%;-webkit-mask-composite:source-in;mask-image:var(--tex),linear-gradient(180deg,#000 35%,transparent);mask-size:132px 112px,100% 100%;mask-composite:intersect}
+body:not(#z) #tabs::before{-webkit-mask-image:var(--tex),linear-gradient(0deg,#000 35%,transparent);mask-image:var(--tex),linear-gradient(0deg,#000 35%,transparent)}
+@media (prefers-contrast:more){:root{--tex-o:0!important}}
+@media (max-width:1023px){body:not(#z) #tabs::before{opacity:calc(var(--tex-o)*.7)}}
+/* Hábitos: cada momento del día, con su fondo */
+:root{--h-m:#FEF9E9;--h-t:#EEF7F7;--h-n:#F2F1FB;--h-x:#F6F6F5;--hn-m:#6B5000;--hn-t:#1F5A62;--hn-n:#46408C;--hn-x:#55504A}
+:root[data-theme="dark"]{--h-m:#25210F;--h-t:#142325;--h-n:#1E1D2E;--h-x:#1E1E1D;--hn-m:#E8CB6E;--hn-t:#8FD0D9;--hn-n:#BDB6F5;--hn-x:#CFC8BF}
+body:not(#z) .hab-grp{--h:var(--h-x);--hn:var(--hn-x);background:var(--h);border-radius:16px;margin:0 -12px 12px;padding:6px 12px 2px}
+body:not(#z) .hab-grp[data-m="m"]{--h:var(--h-m);--hn:var(--hn-m)}
+body:not(#z) .hab-grp[data-m="t"]{--h:var(--h-t);--hn:var(--hn-t)}
+body:not(#z) .hab-grp[data-m="n"]{--h:var(--h-n);--hn:var(--hn-n)}
+body:not(#z) .hab-grp .hab-gh{border:0;color:var(--hn);font-weight:700;padding:8px 0 2px}
+body:not(#z) .hab-grp .hab-gh svg.i{color:var(--hn)}
+body:not(#z) .hab-grp .hab-r{background:none;border-bottom:0;border-top:1px solid color-mix(in srgb,var(--hn) 14%,transparent)}
+body:not(#z) .hab-grp .hab-r:first-child{border-top-color:transparent}
+body:not(#z) .hab-grp .hab-d:not(.on):not(.off){background:color-mix(in srgb,var(--bg) 60%,transparent)}
+body:not(#z) .hab-grp .hab-r.sel{background:color-mix(in srgb,var(--hn) 10%,transparent)}
+/* Proyectos: ícono, avance bajo el nombre y puntos para mover */
+body:not(#z) .sp-l summary{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+body:not(#z) .sp-l summary > .chev{flex:none}
+body:not(#z) .sp-ic{width:23px;height:23px;flex:none;color:var(--ink)}
+body:not(#z) .sp-g > summary > .sp-ic{width:25px;height:25px}
+body:not(#z) .sp-n{min-width:0;overflow-wrap:anywhere;padding:10px 0;font-size:18px}
+body:not(#z) .sp-n .sp-bar{width:min(120px,100%);height:4px;margin-top:7px}
+body:not(#z) .sp-p[open] > summary .sp-n .sp-bar{display:none}
+body:not(#z) .sp-l summary .grip{position:relative;width:34px;height:48px;margin:0 -8px 0 -6px;padding:0;border:0;background:none;opacity:.9;color:var(--mut2)}
+body:not(#z) .sp-l summary .grip::after{content:"";position:absolute;inset:0 -5px}
+body:not(#z) .sp-l summary .grip svg.i{width:18px;height:18px}
+@media (hover:hover) and (min-width:1024px){body:not(#z) .sp-l [data-drag] > summary{cursor:grab}}
+body:not(#z) .sp-ss > .sp-p.ph,body:not(#z) .sp-gb > .sp-p.ph,body:not(#z) .sp-gs > .sp-g.ph{border-radius:12px}
+body:not(#z) .sp-p.drag-ghost,body:not(#z) .sp-g.drag-ghost{background:var(--bg);border:1px solid var(--ln2);border-radius:14px;padding:0 12px;list-style:none}
+body:not(#z) .drag-ghost > summary{display:flex;align-items:center;gap:10px;min-height:60px;list-style:none}
+body:not(#z) .drag-ghost > summary::-webkit-details-marker{display:none}
+body:not(#z) .sp-g.meta{outline:2px dashed var(--ink);outline-offset:-2px}
+body:not(#z) .sp-gb.dz.over,body:not(#z) .sp-ss.dz.over{background:none;outline-color:var(--ln2)}
+body:not(#z) .sp-gb > .sp-p:first-child{border-top:1px solid var(--ln)}
+body:not(#z) .sp-sg.vac{display:none}
+body.dragging:not(#z) .sp-sg.vac{display:block}
+/* Estado de cada tarea, con el color de su lista del Tablero */
+body:not(#z) .sp-tm{display:flex;flex-direction:column;align-items:flex-end;gap:1px;font-size:14px;line-height:1.3;--c:var(--mut)}
+body:not(#z) .sp-tm b{font-weight:700;color:var(--c)}
+body:not(#z) .sp-tm small{font-size:13px;color:var(--mut)}
+body:not(#z) .sp-tm small.tarde{color:var(--hot)}
+body:not(#z) .sp-tm[data-est="proceso"]{--c:var(--n-cur)}
+body:not(#z) .sp-tm[data-est="prox"]{--c:var(--n-pro)}
+body:not(#z) .sp-tm[data-est="algun"]{--c:var(--n-alg)}
+body:not(#z) .sp-tm[data-est="pausa"]{--c:var(--n-pau)}
+body:not(#z) .sp-tm[data-est="hecho"]{--c:var(--n-hec)}
+/* Página de un proyecto: notas y enlaces fijos */
+body:not(#z) .fi{background:var(--sf);border-radius:16px;padding:14px 16px 4px;margin:0 0 20px}
+body:not(#z) .fi-h{display:block;font:700 15px/1.3 var(--ff);color:var(--mut);margin:0}
+body:not(#z) .fi-tx{display:block;width:100%;min-height:44px;border:0;border-radius:0;background:none;box-shadow:none;outline:0;resize:none;color:var(--ink);font:400 17px/1.5 var(--ff);padding:6px 0 12px;margin:0 0 8px;overflow:hidden}
+body:not(#z) .fi-tx::placeholder{color:var(--mut2);opacity:1}
+body:not(#z) .fi-tx:focus{box-shadow:0 1px 0 var(--ink)}
+body:not(#z) .fi-l{display:flex;align-items:center;border-bottom:1px solid var(--ln)}
+body:not(#z) .fi-l a{flex:1;min-width:0;display:flex;align-items:center;gap:12px;min-height:58px;padding:9px 0;color:var(--ink);text-decoration:none}
+body:not(#z) .fi-l a svg.i{width:22px;height:22px;flex:none}
+body:not(#z) .fi-n{min-width:0;font:600 16px/1.3 var(--ff);overflow-wrap:anywhere}
+body:not(#z) .fi-n small{display:block;font:400 14px/1.35 var(--ff);color:var(--mut)}
+body:not(#z) .fi-l .ib{margin-right:-10px;color:var(--mut)}
+body:not(#z) .fi-l .ib svg.i{width:19px;height:19px}
+body:not(#z) .fi .mas{min-height:52px;margin:0;font-size:16px}
+@media (max-width:1023px){body:not(#z).proy-pag .hd-t #hTitle{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.2;overflow-wrap:anywhere}body:not(#z).proy-pag .hd-r{align-items:center}}
+body:not(#z) .sp-p.uno{border-bottom:0;margin-top:8px}
+body:not(#z) .sp-p.uno .sp-av{margin-left:0}
+body:not(#z) .rad > svg.i{width:22px;height:22px;flex:none}
+@media (hover:hover){body:not(#z) .fi-l a:hover .fi-n{text-decoration:underline;text-underline-offset:3px}}
+@media (min-width:1024px){
+body:not(#z) .hab-grp{margin:0 -16px 14px;padding:6px 16px 2px}
+body:not(#z) .sp-l{max-width:none}
+body:not(#z) .fi{padding:18px 20px 6px}
+/* Progreso: las mismas pestañas subrayadas que en el teléfono */
+body:not(#z) .seg.pest4{display:flex;width:100%;gap:26px;border-bottom:1px solid var(--ln);margin-bottom:14px}
+body:not(#z) .seg.pest4 button{border-radius:0;min-height:48px;padding:0;font-size:17px}
+body:not(#z) .seg.pest4 button.on{background:none;color:var(--ink)}
+body:not(#z) .seg.pest4 button.on::before{display:block}
+}
 /* fin Marcapáginas */
 </style>
 </head>
@@ -4100,6 +4182,7 @@ Object.assign(IC, {
   folderPlus:'<path d="M12 10v6M9 13h6M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.900a2 2 0 0 1-1.690-.9L9.600 3.900A2 2 0 0 0 7.930 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/>',
   layers:'<path d="m12.830 2.180a2 2 0 0 0-1.660 0L2.600 6.080a1 1 0 0 0 0 1.830l8.580 3.910a2 2 0 0 0 1.660 0l8.580-3.900a1 1 0 0 0 0-1.830Z"/><path d="m22 12.500-9.170 4.160a2 2 0 0 1-1.660 0L2 12.500"/><path d="m22 17.500-9.170 4.160a2 2 0 0 1-1.660 0L2 17.500"/>',
   cal:'<path d="M8 2v4M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/>', listo:'<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>',
+  link:'<path d="M10 13a5 5 0 0 0 7.540.540l3-3a5 5 0 0 0-7.070-7.070l-1.720 1.710"/><path d="M14 11a5 5 0 0 0-7.540-.540l-3 3a5 5 0 0 0 7.070 7.070l1.710-1.710"/>',
   inbox:'<path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.450 5.110 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.450-6.890A2 2 0 0 0 16.760 4H7.240a2 2 0 0 0-1.790 1.110Z"/>',
   moon:'<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>', bars:'<path d="M5 20v-6M12 20V10M19 20V4"/>', chart:'<path d="M5 20v-6M12 20V10M19 20V4"/>',
   textos:'<path d="M4 6h16M4 12h12M4 18h9"/>', play:'<path d="M6 4.500v15a.8.8 0 0 0 1.200.7l12.500-7.500a.8.8 0 0 0 0-1.400L7.200 3.800A.8.8 0 0 0 6 4.500Z"/>', filter:'<path d="M22 3H2l8 9.460V19l4 2v-8.540Z"/>'
@@ -4190,6 +4273,7 @@ function migrar() {
     let n = 0; x.ids = x.ids.filter(id => { const t = (S.tareas || []).find(y => y.id === id); return !t || t.borrado || t.estado === 'hecho' || ++n <= 2; });
   });
   if (!Array.isArray(S.habitos)) S.habitos = [];
+  if (!Array.isArray(S.fichas)) S.fichas = [];
   S.habitos.forEach(h => {
     if (!h.reg || typeof h.reg !== 'object') h.reg = {};
     if (!h.tipo) h.tipo = 'accion';
@@ -4217,7 +4301,7 @@ function migrar() {
   (S.backlog || []).forEach(b => { if (b && b.tipo !== 'idea') b.tipo = 'idea'; });
   S.esquema = ESQUEMA;
 }
-S = Object.assign({ tareas:[], habitos:[], sesiones:[], ajustes:defAjustes(), cola:[], timer:null, conn:{ url:'', clave:'' }, ultSync:'', lvlVisto:1, diaRoll:'', mente:[], menteBor:'', backlog:[], hist:{} }, S);
+S = Object.assign({ tareas:[], habitos:[], sesiones:[], ajustes:defAjustes(), cola:[], timer:null, conn:{ url:'', clave:'' }, ultSync:'', lvlVisto:1, diaRoll:'', mente:[], menteBor:'', backlog:[], fichas:[], hist:{} }, S);
 if (!S.hist || typeof S.hist !== 'object') S.hist = {};
 S.ajustes = suavizarAreas(Object.assign(defAjustes(), S.ajustes));
 migrar();
@@ -4381,7 +4465,7 @@ function saltarRec(t) {
 /* ================= Sincronización con Google Sheets ================= */
 /* Lo que llega de la hoja viene de fuera: en ids, fechas, horas y demás datos se quitan los signos con los que se podría
    meter código en la página. Los textos que tú escribes se conservan completos (se protegen al mostrarlos). */
-const TEXTO_LIBRE = new Set(['titulo', 'texto', 'detalle', 'regla', 'resumen', 'x', 'n', 'tema', 'tareaTitulo', 'proyecto', 'proyectos', 'verbos', 'espera', 'resultado', 'notas', 'pospuestas', 'valor']);
+const TEXTO_LIBRE = new Set(['titulo', 'texto', 'detalle', 'regla', 'resumen', 'x', 'n', 'tema', 'tareaTitulo', 'proyecto', 'proyectos', 'verbos', 'espera', 'resultado', 'notas', 'pospuestas', 'valor', 'url']);
 const sanear = (v, k = '') => typeof v === 'string' ? (k === 'c' ? (/^#[0-9a-f]{3,8}$/i.test(v) ? v : PALETA[0]) : TEXTO_LIBRE.has(k) ? v : v.replace(/[<>"'`&]/g, ''))
   : Array.isArray(v) ? v.map(x => sanear(x, k))
   : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).filter(([q]) => q !== '__proto__').map(([q, x]) => [sanear(q), sanear(x, q)])) : v;
@@ -4574,12 +4658,12 @@ function programarWidget(ya) {
   if (ya) f(); else widgetT = setTimeout(f, 1500);
 }
 // Al salir de Foco (cambiar de app, bloquear el teléfono): guarda y envía ya, para que el widget lo vea.
-function alSalir() { guardarYa(); programarWidget(true); if (S.cola.length && S.conn.url) sincronizar(false, true); }
+function alSalir() { flushDebs('ficha:'); guardarYa(); programarWidget(true); if (S.cola.length && S.conn.url) sincronizar(false, true); }
 
 /* ================= Avisos del sistema =================
    Los genera la propia app mientras está abierta (en la computadora, también en segundo plano).
    Con Foco cerrado, el iPhone no deja que una página web los programe. */
-const avisos = { ts:[] };
+const avisos = { ts:[], q:[], ult:0 };
 // Tipos de aviso: qué datos puede llevar su texto, un ejemplo para la vista previa y su texto en cada estilo [título, mensaje].
 const AVISO_TIPOS = {
   tarea:{ n:'Empieza una tarea', v:['nombre', 'tarea', 'hora'], ej:{ tarea:'Enviar propuesta', hora:'10:00–10:45' },
@@ -4652,14 +4736,24 @@ async function sincronizarAvisoSW() {
     if (r && r.periodicSync) { if (on) await r.periodicSync.register('foco-plan', { minInterval:3600e3 }); else await r.periodicSync.unregister('foco-plan'); }
   } catch (e) {}
 }
+// Entrega lo que ya tocaba. Los relojes del navegador se atrasan si el equipo se duerme o la app queda detrás: lo de hace
+// más de 15 minutos ya no se avisa.
+function revisarAvisos() {
+  const n = Date.now(), ya = avisos.q.filter(x => x.ms <= n); if (!ya.length) return;
+  avisos.q = avisos.q.filter(x => x.ms > n);
+  if (avisosOn()) ya.forEach(x => { if (n - x.ms < 15 * 60e3) x.fn(); });
+}
 function programarAvisosYa() {
-  avisos.ts.forEach(clearTimeout); avisos.ts = [];
+  revisarAvisos(); // antes de volver a armar la lista, para no perder uno que toca justo ahora
+  avisos.ts.forEach(clearTimeout); avisos.ts = []; avisos.q = []; avisos.ult = Date.now();
   sincronizarAvisoSW();
   if (!avisosOn()) return;
   const c = avisoCfg(), ahora = Date.now(), lim = ahora + 20 * 3600e3;
-  const en = (ms, fn) => { if (ms > ahora + 500 && ms < lim) avisos.ts.push(setTimeout(fn, ms - ahora)); };
-  // Con Foco a la vista ya suena y se ve el cambio: el aviso es para cuando estás en otra cosa.
+  const en = (ms, fn) => { if (ms > ahora && ms < lim) { avisos.q.push({ ms, fn }); avisos.ts.push(setTimeout(revisarAvisos, ms - ahora + 20)); } };
+  // Con Foco a la vista, el enfoque ya suena y se ve el cambio; lo demás se avisa dentro de la app, con sonido, en lugar de una notificación.
   const aLaVista = () => document.visibilityState === 'visible' && document.hasFocus();
+  const avisarT = (tipo, d, tag, ver) => { if (!aLaVista()) { avisar(tipo, d, tag); return; } sonido('aviso'); toast(avisoTexto(tipo, d)[0], 'Ver', ver, 'bell'); };
+  const sigue = b => { const t = byId(b.id); return !t || (t.estado !== 'hecho' && !t.borrado); }; // la tarea pudo cambiar mientras tanto
   if (c.fase || c.descanso) {
     const t = T(), x = byId(t.tareaId), nombre = x ? x.titulo : 'Enfoque libre';
     fasesTimer().forEach((p, i, arr) => en(p.fin, () => {
@@ -4672,22 +4766,23 @@ function programarAvisosYa() {
   if (c.planear) {
     const hm = hm2min(c.planHora || '20:00');
     [hoy(), manana()].forEach(d => en(parseYmd(d).getTime() + hm * 60000, () => {
-      if (mananaPlaneada(d) || aLaVista()) return;
-      avisar('planear', {}, 'foco-plan-' + d);
+      if (mananaPlaneada(d)) return;
+      avisarT('planear', {}, 'foco-plan-' + d, () => abrirPlan('manana'));
     }));
   }
   [hoy(), manana()].forEach(d => {
     const base = parseYmd(d).getTime();
     bloquesDe(d).filter(b => !b.ok).forEach(b => {
       const ini = base + b.s * 60000, fin = base + b.e * 60000, rango = `${horaRango(b.s, b.e)}${b.a ? ' · ' + b.a : ''}`;
-      if (c.antes) en(ini - c.antes * 60000, () => avisar('antes', { tarea:b.t, minutos:String(c.antes), hora:rango }, 'foco-t-' + b.id));
-      if (c.inicio) en(ini, () => { if (!aLaVista()) avisar('tarea', { tarea:b.t, hora:rango }, 'foco-t-' + b.id); });
-      if (c.fin) en(fin, () => { const t = byId(b.id); if (t && t.estado !== 'hecho' && !aLaVista()) avisar('fin', { tarea:b.t, hora:rango }, 'foco-t-' + b.id); });
+      const ver = () => { if (byId(b.id)) abrirSheet({ k:'detalle', id:b.id }); };
+      if (c.antes) en(ini - c.antes * 60000, () => { if (sigue(b)) avisar('antes', { tarea:b.t, minutos:String(c.antes), hora:rango }, 'foco-t-' + b.id); });
+      if (c.inicio) en(ini, () => { if (sigue(b)) avisarT('tarea', { tarea:b.t, hora:rango }, 'foco-t-' + b.id, ver); });
+      if (c.fin) en(fin, () => { const t = byId(b.id); if (t && sigue(b)) avisarT('fin', { tarea:b.t, hora:rango }, 'foco-t-' + b.id, ver); });
     });
     if (c.habito) {
       habDeDia(d).filter(h => h.hora && !habCumplido(h, d)).forEach(h => {
         const ini = base + hm2min(h.hora) * 60000;
-        en(ini, () => { if (!habCumplido(h, d) && !aLaVista()) avisar('habito', { habito:h.titulo, hora:horaTxt(h.hora), regla:h.regla || '' }, 'foco-h-' + h.id); });
+        en(ini, () => { if (!habCumplido(h, d) && !h.borrado) avisarT('habito', { habito:h.titulo, hora:horaTxt(h.hora), regla:h.regla || '' }, 'foco-h-' + h.id, () => ir('rutinas')); });
       });
     }
     // Los que tú creas: se muestran aunque tengas Foco a la vista.
@@ -4797,6 +4892,12 @@ function fusionar(j) {
       else return;
       cambio = true;
     } catch (e) {}
+  });
+  // Descripción y enlaces de cada proyecto («ficha:id»).
+  (j.ajustes || []).filter(a => String(a.clave).startsWith('ficha:') && !pendM.has(a.clave)).forEach(a => {
+    const l = S.fichas.find(x => x.id === a.clave.slice(6));
+    if (l && (a.actualizado || '') <= (l.actualizado || '')) return;
+    try { const o = rFicha(leerJ(a.valor)); if (!o || 'ficha:' + o.id !== a.clave) return; if (l) Object.assign(l, o); else if (!o.borrado) S.fichas.push(o); else return; cambio = true; } catch (e) {}
   });
   // Tareas hechas ya descartadas: se suman las de ambos lados; si aquí hay más que en la hoja, se vuelve a enviar.
   (j.ajustes || []).filter(a => String(a.clave).startsWith('hechas:')).forEach(a => {
@@ -6130,10 +6231,49 @@ const icoProy = p => icoElegido(p) || icoAuto(p);
 const areaProy = p => { const q = norm(p), x = (S.ajustes.proyIc || []).find(x => x && norm(x.n) === q); return x && area(x.a) ? x.a : ''; };
 const icoPoner = (p, i, a = areaProy(p)) => { const q = norm(p); S.ajustes.proyIc = [...(S.ajustes.proyIc || []).filter(x => x && norm(x.n) !== q), ...(i || a ? [{ n:p, i:i || '', ...(a ? { a } : {}) }] : [])]; };
 // Grupos de proyectos: {id, n, ps:[{n: proyecto}]} en los ajustes. Un proyecto está en un grupo o en ninguno.
-const gruposP = () => rLista(S.ajustes.grupos).filter(g => g.id && g.n).map(g => ({ id:g.id, n:String(g.n), ps:rLista(g.ps).filter(x => x.n).map(x => ({ n:String(x.n) })) }));
+const gruposP = () => rLista(S.ajustes.grupos).filter(g => g.id && g.n).map(g => ({ id:g.id, n:String(g.n), ...(ICONOS_P.some(i => i.k === g.i) ? { i:g.i } : {}), ps:rLista(g.ps).filter(x => x.n).map(x => ({ n:String(x.n) })) }));
+// Ícono del grupo: el que elegiste o uno según su nombre.
+const icoGrupo = g => { if (g.i) return g.i; const a = icoAuto(g.n || ''); return a === 'folder' ? 'layers' : a; };
 const enGrupo = (g, p) => { const q = norm(p); return g.ps.some(x => norm(x.n) === q); };
 const grupoDeProy = p => gruposP().find(g => enGrupo(g, p));
 const ponerEnGrupo = (p, id) => { const q = norm(p); S.ajustes.grupos = gruposP().map(g => ({ ...g, ps:[...g.ps.filter(x => norm(x.n) !== q), ...(g.id === id ? [{ n:p }] : [])] })); };
+// Orden de los proyectos: el que tú les das al arrastrarlos (ajustes.proyOrd). Los que no has movido van después, en el orden automático.
+function guardarOrdenProy(ns) {
+  const k = new Set(ns.map(norm)), hay = new Set(proyectosGuardados().map(norm));
+  S.ajustes.proyOrd = [...rLista(S.ajustes.proyOrd).filter(x => !k.has(norm(x.n)) && hay.has(norm(x.n))), ...ns.map(n => ({ n }))];
+}
+/* Ficha de cada proyecto: descripción y enlaces fijos. Cada una es una fila de Ajustes («ficha:id»): no hace falta cambiar el Apps Script. */
+const MAX_ENLACES = 20;
+// Solo se aceptan enlaces web; si falta «https://», se agrega.
+const rUrl = v => {
+  let u = String(v || '').trim(); if (!u || u.length > 1000) return '';
+  if (!/^[a-z][a-z\d+.-]*:/i.test(u) || /^[\w-]+(\.[\w-]+)+:\d/.test(u)) u = 'https://' + u;
+  try { const x = new URL(u); return ['http:', 'https:'].includes(x.protocol) && x.hostname.includes('.') && !x.hostname.includes('%') ? x.href : ''; } catch (e) { return ''; }
+};
+const rFicha = o => {
+  if (!o || typeof o !== 'object' || !rId(o.id) || !rTxt(o.n, 60).trim()) return null;
+  return { id:o.id, n:rTxt(o.n, 60).trim(), texto:rTxt(o.texto, MAX_NOTA), links:rLista(o.links).slice(0, MAX_ENLACES).map(x => ({ n:rTxt(x.n, 60).trim(), url:rUrl(x.url) })).filter(x => x.url), creado:rIso(o.creado) || nowISO(), actualizado:rIso(o.actualizado), borrado:!!o.borrado };
+};
+const fichaDe = p => { const q = norm(p).trim(); return S.fichas.filter(f => !f.borrado && norm(f.n).trim() === q).sort((a, b) => (b.actualizado || '').localeCompare(a.actualizado || ''))[0]; };
+const fichaLlena = p => { const f = fichaDe(p); return !!f && !!(f.texto.trim() || f.links.length); };
+function fichaCrear(p) { let f = fichaDe(p); if (!f) S.fichas.push(f = { id:uid(), n:p, texto:'', links:[], creado:nowISO(), actualizado:nowISO(), borrado:false }); return f; }
+function fichaGuardar(f) { f.actualizado = nowISO(); encolar('Ajustes', { clave:'ficha:' + f.id, valor:JSON.stringify(f), actualizado:f.actualizado }); }
+const dominio = u => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return ''; } };
+const icoEnlace = u => { const d = dominio(u); return /(^|\.)(maps\.|goo\.gl|waze\.com)|maps/.test(d) || /google\.[^/]+\/maps/.test(u) ? 'mapa' : /github/.test(d) ? 'codigo' : /^(docs|drive|sheets)\.google|office|sharepoint|dropbox|notion/.test(d) ? 'doc' : /youtu|vimeo/.test(d) ? 'video' : 'link'; };
+function htmlFicha(p) {
+  const f = fichaDe(p) || { texto:'', links:[] };
+  return `<section class="fi" aria-label="Notas y enlaces de ${esc(p)}"><label class="fi-h" for="fiTx">Notas</label>
+    <textarea class="fi-tx" id="fiTx" data-in="fichaTx" data-p="${esc(p)}" rows="1" maxlength="${MAX_NOTA}" autocapitalize="sentences" placeholder="¿De qué trata este proyecto?">${esc(f.texto)}</textarea>
+    <h3 class="fi-h">Enlaces</h3>
+    ${f.links.map((l, i) => `<div class="fi-l"><a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">${ic(icoEnlace(l.url))}<span class="fi-n">${esc(l.n || dominio(l.url))}${l.n ? `<small>${esc(dominio(l.url))}</small>` : ''}</span></a><button class="ib" data-a="enlEditar" data-p="${esc(p)}" data-v="${i}" aria-label="Editar enlace: ${esc(l.n || dominio(l.url))}">${ic('pencil')}</button></div>`).join('')}
+    ${f.links.length < MAX_ENLACES ? `<button class="mas" data-a="enlEditar" data-p="${esc(p)}" data-v="-1">+ Agregar enlace</button>` : ''}</section>`;
+}
+function htmlEnlace(c) {
+  return cab(`<h2>${c.i < 0 ? 'Nuevo enlace' : 'Editar enlace'}</h2>`) + `<div class="f-sec"><label class="f-l" for="enU">Enlace</label><input class="in ${c.err ? 'bad' : ''}" id="enU" type="url" inputmode="url" maxlength="1000" value="${esc(c.url)}" placeholder="Ej. github.com/usuario/app" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="next" ${c.err ? 'aria-invalid="true" aria-describedby="enErr"' : ''}>${c.err ? `<div class="err" id="enErr" role="alert">${esc(c.err)}</div>` : ''}</div>
+    <div class="f-sec u-mt3"><label class="f-l" for="enN">Nombre (opcional)</label><input class="in" id="enN" maxlength="60" value="${esc(c.n)}" placeholder="Ej. App, ubicación o plantilla" autocomplete="off" autocapitalize="sentences" enterkeyhint="done"></div>
+    ${c.i < 0 ? '' : `<div class="firs"><button class="fir pel" data-a="enlDel">${ic('trash')}<span class="fir-n">Eliminar enlace</span></button></div>`}
+    <div class="sh-foot"><button class="btn pri full" data-a="enlOk">${c.i < 0 ? 'Agregar enlace' : 'Guardar'}</button></div>`;
+}
 function registrarProyecto(nombre) {
   const n = (nombre || '').trim().slice(0, 60); if (!n) return '';
   S.ajustes.proyectos = S.ajustes.proyectos || [];
@@ -6165,12 +6305,15 @@ function listaProyectos() {
   // También los guardados que no tienen tareas: así se pueden corregir o eliminar.
   proyectosGuardados().forEach(n => { if (!m.has(n)) m.set(n, { n, pend:[], hechas:[] }); });
   const ya = ((tareaAhora() || {}).proyecto || '').trim(); // el proyecto en el que estás va primero
-  return [...m.values()].sort((a, b) => (b.n === ya) - (a.n === ya) || (a.pend.length ? 0 : 1) - (b.pend.length ? 0 : 1) || a.n.localeCompare(b.n, 'es'));
+  const o = new Map(rLista(S.ajustes.proyOrd).map((x, i) => [norm(x.n), i])), pos = p => o.has(norm(p.n)) ? o.get(norm(p.n)) : 1e9; // tu orden manda; lo demás, automático
+  return [...m.values()].sort((a, b) => pos(a) - pos(b) || (b.n === ya) - (a.n === ya) || (a.pend.length ? 0 : 1) - (b.pend.length ? 0 : 1) || a.n.localeCompare(b.n, 'es'));
 }
+// Estado de la tarea con el color de su lista del Tablero; debajo, el día.
 function metaProy(t) {
-  if (t.estado === 'bandeja') return 'Por organizar';
-  const c = colDe(t); if (c === 'prox' && t.fecha) return t.fecha < hoy() ? 'Quedó pendiente' : fechaDia(t.fecha);
-  return (COLS.find(x => x.k === c) || {}).n || '';
+  const c = colDe(t), tarde = c === 'prox' && t.fecha && t.fecha < hoy();
+  const n = c === 'hecho' ? 'Hecha' : c ? (COLS.find(x => x.k === c) || {}).n : 'Por organizar';
+  const sub = c === 'hecho' ? cap1(fechaCorta(diaDeISO(t.hecho))) : c === 'prox' && t.fecha ? (tarde ? 'Quedó pendiente' : cap1(fechaCorta(t.fecha))) : '';
+  return `<span class="sp-tm" data-est="${c}"><b>${n}</b>${sub ? `<small class="${tarde ? 'tarde' : ''}">${sub}</small>` : ''}</span>`;
 }
 function htmlProyectos() {
   const q = norm(ui.q || '').trim(), pag = ui.proyPag, ahora = tareaAhora();
@@ -6183,7 +6326,9 @@ function htmlProyectos() {
     return `<div class="sp-t ${hecha ? 'hecha' : ''} ${ab ? 'ab' : ''}"><div class="sp-f">
     ${hecha ? '<span class="sp-ch"></span>' : `<button class="sp-ch" data-a="spPasos" data-id="${t.id}" aria-expanded="${!!ab}" aria-label="${ab ? 'Ocultar' : 'Ver'} subtareas de ${esc(t.titulo)}">${ic(ab ? 'chevD' : 'chevR')}</button>`}
     <button class="ck ${hecha ? 'on' : ''}" data-a="${hecha ? 'spReabrir' : 'ck'}" data-id="${t.id}" aria-label="${hecha ? 'Reabrir' : 'Marcar como hecha'}: ${esc(t.titulo)}">${ic('check')}</button>
-    <button class="sp-tb" data-a="spAbrir" data-id="${t.id}" aria-label="${esc(t.titulo)}. Abrir detalle"><span class="sp-tt">${esc(t.titulo)}${pasos.length ? ` <i>${pasosOk(t)}/${pasos.length}</i>` : ''}</span><span class="sp-tm ${!hecha && colDe(t) === 'prox' && t.fecha && t.fecha < hoy() ? 'tarde' : ''}">${hecha ? 'Hecha ' + haceCuanto(t.hecho).toLowerCase() : esc(metaProy(t))}</span></button></div>${ab ? htmlPasos(t) : ''}</div>`; };
+    <button class="sp-tb" data-a="spAbrir" data-id="${t.id}" aria-label="${esc(t.titulo)}. Abrir detalle"><span class="sp-tt">${esc(t.titulo)}${pasos.length ? ` <i>${pasosOk(t)}/${pasos.length}</i>` : ''}</span>${metaProy(t)}</button></div>${ab ? htmlPasos(t) : ''}</div>`; };
+  const mv = !pag && !q, movP = mv && (ps.length > 1 || grs.length > 0), movG = mv && grs.length > 1; // con una búsqueda no se ordena: faltarían los que no se ven
+  const asaP = n => `<button class="grip" data-grip aria-label="Mover: ${esc(n)}. Arrastra o usa las flechas arriba y abajo">${ic('grip', 'fill')}</button>`;
   const pinta = p => {
     const i = ps.indexOf(p), k = 'sp-' + p.n, tot = p.pend.length + p.hechas.length, pct = tot ? Math.round(p.hechas.length / tot * 100) : 0, pv = pref.v('ab-' + k), ab = pag || q || (pv === undefined || pv === null ? i === 0 : !!pv);
     const hechas = p.hechas.slice().sort((a, b) => (b.hecho || '').localeCompare(a.hecho || '')), verH = ui.ab['h-' + k];
@@ -6192,27 +6337,39 @@ function htmlProyectos() {
         <div class="sp-ts">${p.pend.sort(ordProy).map(t => fila(t)).join('')}${verH ? hechas.slice(0, 30).map(t => fila(t, true)).join('') : ''}</div>
         <div class="sp-pie"><input class="sp-in" data-p="${esc(p.n)}" maxlength="${MAX_TITULO}" placeholder="+ Agregar tarea" enterkeyhint="done" autocomplete="off" aria-label="Agregar tarea a ${esc(p.n)}">${hechas.length ? `<button class="lnk2" data-a="spHechas" data-v="${esc(k)}">${verH ? 'Ocultar hechas' : `Ver ${hechas.length} ${hechas.length === 1 ? 'hecha' : 'hechas'}`}</button>` : ''}</div>
       </div>`;
-    if (pag) return `<section class="sp-p uno">${cuerpo}</section>`;
-    return `<details class="sp-p" data-k="${esc(k)}" ${ab ? 'open' : ''}><summary>${ic('chevR', 'chev')}<span class="sp-n">${esc(p.n)}</span><span class="sp-mini" aria-hidden="true"><span class="sp-bar"><i style="width:${pct}%"></i></span>${pct}%</span><button class="ib sp-mas" data-a="proyOp" data-p="${esc(p.n)}" aria-label="Opciones de ${esc(p.n)}">${ic('more')}</button></summary>${cuerpo}</details>`;
+    if (pag) return `${htmlFicha(p.n)}<h3 class="fi-h">Tareas</h3><section class="sp-p uno">${cuerpo}</section>`;
+    return `<details class="sp-p" data-k="${esc(k)}" data-pid="${esc(p.n)}" ${movP ? 'data-drag' : ''} ${ab ? 'open' : ''}><summary>${ic('chevR', 'chev')}${ic(icoProy(p.n), 'sp-ic')}<span class="sp-n">${esc(p.n)}<span class="sp-bar" aria-hidden="true"><i style="width:${pct}%"></i></span></span><span class="sp-mini" aria-hidden="true">${pct}%</span><button class="ib sp-mas" data-a="proyOp" data-p="${esc(p.n)}" aria-label="Opciones de ${esc(p.n)}">${ic('more')}</button>${movP ? asaP(p.n) : ''}</summary>${cuerpo}</details>`;
   };
   if (pag) return ps.map(pinta).join('');
   // Primero los grupos, cada uno en su desplegable; después, los proyectos sueltos.
   const sueltos = ps.filter(p => !grs.some(g => enGrupo(g, p.n)));
   const htmlG = grs.map(g => {
     const xs = ps.filter(p => enGrupo(g, p.n)), pv = pref.v('ab-gr-' + g.id); if (q && !xs.length) return '';
-    return `<details class="sp-g" data-k="gr-${esc(g.id)}" ${q || (pv ?? 1) ? 'open' : ''}><summary>${ic('chevR', 'chev')}<span class="sp-gn">${esc(g.n)}<span class="n">${xs.length}</span></span><button class="ib sp-mas" data-a="grAbrir" data-id="${esc(g.id)}" aria-label="Opciones del grupo ${esc(g.n)}">${ic('more')}</button></summary><div class="sp-gb">${xs.map(pinta).join('') || `<button class="mas" data-a="grAbrir" data-id="${esc(g.id)}">+ Elegir proyectos</button>`}</div></details>`;
+    return `<details class="sp-g" data-k="gr-${esc(g.id)}" data-pid="${esc(g.id)}" ${movG ? 'data-drag' : ''} ${q || (pv ?? 1) ? 'open' : ''}><summary>${ic('chevR', 'chev')}${ic(icoGrupo(g), 'sp-ic')}<span class="sp-gn">${esc(g.n)}<span class="n">${xs.length}</span></span><button class="ib sp-mas" data-a="grAbrir" data-id="${esc(g.id)}" aria-label="Opciones del grupo ${esc(g.n)}">${ic('more')}</button>${movG ? asaP(g.n) : ''}</summary><div class="sp-gb" data-list="proy-${esc(g.id)}">${xs.map(pinta).join('') || `<button class="mas" data-a="grAbrir" data-id="${esc(g.id)}">+ Elegir proyectos</button>`}</div></details>`;
   }).join('');
-  return htmlG + (htmlG && sueltos.length ? '<h3 class="sp-gt">Sin grupo</h3>' : '') + sueltos.map(pinta).join('')
+  return (htmlG ? `<div class="sp-gs" data-list="grupos">${htmlG}</div>` : '') + `<div class="sp-sg ${sueltos.length ? '' : 'vac'}">${htmlG ? '<h3 class="sp-gt">Sin grupo</h3>' : ''}<div class="sp-ss" data-list="proy-">${sueltos.map(pinta).join('')}${sueltos.length ? '' : '<p class="empty">Suelta aquí para sacarlo de su grupo</p>'}</div></div>`
     + `<div class="sp-nuevos"><button class="mas sp-nuevo" data-a="proyCrear">+ Nuevo proyecto</button>${ps.length ? '<button class="mas sp-nuevo" data-a="grAbrir">+ Nuevo grupo</button>' : ''}</div>`;
 }
 // Cambia el proyecto de sus tareas («nuevo» vacío = sin proyecto) y la lista guardada. Devuelve cómo deshacerlo.
 function cambiarProyecto(viejo, nuevo) {
+  flushDebs('ficha:');
+  const orden = S.ajustes.proyOrd, fV = fichaDe(viejo), fN = nuevo && norm(nuevo) !== norm(viejo) ? fichaDe(nuevo) : null, fotos = [fV, fN].filter(Boolean).map(f => JSON.parse(JSON.stringify(f)));
   const ts = vivas().filter(t => (t.proyecto || '').trim() === viejo), lista = (S.ajustes.proyectos || []).slice(), icos = (S.ajustes.proyIc || []).slice(), ico = icoElegido(viejo), arV = areaProy(viejo);
   ts.forEach(t => { t.proyecto = nuevo; upsertT(t); });
   S.ajustes.proyectos = lista.filter(x => x.trim() !== viejo);
   if (nuevo && !S.ajustes.proyectos.some(x => norm(x) === norm(nuevo))) S.ajustes.proyectos.push(nuevo);
   const grs = S.ajustes.grupos, gV = grupoDeProy(viejo);
   if (gV) { const sig = nuevo && (grupoDeProy(nuevo) || gV).id; ponerEnGrupo(viejo, ''); if (nuevo) ponerEnGrupo(nuevo, sig); }
+  // Su lugar en la lista y su ficha se van con él. Al unir dos proyectos se juntan sus notas y enlaces.
+  if (orden) { const ya = nuevo && norm(nuevo) !== norm(viejo) && orden.some(x => norm(x.n) === norm(nuevo)); S.ajustes.proyOrd = orden.flatMap(x => norm(x.n) !== norm(viejo) ? [x] : nuevo && !ya ? [{ n:nuevo }] : []); }
+  if (fV) {
+    if (nuevo && !fN) fV.n = nuevo;
+    else {
+      if (fN) { fN.texto = [fN.texto, fV.texto].filter(x => x.trim()).join('\n\n').slice(0, MAX_NOTA); fN.links = [...fN.links, ...fV.links.filter(x => !fN.links.some(y => y.url === x.url))].slice(0, MAX_ENLACES); fichaGuardar(fN); }
+      fV.borrado = true;
+    }
+    fichaGuardar(fV);
+  }
   icoPoner(viejo, '', ''); if (nuevo && (ico || arV) && !icoElegido(nuevo)) icoPoner(nuevo, ico, areaProy(nuevo) || arV);
   guardarAjustes();
   if (ui.proyPag === viejo) ui.proyPag = nuevo;
@@ -6220,7 +6377,8 @@ function cambiarProyecto(viejo, nuevo) {
   if (nuevo && abierto('sp-' + viejo)) pref.set('ab-sp-' + nuevo, 1);
   return () => {
     ts.forEach(t => { if (t.proyecto === nuevo) { t.proyecto = viejo; upsertT(t); } });
-    S.ajustes.proyectos = lista; S.ajustes.proyIc = icos; if (gV) S.ajustes.grupos = grs; if (ui.proyMenu === nuevo) ui.proyMenu = viejo; guardarAjustes(); if (filtrado) ui.f.proyecto = viejo; spRefrescar();
+    fotos.forEach(x => { const l = S.fichas.find(y => y.id === x.id); if (l) { Object.assign(l, x); fichaGuardar(l); } });
+    S.ajustes.proyectos = lista; S.ajustes.proyIc = icos; if (orden) S.ajustes.proyOrd = orden; if (gV) S.ajustes.grupos = grs; if (ui.proyMenu === nuevo) ui.proyMenu = viejo; guardarAjustes(); if (filtrado) ui.f.proyecto = viejo; spRefrescar();
   };
 }
 async function renombrarProyecto(inp) {
@@ -6266,19 +6424,21 @@ function leerRespaldo(o) {
   const mente = rLista(o.mente).filter(vivo).filter(m => Object.hasOwn(MN_TIPOS, m.tipo)).map(m => ({ ...base(m), texto:rTxt(m.texto, 1000).trim(), tipo:m.tipo, sug:Object.hasOwn(MN_TIPOS, m.sug) ? m.sug : '', conf:/^[a-z]{1,10}$/.test(m.conf) ? m.conf : '', por:m.por === 'tu' ? 'tu' : 'local', importante:!!m.importante, tema:rTxt(m.tema, 24), area:rId(m.area), fecha:rDia(m.fecha), urgente:!!m.urgente, apoyo:!!m.apoyo,
     resumen:rTxt(m.resumen, 300), titulo:rTxt(m.titulo, MAX_TITULO), estado:/^[a-z]{1,20}$/.test(m.estado) ? m.estado : 'abierto', retomar:rDia(m.retomar), vol:rId(String(m.vol || '')), pasos:rLista(m.pasos).slice(0, 20).map(x => ({ x:rTxt(x.x, MAX_TITULO), t:rId(x.t), ...(x.u ? { u:1 } : {}) })).filter(x => x.x) })).filter(m => ok(m) && m.texto);
   const sesiones = rLista(o.sesiones).map(x => ({ id:rId(x.id), tipo:['pomodoro', 'bloque', 'bandeja0', 'plan'].includes(x.tipo) ? x.tipo : '', tareaId:rId(x.tareaId), tareaTitulo:rTxt(x.tareaTitulo, MAX_TITULO), area:rId(x.area), inicio:rIso(x.inicio) || rIso(x.fin), fin:rIso(x.fin), min:String(rNum(x.min, 1440)), completa:isTrue(x.completa) ? 'sí' : '' })).filter(x => x.id && x.tipo && x.fin);
+  const fichas = rLista(o.fichas).filter(vivo).map(x => rFicha({ ...x, ...base(x) })).filter(Boolean);
   const hist = {};
   Object.entries(o.hist && typeof o.hist === 'object' ? o.hist : {}).forEach(([d, ids]) => { if (rDia(d) && Array.isArray(ids)) hist[d] = ids.map(rId).filter(Boolean); });
   const ajustes = { actualizado:rIso(aj.actualizado), areas:rLista(aj.areas).map(a => ({ id:rId(a.id), n:rTxt(a.n, 30).trim(), c:rColor(a.c), ...(a.cerrado ? { cerrado:1 } : {}) })).filter(a => a.id && a.n),
     proyectos:(Array.isArray(aj.proyectos) ? aj.proyectos : []).map(x => rTxt(x, 60).trim()).filter(Boolean),
     proyIc:rLista(aj.proyIc).map(x => ({ n:rTxt(x.n, 60).trim(), i:ICONOS_P.some(i => i.k === x.i) ? rTxt(x.i, 20) : '', ...(x.a ? { a:rTxt(x.a, 40) } : {}) })).filter(x => x.n && (x.i || x.a)),
-    grupos:rLista(aj.grupos).map(g => ({ id:rId(g.id), n:rTxt(g.n, 40).trim(), ps:rLista(g.ps).map(x => ({ n:rTxt(x.n, 60).trim() })).filter(x => x.n) })).filter(g => g.id && g.n),
+    proyOrd:rLista(aj.proyOrd).map(x => ({ n:rTxt(x.n, 60).trim() })).filter(x => x.n),
+    grupos:rLista(aj.grupos).map(g => ({ id:rId(g.id), n:rTxt(g.n, 40).trim(), ...(ICONOS_P.some(i => i.k === g.i) ? { i:g.i } : {}), ps:rLista(g.ps).map(x => ({ n:rTxt(x.n, 60).trim() })).filter(x => x.n) })).filter(g => g.id && g.n),
     num:Object.fromEntries([['pomo', 5, 90], ['corto', 1, 30], ['largo', 5, 60], ['cada', 2, 8], ['meta', 1, 16]].filter(([k]) => +aj[k]).map(([k, a, b]) => [k, clamp(+aj[k], a, b)])), sonido:aj.sonido };
   // Planes del día y tareas principales: solo ids y fechas válidas.
   const porDia = (x, f) => Object.fromEntries(Object.entries(x && typeof x === 'object' ? x : {}).filter(([d, v]) => rDia(d) && v && typeof v === 'object').map(([d, v]) => [d, f(v)]));
   const rIds = v => Array.isArray(v) ? v.map(rId).filter(Boolean) : [];
   const planes = porDia(o.planes, p => ({ ini:Array.isArray(p.ini) ? rIds(p.ini) : null, prio:rIds(p.prio), cambios:rLista(p.cambios).map(c => ({ t:rIso(c.t), alta:rIds(c.alta), baja:rIds(c.baja) })), creado:rIso(p.creado), actualizado:rIso(p.actualizado) }));
   const tops = porDia(o.tops, p => ({ ids:rIds(p.ids), ...(Array.isArray(p.orden) ? { orden:rIds(p.orden) } : {}), actualizado:rIso(p.actualizado) }));
-  return { tareas, habitos, backlog, mente, sesiones, hist, ajustes, planes, tops };
+  return { tareas, habitos, backlog, mente, fichas, sesiones, hist, ajustes, planes, tops };
 }
 // Compara con lo que hay aquí: «faltan» (no están o se eliminaron) y «nuevos» (la copia del respaldo es más reciente).
 function compararRespaldo(R) {
@@ -6287,7 +6447,7 @@ function compararRespaldo(R) {
     new Map(R[k].map(x => [x.id, x])).forEach(x => { const l = aqui.get(x.id); if (!l || l.borrado) faltan.push(x); else if (x.actualizado > (l.actualizado || '')) nuevos.push(x); });
     return { faltan, nuevos };
   };
-  const D = { tareas:dif('tareas'), habitos:dif('habitos'), backlog:dif('backlog'), mente:dif('mente') };
+  const D = { tareas:dif('tareas'), habitos:dif('habitos'), backlog:dif('backlog'), mente:dif('mente'), fichas:dif('fichas') };
   // Las hechas que la limpieza ya descartó no se reviven: solo cuentan sus puntos.
   const corte = addDays(hoy(), -DIAS_TAREAS_HECHAS), viejas = D.tareas.faltan.filter(t => t.estado === 'hecho' && diaDeISO(t.hecho) < corte && !conApuntes(t));
   D.tareas.faltan = D.tareas.faltan.filter(t => !viejas.includes(t));
@@ -6301,7 +6461,7 @@ function compararRespaldo(R) {
   return { D, planes:dias('planes', ''), tops:dias('tops', addDays(hoy(), -DIAS_TOP)), sesiones, hist, nHist, areasN, proyN, config:R.ajustes.actualizado > (S.ajustes.actualizado || '') };
 }
 function aplicarRespaldo(R, C) {
-  const listas = [['tareas', upsertT], ['habitos', habGuardar], ['backlog', blGuardar], ['mente', mnGuardar]];
+  const listas = [['tareas', upsertT], ['habitos', habGuardar], ['backlog', blGuardar], ['mente', mnGuardar], ['fichas', fichaGuardar]];
   if (C.config) { Object.assign(S.ajustes, R.ajustes.num); if (typeof R.ajustes.sonido === 'boolean') S.ajustes.sonido = R.ajustes.sonido; }
   S.ajustes.areas.push(...C.areasN.slice(0, Math.max(0, MAX_ASUNTOS - areas().length)));
   if (C.proyN.length) S.ajustes.proyectos = [...(S.ajustes.proyectos || []), ...C.proyN];
@@ -6309,7 +6469,8 @@ function aplicarRespaldo(R, C) {
   // Grupos que faltan; un proyecto que ya tiene grupo aquí se queda en él.
   const grN = R.ajustes.grupos.filter(g => !gruposP().some(x => x.id === g.id || norm(x.n) === norm(g.n))).map(g => ({ ...g, ps:g.ps.filter(x => !grupoDeProy(x.n)) }));
   if (grN.length) S.ajustes.grupos = [...gruposP(), ...grN];
-  if (C.config || C.areasN.length || C.proyN.length || icN.length || grN.length) guardarAjustes();
+  const orN = !rLista(S.ajustes.proyOrd).length && R.ajustes.proyOrd.length; if (orN) S.ajustes.proyOrd = R.ajustes.proyOrd;
+  if (C.config || C.areasN.length || C.proyN.length || icN.length || grN.length || orN) guardarAjustes();
   // Un asunto con el mismo nombre pero otro id se une al que ya tienes.
   const areaDe = id => { if (!id || area(id)) return id; const a = R.ajustes.areas.find(x => x.id === id), y = a && areas().find(x => norm(x.n) === norm(a.n)); return y ? y.id : ''; };
   listas.forEach(([k, guardar]) => [...C.D[k].faltan, ...C.D[k].nuevos].forEach(x => {
@@ -6331,7 +6492,7 @@ async function restaurarArchivo(f) {
   // Con la hoja conectada, primero se trae lo más reciente para comparar contra eso.
   if (S.conn.url && navigator.onLine) await sincronizar(false);
   const C = compararRespaldo(R), n = (k, uno, varios) => { const t = C.D[k].faltan.length; return t ? `${t} ${t === 1 ? uno : varios}` : ''; };
-  const rec = [n('tareas', 'tarea', 'tareas'), n('habitos', 'hábito', 'hábitos'), n('backlog', 'idea', 'ideas'), n('mente', 'pensamiento', 'pensamientos'), C.sesiones.length ? `${C.sesiones.length} ${C.sesiones.length === 1 ? 'sesión' : 'sesiones'}` : '', C.areasN.length ? `${C.areasN.length} ${C.areasN.length === 1 ? 'asunto' : 'asuntos'}` : '', C.proyN.length ? `${C.proyN.length} ${C.proyN.length === 1 ? 'proyecto' : 'proyectos'}` : ''].filter(Boolean);
+  const rec = [n('tareas', 'tarea', 'tareas'), n('habitos', 'hábito', 'hábitos'), n('backlog', 'idea', 'ideas'), n('mente', 'pensamiento', 'pensamientos'), n('fichas', 'ficha de proyecto', 'fichas de proyecto'), C.sesiones.length ? `${C.sesiones.length} ${C.sesiones.length === 1 ? 'sesión' : 'sesiones'}` : '', C.areasN.length ? `${C.areasN.length} ${C.areasN.length === 1 ? 'asunto' : 'asuntos'}` : '', C.proyN.length ? `${C.proyN.length} ${C.proyN.length === 1 ? 'proyecto' : 'proyectos'}` : ''].filter(Boolean);
   const act = Object.values(C.D).reduce((t, x) => t + x.nuevos.length, 0);
   if (!rec.length && !act && !C.nHist && !C.config && !C.planes.length && !C.tops.length) { toast('Ya tienes todo lo de este respaldo', null, null, 'check'); return; }
   const r = await dialogo({ titulo:'Restaurar respaldo', texto:`${rec.length ? `Se recuperan: ${rec.join(', ')}. ` : ''}${act ? `Se actualizan: ${act}. ` : ''}${C.planes.length || C.tops.length ? 'Se recuperan tus planes del día. ' : ''}${C.nHist ? 'Se recuperan puntos de tareas hechas. ' : ''}${C.config ? 'Se recuperan tus ajustes de Pomodoro. ' : ''}Lo que hayas eliminado después del respaldo también regresa. No se borra nada de lo que tienes.`, ok:'Restaurar', cancelar:'Cancelar' });
@@ -6384,8 +6545,8 @@ function encabezado() {
   const sub = V.sub(); $('#hSub').textContent = sub; $('#hSub').classList.toggle('hide', !sub);
   $('#backBtn').classList.toggle('hide', !(CON_VOLVER.includes(v) || pag) || (dk && !mente && !pag && !document.body.classList.contains('inmersivo')));
   // Botones propios de cada pantalla, arriba a la derecha.
-  const nf = chipsFiltro().length, busca = v === 'tablero' && (ui.buscaAb || !!ui.q);
-  const acc = v === 'tablero' ? `<button class="ib" data-a="buscar" aria-label="Buscar" aria-expanded="${busca}">${ic('search')}</button>${dk ? `<button class="btn hd-b" data-a="filtrar">${ic('filter')}Filtrar${nf ? ` (${nf})` : ''}</button>` : `<button class="ib ${nf ? 'con-n' : ''}" data-a="filtrar" aria-label="Filtrar${nf ? `, ${nf} activos` : ''}">${ic('sliders')}</button>`}`
+  const nf = chipsFiltro().length, busca = v === 'tablero' && !pag && (ui.buscaAb || !!ui.q);
+  const acc = pag ? `<button class="ib" data-a="proyOp" data-p="${esc(pag)}" aria-label="Opciones de ${esc(pag)}">${ic('more')}</button>` : v === 'tablero' ? `<button class="ib" data-a="buscar" aria-label="Buscar" aria-expanded="${busca}">${ic('search')}</button>${dk ? `<button class="btn hd-b" data-a="filtrar">${ic('filter')}Filtrar${nf ? ` (${nf})` : ''}</button>` : `<button class="ib ${nf ? 'con-n' : ''}" data-a="filtrar" aria-label="Filtrar${nf ? `, ${nf} activos` : ''}">${ic('sliders')}</button>`}`
     : v === 'rutinas' ? (dk ? `<button class="btn pri hd-b" data-a="habNuevo">${ic('plus')}Nuevo</button>` : `<button class="ib" data-a="habNuevo" aria-label="Nuevo hábito">${ic('plus')}</button>`)
     : v === 'hoy' && dk ? `<button class="btn hd-b" data-a="cierre">${ic('moon')}Cerrar el día</button>` : '';
   const z = $('#hAcc'); if (z.dataset.h !== acc) { z.dataset.h = acc; z.innerHTML = acc; }
@@ -7572,7 +7733,7 @@ function renderTablero() {
   v.classList.toggle('ver-proy', verT === 'proy');
   const base = ['algun', 'prox', 'hoy', 'proceso', 'pausa'].flatMap(k => tareasEn(k)), nAct = base.filter(t => pasaFiltro(t)).length;
   const filtros = chipsFiltro().length ? htmlBarraFiltros(nAct, base.length) : '';
-  if (verT === 'proy') { if (ui._ro) ui._ro.disconnect(); v.innerHTML = `<div class="sp-l">${htmlProyectos()}</div>`; return; }
+  if (verT === 'proy') { if (ui._ro) ui._ro.disconnect(); v.innerHTML = `<div class="sp-l">${htmlProyectos()}</div>`; autoAlto($('#fiTx')); return; }
   // Al redibujar (marcar, mover, sincronizar) cada columna se queda donde la dejaste.
   const prevTop = Object.fromEntries($$('#board .col', v).map(c => [c.dataset.col, c.scrollTop]));
   const prevLeft = $('#board', v) ? $('#board', v).scrollLeft : null, ahora = tareaAhora();
@@ -7701,7 +7862,7 @@ function renderRutinas() {
   };
   const grupos = MOMENTOS.map(([k, n0, icono, n1]) => {
     const n = k ? n1 : n0, xs = vis.filter(h => momentoDe(h) === k); if (!xs.length) return '';
-    return `<section class="hab-grp" aria-label="${n}"><h3 class="hab-gh">${ic(icono)}<span>${n}</span></h3>
+    return `<section class="hab-grp" data-m="${k || 'x'}" aria-label="${n}"><h3 class="hab-gh">${ic(icono)}<span>${n}</span></h3>
       <div class="hab-list" data-list="hab-${k}">${xs.map(fila).join('')}</div></section>`;
   }).join('');
 
@@ -7823,7 +7984,7 @@ function finFase() {
 // Junta los datos de otra pestaña con los de aquí: de cada elemento queda la versión más reciente y no se pierde ninguno.
 function mezclar(n) {
   if (!n || !Array.isArray(n.tareas)) return;
-  ['tareas', 'habitos', 'mente', 'backlog', 'sesiones'].forEach(k => {
+  ['tareas', 'habitos', 'mente', 'backlog', 'fichas', 'sesiones'].forEach(k => {
     const aqui = new Map((S[k] || (S[k] = [])).map(x => [x.id, x]));
     (n[k] || []).forEach(x => { const l = aqui.get(x.id); if (!l) S[k].push(x); else if ((x.actualizado || '') > (l.actualizado || '')) Object.assign(l, x); });
   });
@@ -7839,7 +8000,7 @@ function mezclar(n) {
   if (n.ajustes && (n.ajustes.actualizado || '') > (S.ajustes.actualizado || '')) S.ajustes = n.ajustes;
   if (n.conn && n.conn.url && !S.conn.url) S.conn = n.conn;
 }
-const faltaEn = n => ['tareas', 'habitos', 'mente', 'backlog', 'sesiones'].some(k => {
+const faltaEn = n => ['tareas', 'habitos', 'mente', 'backlog', 'fichas', 'sesiones'].some(k => {
   const alla = new Map((n[k] || []).map(x => [x.id, x]));
   return (S[k] || []).some(x => { const o = alla.get(x.id); return !o || (x.actualizado || '') > (o.actualizado || ''); });
 });
@@ -7854,7 +8015,7 @@ function adoptarDeOtraPestana() {
   revLeer();
   clearTimeout(saveT);
   const conn = S.conn;
-  S = Object.assign({ tareas:[], habitos:[], sesiones:[], mente:[], menteBor:'', backlog:[], planes:{}, tops:{}, hist:{}, ajustes:defAjustes(), cola:[], timer:null, conn, ultSync:'', lvlVisto:0, diaRoll:'' }, n);
+  S = Object.assign({ tareas:[], habitos:[], sesiones:[], mente:[], menteBor:'', backlog:[], fichas:[], planes:{}, tops:{}, hist:{}, ajustes:defAjustes(), cola:[], timer:null, conn, ultSync:'', lvlVisto:0, diaRoll:'' }, n);
   if (!S.hist || typeof S.hist !== 'object') S.hist = {};
   S.ajustes = suavizarAreas(Object.assign(defAjustes(), S.ajustes));
   migrar();
@@ -7866,6 +8027,9 @@ function adoptarDeOtraPestana() {
 }
 addEventListener('storage', e => { if (e.key === LS && e.newValue) adoptarDeOtraPestana(); });
 function tic() {
+  revisarAvisos();
+  // Con la app abierta muchas horas, la lista de avisos se renueva para alcanzar los siguientes.
+  if (Date.now() - avisos.ult > 30 * 60e3 && avisosOn()) programarAvisosYa();
   const t = T();
   if (t.corriendo && Date.now() >= t.fin) finFase();
   actualizarReloj();
@@ -8238,7 +8402,7 @@ function ayuda(k) {
       ['check', 'Cerrar el día', 'Acomoda lo pendiente, una tarea a la vez, y elige con cuál empiezas mañana.'],
       ['cal', 'Planear mañana', 'Elige hasta dos prioridades y ordénalas arrastrando los puntos.']] },
     tablero:{ d:'Todas tus tareas en cinco columnas. Para mover una, arrástrala (en el teléfono, mantenla presionada) o ábrela y cambia su día.', p:[
-      ['folder', 'Proyectos', 'Toca «Proyectos» arriba para ver las tareas agrupadas, su avance y sus subtareas. En los tres puntos cambias su nombre, ícono o grupo. Con «+ Nuevo grupo» juntas proyectos relacionados en un desplegable.'],
+      ['folder', 'Proyectos', 'Toca «Proyectos» arriba para ver las tareas agrupadas, su avance y sus subtareas. Arrastra los puntos para ordenar proyectos y grupos, o para pasar un proyecto a otro grupo. En los tres puntos cambias su nombre, ícono o grupo; con «Ver solo este proyecto» guardas también sus notas y enlaces. Con «+ Nuevo grupo» juntas proyectos relacionados en un desplegable.'],
       ['search', 'Buscar y filtrar', 'La lupa busca por título, proyecto o subtarea.'],
       ['listo', 'Subtareas', 'Divide una tarea en pasos. Arrastra los puntos para cambiar su orden; al enfocar ves la primera sin hacer. La tarea se completa cuando tú la marcas.'],
       ['bulb', 'Algún día', 'Tareas sin prisa ni fecha definida. Aquí entra lo que anotas sin decir cuándo.'],
@@ -8306,7 +8470,7 @@ function cab(titulo, extra = '') {
 const cabP = (titulo, der = '', volver) => `<div class="sh-top pag"><div class="sh-row"><button class="ib x" data-a="cerrarSheet" aria-label="${volver ? 'Volver' : 'Cerrar'}">${ic(volver ? 'chevL' : 'x')}</button><span class="sp"></span>${der}</div></div>${titulo ? `<h2 class="pag-t">${titulo}</h2>` : ''}`;
 const avance = (i, n) => `<span class="mp-n">${MP}${i} de ${n}</span>`;
 const PAGINAS = ['ajustes', 'cierre', 'habito', 'plan', 'repaso', 'sync', 'avisos'];
-const HOJAS_CHICAS = ['areaSel', 'proySel', 'verbo', 'filtro', 'lote', 'dividir', 'programar', 'mover', 'menu', 'proyOp', 'proyNuevo', 'proyGrupo', 'grupo', 'temaSel'];
+const HOJAS_CHICAS = ['areaSel', 'proySel', 'verbo', 'filtro', 'lote', 'dividir', 'programar', 'mover', 'menu', 'proyOp', 'proyNuevo', 'proyGrupo', 'grupo', 'enlace', 'temaSel'];
 function abrirSheet(ctx) {
   if (!ui.sheet) { const a = document.activeElement; ui.focoOrigen = a && a !== document.body ? { el:a, sel:a.dataset && a.dataset.a ? `[data-a="${a.dataset.a}"]${a.dataset.id ? `[data-id="${a.dataset.id}"]` : ''}${a.dataset.v ? `[data-v="${a.dataset.v}"]` : ''}` : '' } : null; }
   flushDebs('dt:');
@@ -8324,7 +8488,7 @@ function abrirSheet(ctx) {
   sh.classList.toggle('fija', !HOJAS_CHICAS.includes(ctx.k) || (sh.classList.contains('on') && sh.classList.contains('fija')));
   sh.style.transition = '';
   sh.style.setProperty('--dy', '0px');
-  sh.setAttribute('aria-label', { detalle:'Detalle de la tarea', habito:'Seguimiento del hábito', habNuevo:'Nuevo hábito', menu:'Más opciones', proyOp:'Opciones del proyecto', proyNuevo:'Nuevo proyecto', proyGrupo:'Grupo del proyecto', grupo:'Grupo de proyectos', proySel:'Proyecto', temaSel:'Tema', top:'Prioridades de hoy', mover:'Mover tarea', backlog:'Detalle de la idea', plan:'Agregar tareas', cierre:'Cerrar el día', repaso:'Repasar lo que quedó pendiente', ajustes:'Ajustes', avisos:'Avisos', captura:'Capturar', picker:'Elegir tarea', filtro:'Filtrar', lote:'Reasignar asunto', sync:'Sincronización', ayuda:'Cómo funciona Foco', verbo:'Elegir verbo', areaSel:'Asunto', dividir:'Dividir en pasos', widgets:'Widgets', programar:'Programar', revision:'Revisión de tareas', mente:'Aclarar pensamiento' }[ctx.k] || '');
+  sh.setAttribute('aria-label', { detalle:'Detalle de la tarea', habito:'Seguimiento del hábito', habNuevo:'Nuevo hábito', menu:'Más opciones', proyOp:'Opciones del proyecto', proyNuevo:'Nuevo proyecto', proyGrupo:'Grupo del proyecto', grupo:'Grupo de proyectos', enlace:'Enlace del proyecto', proySel:'Proyecto', temaSel:'Tema', top:'Prioridades de hoy', mover:'Mover tarea', backlog:'Detalle de la idea', plan:'Agregar tareas', cierre:'Cerrar el día', repaso:'Repasar lo que quedó pendiente', ajustes:'Ajustes', avisos:'Avisos', captura:'Capturar', picker:'Elegir tarea', filtro:'Filtrar', lote:'Reasignar asunto', sync:'Sincronización', ayuda:'Cómo funciona Foco', verbo:'Elegir verbo', areaSel:'Asunto', dividir:'Dividir en pasos', widgets:'Widgets', programar:'Programar', revision:'Revisión de tareas', mente:'Aclarar pensamiento' }[ctx.k] || '');
   $('#sheetBg').classList.add('on'); sh.classList.add('on');
   actualizarLock();
   if (ctx.k === 'captura') setTimeout(() => { if (ui.sheet && ui.sheet.k === 'captura') $('#capSheetIn')?.focus(); }, desk() ? 0 : 320);
@@ -8452,6 +8616,7 @@ function refrescarSheet(inicio) {
   else if (c.k === 'proyNuevo') html = htmlProyNuevo();
   else if (c.k === 'proyGrupo') html = htmlProyGrupo(c);
   else if (c.k === 'grupo') html = htmlGrupo();
+  else if (c.k === 'enlace') html = htmlEnlace(c);
   else if (c.k === 'proySel') html = htmlProySel(c);
   else if (c.k === 'temaSel') html = htmlTemaSel();
   else if (c.k === 'habNuevo') html = htmlHabNuevo();
@@ -8526,16 +8691,17 @@ function htmlMenu() {
 }
 function htmlProyOp(c) {
   const p = esc(c.p);
-  return cab(`<h2>${p}</h2>`) + `<div class="firs"><button class="fir" data-a="proyAbrir" data-p="${p}">${ic('folder')}<span class="fir-n">Ver solo este proyecto</span></button><button class="fir" data-a="spVer" data-p="${p}">${ic('layers')}<span class="fir-n">Ver por estado</span></button>${filaIr('folderPlus', 'Grupo', esc((grupoDeProy(c.p) || {}).n || 'Sin grupo'), `data-a="proyGrupo" data-p="${p}"`)}<button class="fir" data-a="proyEditar" data-p="${p}">${ic('pencil')}<span class="fir-n">Cambiar nombre, ícono o asunto</span></button><button class="fir pel" data-a="proyDel" data-p="${p}">${ic('trash')}<span class="fir-n">Eliminar proyecto</span></button></div><div class="sh-end"></div>`;
+  return cab(`<h2>${p}</h2>`) + `<div class="firs">${ui.proyPag === c.p ? '' : `<button class="fir" data-a="proyAbrir" data-p="${p}">${ic(icoProy(c.p))}<span class="fir-n">Ver solo este proyecto<small>Tareas, notas y enlaces</small></span></button>`}<button class="fir" data-a="spVer" data-p="${p}">${ic('layers')}<span class="fir-n">Ver por estado</span></button>${filaIr('folderPlus', 'Grupo', esc((grupoDeProy(c.p) || {}).n || 'Sin grupo'), `data-a="proyGrupo" data-p="${p}"`)}<button class="fir" data-a="proyEditar" data-p="${p}">${ic('pencil')}<span class="fir-n">Cambiar nombre, ícono o asunto</span></button><button class="fir pel" data-a="proyDel" data-p="${p}">${ic('trash')}<span class="fir-n">Eliminar proyecto</span></button></div><div class="sh-end"></div>`;
 }
 function htmlProyGrupo(c) {
   return cab('<h2>Grupo</h2>') + `<p class="hint">${esc(c.p)}</p>` + radios('Grupo', 'proyGrSet', [...gruposP().map(g => [g.id, g.n]), ['', 'Sin grupo']], (grupoDeProy(c.p) || {}).id || '') + `<div class="py-r"><input class="in" id="grSelN" maxlength="40" placeholder="Nuevo grupo" autocomplete="off" enterkeyhint="done" aria-label="Nuevo grupo"><button class="btn" data-a="proyGrNuevo">Crear</button></div><div class="sh-end"></div>`;
 }
 // Crear o editar un grupo: nombre y qué proyectos lleva.
 function htmlGrupo() {
-  const G = ui.grN;
+  const G = ui.grN, I = ICONOS_P.find(i => i.k === G.i), ab = G.ab === 'i';
   return cab(`<h2>${G.id ? 'Editar grupo' : 'Nuevo grupo'}</h2>`) + `<input class="py-nom ${G.err ? 'bad' : ''}" id="grNom" maxlength="40" value="${esc(G.n)}" placeholder="Nombre del grupo" autocomplete="off" autocapitalize="sentences" enterkeyhint="done" aria-label="Nombre del grupo" ${G.err ? 'aria-invalid="true" aria-describedby="grErr"' : ''}>${G.err ? `<div class="err" id="grErr" role="alert">${esc(G.err)}</div>` : ''}
-    <div class="rads" role="group" aria-label="Proyectos del grupo">${proyectosGuardados().map(p => { const on = G.ps.has(p), o = grupoDeProy(p); return `<button class="rad ${on ? 'on' : ''}" data-a="grProy" data-v="${esc(p)}" role="checkbox" aria-checked="${on}"><span class="rad-n">${esc(p)}${o && o.id !== G.id ? `<small>Ahora en «${esc(o.n)}»</small>` : ''}</span><span class="ck">${ic('check')}</span></button>`; }).join('')}</div>
+    <div class="group dt-grp"><div class="dr ${ab ? 'open' : ''}"><button class="dr-h" data-a="grFila" data-v="i" aria-expanded="${ab}"><span class="dr-i">${ic(icoGrupo(G))}</span><span class="dr-l">Ícono</span><span class="dr-v">${I ? I.n : 'Automático'}</span>${ic('chevR', 'chev')}</button>${ab ? `<div class="dr-b"><div class="py-i" role="radiogroup" aria-label="Ícono">${ICONOS_P.map(i => `<button class="${i.k === icoGrupo(G) ? 'on' : ''}" data-a="grIco" data-v="${i.k}" role="radio" aria-checked="${i.k === icoGrupo(G)}" aria-label="${i.n}" title="${i.n}">${ic(i.k)}</button>`).join('')}</div></div>` : ''}</div></div>
+    <div class="rads" role="group" aria-label="Proyectos del grupo">${proyectosGuardados().map(p => { const on = G.ps.has(p), o = grupoDeProy(p); return `<button class="rad ${on ? 'on' : ''}" data-a="grProy" data-v="${esc(p)}" role="checkbox" aria-checked="${on}">${ic(icoProy(p))}<span class="rad-n">${esc(p)}${o && o.id !== G.id ? `<small>Ahora en «${esc(o.n)}»</small>` : ''}</span><span class="ck">${ic('check')}</span></button>`; }).join('')}</div>
     ${G.id ? `<div class="firs"><button class="fir pel" data-a="grDel">${ic('trash')}<span class="fir-n">Eliminar grupo<small>Sus proyectos y tareas se conservan</small></span></button></div>` : ''}
     <div class="sh-foot"><button class="btn pri full" data-a="grOk">${G.id ? 'Guardar' : 'Crear grupo'}</button></div>`;
 }
@@ -8898,7 +9064,7 @@ function htmlAvisosCfg() {
     <button class="btn full u-mt2" data-a="avNuevo">${ic('plus')}Crear un aviso</button>
     <div class="sec-t">Avisos de Foco</div>
     <div class="av-l">${Object.keys(AVISO_TIPOS).map(tipo).join('')}</div>
-    <p class="hint">Los avisos llegan mientras Foco está abierto; en la computadora, también en segundo plano. ${esIOS() ? 'Con Foco cerrado o el iPhone bloqueado, iOS puede no mostrarlos.' : ''}</p>
+    <p class="hint">Los avisos llegan mientras Foco está abierto; en la computadora, también detrás de otras ventanas. Con Foco a la vista aparecen dentro de la app. ${esIOS() ? 'Con Foco cerrado o el iPhone bloqueado, iOS no permite que lleguen.' : ''}</p>
     <div class="sh-end"></div>`;
 }
 const avPintar = (t, b) => { const z = $('#avPv'); if (z) z.innerHTML = avPrev(t, b); };
@@ -9261,7 +9427,8 @@ const ACT = {
   proyArea:el => { icoPoner(el.dataset.id, icoElegido(el.dataset.id), el.dataset.v); guardarAjustes(); spRefrescar(); },
   proyDel:async el => {
     const p = el.dataset.p, n = vivas().filter(t => (t.proyecto || '').trim() === p).length;
-    if (n && await dialogo({ titulo:`Eliminar proyecto «${p}»`, texto:`${n} ${n === 1 ? 'tarea quedará' : 'tareas quedarán'} sin proyecto. Las tareas no se borran.`, ok:'Eliminar proyecto', peligro:true }) !== 1) return;
+    const fi = fichaLlena(p);
+    if ((n || fi) && await dialogo({ titulo:`Eliminar proyecto «${p}»`, texto:[n ? `${n} ${n === 1 ? 'tarea quedará' : 'tareas quedarán'} sin proyecto. Las tareas no se borran.` : '', fi ? 'Sus notas y enlaces sí se eliminan.' : ''].filter(Boolean).join(' '), ok:'Eliminar proyecto', peligro:true }) !== 1) return;
     if (ui.sheet && ui.sheet.k === 'proyOp') cerrarSheet(true, true);
     const deshacer = cambiarProyecto(p, ''); spRefrescar();
     toast(`Proyecto eliminado: «${p}»`, 'Deshacer', deshacer);
@@ -9289,15 +9456,17 @@ const ACT = {
   },
   grAbrir:el => {
     const g = gruposP().find(x => x.id === el.dataset.id);
-    ui.grN = { id:g ? g.id : '', n:g ? g.n : '', ps:new Set(g ? proyectosGuardados().filter(p => enGrupo(g, p)) : []), err:'' };
+    ui.grN = { id:g ? g.id : '', n:g ? g.n : '', i:g && g.i || '', ab:'', ps:new Set(g ? proyectosGuardados().filter(p => enGrupo(g, p)) : []), err:'' };
     abrirSheet({ k:'grupo' }); if (!g) setTimeout(() => $('#grNom')?.focus(), desk() ? 0 : 320);
   },
+  grFila:el => { ui.grN.ab = ui.grN.ab === el.dataset.v ? '' : el.dataset.v; refrescarSheet(); },
+  grIco:el => { ui.grN.i = el.dataset.v; ui.grN.ab = ''; refrescarSheet(); },
   grProy:el => { const G = ui.grN, p = el.dataset.v; G.ps.has(p) ? G.ps.delete(p) : G.ps.add(p); refrescarSheet(); },
   grOk:() => {
     const G = ui.grN, n = G.n.trim().replace(/\s+/g, ' ').slice(0, 40), ya = gruposP().find(x => x.id !== G.id && norm(x.n) === norm(n));
     if (!n || ya) { G.err = n ? `Ya tienes el grupo «${ya.n}».` : 'Escribe un nombre para el grupo.'; refrescarSheet(); sacudir($('#grNom')); $('#grNom').focus(); return; }
     const nuevo = !G.id, id = G.id || uid(), quita = p => ![...G.ps].some(x => norm(x) === norm(p));
-    const xs = gruposP().map(g => g.id === id ? { ...g, n } : g); if (nuevo) xs.push({ id, n, ps:[] });
+    const xs = gruposP().map(g => g.id === id ? { ...g, n, ...(G.i ? { i:G.i } : {}) } : g); if (nuevo) xs.push({ id, n, ...(G.i ? { i:G.i } : {}), ps:[] });
     S.ajustes.grupos = xs.map(g => ({ ...g, ps:g.id === id ? [...G.ps].map(p => ({ n:p })) : g.ps.filter(x => quita(x.n)) }));
     pref.set('ab-gr-' + id, 1); guardarAjustes(); cerrarSheet(true, true); renderVista();
     toast(nuevo ? `Grupo creado: «${n}»` : `Grupo guardado: «${n}»`, null, null, 'check');
@@ -9306,6 +9475,24 @@ const ACT = {
     const antes = S.ajustes.grupos, g = gruposP().find(x => x.id === ui.grN.id); if (!g) return;
     S.ajustes.grupos = gruposP().filter(x => x.id !== g.id); guardarAjustes(); cerrarSheet(true, true); renderVista();
     toast(`Grupo eliminado: «${g.n}»`, 'Deshacer', () => { S.ajustes.grupos = antes; guardarAjustes(); renderVista(); });
+  },
+  // Enlaces fijos del proyecto
+  enlEditar:el => {
+    const p = el.dataset.p, i = +el.dataset.v, l = i < 0 ? null : (fichaDe(p) || { links:[] }).links[i]; if (i >= 0 && !l) return;
+    abrirSheet({ k:'enlace', p, i, url:l ? l.url : '', de:l ? l.url : '', n:l ? l.n : '', err:'' }); if (!l) setTimeout(() => $('#enU')?.focus(), desk() ? 0 : 320);
+  },
+  enlOk:() => {
+    const c = ui.sheet, url = rUrl(c.url), f = fichaDe(c.p), ls = f ? f.links : [];
+    const err = !c.url.trim() ? 'Pega o escribe el enlace.' : !url ? 'Ese enlace no es válido. Debe ser como https://ejemplo.com' : ls.some((x, i) => i !== c.i && x.url === url) ? 'Ya guardaste ese enlace en este proyecto.' : '';
+    if (err) { c.err = err; refrescarSheet(); sacudir($('#enU')); $('#enU').focus(); return; }
+    const g = fichaCrear(c.p), x = { n:c.n.trim().slice(0, 60), url }, i = c.i < 0 ? -1 : g.links.findIndex(y => y.url === c.de);
+    if (i < 0) g.links.push(x); else g.links[i] = x;
+    fichaGuardar(g); cerrarSheet(true, true); renderVista(); toast('Enlace guardado', null, null, 'check');
+  },
+  enlDel:() => {
+    const c = ui.sheet, f = fichaDe(c.p), i = f ? f.links.findIndex(x => x.url === c.de) : -1; if (i < 0) { cerrarSheet(); return; }
+    const [x] = f.links.splice(i, 1); fichaGuardar(f); cerrarSheet(true, true); renderVista();
+    toast('Enlace eliminado', 'Deshacer', () => { f.links.splice(i, 0, x); fichaGuardar(f); renderVista(); });
   },
   proyAbrir:el => { cerrarSheet(true, true); ui.tabVer = 'proy'; ui.proyPag = el.dataset.p; if (ui.view !== 'tablero') ir('tablero'); ui.proyPag = el.dataset.p; render(); window.scrollTo(0, 0); },
   proyCrear:() => { ui.pyN = { n:'', a:'', i:'', err:'', ab:'' }; abrirSheet({ k:'proyNuevo' }); setTimeout(() => $('#pyNom')?.focus(), desk() ? 0 : 320); },
@@ -9780,7 +9967,7 @@ const ACT = {
     document.body.appendChild(i); i.click();
   },
   exportar:() => {
-    const blob = new Blob([JSON.stringify({ exportado:nowISO(), tareas:S.tareas, habitos:S.habitos, backlog:S.backlog, sesiones:S.sesiones, ajustes:S.ajustes, mente:S.mente, hist:S.hist, planes:S.planes, tops:S.tops }, null, 1)], { type:'application/json' });
+    const blob = new Blob([JSON.stringify({ exportado:nowISO(), tareas:S.tareas, habitos:S.habitos, backlog:S.backlog, sesiones:S.sesiones, ajustes:S.ajustes, mente:S.mente, fichas:S.fichas, hist:S.hist, planes:S.planes, tops:S.tops }, null, 1)], { type:'application/json' });
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `foco-respaldo-${hoy()}.json`; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
     toast('Respaldo descargado');
   }
@@ -9861,6 +10048,7 @@ const IN = {
     if (Date.now() - (ui.mnLimpio || 0) < 1500) { el.value = ''; mnAltura(el); return; }
     mnAltura(el); S.menteBor = el.value; save(); deb('mnPrev', pintarMnPrev, 250);
   },
+  fichaTx:el => { autoAlto(el); const f = fichaCrear(el.dataset.p); f.texto = el.value.slice(0, MAX_NOTA); save(); deb('ficha:' + f.id, () => fichaGuardar(f), 700); },
   mnTexto:el => {
     autoAlto(el); const v = el.value, id = el.dataset.id; guardando();
     deb('dt:mn:' + id, () => { const m = mnById(id); if (!m || !v.trim()) return; m.texto = v.trim().slice(0, 1000); mnReplanear(m); mnGuardar(m); pintarMnZona(); const z = ui.sheet && ui.sheet.id === id && $('#mnPasos'); if (z) z.innerHTML = mnFilasPasos(m); });
@@ -9891,6 +10079,7 @@ document.addEventListener('input', e => {
   if (el.id === 'capSheetIn') { if (ui.sheet && ui.sheet.k === 'captura') ui.sheet.draft = el.value; guardarBor(el.value); pintarCapForm('capSheet'); }
   if (el.id === 'tabQ') { ui.q = el.value; deb('tabQ', () => { ui.colIr = false; renderTablero(); }, 160); }
   if (el.id === 'grNom') { ui.grN.n = el.value; ui.grN.err = ''; }
+  if (ui.sheet && ui.sheet.k === 'enlace') { if (el.id === 'enU') { ui.sheet.url = el.value; ui.sheet.err = ''; } if (el.id === 'enN') ui.sheet.n = el.value; }
   if (el.id === 'pyNom') { ui.pyN.n = el.value; ui.pyN.err = ''; }
   if (el.id === 'procTt') deb('pclar', () => { const c = $('#procClar'); if (c) c.innerHTML = htmlClaridad(el.value, 'proc'); }, 350);
   if (el.id === 'verboQ') { ui.sheet.err = ''; pintarVerbos(); }
@@ -9914,6 +10103,7 @@ document.addEventListener('paste', e => {
 });
 document.addEventListener('toggle', e => {
   const d = e.target; if (!d || d.tagName !== 'DETAILS') return;
+  if (d.dataset.mv) return; // se plegó solo para poder arrastrarlo
   if (d.dataset.m) ui.ab[d.dataset.m] = d.open; // solo mientras la app está abierta: al volver a entrar, como al principio
   if (d.dataset.k) pref.set('ab-' + d.dataset.k, d.open ? 1 : 0);
 }, true);
@@ -9964,6 +10154,8 @@ document.addEventListener('keydown', e => {
   else if (el.id === 'proySelN') { e.preventDefault(); ACT.proyElegirNuevo(); }
   else if (el.id === 'pyNom') { e.preventDefault(); ACT.pyOk(); }
   else if (el.id === 'grNom') { e.preventDefault(); ACT.grOk(); }
+  else if (el.id === 'enU') { e.preventDefault(); if (el.value.trim()) $('#enN').focus(); else ACT.enlOk(); }
+  else if (el.id === 'enN') { e.preventDefault(); ACT.enlOk(); }
   else if (el.id === 'grSelN') { e.preventDefault(); ACT.proyGrNuevo(); }
   else if (el.id === 'tabQ') { el.blur(); }
   else if (el.id === 'proyNuevoN') { e.preventDefault(); ACT.proyNuevoOk(); }
@@ -10011,6 +10203,8 @@ function dInicio(e, p) {
   if (e.target.closest('#sheet,#proc,#mini,#onb,#dlg') && !e.target.closest('#sheet .ps [data-grip]')) return;
   const item = e.target.closest('[data-drag]');
   if (!item || item.classList.contains('out') || item.classList.contains('done')) return;
+  // Un proyecto o un grupo se mueve desde su encabezado, no desde las tareas que lleva dentro.
+  if (item.matches('.sp-p,.sp-g') && !item.firstElementChild.contains(e.target)) return;
   const grip = !!e.target.closest('[data-grip]');
   if (!grip && (item.dataset.drag === 'grip' || e.target.closest('button,input,textarea,select'))) return;
   const tactil = e.type === 'touchstart';
@@ -10021,6 +10215,15 @@ function levantar(st) {
   if (D.st !== st || st.lifted) return;
   const it = st.item;
   if (!it || !document.contains(it) || !it.parentElement) { D.st = null; return; }
+  // Proyectos y grupos se pliegan mientras los mueves: así caben más en pantalla. Al soltar vuelven a como estaban.
+  if (st.plega = it.matches('.sp-p,.sp-g')) {
+    const y = it.getBoundingClientRect().top, caja = it.closest('.sp-l');
+    caja.style.minHeight = caja.offsetHeight + 'px';
+    $$(it.matches('.sp-g') ? '.sp-l details[open]' : '.sp-l .sp-p[open]').forEach(d => { if (d._fin) d._fin(); d.dataset.mv = 1; d.open = false; });
+    scrollBy(0, it.getBoundingClientRect().top - y);
+    // Si la página quedó tan corta que ya no alcanza a recorrerse, un espacio arriba lo mantiene bajo el dedo.
+    const falta = y - it.getBoundingClientRect().top; if (falta > 0) caja.style.paddingTop = falta + 'px';
+  }
   const r = it.getBoundingClientRect();
   st.lifted = true;
   st.origen = it.parentElement.dataset.list; st.enBoard = !!it.closest('.board');
@@ -10062,11 +10265,18 @@ function colocar(st) {
   const bajo = st.enBoard && el.id === 'board' && $$('.col', el).find(c => { const r = c.getBoundingClientRect(); return st.x >= r.left && st.x <= r.right; });
   const zona = bajo || el.closest('.col'); let list = el.closest('[data-list]') || (zona && $('[data-list]', zona));
   // Una subtarea solo se mueve en su propia lista, según la altura del dedo aunque se salga un poco de ella.
-  if (/^sub-/.test(st.origen)) list = st.item.parentElement;
+  if (/^sub-|^grupos$/.test(st.origen)) list = st.item.parentElement;
+  // Un proyecto cambia de grupo al pasar sobre él; si el grupo está cerrado, se abre tras un momento.
+  else if (/^proy-/.test(st.origen)) {
+    const g = el.closest('.sp-g');
+    if (st.gr !== g) { clearTimeout(st.tGr); st.gr = g; if (g && !g.open) st.tGr = setTimeout(() => { if (D.st !== st) return; g.dataset.mv = 1; g.open = true; mover(st); }, 450); }
+    $$('.sp-g.meta').forEach(x => x.classList.toggle('meta', x === g && !g.open)); if (g && !g.open) { g.classList.add('meta'); return; }
+    list = g ? $('.sp-gb', g) : el.closest('.sp-ss');
+  }
   if (!list) return;
   // Al pasar sobre las subtareas abiertas de otra tarea, cuenta la lista que las contiene.
   if (/^sub-/.test(list.dataset.list) && list.dataset.list !== st.origen) { list = list.parentElement.closest('[data-list]'); if (!list) return; }
-  if (!st.enBoard && list.dataset.list !== st.origen && !(/^hab-/.test(list.dataset.list) && /^hab-/.test(st.origen))) return; // fuera del Tablero cada lista se ordena por separado
+  if (!st.enBoard && list.dataset.list !== st.origen && !(/^proy-/.test(list.dataset.list) && /^proy-/.test(st.origen)) && !(/^hab-/.test(list.dataset.list) && /^hab-/.test(st.origen))) return; // fuera del Tablero cada lista se ordena por separado
   $$('.dz.over').forEach(c => c.classList.remove('over')); if (list.dataset.list !== st.origen) list.classList.add('dz', 'over');
   $$('.col.over').forEach(c => c.classList.remove('over'));
   const col = list.closest('.col'); if (col) col.classList.add('over');
@@ -10074,7 +10284,7 @@ function colocar(st) {
   let antes = null;
   // Se mide dónde quedará cada fila, no dónde va pasando mientras se desliza.
   for (const n of items) { const r = n.getBoundingClientRect(); if (st.y < r.top - desfase(n) + r.height / 2) { antes = n; break; } }
-  const ref = antes || $(':scope > .empty,:scope > .top-v,:scope > .ps-n', list);
+  const ref = antes || $(':scope > .empty,:scope > .top-v,:scope > .ps-n,:scope > .mas', list);
   const cambia = st.item.parentElement !== list || (ref ? st.item.nextElementSibling !== ref : !!st.item.nextElementSibling);
   if (cambia) deslizar(st.item, list, () => { if (ref) list.insertBefore(st.item, ref); else list.appendChild(st.item); });
 }
@@ -10140,10 +10350,14 @@ function dFin(e) {
   bloquearClick(400);
   document.body.classList.remove('dragging');
   if (st.ab) ui.ab = st.ab;
+  // Soltado sobre un grupo cerrado: entra en él.
+  clearTimeout(st.tGr); $$('.sp-g.meta').forEach(x => x.classList.remove('meta'));
+  if (st.gr && !st.gr.open && document.contains(st.gr) && document.contains(st.item) && st.item.matches('.sp-p')) { st.gr.dataset.mv = 1; st.gr.open = true; const l = $('.sp-gb', st.gr); l.insertBefore(st.item, $(':scope > .mas', l)); }
   $$('.col.over,.dz.over').forEach(c => c.classList.remove('over'));
   if (!document.contains(st.item)) {
     if (st.g) st.g.remove();
     st.item.classList.remove('ph');
+    if (st.plega) renderVista();
     flushingRender();
     return;
   }
@@ -10162,7 +10376,9 @@ function dFin(e) {
     haptico('drop');
     const list = st.item.parentElement;
     if (!document.contains(st.item) || !list || !list.dataset.list) { renderVista(); flushingRender(); return; }
-    soltar(st.item.dataset.id, list.dataset.list, $$(':scope > [data-drag]', list).map(n => n.dataset.id), st.item);
+    const idDe = n => n.dataset.pid || n.dataset.id, id = idDe(st.item);
+    soltar(id, list.dataset.list, $$(':scope > [data-drag]', list).map(idDe), st.item);
+    if (st.plega) { const n = $$(st.item.matches('.sp-g') ? '.sp-g' : '.sp-p').find(x => x.dataset.pid === id); if (n) scrollBy(0, n.getBoundingClientRect().top - r.top); }
     flushingRender();
   };
   D.finDrop = concluir;
@@ -10188,7 +10404,30 @@ function soltarHabito(id, k, ids) {
   todos.forEach((x, i) => { if (x && +x.orden !== i) { x.orden = i; habGuardar(x); } });
   renderVista();
 }
+// Mueve un proyecto dentro de su lista o a otro grupo («gid» vacío = sin grupo). «ids» son los de la lista donde quedó, en orden.
+function soltarProyecto(p, gid, ids) {
+  const g0 = grupoDeProy(p), g = gruposP().find(x => x.id === gid), cambia = (g0 ? g0.id : '') !== (g ? g.id : ''), antes = { g:S.ajustes.grupos, o:S.ajustes.proyOrd };
+  guardarOrdenProy(ids);
+  if (cambia) { ponerEnGrupo(p, g ? g.id : ''); if (g) pref.set('ab-gr-' + g.id, 1); }
+  guardarAjustes(); renderVista();
+  if (cambia) toast(g ? `«${p}» está en «${g.n}»` : `«${p}» quedó sin grupo`, 'Deshacer', () => { S.ajustes.grupos = antes.g; S.ajustes.proyOrd = antes.o || []; guardarAjustes(); renderVista(); }, 'check');
+}
+function ordenarGrupos(ids) {
+  const gs = gruposP(); S.ajustes.grupos = [...ids.map(id => gs.find(g => g.id === id)).filter(Boolean), ...gs.filter(g => !ids.includes(g.id))];
+  guardarAjustes(); renderVista();
+}
+// Con el teclado: flechas arriba y abajo sobre los puntos.
+document.addEventListener('keydown', e => {
+  const b = e.target.closest && e.target.closest('.sp-l summary .grip'); if (!b || !['ArrowUp', 'ArrowDown'].includes(e.key)) return;
+  e.preventDefault(); if (D.st) return;
+  const it = b.closest('[data-drag]'), l = it.parentElement, cl = it.matches('.sp-g') ? '.sp-g' : '.sp-p', id = it.dataset.pid, ids = $$(':scope > [data-drag]', l).map(n => n.dataset.pid), i = ids.indexOf(id), j = i + (e.key === 'ArrowUp' ? -1 : 1);
+  if (j < 0 || j >= ids.length) return;
+  [ids[i], ids[j]] = [ids[j], ids[i]]; soltar(id, l.dataset.list, ids);
+  const n = $$(cl).find(x => x.dataset.pid === id); if (n) $('summary .grip', n)?.focus();
+});
 function soltar(id, destino, ids, el) {
+  if (destino === 'grupos') { ordenarGrupos(ids); return; }
+  if (/^proy-/.test(destino)) { soltarProyecto(id, destino.slice(5), ids); return; }
   if (/^hab-/.test(destino)) { soltarHabito(id, destino.slice(4), ids); return; }
   if (/^sub-/.test(destino)) { ordenarSub(destino.slice(4), ids); return; }
   if (destino === 'resto') { guardarOrdenHoy(ids); registrarOrdenDia('hoy'); renderVista(); return; }
@@ -10473,7 +10712,7 @@ function crecerBarras() {
 /* ================= Inicio ================= */
 function arrancar() {
   // Lo que ya estaba guardado de sincronizaciones anteriores también se limpia.
-  ['tareas', 'habitos', 'sesiones', 'mente', 'backlog', 'planes', 'tops'].forEach(k => { if (S[k]) S[k] = sanear(S[k]); });
+  ['tareas', 'habitos', 'sesiones', 'mente', 'backlog', 'fichas', 'planes', 'tops'].forEach(k => { if (S[k]) S[k] = sanear(S[k]); });
   S.ajustes.areas = sanear(S.ajustes.areas);
   const pend = new Set(S.cola.map(o => o.fila.id));
   S.tareas = S.tareas.filter(t => !(t.borrado && !pend.has(t.id) && Date.now() - new Date(t.actualizado) > 30 * 864e5));
@@ -10481,6 +10720,7 @@ function arrancar() {
   S.mente = S.mente.filter(m => !(m.borrado && !pendM.has('mente:' + m.id) && Date.now() - new Date(m.actualizado) > 30 * 864e5));
   S.backlog = (S.backlog || []).filter(b => !(b.borrado && !pendM.has('backlog:' + b.id) && Date.now() - new Date(b.actualizado) > 30 * 864e5));
   S.habitos = (S.habitos || []).filter(h => !(h.borrado && !pendM.has('habito:' + h.id) && Date.now() - new Date(h.actualizado || 0) > 30 * 864e5));
+  S.fichas = rLista(S.fichas).map(rFicha).filter(x => x && !(x.borrado && !pendM.has('ficha:' + x.id) && Date.now() - new Date(x.actualizado || 0) > 30 * 864e5));
   Object.keys(S.tops).forEach(d => { if (d < addDays(hoy(), -DIAS_TOP)) delete S.tops[d]; });
   migrarEspera();
   rollover();
@@ -10506,7 +10746,9 @@ function arrancar() {
   else if (q.get('capturar')) abrirSheet({ k:'captura' });
   setInterval(tic, 500);
   setInterval(() => { if (document.visibilityState === 'visible') moverHora(); }, 10000);
-  setInterval(() => { if (document.visibilityState === 'visible' && !syncing) sincronizar(false); }, 60000);
+  // Detrás de otras ventanas también se actualiza, más espaciado, si hay avisos: así no te avisa de algo que ya hiciste en otro equipo.
+  let ultDetras = Date.now();
+  setInterval(() => { if (syncing) return; if (document.visibilityState === 'visible') sincronizar(false); else if (avisosOn() && Date.now() - ultDetras > 10 * 60e3) { ultDetras = Date.now(); sincronizar(false); } }, 60000);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { tic(); sincronizar(false); if (T().corriendo) pantallaActiva(true); programarAvisos(); } else alSalir(); });
   addEventListener('online', () => sincronizar(false));
   addEventListener('pagehide', alSalir);

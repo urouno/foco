@@ -1,6 +1,6 @@
 // Foco: funciona sin conexión. Cambia la versión cuando subas cambios para forzar la actualización.
 const PREFIJO = 'foco-';
-const CACHE = PREFIJO + 'v120';
+const CACHE = PREFIJO + 'v121';
 const ARCHIVOS = ['./', './index.html', './fonts/jakarta-Light.woff2', './fonts/jakarta-Regular.woff2', './fonts/jakarta-Medium.woff2', './fonts/jakarta-SemiBold.woff2', './fonts/jakarta-Bold.woff2', './fonts/jakarta-ExtraBold.woff2', './manifest.json', './icon-180-v5.png', './icon-512-v5.png', './icon-maskable-512-v5.png'];
 
 self.addEventListener('install', e => {
@@ -69,7 +69,7 @@ self.addEventListener('notificationclick', e => {
   e.notification.close();
   const url = (e.notification.data && e.notification.data.url) || './';
   e.waitUntil(self.clients.matchAll({ type:'window', includeUncontrolled:true }).then(cs => {
-    const c = cs.find(x => 'focus' in x);
+    const c = cs.find(x => 'focus' in x && x.url.startsWith(self.registration.scope)); // las otras apps del mismo dominio no cuentan
     return c ? c.focus() : self.clients.openWindow(url);
   }));
 });
