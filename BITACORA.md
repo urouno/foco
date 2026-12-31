@@ -1,9 +1,9 @@
 # Bitácora de Foco (lo más nuevo arriba)
 
-## 2026-12-30 · Claude Code (sin textura)
-- Hecho: se quitó la textura del encabezado y del menú. Caché v122. Se le mostraron a Arturo tres opciones abstractas (curvas, formas y puntos).
-- Falta: que elija una, o ninguna, y publicar.
-- Subido a GitHub: solo a la rama de trabajo; falta publicar en `main`.
+## 2026-12-30 · Claude Code (puntos en lugar de la textura)
+- Hecho: se quitó la textura anterior y entró la trama abstracta de puntos que eligió Arturo: pequeña en el encabezado del teléfono y más amplia en escritorio (encabezado y espacio libre del menú). Se apaga con «aumentar contraste». Caché v123.
+- Probado en navegador con datos inventados (320 a 2560 px, claro y oscuro). No se tuvo a la vista `diseno-ux.md` (solo está en la Mac). Falta: probar en iPhone.
+- Subido a GitHub: sí, a `main`.
 
 ## 2026-12-30 · Claude Code (proyectos que se mueven, notas y enlaces, textura y avisos)
 - Hecho: proyectos y grupos se ordenan arrastrando (o con flechas) y un proyecto pasa de un grupo a otro; página del proyecto con notas y enlaces (se respaldan sin cambiar Code.gs); íconos en grupos y proyectos; estado de cada tarea en negritas con el color de su lista; textura tenue fija; fondo por momento en Hábitos; Progreso con las mismas pestañas en escritorio y teléfono. Caché v121.

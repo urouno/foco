@@ -1,6 +1,6 @@
 // Foco: funciona sin conexión. Cambia la versión cuando subas cambios para forzar la actualización.
 const PREFIJO = 'foco-';
-const CACHE = PREFIJO + 'v122';
+const CACHE = PREFIJO + 'v123';
 const ARCHIVOS = ['./', './index.html', './fonts/jakarta-Light.woff2', './fonts/jakarta-Regular.woff2', './fonts/jakarta-Medium.woff2', './fonts/jakarta-SemiBold.woff2', './fonts/jakarta-Bold.woff2', './fonts/jakarta-ExtraBold.woff2', './manifest.json', './icon-180-v5.png', './icon-512-v5.png', './icon-maskable-512-v5.png'];
 
 self.addEventListener('install', e => {
