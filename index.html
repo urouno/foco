@@ -3893,15 +3893,7 @@ body:not(#z) .ps-r.drag-ghost::before{display:none}
 body:not(#z) .ps-r.drag-ghost .grip{width:44px;height:44px;margin:0 -11px 0 0;border:0;background:none}
 body:not(#z) .hoy-a .plg-b .tr.con-sub > .grip{top:28px}
 @media (prefers-reduced-motion:reduce){body:not(#z) .hs > summary .chev{transition:none}}
-/* ===== v121: textura, proyectos con ícono y ficha, y momentos de Hábitos ===== */
-/* Textura fija: marcapáginas, círculos y líneas en tinta casi transparente, detrás del encabezado y del menú */
-:root{--tex:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27132%27 height=%27112%27 fill=%27none%27 stroke=%27%23000%27 stroke-width=%271.6%27%3E%3Cpath d=%27M14 12h18v28l-9-7-9 7zM80 66h18v28l-9-7-9 7z%27/%3E%3Ccircle cx=%2766%27 cy=%2722%27 r=%279%27/%3E%3Ccircle cx=%2766%27 cy=%2722%27 r=%273%27/%3E%3Ccircle cx=%2728%27 cy=%2782%27 r=%2711%27/%3E%3Cpath d=%27M100 14h18M100 21h18M100 28h11M52 58l8 8 14-15M112 104a18 18 0 0 1 18-18M46 100h16M46 107h10%27/%3E%3C/svg%3E");--tex-o:.075}
-:root[data-theme="dark"]{--tex-o:.1}
-body:not(#z) #hdr::before,body:not(#z) #tabs::before{content:"";display:block;position:absolute;inset:0;z-index:-1;pointer-events:none;background:var(--ink);opacity:var(--tex-o);border:0;border-radius:0;width:auto;height:auto;transform:none;
--webkit-mask-image:var(--tex),linear-gradient(180deg,#000 35%,transparent);-webkit-mask-size:132px 112px,100% 100%;-webkit-mask-composite:source-in;mask-image:var(--tex),linear-gradient(180deg,#000 35%,transparent);mask-size:132px 112px,100% 100%;mask-composite:intersect}
-body:not(#z) #tabs::before{-webkit-mask-image:var(--tex),linear-gradient(0deg,#000 35%,transparent);mask-image:var(--tex),linear-gradient(0deg,#000 35%,transparent)}
-@media (prefers-contrast:more){:root{--tex-o:0!important}}
-@media (max-width:1023px){body:not(#z) #tabs::before{opacity:calc(var(--tex-o)*.7)}}
+/* ===== v121: proyectos con ícono y ficha, y momentos de Hábitos ===== */
 /* Hábitos: cada momento del día, con su fondo */
 :root{--h-m:#FEF9E9;--h-t:#EEF7F7;--h-n:#F2F1FB;--h-x:#F6F6F5;--hn-m:#6B5000;--hn-t:#1F5A62;--hn-n:#46408C;--hn-x:#55504A}
 :root[data-theme="dark"]{--h-m:#25210F;--h-t:#142325;--h-n:#1E1D2E;--h-x:#1E1E1D;--hn-m:#E8CB6E;--hn-t:#8FD0D9;--hn-n:#BDB6F5;--hn-x:#CFC8BF}
